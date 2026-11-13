@@ -83,3 +83,41 @@ test('the retired ten-commandments url is gone', async ({ page }) => {
 	const response = await page.goto('/glaube/katechese/zehn-gebote');
 	expect(response?.status()).toBe(404);
 });
+
+test('the catechism strip scrubs through the numbers and opens the one chosen', async ({ page }) => {
+	await gotoHydrated(page, '/glaube/katechese/kkk');
+	const strip = page.getByRole('slider', { name: /Katechismus von Nr\. 1 bis 2865/ });
+	await expect(strip).toBeVisible();
+
+	// Keys walk it: End is the last paragraph, Page Up the start of its section.
+	await strip.focus();
+	await strip.press('End');
+	await expect(strip).toHaveAttribute('aria-valuenow', '2865');
+	await expect(strip).toHaveAttribute('aria-valuetext', /^2865 — Das christliche Gebet/);
+	await strip.press('PageUp');
+	const start = Number(await strip.getAttribute('aria-valuenow'));
+	expect(start).toBeLessThan(2865);
+
+	await strip.press('Enter');
+	await expect(page).toHaveURL(new RegExp(`/glaube/katechese/kkk/p4[^/#]*#n${start}$`));
+});
+
+test('a legend on the strip opens its Part in the contents', async ({ page }) => {
+	await gotoHydrated(page, '/glaube/katechese/kkk');
+	const part = page.locator('details#teil-p3');
+	await expect(part).not.toHaveAttribute('open', '');
+
+	await page.getByRole('link', { name: 'Das Leben in Christus' }).first().click();
+	await expect(part).toHaveAttribute('open', '');
+	// One Part at a time: opening another closes it.
+	await page.locator('details#teil-p1 > summary').click();
+	await expect(page.locator('details#teil-p1')).toHaveAttribute('open', '');
+	await expect(part).not.toHaveAttribute('open', '');
+});
+
+test('an entry in the contents leads into the reader', async ({ page }) => {
+	await gotoHydrated(page, '/glaube/katechese/kkk');
+	await page.locator('details#teil-p3 > summary').click();
+	await page.locator('details#teil-p3').getByRole('link', { name: /Das Gewissen/ }).click();
+	await expect(page).toHaveURL(/\/glaube\/katechese\/kkk\/p3s1c1a6$/);
+});

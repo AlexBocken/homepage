@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { sectionOf, toc } from '$lib/server/ccc';
+import { frieze, sectionOf, toc } from '$lib/server/ccc';
 import { parseCccRange, type CccLang } from '$lib/faith/cccTypes';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
@@ -23,6 +23,7 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	return {
 		catechism: params.catechism,
 		asked: asked ?? '',
-		toc: toc(lang as CccLang)
+		toc: toc(lang as CccLang),
+		frieze: frieze(lang as CccLang)
 	};
 };

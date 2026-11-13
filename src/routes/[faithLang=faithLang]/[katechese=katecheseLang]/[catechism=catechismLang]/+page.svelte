@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Seo from '$lib/components/Seo.svelte';
+	import { tick } from 'svelte';
+	import CatechismFrieze from '$lib/components/faith/ccc/CatechismFrieze.svelte';
+	import CatechismContents from '$lib/components/faith/ccc/CatechismContents.svelte';
 	import { canonSlug, councilSlug, m, magisteriumSlug, type FaithLang } from '$lib/js/faithI18n';
 	import type { PageProps } from './$types';
 
@@ -19,8 +22,18 @@
 		resolve('/[faithLang=faithLang]/[magisterium=magisteriumLang]', { faithLang: data.faithLang, magisterium: magisteriumSlug(lang) })
 	);
 
-	/** "1322–1419", or nothing for a division that only holds other divisions. */
-	const span = (range: [number, number] | null) => (range ? `${range[0]}–${range[1]}` : '');
+	/** The strip and the contents are one control: the Part opened in the list,
+	 *  and the span of whatever entry is pointed at, shown on the strip. */
+	let openPart = $state<string | null>(null);
+	let preview = $state<{ from: number; to: number } | null>(null);
+
+	/** A legend on the strip opens its Part in the contents and brings it into view. */
+	async function showPart(id: string) {
+		openPart = id;
+		await tick();
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById(`teil-${id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+	}
 </script>
 
 <Seo title={`${t.ccc_title} — Bocken`} description={t.ccc_description} lang={lang} />
@@ -39,6 +52,17 @@
 			<p class="hint" id="ccc-jump-hint">{t.ccc_search_hint}</p>
 		</form>
 
+		<CatechismFrieze
+			frieze={data.frieze}
+			hrefFor={(id, n) => `${sectionHref(id)}#n${n}`}
+			label={t.ccc_frieze_label}
+			hint={t.ccc_frieze_hint}
+			keys={t.ccc_frieze_keys}
+			legends={{ p1: t.ccc_frieze_p1, p2: t.ccc_frieze_p2, p3: t.ccc_frieze_p3, p4: t.ccc_frieze_p4 }}
+			{preview}
+			onpart={showPart}
+		/>
+
 		<nav class="ways">
 			<a href={registerHref}>{t.ccc_register}</a>
 			<a href={glossaryHref}>{t.ccc_glossary}</a>
@@ -48,49 +72,15 @@
 		</nav>
 	</header>
 
-	<nav aria-label={t.ccc_contents}>
-		{#each data.toc as part (part.id)}
-			<section class="part">
-				<h2>
-					{#if part.range}<a href={sectionHref(part.id)}>{part.title}</a>{:else}{part.title}{/if}
-					{#if part.range}<span class="span">{span(part.range)}</span>{/if}
-				</h2>
-				{#each part.children as division (division.id)}
-					<div class="division">
-						<h3>
-							{#if division.range}<a href={sectionHref(division.id)}>{division.title}</a>{:else}{division.title}{/if}
-							{#if division.range}<span class="span">{span(division.range)}</span>{/if}
-						</h3>
-						{#each division.children as chapter (chapter.id)}
-							<div class="chapter">
-								<h4>
-									{#if chapter.range}<a href={sectionHref(chapter.id)}>{chapter.title}</a>{:else}{chapter.title}{/if}
-									{#if chapter.range}<span class="span">{span(chapter.range)}</span>{/if}
-								</h4>
-								{#if chapter.children.length}
-									<ul>
-										{#each chapter.children as article (article.id)}
-											<li>
-												<a href={sectionHref(article.id)}>{article.title}</a>
-												<span class="span">{span(article.range)}</span>
-												{#if article.children.length}
-													<ul class="inner">
-														{#each article.children as piece (piece.id)}
-															<li><a href={sectionHref(piece.id)}>{piece.title}</a> <span class="span">{span(piece.range)}</span></li>
-														{/each}
-													</ul>
-												{/if}
-											</li>
-										{/each}
-									</ul>
-								{/if}
-							</div>
-						{/each}
-					</div>
-				{/each}
-			</section>
-		{/each}
-	</nav>
+	<CatechismContents
+		toc={data.toc}
+		hrefFor={sectionHref}
+		bind:openPart
+		{preview}
+		onpreview={(span) => (preview = span)}
+		introLabel={t.ccc_part_intro}
+		label={t.ccc_contents}
+	/>
 
 	<footer>
 		<p>{t.ccc_copyright}</p>
@@ -118,7 +108,7 @@
 	/* ---- the jump box ---- */
 	.jump {
 		max-width: 34rem;
-		margin: 0 auto 3rem;
+		margin: 0 auto 1.5rem;
 	}
 	.jump label {
 		display: block;
@@ -186,70 +176,6 @@
 		border-color: var(--color-primary);
 	}
 
-	/* ---- the contents ---- */
-	.part {
-		margin-bottom: 2.5rem;
-		padding: 1.5rem;
-		background: var(--color-surface);
-		border-radius: var(--radius-card);
-		box-shadow: var(--shadow-sm);
-	}
-	h2 {
-		font-size: var(--text-xl);
-		margin: 0 0 1rem;
-		line-height: 1.3;
-	}
-	h3 {
-		font-size: var(--text-lg);
-		margin: 1.5rem 0 0.5rem;
-		line-height: 1.3;
-	}
-	h4 {
-		font-size: var(--text-base);
-		font-weight: 600;
-		margin: 1rem 0 0.3rem;
-		color: var(--color-text-secondary);
-		line-height: 1.3;
-	}
-	ul {
-		margin: 0.25rem 0 0;
-		padding-left: 1.1rem;
-		list-style: none;
-	}
-	li {
-		margin: 0.3rem 0;
-		line-height: 1.4;
-	}
-	.inner {
-		padding-left: 1rem;
-		border-left: 1px solid var(--color-border);
-		margin-top: 0.25rem;
-	}
-	/* app.css colours every link with `a:not(:visited)`, which has exactly the
-	   specificity of a Svelte-scoped `a` rule — so which of the two wins comes
-	   down to the order the stylesheets happen to land in, and the links flicker
-	   to link-blue once the page hydrates. Matching its shape settles it. */
-	a:not(:visited),
-	a:visited {
-		color: inherit;
-		text-decoration: none;
-		border-bottom: 1px solid transparent;
-		transition: border-color var(--transition-fast), color var(--transition-fast);
-	}
-	a:hover,
-	a:focus-visible {
-		color: var(--color-primary);
-		border-bottom-color: currentcolor;
-	}
-	.span {
-		margin-left: 0.5ch;
-		font-size: var(--text-sm);
-		font-weight: 400;
-		color: var(--color-text-tertiary);
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-
 	footer {
 		margin-top: 3rem;
 		text-align: center;
@@ -260,9 +186,6 @@
 	@media (max-width: 560px) {
 		article {
 			padding-inline: 1rem;
-		}
-		.part {
-			padding: 1rem;
 		}
 		h1 {
 			font-size: var(--text-xl);

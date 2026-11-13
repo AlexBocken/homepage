@@ -80,6 +80,27 @@ export type CccStructure = {
 	ranges: Record<string, [number, number]>;
 };
 
+/* ---------------- the table of contents ---------------- */
+
+export type TocNode = {
+	id: string;
+	title: string;
+	/** The edition's own ordinal ("Artikel 6"), where it gives one. */
+	label: string | null;
+	/** The paragraphs this node holds itself — a link target only when set. */
+	range: [number, number] | null;
+	/** Everything beneath it too: where it starts and ends in the whole book. */
+	span: [number, number];
+	children: TocNode[];
+};
+
+/* ---------------- the strip of numbers on the index ---------------- */
+
+export type FriezeRegion = { id: string; title: string; from: number; to: number };
+/** A section that owns paragraphs, with the headings above it, outermost first. */
+export type FriezeLeaf = FriezeRegion & { trail: string[] };
+export type Frieze = { parts: FriezeRegion[]; leaves: FriezeLeaf[] };
+
 /* ---------------- the thematic register ---------------- */
 
 /** One paragraph, or a run of them, as a register entry points at it. */

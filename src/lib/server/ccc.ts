@@ -14,7 +14,7 @@ import structureJson from '$lib/data/ccc-structure.json';
 import bibleIndexJson from '$lib/data/ccc-bible-index.json';
 import marginsJson from '$lib/data/ccc-margins.json';
 import { foldUmlauts } from '$lib/faith/bibleCanon';
-import { CCC_LAST, type CccBlock, type CccLang, type CccNode, type CccSection, type CccStructure, type RegisterEntry } from '$lib/faith/cccTypes';
+import { CCC_LAST, type CccBlock, type CccLang, type CccNode, type CccSection, type CccStructure, type Frieze, type FriezeLeaf, type FriezeRegion, type RegisterEntry, type TocNode } from '$lib/faith/cccTypes';
 import glossaryJson from '$lib/data/ccc-glossary.json';
 
 const FILES = import.meta.glob<CccSection>('/src/content/ccc/*/*.json', { import: 'default' });
@@ -87,7 +87,32 @@ export async function loadSection(lang: CccLang, id: string): Promise<CccSection
 	return section;
 }
 
-export type TocNode = { id: string; title: string; range: [number, number] | null; children: TocNode[] };
+
+export type { TocNode };
+
+/**
+ * A node's span: the union of its own paragraphs and everything beneath it.
+ * A node's `range` alone only covers the paragraphs it holds directly —
+ * "Die Feier des christlichen Mysteriums" owns 1066–1075 but runs to 1690.
+ */
+const spans = new Map<string, [number, number] | null>();
+function spanOf(node: CccNode): [number, number] | null {
+	if (spans.has(node.id)) return spans.get(node.id)!;
+	let lo = Infinity;
+	let hi = -Infinity;
+	const own = structure.ranges[node.id];
+	if (own) [lo, hi] = own;
+	for (const child of node.children) {
+		const s = spanOf(child);
+		if (s) {
+			lo = Math.min(lo, s[0]);
+			hi = Math.max(hi, s[1]);
+		}
+	}
+	const span: [number, number] | null = lo <= hi ? [lo, hi] : null;
+	spans.set(node.id, span);
+	return span;
+}
 
 /**
  * The table of contents in one language. Nodes that hold no paragraphs
@@ -96,10 +121,43 @@ export type TocNode = { id: string; title: string; range: [number, number] | nul
  */
 export function toc(lang: CccLang): TocNode[] {
 	const walk = (nodes: CccNode[]): TocNode[] =>
-		nodes
-			.map((node) => ({ id: node.id, title: node.title[lang] || node.title.de, range: node.range, children: walk(node.children) }))
-			.filter((node) => node.range !== null || node.children.length > 0);
+		nodes.flatMap((node) => {
+			const span = spanOf(node);
+			if (!span) return [];
+			return [{ id: node.id, title: node.title[lang] || node.title.de, label: node.label[lang] ?? null, range: node.range, span, children: walk(node.children) }];
+		});
 	return walk(structure.tree);
+}
+
+/**
+ * The whole Catechism laid out as one strip of numbers: its Parts as coloured
+ * regions, and every section that owns paragraphs with the trail of headings
+ * above it. A Part's region is its full span (see `spanOf`).
+ */
+export function frieze(lang: CccLang): Frieze {
+	const title = (node: CccNode) => node.title[lang] || node.title.de;
+	const region = (node: CccNode): FriezeRegion | null => {
+		const s = spanOf(node);
+		return s ? { id: node.id, title: title(node), from: s[0], to: s[1] } : null;
+	};
+
+	const parts: Frieze['parts'] = [];
+	const leaves: FriezeLeaf[] = [];
+	const collect = (nodes: CccNode[], trail: string[]) => {
+		for (const node of nodes) {
+			const range = structure.ranges[node.id];
+			if (range) leaves.push({ id: node.id, title: title(node), from: range[0], to: range[1], trail });
+			collect(node.children, [...trail, title(node)]);
+		}
+	};
+	for (const node of structure.tree) {
+		const r = region(node);
+		if (!r) continue;
+		parts.push(r);
+	}
+	collect(structure.tree, []);
+	leaves.sort((a, b) => a.from - b.from);
+	return { parts, leaves };
 }
 
 const titles = new Map<string, Record<CccLang, string>>();
