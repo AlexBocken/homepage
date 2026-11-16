@@ -57,6 +57,11 @@ TILE_PROXY_SERVICE="${TILE_PROXY_SERVICE:-tile-proxy.service}"
 DATA_DIR="${DATA_DIR:-$REMOTE_DIR/data}"
 FINANCE_DATA_DIR="${FINANCE_DATA_DIR:-$DATA_DIR/finance}"
 FINANCE_DATA_OWNER="${FINANCE_DATA_OWNER:-http:http}"
+# Mindfulness recordings (gated MP3s for /achtsamkeit). Read-only to the app,
+# streamed through Node after the auth check — never under static/, which is
+# served before the hooks run. Local source: the gitignored data/mindfulness/.
+MINDFULNESS_DATA_DIR="${MINDFULNESS_DATA_DIR:-$DATA_DIR/mindfulness}"
+MINDFULNESS_DATA_OWNER="${MINDFULNESS_DATA_OWNER:-http:http}"
 SERVICE_DROPIN="scripts/systemd/homepage.service.d/data.conf"
 
 # Never ship these, whatever directory they turn up in: dotfiles (.claude/
@@ -278,6 +283,13 @@ else
     echo ":: Ensuring $REMOTE:$DATA_DIR/ (root:http 0750) + finance/ ($FINANCE_DATA_OWNER 0700)"
     ssh "$REMOTE" "install -d -o root -g http -m 0750 '$DATA_DIR' \
         && install -d -o ${FINANCE_DATA_OWNER%%:*} -g ${FINANCE_DATA_OWNER##*:} -m 0700 '$FINANCE_DATA_DIR'"
+
+    if [[ -d data/mindfulness ]]; then
+        echo ":: Syncing data/mindfulness/ → $REMOTE:$MINDFULNESS_DATA_DIR/ (gated, streamed by Node)"
+        rsync -az --delete --info=progress2 "${RSYNC_EXCLUDES[@]}" \
+            --chown="$MINDFULNESS_DATA_OWNER" --chmod=D0750,F0640 \
+            data/mindfulness/ "$REMOTE:$MINDFULNESS_DATA_DIR/"
+    fi
 
     dropin_remote="/etc/systemd/system/$SERVICE.d/$(basename "$SERVICE_DROPIN")"
     if [[ -n $(rsync -ci --dry-run "$SERVICE_DROPIN" "$REMOTE:$dropin_remote" 2>/dev/null || echo new) ]]; then

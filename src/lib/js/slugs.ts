@@ -36,6 +36,7 @@ export const SLUGS = {
 	cospend: { de: 'cospend', en: 'expenses' },
 	register: { de: 'registrieren', en: 'register' },
 	settings: { de: 'einstellungen', en: 'settings' },
+	mindfulness: { de: 'achtsamkeit', en: 'mindfulness' },
 
 	/* fitness sub-routes, under a language-neutral /fitness */
 	fitnessStats: { de: 'statistik', en: 'stats' },
@@ -77,7 +78,8 @@ const LANGUAGE_ROOTS: readonly SlugSet[] = [
 	SLUGS.hikes,
 	SLUGS.cospend,
 	SLUGS.settings,
-	SLUGS.register
+	SLUGS.register,
+	SLUGS.mindfulness
 ];
 
 /**

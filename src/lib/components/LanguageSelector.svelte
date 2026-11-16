@@ -45,6 +45,10 @@
 			languageStore.set('de');
 		} else if (path.startsWith('/settings')) {
 			languageStore.set('en');
+		} else if (path.startsWith('/achtsamkeit')) {
+			languageStore.set('de');
+		} else if (path.startsWith('/mindfulness')) {
+			languageStore.set('en');
 		} else if (path.startsWith('/registrieren')) {
 			languageStore.set('de');
 		} else if (path.startsWith('/register')) {
@@ -82,6 +86,10 @@
 
 		if ((path.startsWith('/settings') || path.startsWith('/einstellungen')) && targetLang !== 'la') {
 			return targetLang === 'en' ? '/settings' : '/einstellungen';
+		}
+
+		if ((path.startsWith('/mindfulness') || path.startsWith('/achtsamkeit')) && targetLang !== 'la') {
+			return targetLang === 'en' ? '/mindfulness' : '/achtsamkeit';
 		}
 
 		if ((path.startsWith('/register') || path.startsWith('/registrieren')) && targetLang !== 'la') {
@@ -132,6 +140,12 @@
 		// Settings is a language-prefixed route (/settings ↔ /einstellungen); navigate.
 		if (path.startsWith('/settings') || path.startsWith('/einstellungen')) {
 			if (lang !== 'la') await goto(lang === 'en' ? '/settings' : '/einstellungen');
+			return;
+		}
+
+		// Mindfulness is a language-prefixed route (/mindfulness ↔ /achtsamkeit); navigate.
+		if (path.startsWith('/mindfulness') || path.startsWith('/achtsamkeit')) {
+			if (lang !== 'la') await goto(lang === 'en' ? '/mindfulness' : '/achtsamkeit');
 			return;
 		}
 

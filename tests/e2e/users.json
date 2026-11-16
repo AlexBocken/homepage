@@ -8,6 +8,7 @@
     { "key": "tasks",   "username": "e2e_tasks",   "name": "Tasks Only",   "email": "tasks@e2e.local",   "groups": ["task_users"] },
     { "key": "fitness", "username": "e2e_fitness", "name": "Fitness Only", "email": "fitness@e2e.local", "groups": ["fitness"] },
     { "key": "anna",    "username": "anna",        "name": "Anna",         "email": "anna@e2e.local",    "groups": ["rezepte_users", "cospend", "task_users", "fitness"] },
-    { "key": "owner",   "username": "alexander",   "name": "Owner",        "email": "owner@e2e.local",   "groups": [] }
+    { "key": "owner",   "username": "alexander",   "name": "Owner",        "email": "owner@e2e.local",   "groups": [] },
+    { "key": "barbara", "username": "barbara",     "name": "Barbara",      "email": "barbara@e2e.local", "groups": [] }
   ]
 }

@@ -73,7 +73,9 @@ const HOOK_PAGE_PREFIXES = [
 	'/case-math',
 	'/fitness',
 	'/settings',
-	'/einstellungen'
+	'/einstellungen',
+	'/achtsamkeit',
+	'/mindfulness'
 ];
 const HOOK_API_PREFIXES = [
 	'/api/cospend',
@@ -83,7 +85,8 @@ const HOOK_API_PREFIXES = [
 	'/api/case-math',
 	'/api/fitness',
 	'/api/nutrition',
-	'/api/user'
+	'/api/user',
+	'/api/mindfulness'
 ];
 const HOOK_BIBLE_PLAN_PAGE = /^\/(glaube|faith|fides)\/(bibel|bible|biblia)\/plan(\/|$)/;
 const HOOK_BIBLE_PLAN_API = /^\/api\/(glaube|faith|fides)\/bibel\/(plan|gelesen)(\/|$)/;
@@ -369,6 +372,27 @@ for (const r of OWNER_ONLY_ROUTES) {
 		test('most-privileged user (full) → 403', async () => expectForbidden(await fetchAs('full', r.path, r.method)));
 		test('no permissions → 403', async () => expectForbidden(await fetchAs('none', r.path, r.method)));
 		test('logged out → blocked', async () => expectAnonBlockedExactly(await fetchAs('anon', r.path, r.method), r.path));
+	});
+}
+
+// Mindfulness recordings: gated on two Authentik usernames (alexander and
+// barbara), not a group. Every other logged-in role — the all-groups `full`
+// user and anna included — is forbidden; anonymous access is blocked. Both
+// language slugs behave the same. The e2e stack has no recordings, so the
+// allowed users get an empty page and a 404 from the audio endpoint.
+const MINDFULNESS_ROUTES: Route[] = [
+	{ path: '/achtsamkeit', kind: 'page' },
+	{ path: '/mindfulness', kind: 'page' },
+	{ path: '/api/mindfulness/1', kind: 'api' }
+];
+for (const r of MINDFULNESS_ROUTES) {
+	test.describe(`${r.path} [alexander + barbara only]`, () => {
+		test('barbara → allowed', async () => expectAllowed(await fetchAs('barbara', r.path)));
+		test('owner (alexander) → allowed', async () => expectAllowed(await fetchAs('owner', r.path)));
+		test('most-privileged other user (full) → 403', async () => expectForbidden(await fetchAs('full', r.path)));
+		test('anna → 403', async () => expectForbidden(await fetchAs('anna', r.path)));
+		test('no permissions → 403', async () => expectForbidden(await fetchAs('none', r.path)));
+		test('logged out → blocked', async () => expectAnonBlockedExactly(await fetchAs('anon', r.path), r.path));
 	});
 }
 

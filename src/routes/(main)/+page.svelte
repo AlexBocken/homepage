@@ -16,6 +16,10 @@
 
 	const isAnna = $derived(data.session?.user?.nickname?.toLowerCase() === 'anna');
 	const isAlex = $derived(data.session?.user?.nickname?.toLowerCase() === 'alexander');
+	const isBarbara = $derived(data.session?.user?.nickname?.toLowerCase() === 'barbara');
+	const mindfulnessUrl = $derived(
+		resolve('/(main)/[mindfulnessLang=mindfulnessLang]', { mindfulnessLang: lang === 'en' ? 'mindfulness' : 'achtsamkeit' })
+	);
 	const periodUrl = $derived(
 		resolve('/fitness/[checkin=fitnessCheckIn]', { checkin: lang === 'en' ? 'check-in' : 'erfassung' }) + '#period'
 	);
@@ -161,6 +165,14 @@ section h2{
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M240 144A96 96 0 1 0 48 144a96 96 0 1 0 192 0zm44.4 32C269.9 240.1 212.5 288 144 288C64.5 288 0 223.5 0 144S64.5 0 144 0c68.5 0 125.9 47.9 140.4 112h71.8c8.8-9.8 21.6-16 35.8-16H496c26.5 0 48 21.5 48 48s-21.5 48-48 48H392c-14.2 0-27-6.2-35.8-16H284.4zM144 80a64 64 0 1 1 0 128 64 64 0 1 1 0-128zM400 240c13.3 0 24 10.7 24 24v8h96c13.3 0 24 10.7 24 24s-10.7 24-24 24H280c-13.3 0-24-10.7-24-24s10.7-24 24-24h96v-8c0-13.3 10.7-24 24-24zM288 464V352H512V464c0 26.5-21.5 48-48 48H336c-26.5 0-48-21.5-48-48zM48 320h80 16 32c26.5 0 48 21.5 48 48s-21.5 48-48 48H160c0 17.7-14.3 32-32 32H64c-17.7 0-32-14.3-32-32V336c0-8.8 7.2-16 16-16zm128 64c8.8 0 16-7.2 16-16s-7.2-16-16-16H160v32h16zM24 464H200c13.3 0 24 10.7 24 24s-10.7 24-24 24H24c-13.3 0-24-10.7-24-24s10.7-24 24-24z"/></svg>
 		<h3>{labels.recipes}</h3>
 	</a>
+
+	{#if isBarbara}
+		<a href={mindfulnessUrl}>
+			<svg class="lock-icon"><use href="#lock-icon"/></svg>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 64c-32 40-56 92-56 144 0 34 12 64 32 87 6 7 15 11 24 11s18-4 24-11c20-23 32-53 32-87 0-52-24-104-56-144zM96 160c-11 0-21 9-20 20 4 72 44 134 104 166 9 5 19-1 20-11 1-8 1-15 1-23 0-71-36-125-82-149-7-2-15-3-23-3zm320 0c-8 0-16 1-23 3-46 24-82 78-82 149 0 8 0 15 1 23 1 10 11 16 20 11 60-32 100-94 104-166 1-11-9-20-20-20zM16 304c-10 0-17 9-15 19 20 92 118 157 255 157s235-65 255-157c2-10-5-19-15-19-56 0-112 21-148 52-23 20-56 32-92 32s-69-12-92-32c-36-31-92-52-148-52z"/></svg>
+			<h3>{isEnglish ? 'Mindfulness' : 'Achtsamkeit'}</h3>
+		</a>
+	{/if}
 
 	<a href="cospend/list">
 		<svg class="lock-icon"><use href="#lock-icon"/></svg>

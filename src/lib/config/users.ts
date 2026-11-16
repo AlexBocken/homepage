@@ -17,3 +17,8 @@ export function getAvailableUsers(): string[] {
 /** Authentik nickname (lowercase) of the one person the private /finances area
  *  and the /admin tools belong to. Compare against `nickname.toLowerCase()`. */
 export const FINANCE_OWNER = 'alexander';
+
+/** Authentik nicknames (lowercase) allowed into the private mindfulness
+ *  recordings at /achtsamkeit · /mindfulness. Only barbara gets the homepage
+ *  button; alexander can reach the page to look after it. */
+export const MINDFULNESS_USERS = ['alexander', 'barbara'];

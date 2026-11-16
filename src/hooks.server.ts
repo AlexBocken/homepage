@@ -7,7 +7,7 @@ import { initializeScheduler } from "./lib/server/scheduler"
 import { dbConnect } from "./utils/db"
 import { errorLang, errorWithVerse, getRandomVerse } from "$lib/server/errorQuote"
 import { pathLang } from "$lib/js/slugs"
-import { FINANCE_OWNER } from "$lib/config/users"
+import { FINANCE_OWNER, MINDFULNESS_USERS } from "$lib/config/users"
 import { warmLiturgicalCache } from "$lib/server/liturgicalCalendar"
 
 async function htmlLang({ event, resolve }: Parameters<Handle>[0]) {
@@ -337,6 +337,14 @@ const GATES: Gate[] = [
 		match: under('/case-math', '/api/case-math'),
 		api: under('/api/case-math'),
 		allowed: isOwner
+	},
+	// Mindfulness recordings for one family member. The audio sits outside
+	// static/ (static files are served before this hook runs) and only reaches
+	// the browser through the gated /api/mindfulness endpoint.
+	{
+		match: under('/achtsamkeit', '/mindfulness', '/api/mindfulness'),
+		api: under('/api/mindfulness'),
+		allowed: (session) => MINDFULNESS_USERS.includes(session.user?.nickname?.toLowerCase() ?? '')
 	},
 	// Site-wide maintenance tools act across every user's data (regenerating
 	// everyone's run images, say), so group membership isn't the right gate.
