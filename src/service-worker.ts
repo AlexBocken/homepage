@@ -43,6 +43,15 @@ const CACHEABLE_ROUTE = new RegExp(`^/(${[
 ].join('|')})(/|$)`);
 const RECIPE_ROUTE = new RegExp(`^/(${RECIPES.join('|')})(/|$)`);
 
+// Options for every background precache fetch. `redirect: 'manual'` is the
+// important part: a gated page fetched while logged out answers with a redirect
+// to /login, and following it would run /login — which starts a fresh OIDC
+// sign-in and overwrites the PKCE verifier cookie. A precache burst during a
+// real login then makes Authentik reject the code ("Code challenge not
+// matching" → invalid_grant). A manual redirect comes back as a non-ok
+// opaqueredirect, so it is simply not cached and /login is never touched.
+const PRECACHE_FETCH: RequestInit = { credentials: 'same-origin', redirect: 'manual' };
+
 // Assets to precache
 const buildAssets = new Set(build);
 const staticAssets = new Set(files);
@@ -67,7 +76,7 @@ sw.addEventListener('install', (event) => {
 				await Promise.allSettled(
 					PRECACHE_SHELLS.map(async (path) => {
 						try {
-							const res = await fetch(path, { credentials: 'same-origin' });
+							const res = await fetch(path, PRECACHE_FETCH);
 							if (res.ok) await cache.put(path, res);
 						} catch {
 							// Network unavailable during install — shell will be cached
@@ -337,7 +346,7 @@ sw.addEventListener('message', (event) => {
 		caches.open(CACHE_PAGES).then((cache) => {
 			Promise.all(
 				urls.map((url) =>
-					fetch(url, { credentials: 'same-origin' })
+					fetch(url, PRECACHE_FETCH)
 						.then((response) => {
 							if (response.ok) {
 								return cache.put(url, response);
@@ -427,7 +436,7 @@ sw.addEventListener('message', (event) => {
 
 				Promise.all(
 					batch.map((url) =>
-						fetch(url)
+						fetch(url, PRECACHE_FETCH)
 							.then((response) => {
 								if (response.ok) {
 									return cache.put(url, response);
