@@ -13,6 +13,34 @@ https://bocken.org/other/jellyfin.js
 --swiper-theme-color: var(--blue);
 }
 
+/* ═══════════════════════════════════════════
+   ACCENT: remap the MUI theme to Nord
+   Jellyfin 10.11's React UI is MUI with CSS theme
+   variables under the "jf" prefix. Everything MUI
+   draws in the accent (Play All, Shuffle, active
+   library link, Reset filters, switches, focus
+   rings, the filter badge) reads these, so
+   overriding them here recolours it all at once.
+   *Channel vars are space-separated RGB, used for
+   the alpha tints of hovers and selections.
+   ═══════════════════════════════════════════ */
+:root,
+:root[data-theme] {
+  --jf-palette-primary-main: #5E81AC !important;
+  --jf-palette-primary-mainChannel: 94 129 172 !important;
+  --jf-palette-primary-light: #81A1C1 !important;
+  --jf-palette-primary-lightChannel: 129 161 193 !important;
+  --jf-palette-primary-dark: #4C6A92 !important;
+  --jf-palette-primary-darkChannel: 76 106 146 !important;
+  --jf-palette-primary-contrastText: #ECEFF4 !important;
+  --jf-palette-primary-contrastTextChannel: 236 239 244 !important;
+  --jf-palette-info-main: #88C0D0 !important;
+  --jf-palette-info-mainChannel: 136 192 208 !important;
+  --jf-palette-info-light: #8FBCBB !important;
+  --jf-palette-info-dark: #5E81AC !important;
+  --jf-palette-info-contrastText: #2E3440 !important;
+}
+
 .selectionCommandsPanel,
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator,
 .itemProgressBarForeground,
@@ -175,6 +203,264 @@ progress[value]::-moz-progress-bar {
 }
 
 /* ═══════════════════════════════════════════
+   FLOATING GLASS PILL — React (MUI) layout
+   Jellyfin 10.11 renders the app bar as
+   <header.MuiAppBar-root> inside #reactRoot, followed by
+   an aria-hidden spacer div and <main> holding the
+   .skinBody containers. The legacy .skinHeader above is
+   still rendered, but inside a display:none wrapper.
+   The video player keeps an *empty* <header>, hence the
+   :has(> .MuiToolbar-root) guard.
+   ═══════════════════════════════════════════ */
+/* The <header> itself stays a plain, transparent positioning box.
+   The glass lives on its first toolbar instead: backdrop-filter on
+   the header would make it a containing block for position:fixed
+   descendants (and a backdrop root), so the library toolbar below
+   could neither pin itself to the bottom of the viewport nor blur. */
+header.MuiAppBar-root:has(> .MuiToolbar-root) {
+  position: fixed !important;
+  top: 12px !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto !important;
+  width: fit-content !important;
+  min-width: min(600px, calc(100% - 1.5rem));
+  max-width: calc(100% - 1.5rem);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  z-index: 999;
+  overflow: visible !important;
+}
+header.MuiAppBar-root > .MuiToolbar-root {
+  padding: 0 0.4rem !important;
+  min-height: 3rem !important;
+  gap: 0.2rem;
+}
+header.MuiAppBar-root > .MuiToolbar-root:first-child,
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root {
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(20, 20, 20, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Library toolbar → floating bottom pill ──
+   On library pages (Movies, Shows, …) Jellyfin renders a second
+   toolbar in the app bar: view switcher, item count, Reset filters,
+   Play All / Shuffle, Filter / Sort / View settings, paging. Float
+   it at the bottom of the screen like the bible reader's bar. */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px)) !important;
+  transform: translateX(-50%);
+  width: max-content !important;
+  max-width: calc(100vw - 1.5rem);
+  min-height: 3rem !important;
+  padding: 0.25rem 0.5rem !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  z-index: 999;
+}
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root::-webkit-scrollbar {
+  display: none;
+}
+/* Its children: one row, no wrapping, no stretching */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root > *,
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiStack-root {
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiStack-root {
+  gap: 0.4rem;
+}
+/* View switcher ("Movies ▾"): h2-sized in the header, pill-sized here */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiTypography-h2 {
+  font-size: 1.1rem !important;
+  line-height: 1.2 !important;
+}
+/* Item count chip */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiChip-root {
+  height: 1.8rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+/* Play All / Shuffle: one primary pill */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButtonGroup-contained {
+  box-shadow: none !important;
+  border-radius: 100px;
+  overflow: hidden;
+}
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButtonGroup-contained .MuiButton-root {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButtonGroup-contained .MuiButtonGroup-grouped:not(:last-of-type) {
+  border-right: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+/* Filter / Sort / View / paging groups: drop MUI's dividers */
+header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButtonGroup-text .MuiButtonGroup-grouped {
+  border: 0 !important;
+  min-width: 2.5rem !important;
+}
+
+/* Room below the last row of cards so the pill never covers it */
+body:has(header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root) main {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Small screens: the pill spans the width and scrolls sideways;
+   the "Reset filters" label goes, its icon stays. */
+@media (max-width: 800px) {
+  header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root {
+    width: calc(100vw - 1rem) !important;
+    max-width: none;
+    justify-content: flex-start !important;
+  }
+  header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButton-textPrimary:not([aria-controls]) {
+    font-size: 0 !important;
+    min-width: 0 !important;
+  }
+  header.MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root .MuiButton-textPrimary:not([aria-controls]) .MuiButton-startIcon {
+    margin: 0 !important;
+  }
+}
+
+/* Spacer that pushes <main> below the bar: Jellyfin sizes it
+   to the bar's height, which no longer accounts for the 12px
+   float + breathing room. Replaces the .skinBody padding the
+   legacy layout needed (zeroed below). */
+header.MuiAppBar-root:has(> .MuiToolbar-root) + div[aria-hidden="true"] {
+  height: 5rem !important;
+}
+main.MuiBox-root .skinBody {
+  padding-top: 0 !important;
+}
+
+/* Brand link: keep the icon, drop the server name. The name is a
+   bare text node, so zero the font size and pin the icon to a fixed
+   size (its inline max-height is in em and would collapse too). */
+header.MuiAppBar-root a.MuiButton-sizeLarge[href="#/"] {
+  font-size: 0 !important;
+  min-width: 0 !important;
+  padding: 0.2rem 0.5rem !important;
+}
+header.MuiAppBar-root a.MuiButton-sizeLarge[href="#/"] .MuiButton-startIcon {
+  margin: 0 !important;
+}
+/* 32px tall, same as the symbol in the bocken.org header (Symbol.svelte
+   at height: 32px). The PNG is the bare symbol, no padding. */
+header.MuiAppBar-root a.MuiButton-sizeLarge[href="#/"] img {
+  height: 32px !important;
+  width: auto !important;
+  max-height: none !important;
+  max-width: none !important;
+  object-fit: contain;
+}
+
+/* User avatar: MUI's large icon button wraps a 40px avatar in 12px of
+   padding, which dwarfs everything else in the pill. Match the
+   bocken.org avatar (1.8rem) and keep a ~2.5rem hit area. */
+header.MuiAppBar-root .MuiIconButton-root[aria-controls="app-user-menu"] {
+  padding: 0.35rem !important;
+}
+header.MuiAppBar-root .MuiIconButton-root[aria-controls="app-user-menu"] .MuiAvatar-root {
+  width: 1.8rem !important;
+  height: 1.8rem !important;
+  font-size: 0.9rem !important;
+}
+
+/* Keep the pill a single row; Jellyfin wraps the toolbar below lg */
+header.MuiAppBar-root > .MuiToolbar-root {
+  flex-wrap: nowrap !important;
+}
+
+/* Between md and lg Jellyfin still renders the library links, but with
+   labels: show them as icons only (label text stays for screen readers,
+   JS copies it into title for a hover hint). */
+@media (max-width: 1199.98px) {
+  header.MuiAppBar-root .MuiStack-root > .MuiButton-root {
+    font-size: 0 !important;
+    min-width: 0 !important;
+    padding: 0.5rem !important;
+  }
+  header.MuiAppBar-root .MuiStack-root > .MuiButton-root .MuiButton-icon {
+    margin: 0 !important;
+  }
+}
+
+/* Below md Jellyfin drops the links for a drawer button. jellyfin.js
+   injects .bocken-mui-nav (icon links cloned from the library menu)
+   in its place, so hide the drawer button once that is present. */
+header.MuiAppBar-root > .MuiToolbar-root:has(.bocken-mui-nav) > .MuiIconButton-root:has(svg[data-testid="MenuIcon"]) {
+  display: none !important;
+}
+.bocken-mui-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bocken-mui-nav::-webkit-scrollbar {
+  display: none;
+}
+.bocken-mui-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 100px;
+  color: #999;
+  text-decoration: none;
+  transition: all 150ms;
+}
+.bocken-mui-nav a:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+.bocken-mui-nav .material-icons {
+  font-size: 1.5rem;
+}
+
+/* ── Header buttons ─────────────────────── */
+/* Contained buttons (Play All / Shuffle) keep their accent fill */
+header.MuiAppBar-root .MuiButton-root:not(.MuiButton-contained, .MuiButton-textPrimary),
+header.MuiAppBar-root .MuiIconButton-root {
+  color: #999 !important;
+  transition: all 150ms;
+  border-radius: 100px !important;
+}
+header.MuiAppBar-root .MuiButton-root:not(.MuiButton-contained):hover,
+header.MuiAppBar-root .MuiIconButton-root:hover {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+header.MuiAppBar-root .MuiButton-textPrimary {
+  color: var(--lightblue) !important;
+  border-radius: 100px !important;
+}
+header.MuiAppBar-root .MuiButton-contained {
+  transition: background-color 150ms;
+}
+
+/* ═══════════════════════════════════════════
    SIDEBAR DRAWER
    ═══════════════════════════════════════════ */
 .mainDrawer {
@@ -288,5 +574,14 @@ progress[value]::-moz-progress-bar {
     top: 8px !important;
     border-radius: 20px !important;
     padding: 0 0.2rem !important;
+  }
+  header.MuiAppBar-root:has(> .MuiToolbar-root) {
+    min-width: unset;
+    width: calc(100% - 1rem) !important;
+    top: 8px !important;
+  }
+  header.MuiAppBar-root > .MuiToolbar-root:first-child {
+    padding: 0 0.2rem !important;
+    border-radius: 20px;
   }
 }

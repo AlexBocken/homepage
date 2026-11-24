@@ -364,3 +364,132 @@
     subtree: true,
   });
 })();
+
+/* ═══════════════════════════════════════════
+   4. React (MUI) layout: icon nav on small
+      screens instead of the drawer button.
+      Below md, Jellyfin 10.11 renders no
+      library links in the app bar, only a
+      hamburger. Build an icon row from the
+      (hidden) legacy library menu, which
+      carries each view's href and icon, and
+      let CSS hide the hamburger.
+   ═══════════════════════════════════════════ */
+(function () {
+  var NAV_CLASS = 'bocken-mui-nav';
+
+  function makeLink(href, iconClass, label) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.title = label;
+    a.setAttribute('aria-label', label);
+    a.innerHTML = '<span class="material-icons ' + iconClass + '" aria-hidden="true"></span>';
+    return a;
+  }
+
+  function buildNav() {
+    var libs = document.querySelectorAll('.mainDrawer .libraryMenuOptions a.lnkMediaFolder');
+    if (!libs.length) return null;
+
+    var nav = document.createElement('nav');
+    nav.className = NAV_CLASS;
+    nav.appendChild(makeLink('#/home', 'home', 'Home'));
+    nav.appendChild(makeLink('#/home?tab=1', 'favorite', 'Favorites'));
+    libs.forEach(function (lib) {
+      var icon = lib.querySelector('.navMenuOptionIcon');
+      var iconClass = icon
+        ? [].filter.call(icon.classList, function (c) {
+            return c !== 'material-icons' && c !== 'navMenuOptionIcon';
+          }).join(' ')
+        : 'folder';
+      var name = lib.querySelector('.navMenuOptionText');
+      var a = makeLink(lib.getAttribute('href'), iconClass,
+        name ? name.textContent.trim() : '');
+      a.dataset.itemid = lib.dataset.itemid || '';
+      nav.appendChild(a);
+    });
+    nav.dataset.sig = [].map.call(libs, function (l) {
+      return l.getAttribute('href');
+    }).join('|');
+    return nav;
+  }
+
+  function updateActive(nav) {
+    var hash = window.location.hash;
+    var m = /[?&](?:topParentId|parentId)=([^&]+)/.exec(hash);
+    var libId = m ? decodeURIComponent(m[1]) : null;
+    var isHome = /^#\/home(\?|$)/.test(hash);
+    var isFav = isHome && /[?&]tab=1(&|$)/.test(hash);
+    [].forEach.call(nav.children, function (a) {
+      var href = a.getAttribute('href');
+      var active = href === '#/home?tab=1' ? isFav
+        : href === '#/home' ? isHome && !isFav
+        : !!libId && a.dataset.itemid === libId;
+      a.classList.toggle('bocken-nav-active', active);
+    });
+  }
+
+  /* Hover hint for the md–lg icon-only links (labels hidden in CSS) */
+  function titleMuiLinks(toolbar) {
+    toolbar.querySelectorAll('.MuiStack-root > .MuiButton-root:not([title])')
+      .forEach(function (b) {
+        var text = b.textContent.trim();
+        if (text) b.title = text;
+      });
+  }
+
+  function sync() {
+    var toolbar = document.querySelector('header.MuiAppBar-root > .MuiToolbar-root');
+    var existing = document.querySelector('.' + NAV_CLASS);
+    if (!toolbar) {
+      if (existing) existing.remove();
+      return;
+    }
+    titleMuiLinks(toolbar);
+
+    var menuSvg = toolbar.querySelector(':scope > .MuiIconButton-root svg[data-testid="MenuIcon"]');
+    var menuBtn = menuSvg && menuSvg.closest('.MuiIconButton-root');
+    if (!menuBtn) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var nav = existing;
+    var fresh = buildNav();
+    if (!fresh) return;
+    if (!nav || nav.dataset.sig !== fresh.dataset.sig) {
+      if (nav) nav.remove();
+      nav = fresh;
+    }
+    if (nav.parentNode !== toolbar || nav.previousElementSibling !== menuBtn) {
+      menuBtn.after(nav);
+    }
+    updateActive(nav);
+  }
+
+  var pending = null;
+  function scheduleSync() {
+    if (pending) return;
+    pending = setTimeout(function () {
+      pending = null;
+      sync();
+    }, 150);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleSync);
+  } else {
+    scheduleSync();
+  }
+  window.addEventListener('hashchange', scheduleSync);
+  new MutationObserver(function (records) {
+    /* Ignore our own insertions so the observer doesn't loop */
+    for (var i = 0; i < records.length; i++) {
+      var t = records[i].target;
+      if (!(t.closest && t.closest('.' + NAV_CLASS))) {
+        scheduleSync();
+        return;
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+})();
