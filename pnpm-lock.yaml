@@ -77,8 +77,8 @@ importers:
         specifier: ^10.2.1
         version: 10.2.1
       romcal:
-        specifier: github:AlexBocken/romcal#dev
-        version: https://codeload.github.com/AlexBocken/romcal/tar.gz/b307ca9201fc3a6393982fc2241f1d39a44be8bc(typescript@6.0.3)
+        specifier: git+https://git.bocken.org/Alexander/romcal1962.git#dev
+        version: git+https://git.bocken.org/Alexander/romcal1962.git#b386938d0c85ccf33f3f89164de5950262cac425(typescript@6.0.3)
       sharp:
         specifier: ^0.35.0
         version: 0.35.5(@types/node@22.20.5)
@@ -2119,8 +2119,8 @@ packages:
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
     hasBin: true
 
-  romcal@https://codeload.github.com/AlexBocken/romcal/tar.gz/b307ca9201fc3a6393982fc2241f1d39a44be8bc:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/AlexBocken/romcal/tar.gz/b307ca9201fc3a6393982fc2241f1d39a44be8bc}
+  romcal@git+https://git.bocken.org/Alexander/romcal1962.git#b386938d0c85ccf33f3f89164de5950262cac425:
+    resolution: {commit: b386938d0c85ccf33f3f89164de5950262cac425, repo: https://git.bocken.org/Alexander/romcal1962.git, type: git}
     version: 3.0.0-dev.125
     engines: {node: '>=18.0.0'}
 
@@ -4315,7 +4315,7 @@ snapshots:
       '@rollup/rollup-win32-x64-msvc': 4.65.0
       fsevents: 2.3.3
 
-  romcal@https://codeload.github.com/AlexBocken/romcal/tar.gz/b307ca9201fc3a6393982fc2241f1d39a44be8bc(typescript@6.0.3):
+  romcal@git+https://git.bocken.org/Alexander/romcal1962.git#b386938d0c85ccf33f3f89164de5950262cac425(typescript@6.0.3):
     dependencies:
       i18next: 26.5.8(typescript@6.0.3)
     transitivePeerDependencies:

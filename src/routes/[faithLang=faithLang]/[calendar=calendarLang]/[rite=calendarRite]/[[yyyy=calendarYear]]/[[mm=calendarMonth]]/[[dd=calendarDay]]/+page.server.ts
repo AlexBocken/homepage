@@ -89,6 +89,10 @@ export const load: PageServerLoad = async ({ params, url, locals, fetch }) => {
 	// shows the previous post-Pentecost cycle instead of Christmastide.
 	let yearMap = await fetchLy(year);
 	let lyNextMap = await fetchLy(year + 1);
+	// Keep LY(year) and LY(year+1) around: the month grid spanning AdventI
+	// (late Nov / Dec) needs days from both, whichever LY the ring shows.
+	const lyOfUrlYear = yearMap;
+	const lyAfterUrlYear = lyNextMap;
 
 	const isAdventI1 = (d: CalendarDay) =>
 		d.id === 'advent_1_sunday' || d.id === 'first_sunday_of_advent';
@@ -126,7 +130,11 @@ export const load: PageServerLoad = async ({ params, url, locals, fetch }) => {
 	const monthDays: CalendarDay[] = [];
 	for (let d = 1; d <= daysInMonth; d++) {
 		const iso = isoFor(year, month, d);
-		const entry = yearMap.get(iso);
+		// Each day comes from the LY it belongs to, independent of the selected
+		// day: before AdventI → LY(year), from AdventI on → LY(year+1).
+		const dayLy =
+			adventIOfUrlYear != null && iso >= adventIOfUrlYear ? lyAfterUrlYear : lyOfUrlYear;
+		const entry = dayLy.get(iso);
 		if (entry) monthDays.push(entry);
 		else {
 			monthDays.push({
