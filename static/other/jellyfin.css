@@ -39,6 +39,19 @@ https://bocken.org/other/jellyfin.js
   --jf-palette-info-light: #8FBCBB !important;
   --jf-palette-info-dark: #5E81AC !important;
   --jf-palette-info-contrastText: #2E3440 !important;
+  /* LinearProgress tracks get their own precomputed tint of the
+     original primary, not derived from primary-main at runtime */
+  --jf-palette-LinearProgress-primaryBg: rgba(94, 129, 172, 0.3) !important;
+}
+
+/* Watch progress on library cards (React UI): MUI LinearProgress.
+   Set directly as well, in case a Jellyfin release stops routing
+   these through the palette variables. */
+.MuiLinearProgress-colorPrimary {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+.MuiLinearProgress-barColorPrimary {
+  background-color: var(--blue) !important;
 }
 
 .selectionCommandsPanel,
@@ -140,8 +153,10 @@ progress[value]::-moz-progress-bar {
    Matches bocken.org homepage header style
    ═══════════════════════════════════════════ */
 
-/* Base glass effect for all header states */
-.skinHeader {
+/* Base glass effect for the page header. Not the video player's
+   .osdHeader: Jellyfin draws that as a 7.5em fade-out gradient that
+   lets clicks through, and glass on it made a tall solid slab. */
+.skinHeader:not(.osdHeader) {
   background: rgba(20, 20, 20, 0.78) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
@@ -557,6 +572,86 @@ header.MuiAppBar-root .MuiButton-contained {
 .detailPageSecondaryContainer,
 .detailRibbon {
   background-color: #000 !important;
+}
+
+/* ── Player top bar ──
+   Keep Jellyfin's transparent fade, but only as tall as the toolbar
+   plus a short tail (default 7.5em), and a compact toolbar. */
+.skinHeader-withBackground.osdHeader {
+  height: 4.5em !important;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.osdHeader .videoOsd-appBar {
+  min-height: 3rem !important;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.osdHeader .videoOsd-appBar .MuiIconButton-root {
+  padding: 0.5rem !important;
+}
+
+/* ── Player control row ──
+   Jellyfin lets .buttons wrap, which on narrower windows pushes
+   fullscreen onto a line of its own. Drop the chapter skip buttons
+   there (the seek bar's chapter markers and trickplay cover it), and
+   keep the row on one line by letting the volume slider give way.
+   On phones the row is too long for one line anyway, so the original
+   wrapping stays. */
+@media (max-width: 1000px) {
+  .videoOsdBottom .btnPreviousChapter,
+  .videoOsdBottom .btnNextChapter {
+    display: none !important;
+  }
+}
+@media (min-width: 560px) {
+  .videoOsdBottom .buttons {
+    flex-wrap: nowrap !important;
+  }
+  .videoOsdBottom .buttons > * {
+    flex-shrink: 0;
+  }
+  .videoOsdBottom .osdTimeText {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .videoOsdBottom .volumeButtons {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .videoOsdBottom .osdVolumeSliderContainer {
+    min-width: 3em;
+  }
+}
+
+/* ── Seek-bar previews (trickplay) ──
+   Jellyfin sizes .chapterThumbWrapper to the trickplay tile in px
+   (default 320×180) and picks the frame by shifting a sprite-sheet
+   background by whole tile widths. zoom scales the box and those
+   offsets together, so the frame stays aligned; width/height or
+   transform alone would crop or misplace it. The time text below
+   keeps its normal size. */
+.sliderBubble .chapterThumbWrapper {
+  zoom: 0.6;
+  border-radius: 0.5rem;
+}
+/* Chapter-image fallback (no trickplay): a plain <img>, up to 400px */
+.sliderBubble img.chapterThumb {
+  width: 12rem;
+  height: auto;
+  border-radius: 0.5rem;
+}
+@media (max-width: 800px) {
+  .sliderBubble .chapterThumbWrapper {
+    zoom: 0.45;
+  }
+  .sliderBubble img.chapterThumb {
+    width: 9rem;
+  }
 }
 
 /* Always show the detail logo, not just on large screens */
