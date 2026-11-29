@@ -7,6 +7,9 @@
 	import EventEditor from '$lib/components/memento/EventEditor.svelte';
 	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
 	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
+	import FaceTagger from '$lib/components/memento/FaceTagger.svelte';
+	import type { PickItem } from '$lib/components/memento/EntityPicker.svelte';
+	import ScanFace from '@lucide/svelte/icons/scan-face';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
@@ -61,6 +64,23 @@
 		}
 		await invalidateAll();
 	}
+	// Faces: crop one out of a photo onto a person (the event's people first).
+	let tagging = $state<string | null>(null);
+	let faceMsg = $state('');
+	const faceItems = $derived.by((): PickItem[] => {
+		const here = new Set(ev.contactIds);
+		const all = data.contactNames.filter((c) => !c.archived);
+		const item = (c: (typeof all)[number]): PickItem => ({ id: c._id, label: c.name, photo: c.photo ?? null });
+		return [...all.filter((c) => here.has(c._id)).map(item), ...all.filter((c) => !here.has(c._id)).map(item)];
+	});
+	async function saveFace(contactId: string, box: { x: number; y: number; w: number; h: number }, primary: boolean) {
+		await api(`/events/${ev._id}/photos/${encodeURIComponent(tagging!)}/face`, 'POST', { contactId, box, primary });
+		const who = data.contactNames.find((c) => c._id === contactId)?.name ?? '';
+		tagging = null;
+		faceMsg = t.face_done.replace('{name}', who);
+		await invalidateAll();
+	}
+
 	async function removePhoto(file: string) {
 		if (!(await confirm(t.confirm_delete_photo, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
@@ -197,12 +217,19 @@
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the photo endpoint, not a page -->
 					<a href={photoUrl(ph.file)} target="_blank" rel="noopener"><img src={photoUrl(ph.file, true)} alt={ph.caption || ev.title} loading="lazy" /></a>
+					<button type="button" class="m-btn icon face" aria-label={t.face_title} title={t.face_title} onclick={() => ((faceMsg = ''), (tagging = ph.file))}>
+						<ScanFace size={15} />
+					</button>
 					<button type="button" class="m-btn icon danger del" aria-label="{t.delete} {t.event_photos}" onclick={() => removePhoto(ph.file)}>×</button>
 				</li>
 			{/each}
 		</ul>
 	{:else}
 		<p class="m-muted">{t.no_event_photos}</p>
+	{/if}
+	{#if faceMsg}<p class="m-muted" role="status">{faceMsg}</p>{/if}
+	{#if tagging}
+		<FaceTagger src={photoUrl(tagging)} items={faceItems} {lang} onsave={saveFace} onclose={() => (tagging = null)} />
 	{/if}
 </section>
 
@@ -344,6 +371,13 @@
 		object-fit: cover;
 		border-radius: var(--radius-sm);
 		box-shadow: var(--shadow-sm);
+	}
+	.gallery .face {
+		position: absolute;
+		top: 0.3rem;
+		left: 0.3rem;
+		background: var(--color-surface);
+		opacity: 0.9;
 	}
 	.gallery .del {
 		position: absolute;

@@ -48,7 +48,7 @@ import {
 	type FollowUpDTO,
 	type ProjectDTO
 } from '$lib/memento/types';
-import { deletePhotoFiles } from './photos';
+import { cropPhoto, deletePhotoFiles } from './photos';
 import { currentJobsAt, orgAround } from '$lib/memento/org';
 import { contactName as nameOfContact, primaryPhoto as photoOf } from '$lib/memento/types';
 
@@ -1141,6 +1141,27 @@ export async function deleteEventPhoto(user: string, id: string, file: string): 
 	await deletePhotoFiles(user, [file]);
 	if (!doc) throw error(404, 'Event not found');
 	return toEvent(doc);
+}
+
+/**
+ * A face from an event photo: crop `box` out of the photo and add it to one
+ * of my contacts' photos (as the main one if asked, or if they have none).
+ */
+export async function faceFromEventPhoto(user: string, eventId: string, file: string, raw: Lean): Promise<ContactDTO> {
+	const ev = await getEvent(user, eventId);
+	if (!ev.photos.some((p) => p.file === file)) throw error(404, 'Photo not found');
+	const contactId = String(raw.contactId ?? '');
+	assertOid(contactId, 'Contact');
+	await getContact(user, contactId); // 404 for anyone not mine
+	const box = raw.box ?? {};
+	const crop = await cropPhoto(user, file, { x: Number(box.x), y: Number(box.y), w: Number(box.w), h: Number(box.h) });
+	try {
+		const withPhoto = await addPhoto(user, contactId, crop);
+		return raw.primary ? await updatePhoto(user, contactId, crop, { isPrimary: true }) : withPhoto;
+	} catch (e) {
+		await deletePhotoFiles(user, [crop]);
+		throw e;
+	}
 }
 
 // ---------------------------------------------------------------- follow-ups

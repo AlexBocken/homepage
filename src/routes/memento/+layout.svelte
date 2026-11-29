@@ -6,6 +6,9 @@
 	import LanguageSelector from '$lib/components/LanguageSelector.svelte';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, mementoLang } from '$lib/js/mementoI18n';
+	import { maybeSyncOffline } from '$lib/memento/offline';
+	import { onMount } from 'svelte';
+	import WifiOff from '@lucide/svelte/icons/wifi-off';
 	import Search from '@lucide/svelte/icons/search';
 	import Briefcase from '@lucide/svelte/icons/briefcase';
 	import Building from '@lucide/svelte/icons/building-2';
@@ -25,6 +28,24 @@
 	const eventsUrl = resolve('/memento/events');
 	const upcomingUrl = resolve('/memento/upcoming');
 	const path = $derived(page.url.pathname);
+
+	// Offline: say so (read-only); online: keep this device's offline copy fresh.
+	let online = $state(true);
+	onMount(() => {
+		online = navigator.onLine;
+		const on = () => {
+			online = true;
+			maybeSyncOffline();
+		};
+		const off = () => (online = false);
+		window.addEventListener('online', on);
+		window.addEventListener('offline', off);
+		maybeSyncOffline();
+		return () => {
+			window.removeEventListener('online', on);
+			window.removeEventListener('offline', off);
+		};
+	});
 </script>
 
 <Header>
@@ -76,6 +97,7 @@
 	{/snippet}
 
 	<div class="memento">
+		{#if !online}<p class="offline" role="status"><WifiOff size={15} /> {t.offline_banner}</p>{/if}
 		{@render children()}
 	</div>
 </Header>
@@ -102,6 +124,17 @@
 		margin-inline: auto;
 		padding: 1.5rem 1rem 5rem;
 		color: var(--color-text-primary);
+	}
+	.offline {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0 0 1rem;
+		padding: 0.45rem 0.8rem;
+		border-radius: var(--radius-md);
+		background: var(--color-bg-tertiary);
+		color: var(--color-text-secondary);
+		font-size: 0.85rem;
 	}
 	/* The search page carries a filter rail outside the content column on wide
 	   screens, so its container grows by rail + gap instead of shrinking the grid. */

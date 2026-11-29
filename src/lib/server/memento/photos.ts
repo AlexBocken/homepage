@@ -97,6 +97,48 @@ export async function storeIcon(user: string, file: File): Promise<string> {
 	return name;
 }
 
+/** A region of an image as fractions (0–1) of its width and height. */
+export interface CropBox {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
+/**
+ * Cut a region (e.g. one face in a group photo) out of one of `user`'s stored
+ * photos into a new photo file: 1600 px max, plus a 320 px thumbnail.
+ */
+export async function cropPhoto(user: string, file: string, box: CropBox): Promise<string> {
+	const src = await readPhoto(user, file, false);
+	if (!src) throw error(404, 'Photo not found');
+	const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0));
+	const { width = 0, height = 0 } = await sharp(src).metadata();
+	const left = Math.round(clamp(box.x) * width);
+	const top = Math.round(clamp(box.y) * height);
+	const w = Math.min(width - left, Math.round(clamp(box.w) * width));
+	const h = Math.min(height - top, Math.round(clamp(box.h) * height));
+	if (w < 16 || h < 16) throw error(400, 'Crop too small');
+	let full: Buffer;
+	let thumb: Buffer;
+	try {
+		full = await sharp(src)
+			.extract({ left, top, width: w, height: h })
+			.resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+			.webp({ quality: 85 })
+			.toBuffer();
+		thumb = await sharp(full).resize({ width: 320, height: 320, fit: 'cover' }).webp({ quality: 78 }).toBuffer();
+	} catch {
+		throw error(400, 'Could not crop image');
+	}
+	const dir = userDir(user);
+	await mkdir(join(dir, 'thumb'), { recursive: true });
+	const name = `${randomUUID()}.webp`;
+	await writeFile(join(dir, name), full);
+	await writeFile(join(dir, 'thumb', name), thumb);
+	return name;
+}
+
 /** Read a stored photo of `user`, or null if missing. Caller checks ownership. */
 export async function readPhoto(user: string, file: string, thumb: boolean): Promise<Buffer | null> {
 	if (!isPhotoFile(file)) return null;

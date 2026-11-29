@@ -432,6 +432,15 @@ LinkedIn profile opens that person instead. vCard (`vcard.ts`): export all /
 one (3.0), import 2.1/3.0/4.0 incl. quoted-printable with a preview that marks
 likely duplicates. Nothing is ever fetched from LinkedIn.
 
+**Phase 3, part 1.** Offline reading, opt-in per device (Settings →
+Offline): the app creates an empty `memento-offline-v1` cache as the switch,
+and the service worker caches Memento pages, `__data.json` and photos only
+while it exists. Each online visit (at most hourly) precaches the lists,
+every person / company / project / event and the photo thumbnails;
+switching off deletes all of it. Offline banner in the layout. Faces from
+event photos: drag a square on a photo, pick the person, the server crops the
+original into a new photo for them (main photo optionally).
+
 **Demo data:** `scripts/memento-demo.mjs` fills a user's Memento with fictional
 people, companies (with invented monogram logos and covers), projects and
 events (all flagged `demo: true`; reruns

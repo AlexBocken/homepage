@@ -8,6 +8,8 @@
 	import { parseVCards, type ParsedCard } from '$lib/memento/vcard';
 	import { emptyContactInput } from '$lib/memento/types';
 	import { linkedinFromText } from '$lib/memento/quickadd';
+	import { clearOffline, lastOfflineSync, offlineEnabled, setOfflineEnabled, syncOffline } from '$lib/memento/offline';
+	import { onMount } from 'svelte';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
@@ -93,6 +95,35 @@
 		await invalidateAll();
 	}
 
+	// Offline on this device (opt-in: private data on the device).
+	let offlineOn = $state(false);
+	let offlineAt = $state<number | null>(null);
+	let offlineMsg = $state('');
+	let offlineBusy = $state(false);
+	onMount(() => {
+		offlineOn = offlineEnabled();
+		offlineAt = lastOfflineSync();
+	});
+	async function offlineSync() {
+		offlineBusy = true;
+		offlineMsg = '';
+		const r = await syncOffline().catch(() => null);
+		offlineBusy = false;
+		offlineAt = lastOfflineSync();
+		offlineMsg = r ? t.offline_synced.replace('{n}', String(r.people)) : t.offline_unavailable;
+	}
+	async function offlineToggle(on: boolean) {
+		offlineMsg = '';
+		if (on) {
+			await setOfflineEnabled(true);
+			await offlineSync();
+		} else {
+			const n = await clearOffline();
+			offlineAt = null;
+			offlineMsg = t.offline_removed.replace('{n}', String(n));
+		}
+	}
+
 	let label = $state('');
 	let kind = $state<AttributeKind>('text');
 	let options = $state('');
@@ -164,6 +195,19 @@
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a bookmarklet, dragged to the bookmarks bar -->
 	<a class="m-btn primary bookmarklet" href={bookmarklet} onclick={(e) => e.preventDefault()}>{t.bookmarklet_label}</a>
 	<p class="m-hint share">{t.share_hint}</p>
+</section>
+
+<section class="m-card m-section">
+	<h2>{t.offline_title}</h2>
+	<p class="m-hint">{t.offline_hint}</p>
+	<div class="nudge-toggle"><Toggle bind:checked={offlineOn} label={t.offline_toggle} onchange={() => offlineToggle(offlineOn)} /></div>
+	{#if offlineOn}
+		<div class="vcard-actions">
+			<button type="button" class="m-btn" disabled={offlineBusy} onclick={offlineSync}>{offlineBusy ? t.saving : t.offline_sync_now}</button>
+			{#if offlineAt}<span class="m-muted when">{t.offline_last} {new Date(offlineAt).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB')}</span>{/if}
+		</div>
+	{/if}
+	{#if offlineMsg}<p class="m-muted" role="status">{offlineMsg}</p>{/if}
 </section>
 
 <section class="m-card m-section">
@@ -252,6 +296,10 @@
 	h1 {
 		font-size: 1.6rem;
 		margin: 0 0 1rem;
+	}
+	.when {
+		align-self: center;
+		font-size: 0.85rem;
 	}
 	.vcard-actions {
 		display: flex;

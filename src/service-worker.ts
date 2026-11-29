@@ -41,6 +41,11 @@ const PRECACHE_SHELLS = [
 const CACHEABLE_ROUTE = new RegExp(`^/(${[
 	...RECIPES, ...FAITH, 'fitness', 'tasks', SLUGS.cospend.de, SLUGS.cospend.en
 ].join('|')})(/|$)`);
+// Memento is cached only on devices where it was made available offline:
+// the app creates this (empty) cache as the switch, and deletes it to opt out.
+const MEMENTO_ROUTE = /^\/memento(\/|$)/;
+const MEMENTO_OFFLINE_FLAG = 'memento-offline-v1';
+const mementoOffline = () => caches.has(MEMENTO_OFFLINE_FLAG);
 const RECIPE_ROUTE = new RegExp(`^/(${RECIPES.join('|')})(/|$)`);
 
 // Options for every background precache fetch. `redirect: 'manual'` is the
@@ -121,13 +126,36 @@ sw.addEventListener('fetch', (event) => {
 	// Only handle same-origin requests
 	if (url.origin !== location.origin) return;
 
+	// Memento photos: private but immutable (random file names), so cache-first.
+	// Filled as they're viewed and by Memento's "available offline" sync; a
+	// missing full-size photo falls back to its cached thumbnail when offline.
+	if (url.pathname.startsWith('/api/memento/photos/')) {
+		event.respondWith(
+			(async () => {
+				const cache = await caches.open(CACHE_IMAGES);
+				const cached = await cache.match(event.request);
+				if (cached) return cached;
+				try {
+					const response = await fetch(event.request);
+					if (response.ok && (await mementoOffline())) cache.put(event.request, response.clone());
+					return response;
+				} catch {
+					const thumb = await cache.match(`${url.pathname}?thumb=1`);
+					return thumb ?? new Response('', { status: 404 });
+				}
+			})()
+		);
+		return;
+	}
+
 	// Skip API requests - let them go to network (IndexedDB handles offline)
 	if (url.pathname.startsWith('/api/')) return;
 
 	// Handle SvelteKit __data.json requests for cacheable routes (recipes, faith, root)
 	// Cache successful responses, serve from cache when offline
+	const isMementoData = url.pathname.includes('__data.json') && MEMENTO_ROUTE.test(url.pathname);
 	const isCacheableDataRoute = url.pathname.includes('__data.json') &&
-		(url.pathname.match(CACHEABLE_ROUTE) || url.pathname === '/__data.json');
+		(url.pathname.match(CACHEABLE_ROUTE) || url.pathname === '/__data.json' || isMementoData);
 
 	if (isCacheableDataRoute) {
 		event.respondWith(
@@ -147,7 +175,7 @@ sw.addEventListener('fetch', (event) => {
 
 				// Cache successful responses for offline use (using pathname as key)
 				if (response?.ok) {
-					cache.put(cacheKey, response.clone());
+					if (!isMementoData || (await mementoOffline())) cache.put(cacheKey, response.clone());
 					return response;
 				}
 
@@ -258,7 +286,8 @@ sw.addEventListener('fetch', (event) => {
 				if (response?.ok) {
 					const isCacheablePage =
 						url.pathname.match(CACHEABLE_ROUTE) ||
-						url.pathname === '/';
+						url.pathname === '/' ||
+						(MEMENTO_ROUTE.test(url.pathname) && (await mementoOffline()));
 					if (isCacheablePage) {
 						cache.put(cacheKey, response.clone());
 					}

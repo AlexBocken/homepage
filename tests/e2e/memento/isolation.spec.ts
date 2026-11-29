@@ -106,6 +106,10 @@ test('reads and writes by id answer 404', async () => {
 	expect((await b.delete(`/api/memento/events/${ids.event}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/events/${ids.event}`)).status()).toBe(404);
 	expect((await b.patch(`/api/memento/followups/${ids.followUp}`, { data: { done: true } })).status()).toBe(404);
+	// A face from A's event photo (A has none on this event, so any file name will do).
+	expect(
+		(await b.post(`/api/memento/events/${ids.event}/photos/${ids.photo}/face`, { data: { contactId: ids.contact, box: { x: 0, y: 0, w: 1, h: 1 } } })).status()
+	).toBe(404);
 	expect((await b.put(`/api/memento/followups/${ids.followUp}`, { data: { title: 'x', contactIds: [] } })).status()).toBe(404);
 	expect((await b.delete(`/api/memento/followups/${ids.followUp}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/contacts/${ids.contact}/vcard`)).status()).toBe(404);
