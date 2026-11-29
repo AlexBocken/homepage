@@ -12,10 +12,10 @@ import { storageStateFor } from '../helpers/auth';
 const BASE = 'http://localhost:4173';
 
 // A single-group role to use as the "right" and "wrong" user for each group.
-const RIGHT_ROLE: Record<string, string> = { rezepte_users: 'recipes', cospend: 'cospend', task_users: 'tasks' };
-const WRONG_ROLE: Record<string, string> = { rezepte_users: 'cospend', cospend: 'recipes', task_users: 'recipes' };
+const RIGHT_ROLE: Record<string, string> = { rezepte_users: 'recipes', cospend: 'cospend', task_users: 'tasks', memento_users: 'memento' };
+const WRONG_ROLE: Record<string, string> = { rezepte_users: 'cospend', cospend: 'recipes', task_users: 'recipes', memento_users: 'tasks' };
 
-async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'patch' = 'get', form = false): Promise<APIResponse> {
+async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'patch' | 'put' = 'get', form = false): Promise<APIResponse> {
 	const ctx = await request.newContext({
 		baseURL: BASE,
 		storageState: role === 'anon' ? undefined : storageStateFor(role)
@@ -28,6 +28,7 @@ async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'pat
 		// before any guard runs.
 		if (method === 'post') return await ctx.post(path, form ? { form: { _: '' }, maxRedirects: 0 } : { data: {}, maxRedirects: 0 });
 		if (method === 'patch') return await ctx.patch(path, { data: [], maxRedirects: 0 });
+		if (method === 'put') return await ctx.put(path, { data: [], maxRedirects: 0 });
 		return await ctx.get(path, { maxRedirects: 0 });
 	} finally {
 		await ctx.dispose();
@@ -68,6 +69,7 @@ const HOOK_PAGE_PREFIXES = [
 	'/cospend',
 	'/expenses',
 	'/tasks',
+	'/memento',
 	'/finances',
 	'/admin',
 	'/case-math',
@@ -80,6 +82,7 @@ const HOOK_PAGE_PREFIXES = [
 const HOOK_API_PREFIXES = [
 	'/api/cospend',
 	'/api/tasks',
+	'/api/memento',
 	'/api/finances',
 	'/api/admin',
 	'/api/case-math',
@@ -116,7 +119,7 @@ function expectAnonBlockedExactly(res: APIResponse, path: string) {
 	}
 }
 
-type Route = { path: string; kind: 'page' | 'api'; method?: 'get' | 'post' | 'patch'; form?: boolean };
+type Route = { path: string; kind: 'page' | 'api'; method?: 'get' | 'post' | 'patch' | 'put'; form?: boolean };
 type GroupRoute = Route & { group: keyof typeof RIGHT_ROLE };
 
 const GROUP_ROUTES: GroupRoute[] = [
@@ -199,7 +202,30 @@ const GROUP_ROUTES: GroupRoute[] = [
 	{ path: '/api/tasks/stats', group: 'task_users', kind: 'api' },
 	// The hook gates the whole prefix, so even a path no task matches must be
 	// refused before the route runs (a stranger never learns what exists).
-	{ path: '/tasks/000000000000000000000000', group: 'task_users', kind: 'page' }
+	{ path: '/tasks/000000000000000000000000', group: 'task_users', kind: 'page' },
+	// memento_users. The gate decides who may use Memento; per-user scoping of the
+	// data itself is covered by tests/e2e/memento/isolation.spec.ts.
+	{ path: '/memento', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/new', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/settings', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/c/000000000000000000000000', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/companies/000000000000000000000000', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/companies', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/events', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/events/000000000000000000000000', group: 'memento_users', kind: 'page' },
+	{ path: '/api/memento/events/000000000000000000000000', group: 'memento_users', kind: 'api' },
+	{ path: '/memento/projects', group: 'memento_users', kind: 'page' },
+	{ path: '/memento/projects/000000000000000000000000', group: 'memento_users', kind: 'page' },
+	{ path: '/api/memento/index', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/contacts', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/companies', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/companies/000000000000000000000000/media', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/projects', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/projects', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/projects/000000000000000000000000', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/projects/000000000000000000000000/members', group: 'memento_users', kind: 'api', method: 'put' },
+	{ path: '/api/memento/attributes', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/photos/00000000-0000-0000-0000-000000000000.webp', group: 'memento_users', kind: 'api' }
 ];
 
 // Login-only: any authenticated user is allowed; no group differentiates.

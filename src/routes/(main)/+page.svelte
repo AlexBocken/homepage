@@ -17,6 +17,7 @@
 	const isAnna = $derived(data.session?.user?.nickname?.toLowerCase() === 'anna');
 	const isAlex = $derived(data.session?.user?.nickname?.toLowerCase() === 'alexander');
 	const isBarbara = $derived(data.session?.user?.nickname?.toLowerCase() === 'barbara');
+	const isMementoUser = $derived(!!data.session?.user?.groups?.includes('memento_users'));
 	const mindfulnessUrl = $derived(
 		resolve('/(main)/[mindfulnessLang=mindfulnessLang]', { mindfulnessLang: lang === 'en' ? 'mindfulness' : 'achtsamkeit' })
 	);
@@ -199,6 +200,14 @@ section h2{
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M152.1 38.2c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 113c-9.3-9.4-9.3-24.6 0-34C16.3 69.5 31.5 69.5 40.7 79l21.9 22.3 53.5-59.4c8.9-9.9 24-10.7 33.9-1.8zm0 160c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 273c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l22 22.3 53.5-59.4c8.9-9.9 24-10.7 33.9-1.8zM224 96c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zm0 160c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zM160 416c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H192c-17.7 0-32-14.3-32-32zM48 368a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></svg>
 		<h3>{labels.tasks}</h3>
 	</a>
+
+	{#if isMementoUser}
+		<a href={resolve('/memento')}>
+			<svg class="lock-icon"><use href="#lock-icon"/></svg>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill-rule="evenodd"><path d="M64 64h384a64 64 0 0 1 64 64v256a64 64 0 0 1-64 64H64A64 64 0 0 1 0 384V128a64 64 0 0 1 64-64zM128 208a48 48 0 1 0 96 0a48 48 0 1 0-96 0zM96 360c0-44 36-80 80-80s80 36 80 80v8H96zM304 176h128v32H304zM304 256h128v32H304zM304 336h80v32h-80z"/></svg>
+			<h3>Memento</h3>
+		</a>
+	{/if}
 
 	{#if isAlex}
 		<a href={resolve('/finances')}>

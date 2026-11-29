@@ -1,0 +1,563 @@
+<script lang="ts">
+	import Toggle from '$lib/components/Toggle.svelte';
+	import FuzzyDateInput from './FuzzyDateInput.svelte';
+	import TopicInput from './TopicInput.svelte';
+	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
+	import {
+		AGE_RANGES,
+		BUILDS,
+		CHANNEL_KINDS,
+		DATE_KINDS,
+		GLASSES,
+		HEIGHTS,
+		PROJECT_SIDES,
+		RELATIONSHIP_TYPES,
+		STATUSES,
+		type AttributeDefDTO,
+		type CompanyDTO,
+		type ContactInput,
+		type ProjectDTO,
+		type ProjectSide
+	} from '$lib/memento/types';
+	import type { FuzzyDate } from '$lib/memento/fuzzyDate';
+
+	let {
+		initial,
+		companies,
+		projects = [],
+		tagSuggestions = [],
+		tagCounts = {},
+		attributes,
+		contactNames,
+		selfId = null,
+		lang,
+		compact = false,
+		submitLabel,
+		onsubmit,
+		oncancel
+	}: {
+		initial: ContactInput;
+		companies: CompanyDTO[];
+		projects?: ProjectDTO[];
+		/** Tags already in use, for autocomplete. */
+		tagSuggestions?: string[];
+		tagCounts?: Record<string, number>;
+		attributes: AttributeDefDTO[];
+		contactNames: { _id: string; name: string }[];
+		selfId?: string | null;
+		lang: MementoLang;
+		compact?: boolean;
+		submitLabel: string;
+		onsubmit: (input: ContactInput) => Promise<void>;
+		oncancel?: () => void;
+	} = $props();
+
+	const t = $derived(m[lang]);
+	const companyName = (id: string | null | undefined) => companies.find((c) => c._id === id)?.name ?? '';
+	const join = (a: string[]) => a.join(', ');
+	const split = (s: string) =>
+		s
+			.split(',')
+			.map((x) => x.trim())
+			.filter(Boolean);
+
+	// svelte-ignore state_referenced_locally
+	const src = $state.snapshot(initial) as ContactInput;
+	let f = $state(src);
+	let aliases = $state(join(src.aliases));
+	let tags = $state([...src.tags]);
+	let nationality = $state(join(src.nationality));
+	let languages = $state(join(src.languages));
+	let jobs = $state(
+		src.employment.map((e) => ({
+			companyId: e.companyId ?? null,
+			companyName: e.companyName || companyName(e.companyId),
+			role: e.role,
+			from: e.from as FuzzyDate | null,
+			to: e.to as FuzzyDate | null,
+			ended: e.ended
+		}))
+	);
+	const projectName = (id: string | null | undefined) => projects.find((p) => p._id === id)?.name ?? '';
+	let memberships = $state(
+		src.projects.map((r) => ({
+			projectId: r.projectId ?? null,
+			projectName: r.projectName || projectName(r.projectId),
+			role: r.role,
+			side: r.side as ProjectSide
+		}))
+	);
+	let custom = $state<Record<string, string | string[]>>(Object.fromEntries(src.custom.map((c) => [c.defId, c.value])));
+	let intervalText = $state(src.nudge.intervalDays ? String(src.nudge.intervalDays) : '');
+	// svelte-ignore state_referenced_locally
+	let expanded = $state(!compact);
+	let saving = $state(false);
+	let errorMsg = $state('');
+
+	const others = $derived(contactNames.filter((c) => c._id !== selfId));
+
+	function addJob() {
+		jobs.push({ companyId: null, companyName: '', role: '', from: null, to: null, ended: false });
+	}
+	function addMembership() {
+		memberships.push({ projectId: null, projectName: '', role: '', side: 'firm' });
+	}
+	/** Picking a known project: someone working at its client is on the client side. */
+	function guessSide(row: (typeof memberships)[number]) {
+		const p = projects.find((x) => x.name.toLowerCase() === row.projectName.trim().toLowerCase());
+		if (!p?.clientId) return;
+		const clientName = companyName(p.clientId).toLowerCase();
+		if (jobs.some((j) => !j.ended && j.companyName.trim().toLowerCase() === clientName)) row.side = 'client';
+	}
+	function addChannel() {
+		f.channels.push({ kind: 'email', value: '', label: '' });
+	}
+	function addDate() {
+		f.dates.push({ kind: 'birthday', label: '', month: 1, day: 1, year: null });
+	}
+	function toggleMulti(defId: string, opt: string) {
+		const cur = Array.isArray(custom[defId]) ? (custom[defId] as string[]) : [];
+		custom[defId] = cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt];
+	}
+
+	async function submit(e: SubmitEvent) {
+		e.preventDefault();
+		errorMsg = '';
+		saving = true;
+		const input: ContactInput = {
+			...$state.snapshot(f),
+			aliases: split(aliases),
+			tags,
+			nationality: split(nationality),
+			languages: split(languages),
+			employment: jobs
+				.filter((j) => j.companyName.trim())
+				.map((j) => ({
+					// Keep the id while the name still matches it; otherwise the server
+					// matches the typed name against my companies or creates one.
+					...(j.companyId && companyName(j.companyId) === j.companyName.trim()
+						? { companyId: j.companyId }
+						: { companyName: j.companyName.trim() }),
+					role: j.role,
+					from: j.from,
+					to: j.to,
+					ended: j.ended || !!j.to
+				})),
+			projects: memberships
+				.filter((r) => r.projectName.trim())
+				.map((r) => {
+					// Same rule as jobs: keep the id while the name matches, else by name.
+					const byName = projects.find((p) => p.name.toLowerCase() === r.projectName.trim().toLowerCase());
+					const id = r.projectId && projectName(r.projectId) === r.projectName.trim() ? r.projectId : byName?._id;
+					return { ...(id ? { projectId: id } : { projectName: r.projectName.trim() }), role: r.role, side: r.side };
+				}),
+			custom: Object.entries(custom)
+				.filter(([, v]) => (Array.isArray(v) ? v.length : v))
+				.map(([defId, value]) => ({ defId, value })),
+			nudge: { enabled: f.nudge.enabled, intervalDays: intervalText ? Number(intervalText) : null }
+		};
+		try {
+			await onsubmit(input);
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : t.error_generic;
+		} finally {
+			saving = false;
+		}
+	}
+</script>
+
+<datalist id="memento-companies">
+	{#each companies as c (c._id)}
+		<option value={c.name}></option>
+	{/each}
+</datalist>
+
+<datalist id="memento-projects">
+	{#each projects as p (p._id)}
+		<option value={p.name}></option>
+	{/each}
+</datalist>
+
+<form class="contact-form" onsubmit={submit}>
+	<section class="m-fs">
+		<header><h2>{t.g_basics}</h2><p>{t.hint_basics}</p></header>
+		<div class="m-fs-body">
+		<div class="m-grid">
+			<label class="m-field"><span>{t.given_name}</span><input id="given" bind:value={f.name.given} autocomplete="off" /></label>
+			<label class="m-field"><span>{t.family_name}</span><input id="family" bind:value={f.name.family} autocomplete="off" /></label>
+		</div>
+		<div class="m-grid gap-top">
+			<TopicInput
+				id="tags"
+				bind:value={tags}
+				suggestions={tagSuggestions}
+				counts={tagCounts}
+				label={t.tags}
+				placeholder={t.comma_hint}
+				removeLabel={t.remove}
+				moreLabel={t.more_tags}
+				suggestLabel={t.q_suggestions}
+			/>
+			<label class="m-field">
+				<span>{t.recognise_by}</span>
+				<input id="recognise" bind:value={f.appearance.recogniseBy} placeholder={t.recognise_by_hint} />
+			</label>
+		</div>
+	</div>
+	</section>
+
+	<section class="m-fs">
+		<header><h2>{t.g_work}</h2><p>{t.hint_work}</p></header>
+		<div class="m-fs-body">
+		{#each jobs as job, i (i)}
+			<div class="job">
+				<div class="m-grid">
+					<label class="m-field">
+						<span>{t.company}</span>
+						<input class="job-company" list="memento-companies" bind:value={job.companyName} autocomplete="off" />
+					</label>
+					<label class="m-field"><span>{t.role}</span><input class="job-role" bind:value={job.role} /></label>
+				</div>
+				{#if expanded}
+					<div class="m-grid gap-top">
+						<FuzzyDateInput bind:value={job.from} {lang} label={t.from} />
+						<FuzzyDateInput bind:value={job.to} {lang} label={t.to} />
+					</div>
+					<div class="m-row gap-top">
+						<Toggle bind:checked={job.ended} label={t.ended} />
+					</div>
+				{/if}
+				<button type="button" class="m-btn danger small" onclick={() => jobs.splice(i, 1)}>{t.remove}</button>
+			</div>
+		{/each}
+		<button type="button" class="m-btn" onclick={addJob}>+ {t.add_job}</button>
+	</div>
+	</section>
+
+	<section class="m-fs">
+		<header><h2>{t.g_projects}</h2><p>{t.hint_projects}</p></header>
+		<div class="m-fs-body">
+		{#each memberships as row, i (i)}
+			<div class="job">
+				<div class="m-grid">
+					<label class="m-field">
+						<span>{t.project}</span>
+						<input
+							class="project-name"
+							list="memento-projects"
+							bind:value={row.projectName}
+							onchange={() => guessSide(row)}
+							autocomplete="off"
+						/>
+					</label>
+					<label class="m-field"><span>{t.project_role}</span><input class="project-role" bind:value={row.role} /></label>
+					<label class="m-field">
+						<span>{t.side}</span>
+						<select class="project-side" bind:value={row.side}>
+							{#each PROJECT_SIDES as v (v)}<option value={v}>{enumLabel(t, 'side_', v)}</option>{/each}
+						</select>
+					</label>
+				</div>
+				<button type="button" class="m-btn danger small" onclick={() => memberships.splice(i, 1)}>{t.remove}</button>
+			</div>
+		{/each}
+		<button type="button" class="m-btn" onclick={addMembership}>+ {t.add_project}</button>
+	</div>
+	</section>
+
+	<section class="m-fs">
+		<header><h2>{t.g_met}</h2><p>{t.hint_met}</p></header>
+		<div class="m-fs-body">
+		<div class="m-grid">
+			<FuzzyDateInput bind:value={f.met.date} {lang} label={t.met_date} />
+			<label class="m-field"><span>{t.met_place}</span><input id="met-place" bind:value={f.met.place} /></label>
+			<label class="m-field"><span>{t.met_occasion}</span><input id="met-occasion" bind:value={f.met.occasion} /></label>
+			<label class="m-field">
+				<span>{t.introduced_by}</span>
+				<select bind:value={f.met.introducedBy}>
+					<option value={null}>{t.nobody}</option>
+					{#each others as c (c._id)}
+						<option value={c._id}>{c.name}</option>
+					{/each}
+				</select>
+			</label>
+		</div>
+	</div>
+	</section>
+
+	{#if !expanded}
+		<button type="button" class="m-btn expand" onclick={() => (expanded = true)}>{t.more_details}</button>
+	{:else}
+		<section class="m-fs">
+			<header><h2>{t.g_attributes}</h2><p>{t.hint_attributes}</p></header>
+			<div class="m-fs-body">
+			<div class="m-grid">
+				<label class="m-field"><span>{t.display_name}</span><input bind:value={f.name.display} placeholder={t.display_name_hint} /></label>
+				<label class="m-field"><span>{t.aliases}</span><input bind:value={aliases} placeholder={t.comma_hint} /></label>
+				<label class="m-field"><span>{t.pronunciation}</span><input bind:value={f.pronunciation} /></label>
+				<label class="m-field">
+					<span>{t.relationship}</span>
+					<select id="relationship" bind:value={f.relationshipType}>
+						<option value="">—</option>
+						{#each RELATIONSHIP_TYPES as r (r)}<option value={r}>{enumLabel(t, 'rel_', r)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field">
+					<span>{t.closeness}</span>
+					<select bind:value={f.closeness}>
+						<option value={null}>—</option>
+						{#each [1, 2, 3, 4, 5] as n (n)}<option value={n}>{'●'.repeat(n)}{'○'.repeat(5 - n)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field">
+					<span>{t.status}</span>
+					<select bind:value={f.status}>
+						<option value="">—</option>
+						{#each STATUSES as s (s)}<option value={s}>{enumLabel(t, 'status_', s)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field"><span>{t.city}</span><input bind:value={f.location.city} /></label>
+				<label class="m-field"><span>{t.country}</span><input id="country" bind:value={f.location.country} /></label>
+				<label class="m-field"><span>{t.nationality}</span><input id="nationality" bind:value={nationality} placeholder={t.comma_hint} /></label>
+				<label class="m-field"><span>{t.languages}</span><input bind:value={languages} placeholder={t.comma_hint} /></label>
+				<label class="m-field"><span>{t.linkedin}</span><input type="url" bind:value={f.linkedinUrl} placeholder="https://www.linkedin.com/in/…" /></label>
+			</div>
+		</div>
+	</section>
+
+		<section class="m-fs">
+			<header><h2>{t.g_appearance}</h2><p>{t.hint_appearance}</p></header>
+			<div class="m-fs-body">
+			<div class="m-grid">
+				<label class="m-field">
+					<span>{t.age_range}</span>
+					<select bind:value={f.appearance.ageRange}>
+						<option value="">—</option>
+						{#each AGE_RANGES as v (v)}<option value={v}>{enumLabel(t, 'age_', v)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field">
+					<span>{t.height}</span>
+					<select bind:value={f.appearance.height}>
+						<option value="">—</option>
+						{#each HEIGHTS as v (v)}<option value={v}>{enumLabel(t, 'h_', v)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field">
+					<span>{t.build}</span>
+					<select bind:value={f.appearance.build}>
+						<option value="">—</option>
+						{#each BUILDS as v (v)}<option value={v}>{enumLabel(t, 'b_', v)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field">
+					<span>{t.glasses}</span>
+					<select bind:value={f.appearance.glasses}>
+						<option value="">—</option>
+						{#each GLASSES as v (v)}<option value={v}>{enumLabel(t, 'gl_', v)}</option>{/each}
+					</select>
+				</label>
+				<label class="m-field"><span>{t.hair}</span><input bind:value={f.appearance.hair} /></label>
+				<label class="m-field"><span>{t.eyes}</span><input bind:value={f.appearance.eyes} /></label>
+				<label class="m-field"><span>{t.facial_hair}</span><input bind:value={f.appearance.facialHair} /></label>
+			</div>
+		</div>
+	</section>
+
+		<section class="m-fs">
+			<header><h2>{t.g_channels}</h2><p>{t.hint_channels}</p></header>
+			<div class="m-fs-body">
+			{#each f.channels as ch, i (i)}
+				<div class="m-row line">
+					<select bind:value={ch.kind} class="narrow" aria-label={t.ch_email}>
+						{#each CHANNEL_KINDS as k (k)}<option value={k}>{enumLabel(t, 'ch_', k)}</option>{/each}
+					</select>
+					<input bind:value={ch.value} placeholder={t.value} aria-label={t.value} class="grow" />
+					<input bind:value={ch.label} placeholder={t.channel_label} aria-label={t.channel_label} class="narrow" />
+					<button type="button" class="m-btn icon danger" onclick={() => f.channels.splice(i, 1)} aria-label={t.remove}>×</button>
+				</div>
+			{/each}
+			<button type="button" class="m-btn" onclick={addChannel}>+ {t.add_channel}</button>
+		</div>
+	</section>
+
+		<section class="m-fs">
+			<header><h2>{t.g_dates}</h2><p>{t.hint_dates}</p></header>
+			<div class="m-fs-body">
+			{#each f.dates as d, i (i)}
+				<div class="m-row line">
+					<select bind:value={d.kind} class="narrow" aria-label={t.label}>
+						{#each DATE_KINDS as k (k)}<option value={k}>{enumLabel(t, 'dk_', k)}</option>{/each}
+					</select>
+					<input type="number" min="1" max="31" bind:value={d.day} aria-label={t.day} placeholder={t.day} class="tiny" />
+					<input type="number" min="1" max="12" bind:value={d.month} aria-label={t.month} placeholder={t.month} class="tiny" />
+					<input type="number" min="1900" max="2200" bind:value={d.year} aria-label={t.year_optional} placeholder={t.year_optional} class="small-num" />
+					<input bind:value={d.label} placeholder={t.label} aria-label={t.label} class="grow" />
+					<button type="button" class="m-btn icon danger" onclick={() => f.dates.splice(i, 1)} aria-label={t.remove}>×</button>
+				</div>
+			{/each}
+			<button type="button" class="m-btn" onclick={addDate}>+ {t.add_date}</button>
+		</div>
+	</section>
+
+		{#if attributes.length}
+			<section class="m-fs">
+				<header><h2>{t.g_custom}</h2><p>{t.hint_custom}</p></header>
+				<div class="m-fs-body">
+				<div class="m-grid">
+					{#each attributes as a (a._id)}
+						{#if a.kind === 'text'}
+							<label class="m-field"><span>{a.label}</span><input bind:value={custom[a._id]} /></label>
+						{:else if a.kind === 'select'}
+							<label class="m-field">
+								<span>{a.label}</span>
+								<select bind:value={custom[a._id]}>
+									<option value="">—</option>
+									{#each a.options as o (o)}<option value={o}>{o}</option>{/each}
+								</select>
+							</label>
+						{:else}
+							<fieldset class="m-field multi">
+								<legend class="m-label">{a.label}</legend>
+								<div class="chips">
+									{#each a.options as o (o)}
+										<button
+											type="button"
+											class={['chip', { on: Array.isArray(custom[a._id]) && (custom[a._id] as string[]).includes(o) }]}
+											onclick={() => toggleMulti(a._id, o)}>{o}</button
+										>
+									{/each}
+								</div>
+							</fieldset>
+						{/if}
+					{/each}
+				</div>
+			</div>
+	</section>
+		{/if}
+
+		<section class="m-fs">
+			<header><h2>{t.g_notes}</h2><p>{t.hint_notes}</p></header>
+			<div class="m-fs-body">
+			<textarea id="notes" bind:value={f.notes} placeholder={t.notes_hint} rows="6"></textarea>
+		</div>
+	</section>
+
+		<section class="m-fs">
+			<header><h2>{t.g_reconnect}</h2><p>{t.hint_reconnect}</p></header>
+			<div class="m-fs-body">
+			<div class="m-row">
+				<Toggle bind:checked={f.nudge.enabled} label={t.nudge_enabled} />
+			</div>
+			{#if f.nudge.enabled}
+				<label class="m-field gap-top interval">
+					<span>{t.nudge_interval}</span>
+					<input type="number" min="1" max="3650" bind:value={intervalText} />
+					<span class="m-hint">{t.nudge_interval_hint}</span>
+				</label>
+			{/if}
+			<div class="m-row gap-top">
+				<Toggle bind:checked={f.archived} label={t.archived} />
+			</div>
+		</div>
+	</section>
+	{/if}
+
+	{#if errorMsg}<p class="m-error" role="alert">{errorMsg}</p>{/if}
+
+	<div class="actions">
+		{#if oncancel}<button type="button" class="m-btn" onclick={oncancel}>{t.cancel}</button>{/if}
+		<button type="submit" class="m-btn primary" disabled={saving}>{saving ? t.saving : submitLabel}</button>
+	</div>
+</form>
+
+<style>
+	.contact-form {
+		display: flex;
+		flex-direction: column;
+	}
+	.gap-top {
+		margin-top: 0.75rem;
+	}
+	.job {
+		padding-bottom: 0.75rem;
+		margin-bottom: 0.75rem;
+		border-bottom: 1px solid var(--color-border);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+	}
+	.job > :global(*) {
+		width: 100%;
+	}
+	.job > .m-btn {
+		width: auto;
+	}
+	.small {
+		font-size: 0.8rem;
+		padding: 0.25rem 0.7rem;
+	}
+	.line {
+		margin-bottom: 0.5rem;
+		align-items: center;
+	}
+	.line .narrow {
+		width: 9rem;
+		flex: 0 1 9rem;
+	}
+	.line .grow {
+		flex: 1 1 10rem;
+		width: auto;
+	}
+	.line .tiny {
+		width: 4.5rem;
+		flex: 0 0 4.5rem;
+	}
+	.line .small-num {
+		width: 7.5rem;
+		flex: 0 0 7.5rem;
+	}
+	.interval {
+		max-width: 16rem;
+	}
+	.expand {
+		align-self: flex-start;
+		margin-top: 1.25rem;
+	}
+	.multi {
+		border: none;
+		padding: 0;
+		margin: 0;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.chip {
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-tertiary);
+		color: var(--color-text-primary);
+		border-radius: var(--radius-pill);
+		padding: 0.2rem 0.65rem;
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+		transition: scale var(--transition-fast);
+	}
+	.chip:hover {
+		scale: 1.05;
+	}
+	.chip.on {
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
+	.actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+	}
+</style>

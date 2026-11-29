@@ -16,6 +16,7 @@
 - [ ] Add tests for offline workout storage and sync on reconnect
 - [ ] Add tests for rosary/angelus streak counters (local and online sync)
 - [ ] Cleanup dependency stack / PWA download. it feels like it always downloads the entire page on first load, totally overkill!
+- [ ] Memento: native notifications in the Tauri Android app (web push doesn't reach the WebView) — see MEMENTO_PLAN.md § TODO
 
 ## Perf (audit 2026-04-23)
 

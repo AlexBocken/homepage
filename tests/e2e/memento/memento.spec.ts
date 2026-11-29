@@ -1,0 +1,169 @@
+import { test, expect } from '@playwright/test';
+import { storageStateFor } from '../helpers/auth';
+import { gotoHydrated } from '../helpers/nav';
+
+// Memento round-trip through the UI: create a contact (company created inline),
+// log an event, find them again by a misspelled name and by appearance, open
+// the company page, then delete everything. Keyed on ids / aria-labels.
+
+test.use({ storageState: storageStateFor('memento') });
+test.describe.configure({ mode: 'serial' });
+
+const stamp = Date.now();
+const given = `Stephanie${stamp}`;
+const family = 'Müller';
+const company = `Wine Startup ${stamp}`;
+const fullName = `${given} ${family}`;
+
+test('homepage card shows for memento_users', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('a[href="/memento"]')).toBeVisible();
+});
+
+test('the corner + adds: a person on /memento, inline forms on the lists', async ({ page }) => {
+	await gotoHydrated(page, '/memento');
+	await page.getByRole('link', { name: /Kontakt hinzufügen|Add contact/ }).click();
+	await page.waitForURL(/\/memento\/new$/);
+	for (const [path, name, field] of [
+		['/memento/companies', /Neue Firma|New company/, '#new-company-name'],
+		['/memento/projects', /Neues Projekt|New project/, '#project-name']
+	] as const) {
+		await gotoHydrated(page, path);
+		await page.getByRole('button', { name }).click();
+		await expect(page.locator(field)).toBeFocused();
+		// The + hides while its form is open.
+		await expect(page.getByRole('button', { name })).toHaveCount(0);
+	}
+});
+
+test('create → event → search → company → delete', async ({ page }) => {
+	await gotoHydrated(page, '/memento/new');
+	await page.locator('#given').fill(given);
+	await page.locator('#family').fill(family);
+	await page.locator('#tags').fill(`e2e-${stamp}, investor`);
+	await page.locator('#recognise').fill('tall, red glasses, green scarf');
+	await page.getByRole('button', { name: /Stelle hinzufügen|Add job/ }).click();
+	await page.locator('.job-company').fill(company);
+	await page.locator('.job-role').fill('Founder');
+	await page.locator('#met-place').fill('Lisbon');
+	await page.locator('button[type=submit]').click();
+
+	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
+	await expect(page.getByRole('heading', { level: 1, name: fullName })).toBeVisible();
+	await expect(page.getByRole('link', { name: company })).toBeVisible();
+
+	// Log an event
+	await page.getByRole('button', { name: /Erlebnis hinzufügen|Add event/ }).click();
+	await page.locator('#event-title').fill(`Natural wine dinner ${stamp}`);
+	await page.locator('#event-type').selectOption('meal');
+	await page.locator('.event-editor button[type=submit]').click();
+	await expect(page.getByText(`Natural wine dinner ${stamp}`).first()).toBeVisible();
+
+	// Fuzzy name search (diacritics + typo) and appearance search
+	await gotoHydrated(page, `/memento?q=${encodeURIComponent(`${given.replace('ph', 'f')} muller`)}`);
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	// Appearance is searchable; every query word must match.
+	await gotoHydrated(page, `/memento?q=${encodeURIComponent('green scarf')}&tags=e2e-${stamp}`);
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	await gotoHydrated(page, `/memento?q=${encodeURIComponent('purple hat')}&tags=e2e-${stamp}`);
+	await expect(page.getByRole('link', { name: fullName })).toHaveCount(0);
+});
+
+test('facets filter by tag and event type', async ({ page }) => {
+	await gotoHydrated(page, `/memento?tags=e2e-${stamp}&type=meal`);
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	await gotoHydrated(page, `/memento?tags=e2e-${stamp}&type=call`);
+	await expect(page.getByRole('link', { name: fullName })).toHaveCount(0);
+});
+
+test('query language: fields, tags, exclusion, autocomplete', async ({ page }) => {
+	const q = (query: string) => `/memento?q=${encodeURIComponent(query)}`;
+	await gotoHydrated(page, q(`#e2e-${stamp} company:"${company}" looks:scarf`));
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	await gotoHydrated(page, q(`#e2e-${stamp} -#investor`));
+	await expect(page.getByRole('link', { name: fullName })).toHaveCount(0);
+	await gotoHydrated(page, q(`#e2e-${stamp} (type:call OR type:meal) when:${new Date().getFullYear()}`));
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	// An unknown field is reported and searched as text.
+	await gotoHydrated(page, q(`colour:red #e2e-${stamp}`));
+	await expect(page.getByRole('status')).toContainText('colour');
+
+	// Autocomplete: a field, then a value from my own tags.
+	await gotoHydrated(page, '/memento');
+	const box = page.locator('#memento-q');
+	await box.click();
+	// Type all of it: other runs may have left e2e-* tags behind.
+	await box.pressSequentially(`#e2e-${stamp}`);
+	await expect(page.getByRole('option', { name: new RegExp(`#e2e-${stamp}`) })).toBeVisible();
+	await box.press('Enter');
+	await expect(box).toHaveValue(`#e2e-${stamp} `);
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+
+	// The syntax help lists the fields.
+	await page.getByRole('button', { name: /Suchsyntax|Search syntax/ }).click();
+	await expect(page.locator('#memento-q-help')).toContainText('client');
+});
+
+test('events list, query and event page with edit', async ({ page }) => {
+	const title = `Natural wine dinner ${stamp}`;
+	await gotoHydrated(page, `/memento/events?q=${encodeURIComponent(`type:meal with:"${fullName}"`)}`);
+	await page.getByRole('link', { name: title }).click();
+	await page.waitForURL(/\/memento\/events\/[a-f0-9]{24}$/);
+	await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+
+	await page.getByRole('button', { name: /Bearbeiten|Edit/ }).click();
+	await page.locator('#event-title').fill(`${title} (edited)`);
+	await page.locator('.event-editor button[type=submit]').click();
+	await expect(page.getByRole('heading', { level: 1, name: `${title} (edited)` })).toBeVisible();
+
+	// The contact's timeline deep-links here too.
+	await page.getByRole('link', { name: fullName }).click();
+	await page.waitForURL(/\/memento\/c\//);
+	await page.getByRole('link', { name: `${title} (edited)` }).first().click();
+	await page.waitForURL(/\/memento\/events\//);
+});
+
+test('companies and projects lists speak the query language', async ({ page }) => {
+	await gotoHydrated(page, `/memento/companies?q=${encodeURIComponent(`people:"${fullName}"`)}`);
+	await expect(page.getByRole('link', { name: new RegExp(company) })).toBeVisible();
+	await gotoHydrated(page, `/memento/companies?q=${encodeURIComponent(`people:"${fullName}" -has:people`)}`);
+	await expect(page.getByRole('link', { name: new RegExp(company) })).toHaveCount(0);
+});
+
+test('company page lists the person, then clean up', async ({ page }) => {
+	await gotoHydrated(page, `/memento?tags=e2e-${stamp}`);
+	await page.getByRole('link', { name: fullName }).click();
+	await page.waitForURL(/\/memento\/c\//);
+	// The companies list finds it, and opens its page.
+	await gotoHydrated(page, '/memento/companies');
+	await page.locator('#memento-q').fill(`name:"${company}"`);
+	await page.getByRole('link', { name: new RegExp(company) }).click();
+	await page.waitForURL(/\/memento\/companies\/[a-f0-9]{24}$/);
+	await expect(page.getByRole('heading', { level: 1, name: company })).toBeVisible();
+	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	const companyUrl = page.url();
+
+	// Delete the contact
+	await page.getByRole('link', { name: fullName }).click();
+	await page.waitForURL(/\/memento\/c\//);
+	await page.getByRole('button', { name: /^(Löschen|Delete)$/ }).click();
+	await page.locator('button.confirm-btn.confirm').click();
+	await page.waitForURL(/\/memento$/);
+
+	// Delete the company
+	await gotoHydrated(page, new URL(companyUrl).pathname);
+	await page.getByRole('button', { name: /^(Löschen|Delete)$/ }).click();
+	await page.locator('button.confirm-btn.confirm').click();
+	await page.waitForURL(/\/memento$/);
+	await gotoHydrated(page, `/memento?tags=e2e-${stamp}`);
+	await expect(page.getByRole('link', { name: fullName })).toHaveCount(0);
+});
+
+test('homepage card is hidden without the group', async ({ browser }) => {
+	const ctx = await browser.newContext({ storageState: storageStateFor('recipes') });
+	const page = await ctx.newPage();
+	await page.goto('/');
+	await expect(page.locator('a[href="/memento"]')).toHaveCount(0);
+	await ctx.close();
+});

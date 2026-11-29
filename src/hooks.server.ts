@@ -9,6 +9,7 @@ import { errorLang, errorWithVerse, getRandomVerse } from "$lib/server/errorQuot
 import { pathLang } from "$lib/js/slugs"
 import { FINANCE_OWNER, MINDFULNESS_USERS } from "$lib/config/users"
 import { warmLiturgicalCache } from "$lib/server/liturgicalCalendar"
+import { devAuth } from "$lib/server/devAuth"
 
 async function htmlLang({ event, resolve }: Parameters<Handle>[0]) {
 	// Pages without a language slug follow the visitor's saved choice.
@@ -319,6 +320,14 @@ const GATES: Gate[] = [
 		api: under('/api/tasks'),
 		allowed: inGroup('task_users')
 	},
+	// Memento (people memory aid). Group-gated; every record inside is still
+	// scoped to its creator by $lib/server/memento/repo — the gate decides who may
+	// use Memento, never whose data they see.
+	{
+		match: under('/memento', '/api/memento'),
+		api: under('/api/memento'),
+		allowed: inGroup('memento_users')
+	},
 	{
 		match: under('/finances', '/api/finances'),
 		api: under('/api/finances'),
@@ -442,5 +451,6 @@ export const handle: Handle = sequence(
 	noindex,
 	securityHeaders,
 	auth.handle,
+	devAuth, // dev server only, and only with DEV_AUTH_AS set — see devAuth.ts
 	authorization
 );
