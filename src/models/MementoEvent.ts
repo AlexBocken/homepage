@@ -14,12 +14,14 @@ const MementoEventSchemaDef: mongoose.SchemaDefinition = {
 	companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'MementoCompany', default: null },
 	projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'MementoProject', default: null },
 	contactIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MementoContact' }],
-	tags: [{ type: String, trim: true, maxlength: 60 }]
+	tags: [{ type: String, trim: true, maxlength: 60 }],
+	photos: [{ _id: false, file: { type: String, required: true }, caption: { type: String, default: '', maxlength: 300 } }]
 };
 const MementoEventSchema = new mongoose.Schema<MementoDoc>(MementoEventSchemaDef, { timestamps: true });
 MementoEventSchema.index({ createdBy: 1, contactIds: 1 });
 MementoEventSchema.index({ createdBy: 1, companyId: 1 });
 MementoEventSchema.index({ createdBy: 1, projectId: 1 });
+MementoEventSchema.index({ createdBy: 1, 'photos.file': 1 });
 
 export const MementoEvent = mementoModel(
 	'MementoEvent',

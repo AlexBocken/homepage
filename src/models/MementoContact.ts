@@ -45,6 +45,14 @@ const MementoContactSchemaDef: mongoose.SchemaDefinition = {
 			side: { type: String, enum: ['firm', 'client', 'partner'], default: 'firm' }
 		}
 	],
+	links: [
+		{
+			_id: false,
+			contactId: { type: mongoose.Schema.Types.ObjectId, ref: 'MementoContact', required: true },
+			kind: { type: String, enum: ['works_with', 'partner', 'family', 'friend', 'other'], default: 'other' },
+			note: s({ maxlength: 200 })
+		}
+	],
 	channels: [
 		{
 			_id: false,
@@ -111,6 +119,7 @@ MementoContactSchema.index({ createdBy: 1, 'employment.companyId': 1 });
 MementoContactSchema.index({ createdBy: 1, 'photos.file': 1 });
 MementoContactSchema.index({ createdBy: 1, 'projects.projectId': 1 });
 MementoContactSchema.index({ createdBy: 1, 'employment.reportsTo': 1 });
+MementoContactSchema.index({ createdBy: 1, 'links.contactId': 1 });
 // Dedupe key for LinkedIn imports, unique per user (empty = not set).
 MementoContactSchema.index(
 	{ createdBy: 1, linkedinUrl: 1 },

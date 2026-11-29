@@ -10,6 +10,7 @@
 	import Briefcase from '@lucide/svelte/icons/briefcase';
 	import Building from '@lucide/svelte/icons/building-2';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import Settings from '@lucide/svelte/icons/settings';
 
 	let { data, children } = $props();
@@ -22,6 +23,7 @@
 	const projectsUrl = resolve('/memento/projects');
 	const companiesUrl = resolve('/memento/companies');
 	const eventsUrl = resolve('/memento/events');
+	const upcomingUrl = resolve('/memento/upcoming');
 	const path = $derived(page.url.pathname);
 </script>
 
@@ -46,6 +48,11 @@
 			<li style="--active-fill: var(--nord7)">
 				<a href={eventsUrl} class={{ active: path.startsWith(eventsUrl) }}>
 					<CalendarDays size={16} strokeWidth={1.5} class="nav-icon" /><span class="nav-label">{t.events}</span>
+				</a>
+			</li>
+			<li style="--active-fill: var(--nord11)">
+				<a href={upcomingUrl} class={{ active: path.startsWith(upcomingUrl) }}>
+					<BellRing size={16} strokeWidth={1.5} class="nav-icon" /><span class="nav-label">{t.upcoming}</span>
 				</a>
 			</li>
 			<li style="--active-fill: var(--nord13)">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
@@ -11,7 +12,8 @@
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
 	import { api } from '$lib/memento/api';
 	import { formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { contactName, currentJobs, primaryPhoto, tagStyle } from '$lib/memento/types';
+	import { contactName, currentJobs, photoUrl, primaryPhoto, tagStyle } from '$lib/memento/types';
+	import Camera from '@lucide/svelte/icons/camera';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -32,6 +34,38 @@
 		if (!job) return '';
 		const co = companyById.get(job.companyId)?.name ?? '';
 		return job.role && co ? `${job.role} ${t.works_as} ${co}` : job.role || co;
+	}
+
+	// Photos: several at a time, uploaded one by one.
+	let uploading = $state(0);
+	async function addPhotos(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const files = [...(input.files ?? [])];
+		input.value = '';
+		errorMsg = '';
+		for (const file of files) {
+			uploading++;
+			try {
+				const body = new FormData();
+				body.set('image', file);
+				const res = await fetch(`/api/memento/events/${ev._id}/photos`, { method: 'POST', body });
+				if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? t.error_generic);
+			} catch (err) {
+				errorMsg = err instanceof Error ? err.message : t.error_generic;
+			} finally {
+				uploading--;
+			}
+		}
+		await invalidateAll();
+	}
+	async function removePhoto(file: string) {
+		if (!(await confirm(t.confirm_delete_photo, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
+		try {
+			await api(`/events/${ev._id}/photos/${encodeURIComponent(file)}`, 'DELETE');
+			await invalidateAll();
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : t.error_generic;
+		}
 	}
 
 	async function saved() {
@@ -120,8 +154,32 @@
 			{/if}
 		</dl>
 	{/if}
-	{#if ev.description}<p class="description">{ev.description}</p>{/if}
+	{#if ev.description}<div class="description"><Markdown text={ev.description} /></div>{/if}
 {/if}
+
+<section class="block">
+	<div class="block-head">
+		<h2>{t.event_photos}</h2>
+		<label class="m-btn upload">
+			<Camera size={15} />
+			{uploading ? t.uploading : t.add_photos}
+			<input id="event-photo-input" class="file" type="file" accept="image/*" multiple disabled={uploading > 0} onchange={addPhotos} />
+		</label>
+	</div>
+	{#if ev.photos.length}
+		<ul class="gallery">
+			{#each ev.photos as ph (ph.file)}
+				<li>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the photo endpoint, not a page -->
+					<a href={photoUrl(ph.file)} target="_blank" rel="noopener"><img src={photoUrl(ph.file, true)} alt={ph.caption || ev.title} loading="lazy" /></a>
+					<button type="button" class="m-btn icon danger del" aria-label="{t.delete} {t.event_photos}" onclick={() => removePhoto(ph.file)}>×</button>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="m-muted">{t.no_event_photos}</p>
+	{/if}
+</section>
 
 <section class="block">
 	<h2>{t.participants}</h2>
@@ -210,7 +268,6 @@
 		align-items: baseline;
 	}
 	.description {
-		white-space: pre-wrap;
 		max-width: 65ch;
 		line-height: 1.6;
 		margin: 1.25rem 0 0;
@@ -223,6 +280,52 @@
 	.block h2 {
 		font-size: 1.35rem;
 		margin: 0 0 0.9rem;
+	}
+	.block-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	.upload {
+		cursor: pointer;
+	}
+	.file {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.upload:has(.file:focus-visible) {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+	.gallery {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		gap: 0.75rem;
+	}
+	.gallery li {
+		position: relative;
+	}
+	.gallery img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
+	}
+	.gallery .del {
+		position: absolute;
+		top: 0.3rem;
+		right: 0.3rem;
+		background: var(--color-surface);
+		opacity: 0.9;
 	}
 	.people {
 		list-style: none;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
@@ -194,7 +195,7 @@
 		</div>
 	</form>
 {:else if co.notes}
-	<section class="block"><p class="notes">{co.notes}</p></section>
+	<section class="block"><Markdown text={co.notes} /></section>
 {/if}
 
 {#if projects.length}
@@ -363,7 +364,6 @@
 		margin-top: 1rem;
 	}
 	.notes {
-		white-space: pre-wrap;
 		margin: 0;
 		max-width: 65ch;
 		line-height: 1.55;

@@ -16,6 +16,7 @@ import { MementoCompany } from '$models/MementoCompany';
 import { MementoEvent } from '$models/MementoEvent';
 import { MementoAttributeDef } from '$models/MementoAttributeDef';
 import { MementoProject } from '$models/MementoProject';
+import { MementoSettings } from '$models/MementoSettings';
 import { normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
 import {
 	AGE_RANGES,
@@ -27,6 +28,9 @@ import {
 	GLASSES,
 	HEIGHTS,
 	LEVELS,
+	LINK_KINDS,
+	INTERVAL_BY_CLOSENESS,
+	defaultSettings,
 	PROJECT_SIDES,
 	PROJECT_STATUSES,
 	RELATIONSHIP_TYPES,
@@ -39,6 +43,7 @@ import {
 	type ContactDTO,
 	type EventDTO,
 	type MementoIndex,
+	type MementoSettingsDTO,
 	type ProjectDTO
 } from '$lib/memento/types';
 import { deletePhotoFiles } from './photos';
@@ -113,6 +118,7 @@ function toContact(d: Lean): ContactDTO {
 			role: p.role ?? '',
 			side: p.side || 'firm'
 		})),
+		links: (d.links ?? []).map((l: Lean) => ({ contactId: String(l.contactId), kind: l.kind || 'other', note: l.note ?? '' })),
 		channels: (d.channels ?? []).map((c: Lean) => ({ kind: c.kind, value: c.value ?? '', label: c.label ?? '' })),
 		linkedinUrl: d.linkedinUrl ?? '',
 		met: {
@@ -147,7 +153,7 @@ function toContact(d: Lean): ContactDTO {
 			day: x.day,
 			year: x.year ?? null
 		})),
-		nudge: { enabled: d.nudge?.enabled !== false, intervalDays: d.nudge?.intervalDays ?? null },
+		nudge: { enabled: d.nudge?.enabled !== false, intervalDays: d.nudge?.intervalDays ?? null, snoozedUntil: d.nudge?.snoozedUntil ?? null },
 		lastContactAt: d.lastContactAt ?? null,
 		archived: !!d.archived,
 		stub: !!d.stub,
@@ -183,7 +189,8 @@ function toEvent(d: Lean): EventDTO {
 		companyId: d.companyId ? String(d.companyId) : null,
 		projectId: d.projectId ? String(d.projectId) : null,
 		contactIds: (d.contactIds ?? []).map(String),
-		tags: d.tags ?? []
+		tags: d.tags ?? [],
+		photos: (d.photos ?? []).map((p: Lean) => ({ file: p.file, caption: p.caption ?? '' }))
 	};
 }
 
@@ -567,6 +574,16 @@ async function sanitizeContact(user: string, raw: Lean, selfId?: string) {
 	await requireOwned(MementoContact, user, [...lineRefs], 'manager');
 	if (selfId) await assertNoCycle(user, selfId, [...solid]);
 
+	// Connections to other people: mine, never self, one per person.
+	const links: { contactId: string; kind: string; note: string }[] = [];
+	for (const l of (Array.isArray(raw.links) ? raw.links : []).slice(0, MAX_LIST)) {
+		const contactId = String(l?.contactId ?? '');
+		if (!isOid(contactId) || contactId === selfId) throw error(400, 'Unknown contact');
+		if (links.some((x) => x.contactId === contactId)) continue;
+		links.push({ contactId, kind: oneOf(l?.kind, LINK_KINDS) || 'other', note: str(l?.note, 200) });
+	}
+	await requireOwned(MementoContact, user, links.map((l) => l.contactId), 'contact');
+
 	// Employment → company ids. Resolved last: it may create companies, which
 	// must not happen for a body that fails any other check.
 	const companies: Lean[] = await MementoCompany.find({ createdBy: user }).lean();
@@ -632,6 +649,7 @@ async function sanitizeContact(user: string, raw: Lean, selfId?: string) {
 		pronunciation: str(raw.pronunciation, 200),
 		employment,
 		projects: projectRefs,
+		links,
 		channels,
 		linkedinUrl: normalizeLinkedinUrl(raw.linkedinUrl),
 		met: {
@@ -805,7 +823,7 @@ export async function getContact(user: string, id: string): Promise<ContactDTO> 
 /** Everything the contact page shows. */
 export async function getContactPage(user: string, id: string) {
 	const contact = await getContact(user, id);
-	const [events, companies, projects, attributes, contactNames, tagList, eventTags, everyone] = await Promise.all([
+	const [events, companies, projects, attributes, contactNames, tagList, eventTags, everyone, settings] = await Promise.all([
 		MementoEvent.find({ createdBy: user, contactIds: id }).lean(),
 		listCompanies(user),
 		listProjects(user),
@@ -813,7 +831,8 @@ export async function getContactPage(user: string, id: string) {
 		contactLites(user),
 		listTags(user),
 		listEventTags(user),
-		MementoContact.find({ createdBy: user }).lean()
+		MementoContact.find({ createdBy: user }).lean(),
+		getSettings(user)
 	]);
 	// Reporting lines around this person, per current job — as small person cards.
 	const all = everyone.map(toContact);
@@ -834,7 +853,16 @@ export async function getContactPage(user: string, id: string) {
 		dotted: v.dotted.map((c) => card(c)),
 		dottedFrom: v.dottedFrom.map((c) => card(c, v.job.companyId))
 	}));
-	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org };
+	// Connections both ways: mine on this contact, and others' that point here.
+	const byId = new Map(all.map((c) => [c._id, c]));
+	const connections = [
+		...contact.links.map((l) => ({ ...l, other: byId.get(l.contactId) })),
+		...all.flatMap((c) => c.links.filter((l) => l.contactId === id).map((l) => ({ ...l, contactId: c._id, other: c })))
+	]
+		.filter((x) => x.other && !x.other.archived)
+		.map((x) => ({ kind: x.kind, note: x.note, person: card(x.other!) }))
+		.filter((x, i, arr) => arr.findIndex((y) => y.person._id === x.person._id) === i);
+	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings };
 }
 
 export async function createContact(user: string, raw: Lean): Promise<ContactDTO> {
@@ -882,6 +910,7 @@ export async function deleteContact(user: string, id: string): Promise<void> {
 		{ arrayFilters: [{ 'e.reportsTo': new mongoose.Types.ObjectId(id) }] }
 	);
 	await MementoContact.updateMany({ createdBy: user, 'employment.dottedTo': id }, { $pull: { 'employment.$[].dottedTo': id } });
+	await MementoContact.updateMany({ createdBy: user, 'links.contactId': id }, { $pull: { links: { contactId: id } } });
 	await deletePhotoFiles(user, (doc.photos ?? []).map((p: Lean) => p.file));
 }
 
@@ -934,6 +963,7 @@ export async function deletePhoto(user: string, id: string, file: string): Promi
 export async function ownsPhoto(user: string, file: string): Promise<boolean> {
 	await dbConnect();
 	if (await MementoContact.exists({ createdBy: user, 'photos.file': file })) return true;
+	if (await MementoEvent.exists({ createdBy: user, 'photos.file': file })) return true;
 	return !!(await MementoCompany.exists({ createdBy: user, $or: COMPANY_MEDIA.map((k) => ({ [k]: file })) }));
 }
 
@@ -1047,7 +1077,88 @@ export async function deleteEvent(user: string, id: string): Promise<void> {
 	await dbConnect();
 	const doc = await MementoEvent.findOneAndDelete({ _id: id, createdBy: user }).lean();
 	if (!doc) throw error(404, 'Event not found');
+	await deletePhotoFiles(user, (doc.photos ?? []).map((p: Lean) => p.file));
 	await refreshLastContact(user, doc.contactIds.map(String));
+}
+
+// ---------------------------------------------------------------- event photos
+
+const MAX_EVENT_PHOTOS = 40;
+
+export async function addEventPhoto(user: string, id: string, file: string): Promise<EventDTO> {
+	const ev = await getEvent(user, id);
+	if (ev.photos.length >= MAX_EVENT_PHOTOS) throw error(400, 'Too many photos');
+	const doc = await MementoEvent.findOneAndUpdate({ _id: id, createdBy: user }, { $push: { photos: { file, caption: '' } } }, { new: true }).lean();
+	if (!doc) throw error(404, 'Event not found');
+	return toEvent(doc);
+}
+
+export async function deleteEventPhoto(user: string, id: string, file: string): Promise<EventDTO> {
+	const ev = await getEvent(user, id);
+	if (!ev.photos.some((p) => p.file === file)) throw error(404, 'Photo not found');
+	const doc = await MementoEvent.findOneAndUpdate({ _id: id, createdBy: user }, { $pull: { photos: { file } } }, { new: true }).lean();
+	await deletePhotoFiles(user, [file]);
+	if (!doc) throw error(404, 'Event not found');
+	return toEvent(doc);
+}
+
+// ---------------------------------------------------------------- settings & nudges
+
+export async function getSettings(user: string): Promise<MementoSettingsDTO> {
+	await dbConnect();
+	const doc = await MementoSettings.findOne({ createdBy: user }).lean();
+	const base = defaultSettings();
+	if (!doc) return base;
+	const intervals = { ...base.intervals };
+	for (const k of [1, 2, 3, 4, 5]) {
+		const v = intInRange(doc.intervals?.[k] ?? doc.intervals?.[String(k)], 1, 3650);
+		if (v) intervals[k] = v;
+	}
+	return { nudgesEnabled: doc.nudgesEnabled !== false, intervals };
+}
+
+function intInRange(v: unknown, lo: number, hi: number): number | null {
+	const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
+	return Number.isInteger(n) && n >= lo && n <= hi ? n : null;
+}
+
+export async function updateSettings(user: string, raw: Lean): Promise<MementoSettingsDTO> {
+	await dbConnect();
+	const intervals: Record<string, number> = {};
+	for (const k of [1, 2, 3, 4, 5]) intervals[k] = intInRange(raw.intervals?.[k], 1, 3650) ?? INTERVAL_BY_CLOSENESS[k];
+	await MementoSettings.findOneAndUpdate(
+		{ createdBy: user },
+		{ $set: { nudgesEnabled: raw.nudgesEnabled !== false, intervals } },
+		{ upsert: true }
+	);
+	return getSettings(user);
+}
+
+/** Snooze the reconnect nudge for `days` (0 clears it). */
+export async function snoozeContact(user: string, id: string, days: unknown): Promise<ContactDTO> {
+	assertOid(id, 'Contact');
+	await dbConnect();
+	const n = intInRange(days, 0, 3650);
+	if (n === null) throw error(400, 'Bad snooze');
+	const until = n ? new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10) : null;
+	const doc = await MementoContact.findOneAndUpdate({ _id: id, createdBy: user }, { $set: { 'nudge.snoozedUntil': until } }, { new: true }).lean();
+	if (!doc) throw error(404, 'Contact not found');
+	return toContact(doc);
+}
+
+/** "Logged it": record today's check-in as an event, which resets the clock. */
+export async function logCheckIn(user: string, id: string, title: unknown): Promise<EventDTO> {
+	assertOid(id, 'Contact');
+	await dbConnect();
+	if (!(await MementoContact.exists({ _id: id, createdBy: user }))) throw error(404, 'Contact not found');
+	await MementoContact.updateOne({ _id: id, createdBy: user }, { $set: { 'nudge.snoozedUntil': null } });
+	const today = todayIso();
+	return createEvent(user, {
+		title: str(title, 300) || 'Check-in',
+		type: 'call',
+		date: { precision: 'day', start: today, end: today },
+		contactIds: [id]
+	});
 }
 
 // ---------------------------------------------------------------- index
@@ -1055,14 +1166,16 @@ export async function deleteEvent(user: string, id: string): Promise<void> {
 /** The user's whole dataset for client-side search. Only `user`'s records. */
 export async function getIndex(user: string): Promise<MementoIndex> {
 	await dbConnect();
-	const [contacts, companies, projects, events, attributes] = await Promise.all([
+	const [contacts, companies, projects, events, attributes, settings] = await Promise.all([
 		MementoContact.find({ createdBy: user }).lean(),
 		MementoCompany.find({ createdBy: user }).lean(),
 		MementoProject.find({ createdBy: user }).sort({ name: 1 }).lean(),
 		MementoEvent.find({ createdBy: user }).lean(),
-		MementoAttributeDef.find({ createdBy: user }).lean()
+		MementoAttributeDef.find({ createdBy: user }).lean(),
+		getSettings(user)
 	]);
 	return {
+		settings,
 		contacts: contacts.map(toContact),
 		companies: companies.map(toCompany),
 		projects: projects.map(toProject),

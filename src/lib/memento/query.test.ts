@@ -60,8 +60,8 @@ const index: MementoIndex = {
 		contact('old', { name: { given: 'Archie', family: 'Old', display: '' }, archived: true, tags: ['iam'] })
 	],
 	events: [
-		{ _id: 'e1', title: 'Fondue with the SBB team', type: 'meal', description: 'Christmas cookies', date: fuzzyFromInput('day', '2023-12-14'), location: 'Bern', companyId: null, projectId: 'p1', contactIds: ['lena', 'beat'], tags: [] },
-		{ _id: 'e2', title: 'Recruiter call', type: 'call', description: '', date: fuzzyFromInput('day', '2025-06-03'), location: '', companyId: null, projectId: null, contactIds: ['tom'], tags: [] }
+		{ _id: 'e1', title: 'Fondue with the SBB team', type: 'meal', description: 'Christmas cookies', date: fuzzyFromInput('day', '2023-12-14'), location: 'Bern', companyId: null, projectId: 'p1', contactIds: ['lena', 'beat'], tags: [], photos: [] },
+		{ _id: 'e2', title: 'Recruiter call', type: 'call', description: '', date: fuzzyFromInput('day', '2025-06-03'), location: '', companyId: null, projectId: null, contactIds: ['tom'], tags: [], photos: [] }
 	]
 };
 

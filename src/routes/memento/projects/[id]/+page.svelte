@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -129,7 +130,7 @@
 	{#if p.me.involved}
 		<p class="mine"><strong>{t.me}</strong>{p.me.role ? ` — ${p.me.role}` : ''}</p>
 	{/if}
-	{#if p.notes}<p class="notes">{p.notes}</p>{/if}
+	{#if p.notes}<div class="notes"><Markdown text={p.notes} /></div>{/if}
 {/if}
 
 {#if !data.members.length}
@@ -257,7 +258,6 @@
 		border-left: 3px solid var(--color-primary);
 	}
 	.notes {
-		white-space: pre-wrap;
 		max-width: 65ch;
 		line-height: 1.55;
 		margin: 1rem 0 0;

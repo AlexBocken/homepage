@@ -12,6 +12,7 @@
 		GLASSES,
 		HEIGHTS,
 		LEVELS,
+		LINK_KINDS,
 		PROJECT_SIDES,
 		RELATIONSHIP_TYPES,
 		STATUSES,
@@ -94,6 +95,12 @@
 			side: r.side as ProjectSide
 		}))
 	);
+	let introIds = $state<string[]>(src.met.introducedBy ? [src.met.introducedBy] : []);
+	const personById = $derived(new Map(contactNames.map((c) => [c._id, c])));
+	/** A new connection: someone picked in the add field, "works with" until changed. */
+	function linksPicked(ids: string[]) {
+		for (const id of ids) if (!f.links.some((l) => l.contactId === id)) f.links.push({ contactId: id, kind: 'works_with', note: '' });
+	}
 	let custom = $state<Record<string, string | string[]>>(Object.fromEntries(src.custom.map((c) => [c.defId, c.value])));
 	let intervalText = $state(src.nudge.intervalDays ? String(src.nudge.intervalDays) : '');
 	// svelte-ignore state_referenced_locally
@@ -155,6 +162,7 @@
 					dottedTo: j.dotted,
 					level: j.level
 				})),
+			met: { ...$state.snapshot(f.met), introducedBy: introIds[0] ?? null },
 			projects: memberships
 				.filter((r) => r.projectName.trim())
 				.map((r) => {
@@ -320,15 +328,16 @@
 			<FuzzyDateInput bind:value={f.met.date} {lang} label={t.met_date} />
 			<label class="m-field"><span>{t.met_place}</span><input id="met-place" bind:value={f.met.place} /></label>
 			<label class="m-field"><span>{t.met_occasion}</span><input id="met-occasion" bind:value={f.met.occasion} /></label>
-			<label class="m-field">
-				<span>{t.introduced_by}</span>
-				<select bind:value={f.met.introducedBy}>
-					<option value={null}>{t.nobody}</option>
-					{#each others as c (c._id)}
-						<option value={c._id}>{c.name}</option>
-					{/each}
-				</select>
-			</label>
+			<EntityPicker
+				id="met-introduced"
+				items={personItems}
+				bind:value={introIds}
+				label={t.introduced_by}
+				placeholder={t.picker_people}
+				removeLabel={t.remove}
+				suggestLabel={t.q_suggestions}
+				max={5}
+			/>
 		</div>
 	</div>
 	</section>
@@ -336,6 +345,42 @@
 	{#if !expanded}
 		<button type="button" class="m-btn expand" onclick={() => (expanded = true)}>{t.more_details}</button>
 	{:else}
+		<section class="m-fs">
+			<header><h2>{t.g_links}</h2><p>{t.hint_links}</p></header>
+			<div class="m-fs-body">
+				<EntityPicker
+					id="links-add"
+					items={personItems}
+					value={f.links.map((l) => l.contactId)}
+					multiple
+					showChosen={false}
+					onchange={linksPicked}
+					label={t.links_add}
+					placeholder={t.picker_people}
+					removeLabel={t.remove}
+					suggestLabel={t.q_suggestions}
+					max={5}
+				/>
+				{#if f.links.length}
+					<ul class="link-rows">
+						{#each f.links as l, i (l.contactId)}
+							{@const p = personById.get(l.contactId)}
+							<li>
+								<span class="who">{p?.name ?? '?'}</span>
+								<span class="segmented" role="group" aria-label="{t.link_kind} {p?.name ?? ''}">
+									{#each LINK_KINDS as k (k)}
+										<button type="button" aria-pressed={l.kind === k} onclick={() => (l.kind = k)}>{enumLabel(t, 'lk_', k)}</button>
+									{/each}
+								</span>
+								<input class="link-note" bind:value={l.note} placeholder={t.link_note} aria-label="{t.link_note} {p?.name ?? ''}" />
+								<button type="button" class="m-btn icon danger" aria-label="{t.remove} {p?.name ?? ''}" onclick={() => f.links.splice(i, 1)}>×</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		</section>
+
 		<section class="m-fs">
 			<header><h2>{t.g_attributes}</h2><p>{t.hint_attributes}</p></header>
 			<div class="m-fs-body">
@@ -568,6 +613,28 @@
 	.line .small-num {
 		width: 7.5rem;
 		flex: 0 0 7.5rem;
+	}
+	.link-rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.link-rows li {
+		display: grid;
+		grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1fr) auto;
+		gap: 0.5rem;
+		align-items: center;
+		padding: 0.4rem 0;
+		border-bottom: 1px solid var(--color-border);
+	}
+	@media (max-width: 720px) {
+		.link-rows li {
+			grid-template-columns: 1fr auto;
+		}
+		.link-rows .segmented,
+		.link-rows .link-note {
+			grid-column: 1 / -1;
+		}
 	}
 	.level {
 		border: none;

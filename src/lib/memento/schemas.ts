@@ -4,7 +4,7 @@
  * the builders that turn records into query subjects. People are built in
  * `search.ts` (they also feed the filter rail); the rest live here.
  */
-import { contactName, EVENT_TYPES, LEVELS, PROJECT_SIDES, PROJECT_STATUSES, RELATIONSHIP_TYPES, STATUSES, isOverdue } from './types';
+import { contactName, EVENT_TYPES, LEVELS, PROJECT_SIDES, PROJECT_STATUSES, RELATIONSHIP_TYPES, STATUSES, isOverdue, type MementoSettingsDTO } from './types';
 import type { CompanyDTO, ContactDTO, EventDTO, MementoIndex, ProjectDTO } from './types';
 import { segment, type Seg, type SearchField } from './text';
 import type { FieldDef, Period, QuerySchema, Subject, Vocab } from './query';
@@ -47,6 +47,7 @@ export const CONTACT_SCHEMA: QuerySchema = {
 		f('peer', 'text', ['peers', 'kollege'], 'peer:beat', { source: 'names' }),
 		f('dotted', 'text', ['gestrichelt'], 'dotted:ciso', { source: 'names' }),
 		f('level', 'enum', ['ebene', 'stufe'], 'level:head', { values: LEVELS, labelPrefix: 'lvl_' }),
+		f('linked', 'text', ['link', 'verbunden', 'knows'], 'linked:beat', { source: 'names' }),
 		f('rel', 'enum', ['relationship', 'beziehung'], 'rel:colleague', { values: RELATIONSHIP_TYPES, labelPrefix: 'rel_' }),
 		f('status', 'enum', [], 'status:dormant', { values: STATUSES, labelPrefix: 'status_' }),
 		f('close', 'number', ['closeness', 'nähe'], 'close>=4', { templates: ['5', '>=4', '>=3', '<=2'] }),
@@ -434,9 +435,9 @@ export function buildEventSubjects(index: MementoIndex): EventSubject[] {
 }
 
 /** The contact-specific flags, shared with `search.ts`. */
-export function contactFlag(c: ContactDTO, hasProjects: boolean, hasEvents: boolean, meOnProject: boolean) {
+export function contactFlag(c: ContactDTO, hasProjects: boolean, hasEvents: boolean, meOnProject: boolean, settings?: MementoSettingsDTO) {
 	return (key: string, v: string, now: Date): boolean => {
-		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now) : v === 'me' ? meOnProject : v === 'stub' ? c.stub : false;
+		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now, settings) : v === 'me' ? meOnProject : v === 'stub' ? c.stub : false;
 		switch (v) {
 			case 'photo':
 				return c.photos.length > 0;

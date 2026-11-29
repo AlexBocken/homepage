@@ -46,6 +46,16 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 	const { companyById, projectById, contactById } = relations(index);
 	const attrById = new Map(index.attributes.map((a) => [a._id, a]));
 	const org = orgNames(index.contacts);
+	// Connections are stored once but count for both people.
+	const linkedNames = new Map<string, string[]>();
+	for (const c of index.contacts) {
+		for (const l of c.links ?? []) {
+			const other = contactById.get(l.contactId);
+			if (!other) continue;
+			linkedNames.set(c._id, [...(linkedNames.get(c._id) ?? []), contactName(other)]);
+			linkedNames.set(other._id, [...(linkedNames.get(other._id) ?? []), contactName(c)]);
+		}
+	}
 	const eventsByContact = new Map<string, typeof index.events>();
 	for (const e of index.events) {
 		for (const cid of e.contactIds) {
@@ -113,6 +123,7 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 		named('under', lines?.above);
 		named('peer', lines?.peers);
 		named('dotted', lines?.dotted);
+		named('linked', linkedNames.get(c._id));
 		const a = c.appearance;
 		[a.hair, a.eyes, a.facialHair, a.recogniseBy, a.build, a.height, a.ageRange].forEach((v) => add('appearance', v, 'looks'));
 		if (a.glasses === 'always' || a.glasses === 'sometimes') add('appearance', 'glasses Brille', 'looks');
@@ -151,7 +162,7 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 			nums: { close: c.closeness ?? 0 },
 			dates: { met: c.met.date ? [c.met.date] : [], event: evDates, when: [...(c.met.date ? [c.met.date] : []), ...evDates] },
 			days: { last: c.lastContactAt },
-			flag: contactFlag(c, projects.length > 0, evs.length > 0, projects.some((p) => p.meInvolved)),
+			flag: contactFlag(c, projects.length > 0, evs.length > 0, projects.some((p) => p.meInvolved), index.settings),
 			scopes: { project: projects, event: eventRows },
 			eventDates: evs.map((e) => ({ date: e.date, type: e.type as string })),
 			metDate: c.met.date,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -6,6 +7,7 @@
 	import Closeness from '$lib/components/memento/Closeness.svelte';
 	import EventEditor from '$lib/components/memento/EventEditor.svelte';
 	import ReportingLines from '$lib/components/memento/ReportingLines.svelte';
+	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Star from '@lucide/svelte/icons/star';
@@ -63,7 +65,7 @@
 	});
 
 	// Reconnect: closeness sets the default interval, the contact may override it.
-	const overdue = $derived(isOverdue(c));
+	const overdue = $derived(isOverdue(c, new Date(), data.settings));
 	const metLine = $derived(
 		[formatFuzzy(c.met.date, lang), c.met.place, c.met.occasion].filter(Boolean)
 	);
@@ -191,6 +193,12 @@
 			<dd>
 				{lastLabel}
 				{#if overdue}<span class="overdue">{t.time_to_reconnect}</span>{/if}
+				{#if c.nudge.snoozedUntil && c.nudge.snoozedUntil >= new Date().toISOString().slice(0, 10)}
+					<span class="m-muted snoozed">{t.snoozed_until} {formatFuzzy({ precision: 'day', start: c.nudge.snoozedUntil, end: c.nudge.snoozedUntil }, lang)}</span>
+				{/if}
+				{#if overdue || c.nudge.snoozedUntil}
+					<div class="reconnect"><ReconnectActions contactId={c._id} {lang} snoozedUntil={c.nudge.snoozedUntil} /></div>
+				{/if}
 			</dd>
 		</div>
 		{#if c.relationshipType || c.status}
@@ -246,11 +254,30 @@
 		{#if c.notes}
 			<div class="row">
 				<dt>{t.notes}</dt>
-				<dd class="notes-preview">{c.notes.length > 400 ? c.notes.slice(0, 400) + '…' : c.notes}</dd>
+				<dd class="notes-preview"><Markdown text={c.notes.length > 400 ? c.notes.slice(0, 400) + '…' : c.notes} /></dd>
 			</div>
 		{/if}
 	</dl>
 </section>
+
+{#if data.connections.length}
+	<section class="block">
+		<h2>{t.connections}</h2>
+		<ul class="connections">
+			{#each data.connections as x (x.person._id)}
+				<li>
+					<a class={['conn', { stub: x.person.stub }]} href={resolve('/memento/c/[id]', { id: x.person._id })}>
+						<Avatar file={x.person.photo} name={x.person.name} size={28} />
+						<span class="conn-text">
+							<span class="conn-name">{x.person.name}</span>
+							<span class="conn-kind">{enumLabel(t, 'lk_', x.kind)}{x.note ? ` · ${x.note}` : ''}</span>
+						</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 {#if data.org.length}
 	<section class="block">
@@ -324,7 +351,7 @@
 							{/each}
 						</p>
 					{/if}
-					{#if ev.description}<p class="desc">{ev.description}</p>{/if}
+					{#if ev.description}<Markdown class="desc" text={ev.description} />{/if}
 				</div>
 			</article>
 		{/if}
@@ -443,7 +470,7 @@
 			{/if}
 		{/each}
 		{#if c.notes}
-			<div class="row"><dt>{t.notes}</dt><dd class="notes">{c.notes}</dd></div>
+			<div class="row"><dt>{t.notes}</dt><dd class="notes"><Markdown text={c.notes} /></dd></div>
 		{/if}
 	</dl>
 </section>
@@ -571,6 +598,53 @@
 		overflow-wrap: anywhere;
 		line-height: 1.5;
 	}
+	.reconnect {
+		margin-top: 0.4rem;
+	}
+	.snoozed {
+		font-size: 0.85rem;
+		margin-left: 0.4rem;
+	}
+	.connections {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.conn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.25rem 0.85rem 0.25rem 0.3rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-sm);
+		color: inherit;
+		text-decoration: none;
+		transition: scale var(--transition-fast);
+	}
+	.conn:hover {
+		scale: 1.03;
+	}
+	.conn.stub {
+		background: transparent;
+		box-shadow: none;
+		border: 1px dashed var(--color-text-tertiary);
+	}
+	.conn-text {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.15;
+	}
+	.conn-name {
+		font-size: 0.9rem;
+	}
+	.conn-kind {
+		font-size: 0.72rem;
+		color: var(--color-text-secondary);
+	}
 	.overdue {
 		display: inline-block;
 		margin-left: 0.5rem;
@@ -591,10 +665,6 @@
 		gap: 0.45rem;
 		align-items: baseline;
 		flex-wrap: wrap;
-	}
-	.notes,
-	.notes-preview {
-		white-space: pre-wrap;
 	}
 
 	.block {
@@ -694,9 +764,9 @@
 		gap: 0.6rem;
 		font-size: 0.9rem;
 	}
-	.desc {
+	/* The description is rendered by <Markdown>, so reach into it. */
+	:global(.md.desc) {
 		margin: 0.5rem 0 0;
-		white-space: pre-wrap;
 		line-height: 1.55;
 		max-width: 65ch;
 	}

@@ -30,6 +30,10 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export const LEVELS = ['exec', 'head', 'director', 'manager', 'specialist'] as const;
 export type Level = (typeof LEVELS)[number];
 
+/** How two people are connected (symmetric: stored once, shown on both). */
+export const LINK_KINDS = ['works_with', 'partner', 'family', 'friend', 'other'] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+
 export const PROJECT_STATUSES = ['proposal', 'active', 'done', 'lost'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
@@ -79,6 +83,13 @@ export interface ProjectRole {
 	side: ProjectSide;
 }
 
+/** A connection to another of my contacts, stored on one of the two. */
+export interface ContactLink {
+	contactId: string;
+	kind: LinkKind;
+	note: string;
+}
+
 export interface Channel {
 	kind: ChannelKind;
 	value: string;
@@ -117,6 +128,7 @@ export interface ContactDTO {
 	photos: Photo[];
 	employment: Employment[];
 	projects: ProjectRole[];
+	links: ContactLink[];
 	channels: Channel[];
 	linkedinUrl: string;
 	met: { date: FuzzyDate | null; place: string; occasion: string; introducedBy: string | null };
@@ -131,7 +143,7 @@ export interface ContactDTO {
 	tags: string[];
 	notes: string;
 	dates: RememberDate[];
-	nudge: { enabled: boolean; intervalDays: number | null };
+	nudge: { enabled: boolean; intervalDays: number | null; snoozedUntil?: string | null };
 	/** Most recent past event day, `YYYY-MM-DD`, or null. Derived. */
 	lastContactAt: string | null;
 	archived: boolean;
@@ -194,6 +206,15 @@ export interface EventDTO {
 	projectId: string | null;
 	contactIds: string[];
 	tags: string[];
+	photos: { file: string; caption: string }[];
+}
+
+/** Per-user Memento settings. */
+export interface MementoSettingsDTO {
+	/** Global switch for "time to reconnect". */
+	nudgesEnabled: boolean;
+	/** Default reconnect interval in days by closeness 1–5. */
+	intervals: Record<number, number>;
 }
 
 export interface AttributeDefDTO {
@@ -210,6 +231,7 @@ export interface MementoIndex {
 	projects: ProjectDTO[];
 	events: EventDTO[];
 	attributes: AttributeDefDTO[];
+	settings?: MementoSettingsDTO;
 }
 
 /**
@@ -241,6 +263,7 @@ export function emptyContactInput(): ContactInput {
 		pronunciation: '',
 		employment: [],
 		projects: [],
+		links: [],
 		channels: [],
 		linkedinUrl: '',
 		met: { date: null, place: '', occasion: '', introducedBy: null },
@@ -323,14 +346,27 @@ export function tagUsage(lists: string[][]): { tags: string[]; counts: Record<st
 /** Default reconnect interval (days) by closeness; a contact may override it. */
 export const INTERVAL_BY_CLOSENESS: Record<number, number> = { 1: 365, 2: 270, 3: 180, 4: 90, 5: 60 };
 
-/** Whether it's time to get back in touch with `c`. */
-export function isOverdue(
-	c: Pick<ContactDTO, 'nudge' | 'archived' | 'lastContactAt' | 'met' | 'createdAt' | 'closeness'> & { stub?: boolean },
-	now = new Date()
-): boolean {
-	if (!c.nudge.enabled || c.archived || c.stub) return false;
+export const defaultSettings = (): MementoSettingsDTO => ({ nudgesEnabled: true, intervals: { ...INTERVAL_BY_CLOSENESS } });
+
+type NudgeSubject = Pick<ContactDTO, 'nudge' | 'archived' | 'lastContactAt' | 'met' | 'createdAt' | 'closeness'> & { stub?: boolean };
+
+/**
+ * Days past the reconnect interval (positive = overdue), or null when the
+ * contact isn't nudged at all (switched off, archived, placeholder, snoozed).
+ */
+export function overdueDays(c: NudgeSubject, now = new Date(), settings: MementoSettingsDTO = defaultSettings()): number | null {
+	if (!settings.nudgesEnabled || !c.nudge.enabled || c.archived || c.stub) return null;
+	const today = now.toISOString().slice(0, 10);
+	if (c.nudge.snoozedUntil && c.nudge.snoozedUntil >= today) return null;
 	const since = c.lastContactAt ?? c.met.date?.end ?? c.createdAt.slice(0, 10);
-	if (!since) return false;
+	if (!since) return null;
 	const days = (now.getTime() - new Date(since).getTime()) / 86_400_000;
-	return days > (c.nudge.intervalDays ?? INTERVAL_BY_CLOSENESS[c.closeness ?? 1]);
+	const interval = c.nudge.intervalDays ?? settings.intervals[c.closeness ?? 1] ?? INTERVAL_BY_CLOSENESS[c.closeness ?? 1];
+	return Math.floor(days - interval);
+}
+
+/** Whether it's time to get back in touch with `c`. */
+export function isOverdue(c: NudgeSubject, now = new Date(), settings?: MementoSettingsDTO): boolean {
+	const d = overdueDays(c, now, settings);
+	return d !== null && d > 0;
 }

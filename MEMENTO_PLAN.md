@@ -410,6 +410,16 @@ dotted lines); job rows in the contact form set line, level and dotted lines.
 Query: `reports:`, `under:`, `peer:`, `dotted:`, `level:`, `is:stub`.
 Logic in `src/lib/memento/org.ts`.
 
+**Recall pieces.** Connections (`links[]` on a contact: works with /
+partner / family / friend / other + note; stored once, shown on both;
+`linked:` in search). Event photos (gallery on the event page, private like
+contact photos). Notes render as light Markdown (`markdown.ts`: everything
+escaped first, then a few tags; links only http(s)/mailto/tel). Upcoming
+panel on `/memento` (yearly dates in the next 30 days; reconnect list, most
+overdue first). Reconnect: per-user settings (`MementoSettings`: global
+switch, closeness → interval table, shown in months), snooze (`nudge.
+snoozedUntil`), "was in touch" logs a check-in event that resets the clock.
+
 **Demo data:** `scripts/memento-demo.mjs` fills a user's Memento with fictional
 people, companies (with invented monogram logos and covers), projects and
 events (all flagged `demo: true`; reruns

@@ -101,6 +101,11 @@ test('reads and writes by id answer 404', async () => {
 	expect((await b.put(`/api/memento/events/${ids.event}`, { data: { title: 'x', contactIds: [] } })).status()).toBe(404);
 	expect((await b.delete(`/api/memento/events/${ids.event}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/events/${ids.event}`)).status()).toBe(404);
+	expect(
+		(await b.post(`/api/memento/events/${ids.event}/photos`, { multipart: { image: { name: 'p.png', mimeType: 'image/png', buffer: PNG } } })).status()
+	).toBe(404);
+	expect((await b.post(`/api/memento/contacts/${ids.contact}/nudge`, { data: { action: 'snooze', days: 7 } })).status()).toBe(404);
+	expect((await b.post(`/api/memento/contacts/${ids.contact}/nudge`, { data: { action: 'logged' } })).status()).toBe(404);
 	expect((await b.get(`/memento/events/${ids.event}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/photos/${ids.photo}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/photos/${ids.logo}`)).status()).toBe(404);
@@ -143,10 +148,19 @@ test("another user's ids can't be used as references", async () => {
 	).toBe(400);
 	// Setting a line at A's company
 	expect((await b.patch(`/api/memento/companies/${ids.company}/org`, { data: { contactId: ids.contact } })).status()).toBe(404);
+	// A's contact as B's contact's connection
+	expect((await b.post('/api/memento/contacts', { data: { name: { given: 'x' }, links: [{ contactId: ids.contact, kind: 'partner' }] } })).status()).toBe(400);
 	// Project for A's client company
 	expect((await b.post('/api/memento/projects', { data: { name: 'x', clientId: ids.company } })).status()).toBe(400);
 	// A's contact as introducer
 	expect((await b.post('/api/memento/contacts', { data: { name: { given: 'x' }, met: { introducedBy: ids.contact } } })).status()).toBe(400);
+});
+
+test('settings are per user', async () => {
+	const mine = await (await a.get('/api/memento/settings')).json();
+	expect((await b.put('/api/memento/settings', { data: { nudgesEnabled: false, intervals: { 5: 7 } } })).status()).toBe(200);
+	expect(await (await a.get('/api/memento/settings')).json()).toEqual(mine);
+	await b.put('/api/memento/settings', { data: { nudgesEnabled: true } });
 });
 
 test("A's data survived B's attempts", async () => {

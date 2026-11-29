@@ -378,6 +378,23 @@ const stubs = {
 };
 for (const [k, v] of Object.entries(stubs)) people[k] = { ...v, stub: true, nudge: { enabled: false, intervalDays: null, snoozedUntil: null } };
 
+// Connections (stored once, shown on both people) and dates coming up soon.
+const links = {
+	marco: [['lena', 'works_with', 'Shared the Swisscom bid']],
+	aylin: [['hannah', 'works_with', 'Former colleagues at UBS']],
+	elena: [['thomas', 'works_with', 'Same search firm']],
+	beat: [['samuel', 'friend', 'Hike together']]
+};
+const soon = (days) => {
+	const d = new Date(Date.now() + days * 86_400_000);
+	return { month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+};
+const extraDates = {
+	tim: [{ kind: 'birthday', label: '', ...soon(9), year: 1999 }],
+	reto: [{ kind: 'birthday', label: '', ...soon(22), year: 1979 }],
+	hannah: [{ kind: 'anniversary', label: '10 years at UBS', ...soon(3), year: 2016 }]
+};
+
 /** Reporting lines in each person's current job: key → [reportsTo, level, dotted lines]. */
 const lines = {
 	// SBB
@@ -461,7 +478,9 @@ const cols = ['mementoevents', 'mementocontacts', 'mementoprojects', 'mementocom
 // Delete the previous demo companies' picture files first.
 if (IMAGE_DIR) {
 	const old = await db.collection('mementocompanies').find({ createdBy: USER, demo: true }).toArray();
-	const files = old.flatMap((c) => [c.image, c.icon, c.iconDark]).filter(Boolean);
+	const oldEvents = await db.collection('mementoevents').find({ createdBy: USER, demo: true }).toArray();
+	const eventFiles = oldEvents.flatMap((e) => (e.photos ?? []).map((ph) => ph.file));
+	const files = [...old.flatMap((c) => [c.image, c.icon, c.iconDark]), ...eventFiles].filter(Boolean);
 	await Promise.all(files.flatMap((f) => [unlink(join(mediaDir(), f)).catch(() => {}), unlink(join(mediaDir(), 'thumb', f)).catch(() => {})]));
 	if (files.length) console.log(`Removed ${files.length} demo pictures.`);
 }
@@ -519,16 +538,31 @@ await db.collection('mementocontacts').insertMany(
 				const [to, level, dotted] = (current && lines[k]) || [null, '', []];
 				return { ...e, reportsTo: to ? contactId[to] : null, dottedTo: (dotted ?? []).map((d) => contactId[d]), level: level ?? '' };
 			}),
+			links: (links[k] ?? []).map(([other, kind, note]) => ({ contactId: contactId[other], kind, note })),
+			dates: [...(p.dates ?? []), ...(extraDates[k] ?? [])],
 			lastContactAt: lastContact[k] ?? null
 		};
 	})
 );
+
+// A few event photos (abstract stand-ins), to show the gallery.
+const eventPhotos = {};
+for (const [i, title] of ['Fondue with the SBB team', 'Christmas apéro'].entries()) {
+	const pics = [];
+	for (const [j, colors] of [['#D08770', '#EBCB8B'], ['#5E81AC', '#B48EAD']].entries()) {
+		const full = await sharp(Buffer.from(coverSvg(colors, 11 + i * 7 + j))).resize(1200, 800, { fit: 'cover' }).webp({ quality: 80 }).toBuffer();
+		const small = await sharp(full).resize(320, 320, { fit: 'cover' }).webp({ quality: 75 }).toBuffer();
+		pics.push({ file: await writeMedia(full, small), caption: '' });
+	}
+	eventPhotos[title] = pics;
+}
 
 await db.collection('mementoevents').insertMany(
 	events.map(({ who, company, ...e }) => ({
 		_id: oid(), ...base(), description: '', location: '', tags: [], ...e,
 		companyId: company ? companyId[company] : null,
 		projectId: eventProject[e.title] ? projectId[eventProject[e.title]] : null,
+		photos: IMAGE_DIR ? (eventPhotos[e.title] ?? []) : [],
 		contactIds: who.map((k) => contactId[k])
 	}))
 );

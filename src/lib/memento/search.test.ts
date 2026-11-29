@@ -41,7 +41,7 @@ const index: MementoIndex = {
 		contact('c3', { name: { given: 'Archie', family: 'Old', display: '' }, archived: true })
 	],
 	events: [
-		{ _id: 'e1', title: 'Wine startup dinner', type: 'meal', description: 'Talked about natural wine imports', date: fuzzyFromInput('month', '2025-03'), location: 'Lisbon', companyId: null, projectId: null, contactIds: ['c2'], tags: [] }
+		{ _id: 'e1', title: 'Wine startup dinner', type: 'meal', description: 'Talked about natural wine imports', date: fuzzyFromInput('month', '2025-03'), location: 'Lisbon', companyId: null, projectId: null, contactIds: ['c2'], tags: [], photos: [] }
 	]
 };
 const docs = buildDocs(index);

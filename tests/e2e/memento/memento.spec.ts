@@ -114,8 +114,17 @@ test('events list, query and event page with edit', async ({ page }) => {
 
 	await page.getByRole('button', { name: /Bearbeiten|Edit/ }).click();
 	await page.locator('#event-title').fill(`${title} (edited)`);
+	await page.locator('#event-description').fill('**Natural** wine, see https://example.com');
 	await page.locator('.event-editor button[type=submit]').click();
 	await expect(page.getByRole('heading', { level: 1, name: `${title} (edited)` })).toBeVisible();
+	// Notes render as Markdown.
+	await expect(page.locator('.description strong', { hasText: 'Natural' })).toBeVisible();
+	await expect(page.locator('.description a[href="https://example.com"]')).toBeVisible();
+
+	// Event photos.
+	const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+	await page.locator('#event-photo-input').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: png });
+	await expect(page.locator('.gallery img')).toHaveCount(1);
 
 	// The contact's timeline deep-links here too.
 	await page.getByRole('link', { name: fullName }).click();

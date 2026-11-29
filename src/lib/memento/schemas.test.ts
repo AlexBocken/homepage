@@ -26,9 +26,9 @@ const index: MementoIndex = {
 		contact('hannah', { name: { given: 'Hannah', family: 'Weber', display: '' }, employment: [{ companyId: 'ubs', role: 'MD', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }], projects: [{ projectId: 'p2', role: 'Sponsor', side: 'client' }] })
 	],
 	events: [
-		{ _id: 'e1', title: 'Fondue with the team', type: 'meal', description: 'Christmas cookies', date: fuzzyFromInput('day', '2023-12-14'), location: 'Bern', companyId: null, projectId: 'p1', contactIds: ['lena', 'beat'], tags: ['team'] },
-		{ _id: 'e2', title: 'Steerco', type: 'meeting', description: '', date: fuzzyFromInput('day', '2025-01-25'), location: 'Zürich', companyId: 'ubs', projectId: 'p2', contactIds: ['hannah', 'lena'], tags: ['steerco'] },
-		{ _id: 'e3', title: 'Coffee', type: 'meal', description: '', date: fuzzyFromInput('day', '2025-02-11'), location: '', companyId: 'ubs', projectId: null, contactIds: ['hannah'], tags: [] }
+		{ _id: 'e1', title: 'Fondue with the team', type: 'meal', description: 'Christmas cookies', date: fuzzyFromInput('day', '2023-12-14'), location: 'Bern', companyId: null, projectId: 'p1', contactIds: ['lena', 'beat'], tags: ['team'], photos: [] },
+		{ _id: 'e2', title: 'Steerco', type: 'meeting', description: '', date: fuzzyFromInput('day', '2025-01-25'), location: 'Zürich', companyId: 'ubs', projectId: 'p2', contactIds: ['hannah', 'lena'], tags: ['steerco'], photos: [] },
+		{ _id: 'e3', title: 'Coffee', type: 'meal', description: '', date: fuzzyFromInput('day', '2025-02-11'), location: '', companyId: 'ubs', projectId: null, contactIds: ['hannah'], tags: [], photos: [] }
 	]
 };
 
