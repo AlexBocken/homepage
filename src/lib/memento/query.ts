@@ -110,6 +110,8 @@ export interface ParsedQuery {
 	warnings: QueryWarning[];
 	/** `is:archived` appears: don't hide archived records. */
 	wantsArchived: boolean;
+	/** `is:stub` appears: don't hide placeholders. */
+	wantsStubs: boolean;
 }
 
 // ------------------------------------------------------------------ lexer
@@ -189,6 +191,7 @@ export function parseQuery(q: string, schema: QuerySchema, customSlugs: string[]
 	const warnings: QueryWarning[] = [];
 	let pos = 0;
 	let wantsArchived = false;
+	let wantsStubs = false;
 	const customs = new Set(schema.custom ? customSlugs : []);
 	const tagField = lookupField(schema, 'tag');
 
@@ -215,6 +218,7 @@ export function parseQuery(q: string, schema: QuerySchema, customSlugs: string[]
 						if (!def.values!.includes(fold(v).trim())) warnings.push({ kind: 'bad_value', text: `${mt[1]}:${v}` });
 					}
 					if (def.key === 'is' && values.some((v) => fold(v).trim() === 'archived')) wantsArchived = true;
+					if (def.key === 'is' && values.some((v) => fold(v).trim() === 'stub')) wantsStubs = true;
 				}
 				return { kind: 'term', field: def ?? null, custom, op: norm, values, phrase: quoted };
 			}
@@ -273,7 +277,7 @@ export function parseQuery(q: string, schema: QuerySchema, customSlugs: string[]
 		}
 	}
 	const root = parts.length === 0 ? null : parts.length === 1 ? parts[0] : { kind: 'and' as const, items: parts };
-	return { root, warnings, wantsArchived };
+	return { root, warnings, wantsArchived, wantsStubs };
 }
 
 // ------------------------------------------------------------------ dates

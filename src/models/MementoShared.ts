@@ -16,7 +16,11 @@ export const FuzzyDateSchema = new mongoose.Schema(
  * unconstrained type parameter makes the TypeScript checker run out of memory.
  */
 export function mementoModel(name: string, schema: mongoose.Schema<MementoDoc>): mongoose.Model<MementoDoc> {
-	if (mongoose.models[name]) return mongoose.models[name] as mongoose.Model<MementoDoc>;
+	// Re-register rather than reuse: when the dev server reloads this module
+	// after a schema change, an already-registered model would keep the old
+	// schema, and strict mode would silently drop the new fields on every
+	// write. In production the module runs once, so this never triggers.
+	if (mongoose.models[name]) mongoose.deleteModel(name);
 	return mongoose.model<MementoDoc>(name, schema);
 }
 

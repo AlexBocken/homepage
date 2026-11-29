@@ -134,6 +134,15 @@ test("another user's ids can't be used as references", async () => {
 	const ownId = (await own.json())._id;
 	expect((await b.put(`/api/memento/projects/${ownId}/members`, { data: [{ contactId: ids.contact }] })).status()).toBe(400);
 	await b.delete(`/api/memento/projects/${ownId}`);
+	// A's contact as B's contact's manager or dotted line
+	expect(
+		(await b.post('/api/memento/contacts', { data: { name: { given: 'x' }, employment: [{ companyName: `B co ${stamp}`, reportsTo: ids.contact }] } })).status()
+	).toBe(400);
+	expect(
+		(await b.post('/api/memento/contacts', { data: { name: { given: 'x' }, employment: [{ companyName: `B co ${stamp}`, dottedTo: [ids.contact] }] } })).status()
+	).toBe(400);
+	// Setting a line at A's company
+	expect((await b.patch(`/api/memento/companies/${ids.company}/org`, { data: { contactId: ids.contact } })).status()).toBe(404);
 	// Project for A's client company
 	expect((await b.post('/api/memento/projects', { data: { name: 'x', clientId: ids.company } })).status()).toBe(400);
 	// A's contact as introducer

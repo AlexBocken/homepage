@@ -26,6 +26,7 @@ import {
 	EVENT_TYPES,
 	GLASSES,
 	HEIGHTS,
+	LEVELS,
 	PROJECT_SIDES,
 	PROJECT_STATUSES,
 	RELATIONSHIP_TYPES,
@@ -41,6 +42,8 @@ import {
 	type ProjectDTO
 } from '$lib/memento/types';
 import { deletePhotoFiles } from './photos';
+import { currentJobsAt, orgAround } from '$lib/memento/org';
+import { contactName as nameOfContact, primaryPhoto as photoOf } from '$lib/memento/types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Lean = Record<string, any>;
@@ -100,7 +103,10 @@ function toContact(d: Lean): ContactDTO {
 			role: e.role ?? '',
 			from: fd(e.from),
 			to: fd(e.to),
-			ended: !!e.ended
+			ended: !!e.ended,
+			reportsTo: e.reportsTo ? String(e.reportsTo) : null,
+			dottedTo: (e.dottedTo ?? []).map(String),
+			level: e.level ?? ''
 		})),
 		projects: (d.projects ?? []).map((p: Lean) => ({
 			projectId: String(p.projectId),
@@ -144,6 +150,7 @@ function toContact(d: Lean): ContactDTO {
 		nudge: { enabled: d.nudge?.enabled !== false, intervalDays: d.nudge?.intervalDays ?? null },
 		lastContactAt: d.lastContactAt ?? null,
 		archived: !!d.archived,
+		stub: !!d.stub,
 		createdAt: iso(d.createdAt),
 		updatedAt: iso(d.updatedAt)
 	};
@@ -541,12 +548,31 @@ async function sanitizeContact(user: string, raw: Lean, selfId?: string) {
 		}
 	}
 
+	// Reporting lines: every manager / dotted line must be one of my contacts,
+	// never the person themself, and the solid lines must not loop.
+	const rawJobs = (Array.isArray(raw.employment) ? raw.employment : []).slice(0, MAX_LIST);
+	const lineRefs = new Set<string>();
+	const solid = new Set<string>();
+	for (const e of rawJobs) {
+		if (e?.reportsTo) {
+			if (!isOid(e.reportsTo) || e.reportsTo === selfId) throw error(400, 'Unknown manager');
+			lineRefs.add(e.reportsTo);
+			if (!e.ended && !e.to) solid.add(e.reportsTo);
+		}
+		for (const d of Array.isArray(e?.dottedTo) ? e.dottedTo.slice(0, MAX_LIST) : []) {
+			if (!isOid(d) || d === selfId) throw error(400, 'Unknown manager');
+			lineRefs.add(d);
+		}
+	}
+	await requireOwned(MementoContact, user, [...lineRefs], 'manager');
+	if (selfId) await assertNoCycle(user, selfId, [...solid]);
+
 	// Employment → company ids. Resolved last: it may create companies, which
 	// must not happen for a body that fails any other check.
 	const companies: Lean[] = await MementoCompany.find({ createdBy: user }).lean();
 	const ownedCompanyIds = new Set(companies.map((c) => String(c._id)));
 	const employment = [];
-	for (const e of (Array.isArray(raw.employment) ? raw.employment : []).slice(0, MAX_LIST)) {
+	for (const e of rawJobs) {
 		let companyId = '';
 		if (isOid(e?.companyId)) {
 			if (!ownedCompanyIds.has(e.companyId)) throw error(400, 'Unknown company');
@@ -557,12 +583,19 @@ async function sanitizeContact(user: string, raw: Lean, selfId?: string) {
 			companyId = await resolveCompanyByName(user, name, companies);
 			ownedCompanyIds.add(companyId);
 		}
+		// A manager typed by name becomes a placeholder at the same company.
+		let reportsTo: string | null = e.reportsTo ?? null;
+		const managerName = str(e.reportsToName, 200);
+		if (!reportsTo && managerName) reportsTo = await createStub(user, managerName, companyId);
 		employment.push({
 			companyId,
 			role: str(e.role, 200),
 			from: normalizeFuzzy(e.from),
 			to: normalizeFuzzy(e.to),
-			ended: !!e.ended || !!normalizeFuzzy(e.to)
+			ended: !!e.ended || !!normalizeFuzzy(e.to),
+			reportsTo,
+			dottedTo: [...new Set((Array.isArray(e.dottedTo) ? e.dottedTo : []).slice(0, MAX_LIST).map(String))],
+			level: oneOf(e.level, LEVELS)
 		});
 	}
 
@@ -629,7 +662,8 @@ async function sanitizeContact(user: string, raw: Lean, selfId?: string) {
 		dates,
 		'nudge.enabled': raw.nudge?.enabled !== false,
 		'nudge.intervalDays': intIn(raw.nudge?.intervalDays, 1, 3650),
-		archived: !!raw.archived
+		archived: !!raw.archived,
+		stub: !!raw.stub
 	};
 }
 
@@ -661,6 +695,82 @@ export async function listEventTags(user: string): Promise<{ eventTags: string[]
 	]);
 	const kept = rows.filter((r) => r._id);
 	return { eventTags: kept.map((r) => r._id), eventTagCounts: Object.fromEntries(kept.map((r) => [r._id, r.n])) };
+}
+
+// ---------------------------------------------------------------- org lines
+
+/** contact id → managers in their current jobs (solid lines). */
+async function managerGraph(user: string): Promise<Map<string, string[]>> {
+	const docs = await MementoContact.find({ createdBy: user, 'employment.reportsTo': { $ne: null } }, { employment: 1 }).lean();
+	const g = new Map<string, string[]>();
+	for (const d of docs) {
+		const ms = (d.employment ?? []).filter((e: Lean) => !e.ended && e.reportsTo).map((e: Lean) => String(e.reportsTo));
+		if (ms.length) g.set(String(d._id), ms);
+	}
+	return g;
+}
+
+/** Refuse a solid line that would make someone (indirectly) their own manager. */
+async function assertNoCycle(user: string, selfId: string, managers: string[]): Promise<void> {
+	if (!managers.length) return;
+	const g = await managerGraph(user);
+	g.delete(selfId); // their own lines are being replaced
+	const seen = new Set<string>();
+	const stack = [...managers];
+	while (stack.length) {
+		const id = stack.pop()!;
+		if (id === selfId) throw error(400, 'Reporting line would loop');
+		if (seen.has(id)) continue;
+		seen.add(id);
+		stack.push(...(g.get(id) ?? []));
+	}
+}
+
+/** A placeholder for someone I know of but haven't met, working at `companyId`. */
+async function createStub(user: string, name: string, companyId: string): Promise<string> {
+	const parts = name.trim().split(/\s+/);
+	const family = parts.length > 1 ? parts.pop()! : '';
+	const doc = await MementoContact.create({
+		createdBy: user,
+		name: { given: parts.join(' '), family, display: '' },
+		employment: [{ companyId, role: '', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }],
+		stub: true,
+		nudge: { enabled: false, intervalDays: null }
+	});
+	return String(doc._id);
+}
+
+/**
+ * Set one person's line in their current job at a company, from the org
+ * chart: manager (or a new placeholder by name), dotted lines, level.
+ */
+export async function setOrgLine(user: string, companyId: string, raw: Lean): Promise<ContactDTO> {
+	assertOid(companyId, 'Company');
+	await dbConnect();
+	await getCompany(user, companyId);
+	const contactId = String(raw.contactId ?? '');
+	assertOid(contactId, 'Contact');
+	const doc = await MementoContact.findOne({ _id: contactId, createdBy: user }).lean();
+	if (!doc) throw error(404, 'Contact not found');
+	const idx = (doc.employment ?? []).findIndex((e: Lean) => !e.ended && String(e.companyId) === companyId);
+	if (idx < 0) throw error(400, 'Not working at this company');
+	let reportsTo: string | null = raw.reportsTo ? String(raw.reportsTo) : null;
+	const dottedTo = [...new Set((Array.isArray(raw.dottedTo) ? raw.dottedTo : []).slice(0, MAX_LIST).map(String))];
+	for (const id of [...(reportsTo ? [reportsTo] : []), ...dottedTo]) {
+		if (!isOid(id) || id === contactId) throw error(400, 'Unknown manager');
+	}
+	await requireOwned(MementoContact, user, [...(reportsTo ? [reportsTo] : []), ...dottedTo], 'manager');
+	if (reportsTo) await assertNoCycle(user, contactId, [reportsTo]);
+	const managerName = str(raw.reportsToName, 200);
+	if (!reportsTo && managerName) reportsTo = await createStub(user, managerName, companyId);
+	const set: Lean = {
+		[`employment.${idx}.reportsTo`]: reportsTo,
+		[`employment.${idx}.dottedTo`]: dottedTo
+	};
+	if (raw.level !== undefined) set[`employment.${idx}.level`] = oneOf(raw.level, LEVELS);
+	const updated = await MementoContact.findOneAndUpdate({ _id: contactId, createdBy: user }, { $set: set }, { new: true }).lean();
+	if (!updated) throw error(404, 'Contact not found');
+	return toContact(updated);
 }
 
 /** Minimal list of the user's contacts for pickers: name, face, last contact. */
@@ -695,16 +805,36 @@ export async function getContact(user: string, id: string): Promise<ContactDTO> 
 /** Everything the contact page shows. */
 export async function getContactPage(user: string, id: string) {
 	const contact = await getContact(user, id);
-	const [events, companies, projects, attributes, contactNames, tagList, eventTags] = await Promise.all([
+	const [events, companies, projects, attributes, contactNames, tagList, eventTags, everyone] = await Promise.all([
 		MementoEvent.find({ createdBy: user, contactIds: id }).lean(),
 		listCompanies(user),
 		listProjects(user),
 		listAttributes(user),
 		contactLites(user),
 		listTags(user),
-		listEventTags(user)
+		listEventTags(user),
+		MementoContact.find({ createdBy: user }).lean()
 	]);
-	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags };
+	// Reporting lines around this person, per current job — as small person cards.
+	const all = everyone.map(toContact);
+	const card = (c: ContactDTO, companyId?: string) => ({
+		_id: c._id,
+		name: nameOfContact(c),
+		photo: photoOf(c)?.file ?? null,
+		role: (companyId ? currentJobsAt(c, companyId)[0] : undefined)?.role ?? currentJobsAt(c)[0]?.role ?? '',
+		stub: c.stub
+	});
+	const org = orgAround(all, id).map((v) => ({
+		companyId: v.job.companyId,
+		level: v.job.level,
+		manager: v.manager ? card(v.manager, v.job.companyId) : null,
+		chain: v.chain.map((c) => card(c)),
+		peers: v.peers.map((c) => card(c, v.job.companyId)),
+		reports: v.reports.map((c) => card(c, v.job.companyId)),
+		dotted: v.dotted.map((c) => card(c)),
+		dottedFrom: v.dottedFrom.map((c) => card(c, v.job.companyId))
+	}));
+	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org };
 }
 
 export async function createContact(user: string, raw: Lean): Promise<ContactDTO> {
@@ -745,6 +875,13 @@ export async function deleteContact(user: string, id: string): Promise<void> {
 	await MementoEvent.updateMany({ createdBy: user, contactIds: id }, { $pull: { contactIds: id } });
 	await MementoEvent.deleteMany({ createdBy: user, contactIds: { $size: 0 }, companyId: null });
 	await MementoContact.updateMany({ createdBy: user, 'met.introducedBy': id }, { $set: { 'met.introducedBy': null } });
+	// Reporting lines to them end with them.
+	await MementoContact.updateMany(
+		{ createdBy: user, 'employment.reportsTo': id },
+		{ $set: { 'employment.$[e].reportsTo': null } },
+		{ arrayFilters: [{ 'e.reportsTo': new mongoose.Types.ObjectId(id) }] }
+	);
+	await MementoContact.updateMany({ createdBy: user, 'employment.dottedTo': id }, { $pull: { 'employment.$[].dottedTo': id } });
 	await deletePhotoFiles(user, (doc.photos ?? []).map((p: Lean) => p.file));
 }
 

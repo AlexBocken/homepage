@@ -4,7 +4,7 @@
  * the builders that turn records into query subjects. People are built in
  * `search.ts` (they also feed the filter rail); the rest live here.
  */
-import { contactName, EVENT_TYPES, PROJECT_SIDES, PROJECT_STATUSES, RELATIONSHIP_TYPES, STATUSES, isOverdue } from './types';
+import { contactName, EVENT_TYPES, LEVELS, PROJECT_SIDES, PROJECT_STATUSES, RELATIONSHIP_TYPES, STATUSES, isOverdue } from './types';
 import type { CompanyDTO, ContactDTO, EventDTO, MementoIndex, ProjectDTO } from './types';
 import { segment, type Seg, type SearchField } from './text';
 import type { FieldDef, Period, QuerySchema, Subject, Vocab } from './query';
@@ -42,6 +42,11 @@ export const CONTACT_SCHEMA: QuerySchema = {
 		f('topic', 'tag', ['thema'], 'topic:iam,pam', { scope: 'project', source: 'topics' }),
 		f('side', 'enum', ['seite'], 'side:client', { scope: 'project', values: PROJECT_SIDES, labelPrefix: 'side_' }),
 		f('tag', 'tag', ['t'], '#investor', { source: 'tags' }),
+		f('reports', 'text', ['boss', 'chef', 'vorgesetzt', 'berichtet'], 'reports:beat', { source: 'names' }),
+		f('under', 'text', ['unter', 'below'], 'under:petra', { source: 'names' }),
+		f('peer', 'text', ['peers', 'kollege'], 'peer:beat', { source: 'names' }),
+		f('dotted', 'text', ['gestrichelt'], 'dotted:ciso', { source: 'names' }),
+		f('level', 'enum', ['ebene', 'stufe'], 'level:head', { values: LEVELS, labelPrefix: 'lvl_' }),
 		f('rel', 'enum', ['relationship', 'beziehung'], 'rel:colleague', { values: RELATIONSHIP_TYPES, labelPrefix: 'rel_' }),
 		f('status', 'enum', [], 'status:dormant', { values: STATUSES, labelPrefix: 'status_' }),
 		f('close', 'number', ['closeness', 'nähe'], 'close>=4', { templates: ['5', '>=4', '>=3', '<=2'] }),
@@ -58,7 +63,7 @@ export const CONTACT_SCHEMA: QuerySchema = {
 		f('notes', 'text', ['note', 'notizen'], 'notes:marathon'),
 		f('via', 'text', ['intro', 'über'], 'via:sophie', { source: 'names' }),
 		f('has', 'flag', ['hat'], 'has:photo', { values: HAS_CONTACT }),
-		f('is', 'flag', ['ist'], 'is:overdue', { values: ['archived', 'overdue', 'me'] })
+		f('is', 'flag', ['ist'], 'is:overdue', { values: ['archived', 'overdue', 'me', 'stub'] })
 	],
 	examples: [
 		['lena brunner', 'q_ex_words'],
@@ -73,7 +78,10 @@ export const CONTACT_SCHEMA: QuerySchema = {
 		['close>=4', 'q_ex_compare'],
 		['met:2023 when:2023..2024', 'q_ex_date'],
 		['last>6m', 'q_ex_ago'],
-		['has:photo is:overdue', 'q_ex_flag']
+		['has:photo is:overdue', 'q_ex_flag'],
+		['reports:beat', 'q_ex_reports'],
+		['under:petra level:head', 'q_ex_under'],
+		['peer:beat', 'q_ex_peer']
 	]
 };
 
@@ -428,7 +436,7 @@ export function buildEventSubjects(index: MementoIndex): EventSubject[] {
 /** The contact-specific flags, shared with `search.ts`. */
 export function contactFlag(c: ContactDTO, hasProjects: boolean, hasEvents: boolean, meOnProject: boolean) {
 	return (key: string, v: string, now: Date): boolean => {
-		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now) : v === 'me' ? meOnProject : false;
+		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now) : v === 'me' ? meOnProject : v === 'stub' ? c.stub : false;
 		switch (v) {
 			case 'photo':
 				return c.photos.length > 0;

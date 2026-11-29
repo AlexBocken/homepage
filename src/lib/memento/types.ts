@@ -26,6 +26,10 @@ export type ContactStatus = (typeof STATUSES)[number];
 export const EVENT_TYPES = ['meeting', 'call', 'meal', 'conference', 'deal', 'gift', 'favour', 'milestone', 'other'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
+/** Seniority within a company, for "same level" across branches of an org chart. */
+export const LEVELS = ['exec', 'head', 'director', 'manager', 'specialist'] as const;
+export type Level = (typeof LEVELS)[number];
+
 export const PROJECT_STATUSES = ['proposal', 'active', 'done', 'lost'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
@@ -61,6 +65,11 @@ export interface Employment {
 	to: FuzzyDate | null;
 	/** Ended (possibly with an unknown `to`). Not ended = current job. */
 	ended: boolean;
+	/** Solid reporting line in this job: one of my contacts. */
+	reportsTo: string | null;
+	/** Dotted (secondary) lines in this job. */
+	dottedTo: string[];
+	level: Level | '';
 }
 
 /** A contact's part in one of my projects (stored on the contact, like jobs). */
@@ -126,6 +135,8 @@ export interface ContactDTO {
 	/** Most recent past event day, `YYYY-MM-DD`, or null. Derived. */
 	lastContactAt: string | null;
 	archived: boolean;
+	/** A placeholder: someone I know of (for the org chart) but haven't met. */
+	stub: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -206,7 +217,8 @@ export interface MementoIndex {
  * mine) or by `companyName`, which the server matches or creates.
  */
 export type ContactInput = Omit<ContactDTO, '_id' | 'photos' | 'lastContactAt' | 'createdAt' | 'updatedAt' | 'employment' | 'projects'> & {
-	employment: (Omit<Employment, 'companyId'> & { companyId?: string | null; companyName?: string })[];
+	/** A company by id or `companyName`; a manager by id or `reportsToName` (a new placeholder). */
+	employment: (Omit<Employment, 'companyId'> & { companyId?: string | null; companyName?: string; reportsToName?: string })[];
 	/** A project by id (one of mine) or by `projectName`, matched or created. */
 	projects: (Omit<ProjectRole, 'projectId'> & { projectId?: string | null; projectName?: string })[];
 };
@@ -244,7 +256,8 @@ export function emptyContactInput(): ContactInput {
 		notes: '',
 		dates: [],
 		nudge: { enabled: true, intervalDays: null },
-		archived: false
+		archived: false,
+		stub: false
 	};
 }
 
@@ -312,10 +325,10 @@ export const INTERVAL_BY_CLOSENESS: Record<number, number> = { 1: 365, 2: 270, 3
 
 /** Whether it's time to get back in touch with `c`. */
 export function isOverdue(
-	c: Pick<ContactDTO, 'nudge' | 'archived' | 'lastContactAt' | 'met' | 'createdAt' | 'closeness'>,
+	c: Pick<ContactDTO, 'nudge' | 'archived' | 'lastContactAt' | 'met' | 'createdAt' | 'closeness'> & { stub?: boolean },
 	now = new Date()
 ): boolean {
-	if (!c.nudge.enabled || c.archived) return false;
+	if (!c.nudge.enabled || c.archived || c.stub) return false;
 	const since = c.lastContactAt ?? c.met.date?.end ?? c.createdAt.slice(0, 10);
 	if (!since) return false;
 	const days = (now.getTime() - new Date(since).getTime()) / 86_400_000;

@@ -2,6 +2,7 @@
 	import Toggle from '$lib/components/Toggle.svelte';
 	import FuzzyDateInput from './FuzzyDateInput.svelte';
 	import TopicInput from './TopicInput.svelte';
+	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
 	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
 	import {
 		AGE_RANGES,
@@ -10,6 +11,7 @@
 		DATE_KINDS,
 		GLASSES,
 		HEIGHTS,
+		LEVELS,
 		PROJECT_SIDES,
 		RELATIONSHIP_TYPES,
 		STATUSES,
@@ -43,7 +45,7 @@
 		tagSuggestions?: string[];
 		tagCounts?: Record<string, number>;
 		attributes: AttributeDefDTO[];
-		contactNames: { _id: string; name: string }[];
+		contactNames: { _id: string; name: string; photo?: string | null; archived?: boolean }[];
 		selfId?: string | null;
 		lang: MementoLang;
 		compact?: boolean;
@@ -75,7 +77,12 @@
 			role: e.role,
 			from: e.from as FuzzyDate | null,
 			to: e.to as FuzzyDate | null,
-			ended: e.ended
+			ended: e.ended,
+			// Reporting line in this job: manager (or a new placeholder by name), dotted lines, level.
+			reports: e.reportsTo ? [e.reportsTo] : ([] as string[]),
+			reportsName: e.reportsToName ?? '',
+			dotted: [...(e.dottedTo ?? [])],
+			level: (e.level ?? '') as (typeof LEVELS)[number] | ''
 		}))
 	);
 	const projectName = (id: string | null | undefined) => projects.find((p) => p._id === id)?.name ?? '';
@@ -95,9 +102,10 @@
 	let errorMsg = $state('');
 
 	const others = $derived(contactNames.filter((c) => c._id !== selfId));
+	const personItems = $derived<PickItem[]>(others.filter((c) => !c.archived).map((c) => ({ id: c._id, label: c.name, photo: c.photo ?? null })));
 
 	function addJob() {
-		jobs.push({ companyId: null, companyName: '', role: '', from: null, to: null, ended: false });
+		jobs.push({ companyId: null, companyName: '', role: '', from: null, to: null, ended: false, reports: [], reportsName: '', dotted: [], level: '' });
 	}
 	function addMembership() {
 		memberships.push({ projectId: null, projectName: '', role: '', side: 'firm' });
@@ -141,7 +149,11 @@
 					role: j.role,
 					from: j.from,
 					to: j.to,
-					ended: j.ended || !!j.to
+					ended: j.ended || !!j.to,
+					reportsTo: j.reports[0] ?? null,
+					reportsToName: j.reports.length ? '' : j.reportsName.trim(),
+					dottedTo: j.dotted,
+					level: j.level
 				})),
 			projects: memberships
 				.filter((r) => r.projectName.trim())
@@ -218,7 +230,43 @@
 					</label>
 					<label class="m-field"><span>{t.role}</span><input class="job-role" bind:value={job.role} /></label>
 				</div>
+				<div class="m-grid gap-top">
+					<EntityPicker
+						id="job-{i}-reports"
+						items={personItems}
+						bind:value={job.reports}
+						bind:newName={job.reportsName}
+						allowNew
+						label={t.reports_to}
+						placeholder={t.picker_people}
+						removeLabel={t.remove}
+						newLabel={t.placeholder_new}
+						suggestLabel={t.q_suggestions}
+						max={6}
+					/>
+					<fieldset class="level">
+						<legend>{t.level}</legend>
+						<span class="segmented" role="group">
+							{#each LEVELS as lv (lv)}
+								<button type="button" aria-pressed={job.level === lv} onclick={() => (job.level = job.level === lv ? '' : lv)}>{enumLabel(t, 'lvl_', lv)}</button>
+							{/each}
+						</span>
+					</fieldset>
+				</div>
 				{#if expanded}
+					<div class="gap-top">
+						<EntityPicker
+							id="job-{i}-dotted"
+							items={personItems}
+							bind:value={job.dotted}
+							multiple
+							label={t.dotted_to}
+							placeholder={t.picker_people}
+							removeLabel={t.remove}
+							suggestLabel={t.q_suggestions}
+							max={6}
+						/>
+					</div>
 					<div class="m-grid gap-top">
 						<FuzzyDateInput bind:value={job.from} {lang} label={t.from} />
 						<FuzzyDateInput bind:value={job.to} {lang} label={t.to} />
@@ -459,6 +507,9 @@
 			<div class="m-row gap-top">
 				<Toggle bind:checked={f.archived} label={t.archived} />
 			</div>
+			<div class="m-row gap-top">
+				<Toggle bind:checked={f.stub} label={t.stub_toggle} />
+			</div>
 		</div>
 	</section>
 	{/if}
@@ -517,6 +568,46 @@
 	.line .small-num {
 		width: 7.5rem;
 		flex: 0 0 7.5rem;
+	}
+	.level {
+		border: none;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+	}
+	.level legend {
+		font-size: 0.8rem;
+		color: var(--color-text-secondary);
+		font-weight: 500;
+		padding: 0;
+		margin-bottom: 0.25rem;
+	}
+	/* One of a few: a segmented control, as in the project form. */
+	.segmented {
+		display: inline-flex;
+		flex-wrap: wrap;
+		background: var(--color-bg-tertiary);
+		border-radius: var(--radius-md);
+		padding: 2px;
+		gap: 2px;
+	}
+	.segmented button {
+		border: none;
+		background: none;
+		color: var(--color-text-secondary);
+		border-radius: calc(var(--radius-md) - 2px);
+		padding: 0.35rem 0.65rem;
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+	.segmented button:hover {
+		color: var(--color-text-primary);
+	}
+	.segmented button[aria-pressed='true'] {
+		background: var(--color-surface);
+		color: var(--color-text-primary);
+		box-shadow: var(--shadow-sm);
 	}
 	.interval {
 		max-width: 16rem;

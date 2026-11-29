@@ -23,7 +23,7 @@ const index: MementoIndex = {
 	contacts: [
 		contact('lena', {
 			name: { given: 'Lena', family: 'Brunner', display: '' },
-			employment: [{ companyId: 'firm', role: 'Senior Manager', from: null, to: null, ended: false }],
+			employment: [{ companyId: 'firm', role: 'Senior Manager', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }],
 			projects: [
 				{ projectId: 'p1', role: 'Programme lead', side: 'firm' },
 				{ projectId: 'p2', role: 'Advisor', side: 'firm' }
@@ -40,7 +40,7 @@ const index: MementoIndex = {
 		}),
 		contact('beat', {
 			name: { given: 'Beat', family: 'Zimmermann', display: '' },
-			employment: [{ companyId: 'sbb', role: 'Head of IAM', from: null, to: null, ended: false }],
+			employment: [{ companyId: 'sbb', role: 'Head of IAM', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }],
 			projects: [{ projectId: 'p1', role: 'Sponsor', side: 'client' }],
 			tags: ['decision-maker'],
 			relationshipType: 'client',
@@ -50,7 +50,7 @@ const index: MementoIndex = {
 		}),
 		contact('tom', {
 			name: { given: 'Thomas', family: 'Lindqvist', display: '' },
-			employment: [{ companyId: 'zurich', role: 'Recruiter', from: null, to: null, ended: true }],
+			employment: [{ companyId: 'zurich', role: 'Recruiter', from: null, to: null, ended: true, reportsTo: null, dottedTo: [], level: '' }],
 			tags: ['recruiter'],
 			relationshipType: 'recruiter',
 			closeness: 1,

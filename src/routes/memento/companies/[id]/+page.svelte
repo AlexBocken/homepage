@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
+	import CompanyOrgSection from '$lib/components/memento/CompanyOrgSection.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
@@ -117,7 +118,7 @@
 
 {#snippet person(c: ContactDTO)}
 	<li>
-		<PersonPrint href={resolve('/memento/c/[id]', { id: c._id })} name={contactName(c)} file={primaryPhoto(c)?.file} line={roleHere(c)} />
+		<PersonPrint href={resolve('/memento/c/[id]', { id: c._id })} name={contactName(c)} file={primaryPhoto(c)?.file} line={roleHere(c)} muted={c.stub} />
 	</li>
 {/snippet}
 
@@ -210,6 +211,8 @@
 		</ul>
 	</section>
 {/if}
+
+<CompanyOrgSection company={co} people={data.current} contactNames={data.contactNames} {lang} />
 
 <section class="block">
 	<h2>{t.current_people}</h2>

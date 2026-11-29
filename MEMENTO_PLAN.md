@@ -395,6 +395,21 @@ scope `topic:`+`status:`), projects (member scope `member:`+`side:`+`role:`,
 `/memento/events/[id]` shows the event, links and participants, with edit and
 delete. Event titles on contact, company and project pages link there.
 
+**Org charts.** A reporting line lives on a job (`employment[].reportsTo`,
+`dottedTo[]`, `level` ∈ exec/head/director/manager/specialist), so it's per
+company and keeps its history when someone moves. Peers are derived (same
+manager, same company), never stored. Placeholders (`stub: true`) stand in
+for people known of but not met: dashed cards, off the face wall (unless
+`is:stub`), no reconnect nudges; typing an unknown manager name creates one.
+The server refuses self-lines, foreign ids and solid-line cycles
+(`assertNoCycle`); deleting a person clears lines to them. UI: company page
+org chart (`OrgChart.svelte`, nested lists with CSS connectors, folding big
+branches) with an edit mode (`PATCH /api/memento/companies/[id]/org`) and
+"add placeholder"; contact page "Reporting" (manager, peers, reports, chain,
+dotted lines); job rows in the contact form set line, level and dotted lines.
+Query: `reports:`, `under:`, `peer:`, `dotted:`, `level:`, `is:stub`.
+Logic in `src/lib/memento/org.ts`.
+
 **Demo data:** `scripts/memento-demo.mjs` fills a user's Memento with fictional
 people, companies (with invented monogram logos and covers), projects and
 events (all flagged `demo: true`; reruns

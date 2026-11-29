@@ -11,6 +11,7 @@ import { overlaps, type FuzzyDate } from './fuzzyDate';
 import { segment, type SearchField } from './text';
 import { evaluate, parseQuery, type ParsedQuery, type Subject } from './query';
 import { CONTACT_SCHEMA, collector, contactFlag, eventRow, relations, seg } from './schemas';
+import { currentJobsAt, orgNames } from './org';
 import { contactName, type ContactDTO, type MementoIndex } from './types';
 
 export { editDistance, fold, tokenize, tokenScore, FIELD_BOOST, type SearchField, type Seg } from './text';
@@ -44,6 +45,7 @@ export function attrSlug(label: string): string {
 export function buildDocs(index: MementoIndex): SearchDoc[] {
 	const { companyById, projectById, contactById } = relations(index);
 	const attrById = new Map(index.attributes.map((a) => [a._id, a]));
+	const org = orgNames(index.contacts);
 	const eventsByContact = new Map<string, typeof index.events>();
 	for (const e of index.events) {
 		for (const cid of e.contactIds) {
@@ -99,6 +101,18 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 		}
 
 		c.tags.forEach((tg) => add('tags', tg));
+		// Reporting lines: searchable by the names around the person (not free text).
+		const lines = org.get(c._id);
+		const named = (key: string, names: string[] | undefined) => {
+			for (const n of names ?? []) {
+				const s = seg('company', n);
+				if (s) (text[key] ??= []).push(s);
+			}
+		};
+		named('reports', lines?.managers);
+		named('under', lines?.above);
+		named('peer', lines?.peers);
+		named('dotted', lines?.dotted);
 		const a = c.appearance;
 		[a.hair, a.eyes, a.facialHair, a.recogniseBy, a.build, a.height, a.ageRange].forEach((v) => add('appearance', v, 'looks'));
 		if (a.glasses === 'always' || a.glasses === 'sometimes') add('appearance', 'glasses Brille', 'looks');
@@ -133,7 +147,7 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 			all,
 			text,
 			tags: { tag: c.tags },
-			enums: { rel: [c.relationshipType], status: [c.status] },
+			enums: { rel: [c.relationshipType], status: [c.status], level: currentJobsAt(c).map((j) => j.level).filter(Boolean) },
 			nums: { close: c.closeness ?? 0 },
 			dates: { met: c.met.date ? [c.met.date] : [], event: evDates, when: [...(c.met.date ? [c.met.date] : []), ...evDates] },
 			days: { last: c.lastContactAt },
@@ -226,9 +240,11 @@ function monthsAgo(n: number, now: Date): string {
 }
 
 /** The rail's structured facets. Archived contacts are hidden unless asked for. */
-export function passesFilters(doc: SearchDoc, f: Filters, now = new Date(), showArchived = f.archived): boolean {
+export function passesFilters(doc: SearchDoc, f: Filters, now = new Date(), showArchived = f.archived, showStubs = false): boolean {
 	const c = doc.contact;
 	if (!showArchived && c.archived) return false;
+	// Placeholders (people not met yet) live in org charts, not on the face wall.
+	if (!showStubs && c.stub) return false;
 	if (f.tags.length) {
 		const has = (t: string) => c.tags.includes(t);
 		if (f.tagMode === 'all' ? !f.tags.every(has) : !f.tags.some(has)) return false;
@@ -282,7 +298,7 @@ export function search(docs: SearchDoc[], f: Filters, now = new Date(), parsed: 
 	const hits: Hit[] = [];
 	const showArchived = f.archived || parsed.wantsArchived;
 	for (const d of docs) {
-		if (!passesFilters(d, f, now, showArchived)) continue;
+		if (!passesFilters(d, f, now, showArchived, parsed.wantsStubs)) continue;
 		const h = evaluate(d, parsed, now);
 		if (h) hits.push({ doc: d, ...h });
 	}

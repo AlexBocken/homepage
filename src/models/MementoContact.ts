@@ -31,7 +31,10 @@ const MementoContactSchemaDef: mongoose.SchemaDefinition = {
 			role: s({ maxlength: 200 }),
 			from: { type: FuzzyDateSchema, default: null },
 			to: { type: FuzzyDateSchema, default: null },
-			ended: { type: Boolean, default: false }
+			ended: { type: Boolean, default: false },
+			reportsTo: { type: mongoose.Schema.Types.ObjectId, ref: 'MementoContact', default: null },
+			dottedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MementoContact' }],
+			level: s()
 		}
 	],
 	projects: [
@@ -98,7 +101,8 @@ const MementoContactSchemaDef: mongoose.SchemaDefinition = {
 		snoozedUntil: { type: String, default: null }
 	},
 	lastContactAt: { type: String, default: null },
-	archived: { type: Boolean, default: false }
+	archived: { type: Boolean, default: false },
+	stub: { type: Boolean, default: false }
 };
 const MementoContactSchema = new mongoose.Schema<MementoDoc>(MementoContactSchemaDef, { timestamps: true });
 
@@ -106,6 +110,7 @@ MementoContactSchema.index({ createdBy: 1, archived: 1 });
 MementoContactSchema.index({ createdBy: 1, 'employment.companyId': 1 });
 MementoContactSchema.index({ createdBy: 1, 'photos.file': 1 });
 MementoContactSchema.index({ createdBy: 1, 'projects.projectId': 1 });
+MementoContactSchema.index({ createdBy: 1, 'employment.reportsTo': 1 });
 // Dedupe key for LinkedIn imports, unique per user (empty = not set).
 MementoContactSchema.index(
 	{ createdBy: 1, linkedinUrl: 1 },

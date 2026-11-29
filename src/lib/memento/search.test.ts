@@ -24,7 +24,7 @@ const index: MementoIndex = {
 	contacts: [
 		contact('c1', {
 			name: { given: 'Stéphanie', family: 'Müller', display: '' },
-			employment: [{ companyId: 'co1', role: 'Head of Data', from: null, to: null, ended: false }],
+			employment: [{ companyId: 'co1', role: 'Head of Data', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }],
 			appearance: { ageRange: '40s', height: 'tall', build: '', hair: 'red curly', eyes: '', glasses: 'always', facialHair: '', recogniseBy: 'always wears a green scarf' },
 			location: { city: 'Basel', country: 'Switzerland' },
 			nationality: ['French'],
@@ -35,7 +35,7 @@ const index: MementoIndex = {
 		contact('c2', {
 			name: { given: 'Jan', family: 'Novak', display: '' },
 			tags: ['zurich'],
-			employment: [{ companyId: 'co1', role: 'Intern', from: null, to: null, ended: true }],
+			employment: [{ companyId: 'co1', role: 'Intern', from: null, to: null, ended: true, reportsTo: null, dottedTo: [], level: '' }],
 			lastContactAt: '2026-10-01'
 		}),
 		contact('c3', { name: { given: 'Archie', family: 'Old', display: '' }, archived: true })

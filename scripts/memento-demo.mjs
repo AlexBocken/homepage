@@ -368,6 +368,42 @@ const people = {
 	}
 };
 
+// Placeholders: people I know of (for the org charts) but haven't met.
+const stubs = {
+	petra: { name: { given: 'Petra', family: 'Keller' }, employment: [job('sbb', 'CIO')] },
+	marc: { name: { given: 'Marc', family: 'Dubois' }, employment: [job('sbb', 'CISO')] },
+	gerber: { name: { given: 'Thomas', family: 'Gerber' }, employment: [job('ubs', 'Group CIO')] },
+	frei: { name: { given: 'Andrea', family: 'Frei' }, employment: [job('swisscom', 'CTO')] },
+	kunz: { name: { given: 'Stefan', family: 'Kunz' }, employment: [job('sbb', 'IAM Engineer')] }
+};
+for (const [k, v] of Object.entries(stubs)) people[k] = { ...v, stub: true, nudge: { enabled: false, intervalDays: null, snoozedUntil: null } };
+
+/** Reporting lines in each person's current job: key → [reportsTo, level, dotted lines]. */
+const lines = {
+	// SBB
+	petra: [null, 'exec'],
+	beat: ['petra', 'head', ['marc']],
+	marc: ['petra', 'head'],
+	claudia: ['beat', 'manager'],
+	kunz: ['beat', 'specialist'],
+	// UBS
+	gerber: [null, 'exec'],
+	hannah: ['gerber', 'head'],
+	// Swisscom
+	frei: [null, 'exec'],
+	reto: ['frei', 'head'],
+	samuel: ['reto', 'manager'],
+	// My firm
+	sophie: [null, 'exec'],
+	aylin: ['sophie', 'director'],
+	david: ['sophie', 'director'],
+	lena: ['sophie', 'manager'],
+	marco: ['sophie', 'manager', ['lena']],
+	nina: ['lena', 'manager'],
+	jonas: ['lena', 'specialist'],
+	tim: ['lena', 'specialist']
+};
+
 const personKeys = Object.keys(people);
 const contactId = Object.fromEntries(personKeys.map((k) => [k, oid()]));
 
@@ -473,10 +509,16 @@ await db.collection('mementocontacts').insertMany(
 			aliases: [], pronunciation: '', photos: [], employment: [], channels: [], linkedinUrl: '',
 			relationshipType: '', closeness: null, status: 'active', location: { city: '', country: '' },
 			nationality: [], languages: [], appearance: look({}), custom: [], tags: [], notes: '', dates: [],
-			nudge: { enabled: true, intervalDays: null, snoozedUntil: null }, archived: false,
+			nudge: { enabled: true, intervalDays: null, snoozedUntil: null }, archived: false, stub: false,
 			...p,
 			met: { date: null, place: '', occasion: '', ...met, introducedBy: introducedBy ? contactId[introducedBy] : null },
 			projects: (staffing[k] ?? []).map(([pk, role, side]) => ({ projectId: projectId[pk], role, side })),
+			// The line goes on the current job (the first one not ended).
+			employment: (p.employment ?? []).map((e, i, all) => {
+				const current = !e.ended && all.findIndex((x) => !x.ended) === i;
+				const [to, level, dotted] = (current && lines[k]) || [null, '', []];
+				return { ...e, reportsTo: to ? contactId[to] : null, dottedTo: (dotted ?? []).map((d) => contactId[d]), level: level ?? '' };
+			}),
 			lastContactAt: lastContact[k] ?? null
 		};
 	})

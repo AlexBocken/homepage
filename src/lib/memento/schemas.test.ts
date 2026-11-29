@@ -21,9 +21,9 @@ const index: MementoIndex = {
 	],
 	attributes: [],
 	contacts: [
-		contact('lena', { name: { given: 'Lena', family: 'Brunner', display: '' }, employment: [{ companyId: 'firm', role: 'Manager', from: null, to: null, ended: false }], projects: [{ projectId: 'p1', role: 'Architect', side: 'firm' }, { projectId: 'p2', role: 'Lead', side: 'firm' }] }),
-		contact('beat', { name: { given: 'Beat', family: 'Zimmermann', display: '' }, employment: [{ companyId: 'sbb', role: 'Head of IAM', from: null, to: null, ended: false }], projects: [{ projectId: 'p1', role: 'Sponsor', side: 'client' }] }),
-		contact('hannah', { name: { given: 'Hannah', family: 'Weber', display: '' }, employment: [{ companyId: 'ubs', role: 'MD', from: null, to: null, ended: false }], projects: [{ projectId: 'p2', role: 'Sponsor', side: 'client' }] })
+		contact('lena', { name: { given: 'Lena', family: 'Brunner', display: '' }, employment: [{ companyId: 'firm', role: 'Manager', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }], projects: [{ projectId: 'p1', role: 'Architect', side: 'firm' }, { projectId: 'p2', role: 'Lead', side: 'firm' }] }),
+		contact('beat', { name: { given: 'Beat', family: 'Zimmermann', display: '' }, employment: [{ companyId: 'sbb', role: 'Head of IAM', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }], projects: [{ projectId: 'p1', role: 'Sponsor', side: 'client' }] }),
+		contact('hannah', { name: { given: 'Hannah', family: 'Weber', display: '' }, employment: [{ companyId: 'ubs', role: 'MD', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }], projects: [{ projectId: 'p2', role: 'Sponsor', side: 'client' }] })
 	],
 	events: [
 		{ _id: 'e1', title: 'Fondue with the team', type: 'meal', description: 'Christmas cookies', date: fuzzyFromInput('day', '2023-12-14'), location: 'Bern', companyId: null, projectId: 'p1', contactIds: ['lena', 'beat'], tags: ['team'] },

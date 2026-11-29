@@ -73,5 +73,10 @@
 		font-size: var(--fs);
 		letter-spacing: 0.02em;
 		user-select: none;
+		/* Centre the capitals themselves, not the serif's tall line box: trim
+		   the box to cap height where supported, else at least drop the extra
+		   leading. */
+		line-height: 1;
+		text-box: trim-both cap alphabetic;
 	}
 </style>

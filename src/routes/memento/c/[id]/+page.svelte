@@ -5,6 +5,7 @@
 	import Avatar from '$lib/components/memento/Avatar.svelte';
 	import Closeness from '$lib/components/memento/Closeness.svelte';
 	import EventEditor from '$lib/components/memento/EventEditor.svelte';
+	import ReportingLines from '$lib/components/memento/ReportingLines.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Star from '@lucide/svelte/icons/star';
@@ -154,8 +155,9 @@
 				>
 			</p>
 		{/each}
-		{#if c.tags.length || c.archived}
+		{#if c.tags.length || c.archived || c.stub}
 			<div class="tags">
+				{#if c.stub}<span class="m-tag">{t.stub}</span>{/if}
 				{#if c.archived}<span class="m-tag">{t.archived}</span>{/if}
 				{#each c.tags as tg (tg)}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve()d path plus a query string -->
@@ -249,6 +251,13 @@
 		{/if}
 	</dl>
 </section>
+
+{#if data.org.length}
+	<section class="block">
+		<h2>{t.reporting}</h2>
+		<ReportingLines views={data.org} self={{ name, photo: primary?.file ?? null }} companies={data.companies} {lang} />
+	</section>
+{/if}
 
 <section class="block">
 	<div class="section-head">
@@ -458,11 +467,17 @@
 	}
 	.hero-print img,
 	.hero-print :global(.avatar) {
-		display: block;
 		width: 100%;
 		aspect-ratio: 1;
 		object-fit: cover;
 		border-radius: 2px;
+	}
+	/* A photo is a block; initials keep the avatar's own centring (flex). */
+	.hero-print img {
+		display: block;
+	}
+	.hero-print :global(.avatar.initials) {
+		display: flex;
 	}
 	.hero-print figcaption {
 		font-family: var(--m-serif);

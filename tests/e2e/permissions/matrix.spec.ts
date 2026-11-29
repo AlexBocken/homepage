@@ -220,6 +220,7 @@ const GROUP_ROUTES: GroupRoute[] = [
 	{ path: '/api/memento/contacts', group: 'memento_users', kind: 'api', method: 'post' },
 	{ path: '/api/memento/companies', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/companies/000000000000000000000000/media', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/companies/000000000000000000000000/org', group: 'memento_users', kind: 'api', method: 'patch' },
 	{ path: '/api/memento/projects', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/projects', group: 'memento_users', kind: 'api', method: 'post' },
 	{ path: '/api/memento/projects/000000000000000000000000', group: 'memento_users', kind: 'api' },
