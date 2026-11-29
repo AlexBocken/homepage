@@ -3,6 +3,9 @@
 	import Avatar from '$lib/components/memento/Avatar.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
+	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
+	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
+	import { invalidateAll } from '$app/navigation';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
 	import { formatFuzzy } from '$lib/memento/fuzzyDate';
@@ -15,6 +18,9 @@
 	const fill = (s: string, n: number) => s.replace('{n}', String(n));
 
 	const now = new Date();
+	const people = $derived(data.contacts.map((c) => ({ _id: c._id, name: contactName(c), photo: primaryPhoto(c)?.file ?? null, archived: c.archived })));
+	const openFollowUps = $derived(data.followUps.filter((f) => !f.done).length);
+	let addingFollowUp = $state(false);
 	const companyById = $derived(new Map(data.companies.map((c) => [c._id, c])));
 	const dates = $derived(upcomingDates(data.contacts, now, 30));
 	const due = $derived(
@@ -71,6 +77,21 @@
 	{/if}
 </section>
 
+<section class="segment" aria-labelledby="fu-h">
+	<div class="segment-head">
+		<h2 id="fu-h">{t.followups} {#if openFollowUps}<span class="n">{openFollowUps}</span>{/if}</h2>
+		{#if !addingFollowUp}<button type="button" class="m-btn" onclick={() => (addingFollowUp = true)}>+ {t.add_followup}</button>{/if}
+	</div>
+	{#if addingFollowUp}
+		<FollowUpForm {people} {lang} onsaved={() => ((addingFollowUp = false), invalidateAll())} oncancel={() => (addingFollowUp = false)} />
+	{/if}
+	{#if data.followUps.length}
+		<FollowUpList items={data.followUps} {people} {lang} grouped />
+	{:else if !addingFollowUp}
+		<p class="empty">{t.followups_empty}</p>
+	{/if}
+</section>
+
 <section class="segment" aria-labelledby="due-h">
 	<h2 id="due-h">{t.upcoming_reconnect} {#if due.length}<span class="n">{due.length}</span>{/if}</h2>
 	{#if !data.settings.nudgesEnabled}
@@ -115,6 +136,12 @@
 	h2 {
 		font-size: 1.35rem;
 		margin: 0 0 1rem;
+	}
+	.segment-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
 	}
 	.n {
 		font-size: 0.85rem;

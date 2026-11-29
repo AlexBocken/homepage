@@ -209,6 +209,21 @@ export interface EventDTO {
 	photos: { file: string; caption: string }[];
 }
 
+/** A small to-do about one or more people, optionally from an event. */
+export interface FollowUpDTO {
+	_id: string;
+	title: string;
+	contactIds: string[];
+	eventId: string | null;
+	/** `YYYY-MM-DD` or null. */
+	due: string | null;
+	done: boolean;
+	doneAt: string | null;
+	/** What came of it, written when ticking it off. */
+	note: string;
+	createdAt: string;
+}
+
 /** Per-user Memento settings. */
 export interface MementoSettingsDTO {
 	/** Global switch for "time to reconnect". */
@@ -232,6 +247,7 @@ export interface MementoIndex {
 	events: EventDTO[];
 	attributes: AttributeDefDTO[];
 	settings?: MementoSettingsDTO;
+	followUps?: FollowUpDTO[];
 }
 
 /**

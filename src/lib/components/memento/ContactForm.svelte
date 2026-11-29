@@ -56,7 +56,6 @@
 	} = $props();
 
 	const t = $derived(m[lang]);
-	const companyName = (id: string | null | undefined) => companies.find((c) => c._id === id)?.name ?? '';
 	const join = (a: string[]) => a.join(', ');
 	const split = (s: string) =>
 		s
@@ -71,10 +70,16 @@
 	let tags = $state([...src.tags]);
 	let nationality = $state(join(src.nationality));
 	let languages = $state(join(src.languages));
+	// A name passed in (quick add, vCard) that matches one of mine is that one.
+	const fold = (s: string) => s.trim().toLocaleLowerCase();
+	const companyByName = (n: string | undefined) =>
+		n ? companies.find((c) => fold(c.name) === fold(n) || c.aliases.some((a) => fold(a) === fold(n))) : undefined;
+	const projectByName = (n: string | undefined) => (n ? projects.find((p) => fold(p.name) === fold(n)) : undefined);
 	let jobs = $state(
 		src.employment.map((e) => ({
-			companyId: e.companyId ?? null,
-			companyName: e.companyName || companyName(e.companyId),
+			// The company: one picked from mine, or a new name (created on save).
+			companyIds: e.companyId ? [e.companyId] : companyByName(e.companyName) ? [companyByName(e.companyName)!._id] : ([] as string[]),
+			newCompany: e.companyId || companyByName(e.companyName) ? '' : (e.companyName ?? ''),
 			role: e.role,
 			from: e.from as FuzzyDate | null,
 			to: e.to as FuzzyDate | null,
@@ -86,11 +91,11 @@
 			level: (e.level ?? '') as (typeof LEVELS)[number] | ''
 		}))
 	);
-	const projectName = (id: string | null | undefined) => projects.find((p) => p._id === id)?.name ?? '';
 	let memberships = $state(
 		src.projects.map((r) => ({
-			projectId: r.projectId ?? null,
-			projectName: r.projectName || projectName(r.projectId),
+			// The project: one picked from mine, or a new name (created on save).
+			projectIds: r.projectId ? [r.projectId] : projectByName(r.projectName) ? [projectByName(r.projectName)!._id] : ([] as string[]),
+			newProject: r.projectId || projectByName(r.projectName) ? '' : (r.projectName ?? ''),
 			role: r.role,
 			side: r.side as ProjectSide
 		}))
@@ -112,18 +117,26 @@
 	const personItems = $derived<PickItem[]>(others.filter((c) => !c.archived).map((c) => ({ id: c._id, label: c.name, photo: c.photo ?? null })));
 
 	function addJob() {
-		jobs.push({ companyId: null, companyName: '', role: '', from: null, to: null, ended: false, reports: [], reportsName: '', dotted: [], level: '' });
+		jobs.push({ companyIds: [], newCompany: '', role: '', from: null, to: null, ended: false, reports: [], reportsName: '', dotted: [], level: '' });
 	}
 	function addMembership() {
-		memberships.push({ projectId: null, projectName: '', role: '', side: 'firm' });
+		memberships.push({ projectIds: [], newProject: '', role: '', side: 'firm' });
 	}
 	/** Picking a known project: someone working at its client is on the client side. */
 	function guessSide(row: (typeof memberships)[number]) {
-		const p = projects.find((x) => x.name.toLowerCase() === row.projectName.trim().toLowerCase());
+		const p = projects.find((x) => x._id === row.projectIds[0]);
 		if (!p?.clientId) return;
-		const clientName = companyName(p.clientId).toLowerCase();
-		if (jobs.some((j) => !j.ended && j.companyName.trim().toLowerCase() === clientName)) row.side = 'client';
+		if (jobs.some((j) => !j.ended && j.companyIds[0] === p.clientId)) row.side = 'client';
 	}
+	const companyItems = $derived<PickItem[]>(
+		[...companies].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c._id, label: c.name, sub: c.industry || undefined, company: c }))
+	);
+	const projectItems = $derived<PickItem[]>(
+		projects.map((p) => {
+			const client = p.clientId ? companies.find((c) => c._id === p.clientId) : null;
+			return { id: p._id, label: p.name, sub: client?.name, company: client ?? null };
+		})
+	);
 	function addChannel() {
 		f.channels.push({ kind: 'email', value: '', label: '' });
 	}
@@ -146,13 +159,11 @@
 			nationality: split(nationality),
 			languages: split(languages),
 			employment: jobs
-				.filter((j) => j.companyName.trim())
+				.filter((j) => j.companyIds.length || j.newCompany.trim())
 				.map((j) => ({
-					// Keep the id while the name still matches it; otherwise the server
-					// matches the typed name against my companies or creates one.
-					...(j.companyId && companyName(j.companyId) === j.companyName.trim()
-						? { companyId: j.companyId }
-						: { companyName: j.companyName.trim() }),
+					// A picked company by id; a typed one by name (the server matches
+					// it against my companies or creates it).
+					...(j.companyIds[0] ? { companyId: j.companyIds[0] } : { companyName: j.newCompany.trim() }),
 					role: j.role,
 					from: j.from,
 					to: j.to,
@@ -164,13 +175,12 @@
 				})),
 			met: { ...$state.snapshot(f.met), introducedBy: introIds[0] ?? null },
 			projects: memberships
-				.filter((r) => r.projectName.trim())
-				.map((r) => {
-					// Same rule as jobs: keep the id while the name matches, else by name.
-					const byName = projects.find((p) => p.name.toLowerCase() === r.projectName.trim().toLowerCase());
-					const id = r.projectId && projectName(r.projectId) === r.projectName.trim() ? r.projectId : byName?._id;
-					return { ...(id ? { projectId: id } : { projectName: r.projectName.trim() }), role: r.role, side: r.side };
-				}),
+				.filter((r) => r.projectIds.length || r.newProject.trim())
+				.map((r) => ({
+					...(r.projectIds[0] ? { projectId: r.projectIds[0] } : { projectName: r.newProject.trim() }),
+					role: r.role,
+					side: r.side
+				})),
 			custom: Object.entries(custom)
 				.filter(([, v]) => (Array.isArray(v) ? v.length : v))
 				.map(([defId, value]) => ({ defId, value })),
@@ -186,17 +196,6 @@
 	}
 </script>
 
-<datalist id="memento-companies">
-	{#each companies as c (c._id)}
-		<option value={c.name}></option>
-	{/each}
-</datalist>
-
-<datalist id="memento-projects">
-	{#each projects as p (p._id)}
-		<option value={p.name}></option>
-	{/each}
-</datalist>
 
 <form class="contact-form" onsubmit={submit}>
 	<section class="m-fs">
@@ -232,10 +231,19 @@
 		{#each jobs as job, i (i)}
 			<div class="job">
 				<div class="m-grid">
-					<label class="m-field">
-						<span>{t.company}</span>
-						<input class="job-company" list="memento-companies" bind:value={job.companyName} autocomplete="off" />
-					</label>
+					<EntityPicker
+						id="job-{i}-company"
+						items={companyItems}
+						bind:value={job.companyIds}
+						bind:newName={job.newCompany}
+						allowNew
+						label={t.company}
+						placeholder={t.picker_company}
+						removeLabel={t.remove}
+						newLabel={t.picker_new}
+						suggestLabel={t.q_suggestions}
+						max={6}
+					/>
 					<label class="m-field"><span>{t.role}</span><input class="job-role" bind:value={job.role} /></label>
 				</div>
 				<div class="m-grid gap-top">
@@ -296,23 +304,29 @@
 		{#each memberships as row, i (i)}
 			<div class="job">
 				<div class="m-grid">
-					<label class="m-field">
-						<span>{t.project}</span>
-						<input
-							class="project-name"
-							list="memento-projects"
-							bind:value={row.projectName}
-							onchange={() => guessSide(row)}
-							autocomplete="off"
-						/>
-					</label>
+					<EntityPicker
+						id="project-{i}"
+						items={projectItems}
+						bind:value={row.projectIds}
+						bind:newName={row.newProject}
+						allowNew
+						onchange={() => guessSide(row)}
+						label={t.project}
+						placeholder={t.picker_project}
+						removeLabel={t.remove}
+						newLabel={t.picker_new}
+						suggestLabel={t.q_suggestions}
+						max={6}
+					/>
 					<label class="m-field"><span>{t.project_role}</span><input class="project-role" bind:value={row.role} /></label>
-					<label class="m-field">
-						<span>{t.side}</span>
-						<select class="project-side" bind:value={row.side}>
-							{#each PROJECT_SIDES as v (v)}<option value={v}>{enumLabel(t, 'side_', v)}</option>{/each}
-						</select>
-					</label>
+					<fieldset class="level">
+						<legend>{t.side}</legend>
+						<span class="segmented project-side" role="group">
+							{#each PROJECT_SIDES as v (v)}
+								<button type="button" aria-pressed={row.side === v} onclick={() => (row.side = v)}>{enumLabel(t, 'side_', v)}</button>
+							{/each}
+						</span>
+					</fieldset>
 				</div>
 				<button type="button" class="m-btn danger small" onclick={() => memberships.splice(i, 1)}>{t.remove}</button>
 			</div>

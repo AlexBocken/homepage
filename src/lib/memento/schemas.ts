@@ -26,7 +26,7 @@ const eventJoining = () => f('event', 'textdate', ['ev', 'erlebnis'], 'event:fon
 
 // ------------------------------------------------------------------ schemas
 
-export const HAS_CONTACT = ['photo', 'email', 'phone', 'linkedin', 'project', 'notes', 'birthday', 'events'] as const;
+export const HAS_CONTACT = ['photo', 'email', 'phone', 'linkedin', 'project', 'notes', 'birthday', 'events', 'followup'] as const;
 
 export const CONTACT_SCHEMA: QuerySchema = {
 	entity: 'contact',
@@ -435,7 +435,14 @@ export function buildEventSubjects(index: MementoIndex): EventSubject[] {
 }
 
 /** The contact-specific flags, shared with `search.ts`. */
-export function contactFlag(c: ContactDTO, hasProjects: boolean, hasEvents: boolean, meOnProject: boolean, settings?: MementoSettingsDTO) {
+export function contactFlag(
+	c: ContactDTO,
+	hasProjects: boolean,
+	hasEvents: boolean,
+	meOnProject: boolean,
+	settings?: MementoSettingsDTO,
+	hasOpenFollowUp = false
+) {
 	return (key: string, v: string, now: Date): boolean => {
 		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now, settings) : v === 'me' ? meOnProject : v === 'stub' ? c.stub : false;
 		switch (v) {
@@ -455,6 +462,8 @@ export function contactFlag(c: ContactDTO, hasProjects: boolean, hasEvents: bool
 				return c.dates.some((x) => x.kind === 'birthday');
 			case 'events':
 				return hasEvents;
+			case 'followup':
+				return hasOpenFollowUp;
 		}
 		return false;
 	};

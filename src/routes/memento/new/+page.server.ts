@@ -1,9 +1,18 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { mementoUser } from '$lib/server/memento/auth';
-import { contactLites, listAttributes, listCompanies, listProjects, listTags } from '$lib/server/memento/repo';
+import { contactLites, findContactByLinkedin, listAttributes, listCompanies, listProjects, listTags } from '$lib/server/memento/repo';
+import { parseQuickAdd } from '$lib/memento/quickadd';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = await mementoUser(locals);
+	// Quick add (pasted/scanned link, share target, bookmarklet): someone already
+	// in Memento with that LinkedIn profile opens instead of a duplicate.
+	const quick = parseQuickAdd(url.searchParams);
+	if (quick?.linkedinUrl) {
+		const existing = await findContactByLinkedin(user, quick.linkedinUrl);
+		if (existing) redirect(303, `/memento/c/${existing}?already=1`);
+	}
 	const [companies, projects, attributes, contactNames, tagList] = await Promise.all([
 		listCompanies(user),
 		listProjects(user),
@@ -11,5 +20,5 @@ export const load: PageServerLoad = async ({ locals }) => {
 		contactLites(user),
 		listTags(user)
 	]);
-	return { companies, projects, attributes, contactNames, ...tagList };
+	return { companies, projects, attributes, contactNames, ...tagList, quick };
 };

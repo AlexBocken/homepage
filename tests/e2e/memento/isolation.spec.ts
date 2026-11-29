@@ -19,7 +19,7 @@ test.describe.configure({ mode: 'serial' });
 let a: APIRequestContext;
 let b: APIRequestContext;
 const stamp = Date.now();
-const ids = { contact: '', company: '', event: '', photo: '', project: '', logo: '' };
+const ids = { contact: '', company: '', event: '', photo: '', project: '', logo: '', followUp: '' };
 // A tiny SVG logo: uploaded as markup, stored and served only as webp.
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#5E81AC"/></svg>');
 
@@ -60,6 +60,10 @@ test.beforeAll(async () => {
 	});
 	expect(logo.status()).toBe(201);
 	ids.logo = (await logo.json()).icon;
+
+	const fu = await a.post('/api/memento/followups', { data: { title: `Iso follow-up ${stamp}`, contactIds: [ids.contact] } });
+	expect(fu.status()).toBe(201);
+	ids.followUp = (await fu.json())._id;
 	expect(ids.logo).toMatch(/\.webp$/);
 });
 
@@ -101,6 +105,12 @@ test('reads and writes by id answer 404', async () => {
 	expect((await b.put(`/api/memento/events/${ids.event}`, { data: { title: 'x', contactIds: [] } })).status()).toBe(404);
 	expect((await b.delete(`/api/memento/events/${ids.event}`)).status()).toBe(404);
 	expect((await b.get(`/api/memento/events/${ids.event}`)).status()).toBe(404);
+	expect((await b.patch(`/api/memento/followups/${ids.followUp}`, { data: { done: true } })).status()).toBe(404);
+	expect((await b.put(`/api/memento/followups/${ids.followUp}`, { data: { title: 'x', contactIds: [] } })).status()).toBe(404);
+	expect((await b.delete(`/api/memento/followups/${ids.followUp}`)).status()).toBe(404);
+	expect((await b.get(`/api/memento/contacts/${ids.contact}/vcard`)).status()).toBe(404);
+	expect(await (await b.get('/api/memento/export.vcf')).text()).not.toContain(`Iso${stamp}`);
+	expect(JSON.stringify(await (await b.get('/api/memento/followups')).json())).not.toContain(ids.followUp);
 	expect(
 		(await b.post(`/api/memento/events/${ids.event}/photos`, { multipart: { image: { name: 'p.png', mimeType: 'image/png', buffer: PNG } } })).status()
 	).toBe(404);
@@ -148,6 +158,16 @@ test("another user's ids can't be used as references", async () => {
 	).toBe(400);
 	// Setting a line at A's company
 	expect((await b.patch(`/api/memento/companies/${ids.company}/org`, { data: { contactId: ids.contact } })).status()).toBe(404);
+	// A follow-up about A's contact
+	expect((await b.post('/api/memento/followups', { data: { title: 'x', contactIds: [ids.contact] } })).status()).toBe(400);
+	// Quick add with a LinkedIn profile A has must not reveal A's contact:
+	// B gets the empty form, not a redirect.
+	const li = `https://www.linkedin.com/in/iso-${stamp}`;
+	const aLi = await a.post('/api/memento/contacts', { data: { name: { given: 'IsoLi' }, linkedinUrl: li } });
+	expect(aLi.status()).toBe(201);
+	const quick = await b.get(`/memento/new?linkedin=${encodeURIComponent(li)}`, { maxRedirects: 0 });
+	expect(quick.status()).toBe(200);
+	await a.delete(`/api/memento/contacts/${(await aLi.json())._id}`);
 	// A's contact as B's contact's connection
 	expect((await b.post('/api/memento/contacts', { data: { name: { given: 'x' }, links: [{ contactId: ids.contact, kind: 'partner' }] } })).status()).toBe(400);
 	// Project for A's client company

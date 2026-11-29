@@ -420,6 +420,18 @@ overdue first). Reconnect: per-user settings (`MementoSettings`: global
 switch, closeness → interval table, shown in months), snooze (`nudge.
 snoozedUntil`), "was in touch" logs a check-in event that resets the clock.
 
+**Phase 2 (capture), part 1.** Follow-ups (`MementoFollowUp`: title, people,
+optional event and due date; round tick box, ticking off offers "log it as
+an event"; on Coming up grouped overdue / upcoming / no date, on the person
+and the event page; `has:followup`). Quick add on `/memento/new`: paste a
+LinkedIn link, scan a LinkedIn QR (`QrScanner`, native BarcodeDetector or the
+ZXing wasm the food scanner ships), PWA share target (`manifest.json` →
+`/memento/new?title&text&url`), bookmarklet in settings (reads name + headline
+from the open profile page); `quickadd.ts` parses all of it, an existing
+LinkedIn profile opens that person instead. vCard (`vcard.ts`): export all /
+one (3.0), import 2.1/3.0/4.0 incl. quoted-printable with a preview that marks
+likely duplicates. Nothing is ever fetched from LinkedIn.
+
 **Demo data:** `scripts/memento-demo.mjs` fills a user's Memento with fictional
 people, companies (with invented monogram logos and covers), projects and
 events (all flagged `demo: true`; reruns

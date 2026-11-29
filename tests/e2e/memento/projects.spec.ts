@@ -40,9 +40,10 @@ test('put a person on the project and find them by client and topic', async ({ p
 	await page.locator('#given').fill(given);
 	await page.locator('#family').fill('Brunner');
 	await page.getByRole('button', { name: /Projekt hinzufügen|Add project/ }).click();
-	await page.locator('.project-name').fill(project);
+	await page.locator('#project-0').fill(project);
+	await page.locator('#project-0').press('Enter');
 	await page.locator('.project-role').fill('Programme lead');
-	await page.locator('.project-side').selectOption('firm');
+	await page.locator('.project-side').getByRole('button', { name: /Mein Team|My team/ }).click();
 	await page.locator('button[type=submit]').click();
 	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
 	await expect(page.getByRole('link', { name: project })).toBeVisible();

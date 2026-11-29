@@ -17,7 +17,8 @@ import { MementoEvent } from '$models/MementoEvent';
 import { MementoAttributeDef } from '$models/MementoAttributeDef';
 import { MementoProject } from '$models/MementoProject';
 import { MementoSettings } from '$models/MementoSettings';
-import { normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
+import { MementoFollowUp } from '$models/MementoFollowUp';
+import { isIsoDay, normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
 import {
 	AGE_RANGES,
 	ATTRIBUTE_KINDS,
@@ -44,6 +45,7 @@ import {
 	type EventDTO,
 	type MementoIndex,
 	type MementoSettingsDTO,
+	type FollowUpDTO,
 	type ProjectDTO
 } from '$lib/memento/types';
 import { deletePhotoFiles } from './photos';
@@ -206,6 +208,20 @@ function toProject(d: Lean): ProjectDTO {
 		location: d.location ?? '',
 		notes: d.notes ?? '',
 		me: { involved: !!d.me?.involved, role: d.me?.role ?? '' }
+	};
+}
+
+function toFollowUp(d: Lean): FollowUpDTO {
+	return {
+		_id: String(d._id),
+		title: d.title,
+		contactIds: (d.contactIds ?? []).map(String),
+		eventId: d.eventId ? String(d.eventId) : null,
+		due: d.due ?? null,
+		done: !!d.done,
+		doneAt: d.doneAt ?? null,
+		note: d.note ?? '',
+		createdAt: iso(d.createdAt)
 	};
 }
 
@@ -689,6 +705,26 @@ function duplicateLinkedin(e: unknown): boolean {
 	return !!e && typeof e === 'object' && (e as { code?: number }).code === 11000;
 }
 
+/** What identifies my existing contacts (names, emails, LinkedIn) — for import duplicate hints. */
+export async function contactKeys(user: string): Promise<{ names: string[]; emails: string[]; linkedin: string[] }> {
+	await dbConnect();
+	const docs = await MementoContact.find({ createdBy: user }, { name: 1, channels: 1, linkedinUrl: 1 }).lean();
+	return {
+		names: docs.map((d: Lean) => [d.name?.given, d.name?.family].filter(Boolean).join(' ').toLowerCase()).filter(Boolean),
+		emails: docs.flatMap((d: Lean) => (d.channels ?? []).filter((c: Lean) => c.kind === 'email').map((c: Lean) => String(c.value).toLowerCase())),
+		linkedin: docs.map((d: Lean) => d.linkedinUrl).filter(Boolean)
+	};
+}
+
+/** The contact with this (normalised) LinkedIn profile, if any — for quick-add dedupe. */
+export async function findContactByLinkedin(user: string, url: string): Promise<string | null> {
+	const norm = normalizeLinkedinUrl(url);
+	if (!norm) return null;
+	await dbConnect();
+	const doc = await MementoContact.findOne({ createdBy: user, linkedinUrl: norm }, { _id: 1 }).lean();
+	return doc ? String(doc._id) : null;
+}
+
 /** Tags in use on the user's contacts, most used first, with counts — for the tag pills. */
 export async function listTags(user: string): Promise<{ tags: string[]; tagCounts: Record<string, number> }> {
 	await dbConnect();
@@ -823,7 +859,7 @@ export async function getContact(user: string, id: string): Promise<ContactDTO> 
 /** Everything the contact page shows. */
 export async function getContactPage(user: string, id: string) {
 	const contact = await getContact(user, id);
-	const [events, companies, projects, attributes, contactNames, tagList, eventTags, everyone, settings] = await Promise.all([
+	const [events, companies, projects, attributes, contactNames, tagList, eventTags, everyone, settings, followUps] = await Promise.all([
 		MementoEvent.find({ createdBy: user, contactIds: id }).lean(),
 		listCompanies(user),
 		listProjects(user),
@@ -832,7 +868,8 @@ export async function getContactPage(user: string, id: string) {
 		listTags(user),
 		listEventTags(user),
 		MementoContact.find({ createdBy: user }).lean(),
-		getSettings(user)
+		getSettings(user),
+		listFollowUps(user, { contactIds: id })
 	]);
 	// Reporting lines around this person, per current job — as small person cards.
 	const all = everyone.map(toContact);
@@ -862,7 +899,7 @@ export async function getContactPage(user: string, id: string) {
 		.filter((x) => x.other && !x.other.archived)
 		.map((x) => ({ kind: x.kind, note: x.note, person: card(x.other!) }))
 		.filter((x, i, arr) => arr.findIndex((y) => y.person._id === x.person._id) === i);
-	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings };
+	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings, followUps };
 }
 
 export async function createContact(user: string, raw: Lean): Promise<ContactDTO> {
@@ -911,6 +948,8 @@ export async function deleteContact(user: string, id: string): Promise<void> {
 	);
 	await MementoContact.updateMany({ createdBy: user, 'employment.dottedTo': id }, { $pull: { 'employment.$[].dottedTo': id } });
 	await MementoContact.updateMany({ createdBy: user, 'links.contactId': id }, { $pull: { links: { contactId: id } } });
+	await MementoFollowUp.updateMany({ createdBy: user, contactIds: id }, { $pull: { contactIds: id } });
+	await MementoFollowUp.deleteMany({ createdBy: user, contactIds: { $size: 0 } });
 	await deletePhotoFiles(user, (doc.photos ?? []).map((p: Lean) => p.file));
 }
 
@@ -1042,14 +1081,15 @@ export async function getEvent(user: string, id: string): Promise<EventDTO> {
 /** Event page: the event, who was there, and pickers for editing it. */
 export async function getEventPage(user: string, id: string) {
 	const event = await getEvent(user, id);
-	const [people, companies, projects, contactNames, eventTags] = await Promise.all([
+	const [people, companies, projects, contactNames, eventTags, followUps] = await Promise.all([
 		MementoContact.find({ createdBy: user, _id: { $in: event.contactIds } }).lean(),
 		listCompanies(user),
 		listProjects(user),
 		contactLites(user),
-		listEventTags(user)
+		listEventTags(user),
+		listFollowUps(user, { eventId: id })
 	]);
-	return { event, people: people.map(toContact), companies, projects, contactNames, ...eventTags };
+	return { event, people: people.map(toContact), companies, projects, contactNames, ...eventTags, followUps };
 }
 
 export async function createEvent(user: string, raw: Lean): Promise<EventDTO> {
@@ -1078,6 +1118,7 @@ export async function deleteEvent(user: string, id: string): Promise<void> {
 	const doc = await MementoEvent.findOneAndDelete({ _id: id, createdBy: user }).lean();
 	if (!doc) throw error(404, 'Event not found');
 	await deletePhotoFiles(user, (doc.photos ?? []).map((p: Lean) => p.file));
+	await MementoFollowUp.updateMany({ createdBy: user, eventId: id }, { $set: { eventId: null } });
 	await refreshLastContact(user, doc.contactIds.map(String));
 }
 
@@ -1100,6 +1141,80 @@ export async function deleteEventPhoto(user: string, id: string, file: string): 
 	await deletePhotoFiles(user, [file]);
 	if (!doc) throw error(404, 'Event not found');
 	return toEvent(doc);
+}
+
+// ---------------------------------------------------------------- follow-ups
+
+async function sanitizeFollowUp(user: string, raw: Lean) {
+	const title = str(raw.title, 300);
+	if (!title) throw error(400, 'Title required');
+	const contactIds = [...new Set(Array.isArray(raw.contactIds) ? raw.contactIds.map(String) : [])].slice(0, 50);
+	if (!contactIds.length) throw error(400, 'At least one contact required');
+	await requireOwned(MementoContact, user, contactIds, 'contact');
+	let eventId: string | null = null;
+	if (raw.eventId) {
+		if (!isOid(raw.eventId)) throw error(400, 'Unknown event');
+		await requireOwned(MementoEvent, user, [raw.eventId], 'event');
+		eventId = raw.eventId;
+	}
+	const due = typeof raw.due === 'string' && isIsoDay(raw.due) ? raw.due : null;
+	return { title, contactIds, eventId, due };
+}
+
+export async function listFollowUps(user: string, filter: Lean = {}): Promise<FollowUpDTO[]> {
+	await dbConnect();
+	const docs = await MementoFollowUp.find({ createdBy: user, ...filter }).sort({ done: 1, due: 1, createdAt: 1 }).lean();
+	return docs.map(toFollowUp);
+}
+
+export async function createFollowUp(user: string, raw: Lean): Promise<FollowUpDTO> {
+	await dbConnect();
+	const doc = await MementoFollowUp.create({ createdBy: user, ...(await sanitizeFollowUp(user, raw)) });
+	return toFollowUp(doc.toObject());
+}
+
+export async function updateFollowUp(user: string, id: string, raw: Lean): Promise<FollowUpDTO> {
+	assertOid(id, 'Follow-up');
+	await dbConnect();
+	if (!(await MementoFollowUp.exists({ _id: id, createdBy: user }))) throw error(404, 'Follow-up not found');
+	const data = await sanitizeFollowUp(user, raw);
+	const doc = await MementoFollowUp.findOneAndUpdate({ _id: id, createdBy: user }, { $set: data }, { new: true }).lean();
+	if (!doc) throw error(404, 'Follow-up not found');
+	return toFollowUp(doc);
+}
+
+/**
+ * Tick a follow-up off (or reopen it). With `logEvent`, ticking off also
+ * records an event for today with the same people — "done, and it happened".
+ */
+export async function setFollowUpDone(user: string, id: string, raw: Lean): Promise<FollowUpDTO> {
+	assertOid(id, 'Follow-up');
+	await dbConnect();
+	const before = await MementoFollowUp.findOne({ _id: id, createdBy: user }).lean();
+	if (!before) throw error(404, 'Follow-up not found');
+	const done = raw.done !== false;
+	const set: Lean = { done, doneAt: done ? todayIso() : null };
+	if (raw.note !== undefined) set.note = str(raw.note, 5000);
+	const doc = await MementoFollowUp.findOneAndUpdate({ _id: id, createdBy: user }, { $set: set }, { new: true }).lean();
+	if (!doc) throw error(404, 'Follow-up not found');
+	if (done && raw.logEvent) {
+		const today = todayIso();
+		await createEvent(user, {
+			title: str(raw.logEvent, 300) || doc.title,
+			type: 'other',
+			description: set.note ?? doc.note ?? '',
+			date: { precision: 'day', start: today, end: today },
+			contactIds: (doc.contactIds ?? []).map(String)
+		});
+	}
+	return toFollowUp(doc);
+}
+
+export async function deleteFollowUp(user: string, id: string): Promise<void> {
+	assertOid(id, 'Follow-up');
+	await dbConnect();
+	const res = await MementoFollowUp.deleteOne({ _id: id, createdBy: user });
+	if (!res.deletedCount) throw error(404, 'Follow-up not found');
 }
 
 // ---------------------------------------------------------------- settings & nudges
@@ -1166,16 +1281,18 @@ export async function logCheckIn(user: string, id: string, title: unknown): Prom
 /** The user's whole dataset for client-side search. Only `user`'s records. */
 export async function getIndex(user: string): Promise<MementoIndex> {
 	await dbConnect();
-	const [contacts, companies, projects, events, attributes, settings] = await Promise.all([
+	const [contacts, companies, projects, events, attributes, settings, followUps] = await Promise.all([
 		MementoContact.find({ createdBy: user }).lean(),
 		MementoCompany.find({ createdBy: user }).lean(),
 		MementoProject.find({ createdBy: user }).sort({ name: 1 }).lean(),
 		MementoEvent.find({ createdBy: user }).lean(),
 		MementoAttributeDef.find({ createdBy: user }).lean(),
-		getSettings(user)
+		getSettings(user),
+		listFollowUps(user)
 	]);
 	return {
 		settings,
+		followUps,
 		contacts: contacts.map(toContact),
 		companies: companies.map(toCompany),
 		projects: projects.map(toProject),

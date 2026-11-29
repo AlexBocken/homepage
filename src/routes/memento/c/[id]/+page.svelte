@@ -2,16 +2,20 @@
 	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import Avatar from '$lib/components/memento/Avatar.svelte';
 	import Closeness from '$lib/components/memento/Closeness.svelte';
 	import EventEditor from '$lib/components/memento/EventEditor.svelte';
 	import ReportingLines from '$lib/components/memento/ReportingLines.svelte';
 	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
+	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
+	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Star from '@lucide/svelte/icons/star';
 	import Camera from '@lucide/svelte/icons/camera';
+	import Download from '@lucide/svelte/icons/download';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
@@ -71,6 +75,7 @@
 	);
 
 	let editing = $state<EventDTO | 'new' | null>(null);
+	let addingFollowUp = $state(false);
 	let uploading = $state(false);
 	let errorMsg = $state('');
 
@@ -169,12 +174,15 @@
 		{/if}
 		<div class="hero-actions">
 			<a class="m-btn" href={resolve('/memento/c/[id]/edit', { id: c._id })}><Pencil size={15} /> {t.edit}</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a file download, not a page -->
+			<a class="m-btn icon" href="/api/memento/contacts/{c._id}/vcard" download aria-label={t.vcard_download} title={t.vcard_download}><Download size={16} /></a>
 			<button type="button" class="m-btn danger icon" onclick={removeContact} aria-label={t.delete} title={t.delete}><Trash size={16} /></button>
 		</div>
 	</div>
 </header>
 
 {#if errorMsg}<p class="m-error" role="alert">{errorMsg}</p>{/if}
+{#if page.url.searchParams.has('already')}<p class="already" role="status">{t.already_exists}</p>{/if}
 
 <section class="index-card" aria-label={t.cheat_sheet}>
 	<h2>{t.cheat_sheet}</h2>
@@ -258,6 +266,21 @@
 			</div>
 		{/if}
 	</dl>
+</section>
+
+<section class="block">
+	<div class="section-head">
+		<h2>{t.followups}</h2>
+		{#if !addingFollowUp}<button type="button" class="m-btn" onclick={() => (addingFollowUp = true)}>+ {t.add_followup}</button>{/if}
+	</div>
+	{#if addingFollowUp}
+		<FollowUpForm people={data.contactNames} defaultContactIds={[c._id]} {lang} onsaved={() => ((addingFollowUp = false), invalidateAll())} oncancel={() => (addingFollowUp = false)} />
+	{/if}
+	{#if data.followUps.length}
+		<FollowUpList items={data.followUps} people={data.contactNames} {lang} />
+	{:else if !addingFollowUp}
+		<p class="m-muted">{t.followups_empty}</p>
+	{/if}
 </section>
 
 {#if data.connections.length}
@@ -597,6 +620,12 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 		line-height: 1.5;
+	}
+	.already {
+		margin: 0 0 1rem;
+		padding-left: 0.75rem;
+		border-left: 3px solid var(--color-primary);
+		color: var(--color-text-secondary);
 	}
 	.reconnect {
 		margin-top: 0.4rem;

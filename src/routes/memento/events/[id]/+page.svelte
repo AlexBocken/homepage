@@ -5,6 +5,8 @@
 	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import EventEditor from '$lib/components/memento/EventEditor.svelte';
+	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
+	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
@@ -27,6 +29,7 @@
 	const people = $derived([...data.people].sort((a, b) => contactName(a).localeCompare(contactName(b))));
 
 	let editing = $state(false);
+	let addingFollowUp = $state(false);
 	let errorMsg = $state('');
 
 	function jobLine(c: (typeof data.people)[number]) {
@@ -156,6 +159,28 @@
 	{/if}
 	{#if ev.description}<div class="description"><Markdown text={ev.description} /></div>{/if}
 {/if}
+
+<section class="block">
+	<div class="block-head">
+		<h2>{t.followups}</h2>
+		{#if !addingFollowUp}<button type="button" class="m-btn" onclick={() => (addingFollowUp = true)}>+ {t.add_followup}</button>{/if}
+	</div>
+	{#if addingFollowUp}
+		<FollowUpForm
+			people={data.contactNames}
+			defaultContactIds={ev.contactIds}
+			eventId={ev._id}
+			{lang}
+			onsaved={() => ((addingFollowUp = false), invalidateAll())}
+			oncancel={() => (addingFollowUp = false)}
+		/>
+	{/if}
+	{#if data.followUps.length}
+		<FollowUpList items={data.followUps} people={data.contactNames} {lang} />
+	{:else if !addingFollowUp}
+		<p class="m-muted">{t.followups_empty}</p>
+	{/if}
+</section>
 
 <section class="block">
 	<div class="block-head">

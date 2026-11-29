@@ -2,6 +2,12 @@
 	import { invalidateAll } from '$app/navigation';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Toggle from '$lib/components/Toggle.svelte';
+	import { page } from '$app/state';
+	import Download from '@lucide/svelte/icons/download';
+	import Upload from '@lucide/svelte/icons/upload';
+	import { parseVCards, type ParsedCard } from '$lib/memento/vcard';
+	import { emptyContactInput } from '$lib/memento/types';
+	import { linkedinFromText } from '$lib/memento/quickadd';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
@@ -26,6 +32,65 @@
 			})
 		);
 		if (!errorMsg) savedNudges = true;
+	}
+
+	// The bookmarklet: on a LinkedIn profile, read name + headline from the
+	// page and open a filled-in Memento form. Nothing else leaves the page.
+	const bookmarklet = $derived(
+		'javascript:(()=>{' +
+			"const h=document.querySelector('main h1')||document.querySelector('h1');" +
+			"const n=((h&&h.textContent)||document.title.replace(/^\\(\\d+\\)\\s*/,'').replace(/\\s*\\|.*$/,'')).trim();" +
+			"const r=document.querySelector('.text-body-medium.break-words');" +
+			"const u=location.origin+location.pathname;" +
+			`window.open('${page.url.origin}/memento/new?linkedin='+encodeURIComponent(u)+'&name='+encodeURIComponent(n)+'&role='+encodeURIComponent(r?r.textContent.trim():''),'_blank');` +
+			'})()'
+	);
+
+	// vCard import: parse in the browser, preview, then create one by one
+	// through the normal API (so every check still applies).
+	let cards = $state<(ParsedCard & { pick: boolean; dupe: boolean })[]>([]);
+	let importing = $state(false);
+	let imported = $state(0);
+	let importError = $state('');
+	async function readVcf(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		importError = '';
+		imported = 0;
+		if (!file) return;
+		const parsed = parseVCards(await file.text(), emptyContactInput);
+		if (!parsed.length) {
+			importError = t.vcard_none;
+			cards = [];
+			return;
+		}
+		const names = new Set(data.existing.names);
+		const emails = new Set(data.existing.emails);
+		const li = new Set(data.existing.linkedin);
+		cards = parsed.map((c) => {
+			const dupe =
+				names.has(c.name.toLowerCase()) ||
+				c.emails.some((x) => emails.has(x.toLowerCase())) ||
+				(!!c.input.linkedinUrl && li.has(linkedinFromText(c.input.linkedinUrl)));
+			return { ...c, pick: !dupe, dupe };
+		});
+	}
+	async function importPicked() {
+		importing = true;
+		importError = '';
+		imported = 0;
+		for (const c of cards.filter((x) => x.pick)) {
+			try {
+				await api('/contacts', 'POST', { ...c.input, linkedinUrl: linkedinFromText(c.input.linkedinUrl) });
+				imported++;
+			} catch (err) {
+				importError = `${c.name}: ${err instanceof Error ? err.message : t.error_generic}`;
+			}
+		}
+		importing = false;
+		cards = [];
+		await invalidateAll();
 	}
 
 	let label = $state('');
@@ -94,6 +159,52 @@
 </section>
 
 <section class="m-card m-section">
+	<h2>{t.quickadd}</h2>
+	<p class="m-hint">{t.bookmarklet_hint}</p>
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a bookmarklet, dragged to the bookmarks bar -->
+	<a class="m-btn primary bookmarklet" href={bookmarklet} onclick={(e) => e.preventDefault()}>{t.bookmarklet_label}</a>
+	<p class="m-hint share">{t.share_hint}</p>
+</section>
+
+<section class="m-card m-section">
+	<h2>{t.vcard_title}</h2>
+	<p class="m-hint">{t.vcard_hint}</p>
+	<div class="vcard-actions">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a file download, not a page -->
+		<a class="m-btn" href="/api/memento/export.vcf" download><Download size={15} /> {t.vcard_export}</a>
+		<label class="m-btn">
+			<Upload size={15} />
+			{t.vcard_import}
+			<input id="vcard-file" class="file" type="file" accept=".vcf,text/vcard,text/x-vcard" onchange={readVcf} />
+		</label>
+	</div>
+	{#if cards.length}
+		<ul class="cards">
+			{#each cards as c, i (i)}
+				<li>
+					<label>
+						<input type="checkbox" bind:checked={c.pick} />
+						<span class="who">
+							<strong>{c.name}</strong>
+							<span class="m-muted">{[c.input.employment[0]?.role, c.input.employment[0]?.companyName].filter(Boolean).join(', ')}</span>
+						</span>
+						{#if c.dupe}<span class="dupe">{t.vcard_dupe}</span>{/if}
+					</label>
+				</li>
+			{/each}
+		</ul>
+		<div class="vcard-actions">
+			<button type="button" class="m-btn" onclick={() => (cards = [])}>{t.cancel}</button>
+			<button type="button" class="m-btn primary" disabled={importing || !cards.some((c) => c.pick)} onclick={importPicked}>
+				{importing ? t.saving : t.vcard_import_n.replace('{n}', String(cards.filter((c) => c.pick).length))}
+			</button>
+		</div>
+	{/if}
+	{#if imported}<p class="m-muted" role="status">{t.vcard_done.replace('{n}', String(imported))}</p>{/if}
+	{#if importError}<p class="m-error" role="alert">{importError}</p>{/if}
+</section>
+
+<section class="m-card m-section">
 	<h2>{t.custom_attributes}</h2>
 	<p class="m-hint">{t.custom_attributes_hint}</p>
 
@@ -141,6 +252,63 @@
 	h1 {
 		font-size: 1.6rem;
 		margin: 0 0 1rem;
+	}
+	.vcard-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	.vcard-actions label {
+		cursor: pointer;
+	}
+	.file {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.m-btn:has(.file:focus-visible) {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+	.cards {
+		list-style: none;
+		margin: 0.9rem 0 0;
+		padding: 0;
+		max-height: 24rem;
+		overflow-y: auto;
+		border-top: 1px solid var(--color-border);
+	}
+	.cards li {
+		border-bottom: 1px solid var(--color-border);
+	}
+	.cards label {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.45rem 0.25rem;
+		cursor: pointer;
+	}
+	.cards .who {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
+		font-size: 0.9rem;
+	}
+	.dupe {
+		font-size: 0.75rem;
+		color: var(--orange);
+		white-space: nowrap;
+	}
+	.bookmarklet {
+		margin: 0.75rem 0;
+		cursor: grab;
+	}
+	.share {
+		margin-top: 0.25rem;
 	}
 	.nudge-toggle {
 		margin: 0.75rem 0;

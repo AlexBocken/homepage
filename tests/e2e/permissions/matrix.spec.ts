@@ -228,6 +228,11 @@ const GROUP_ROUTES: GroupRoute[] = [
 	{ path: '/api/memento/projects/000000000000000000000000/members', group: 'memento_users', kind: 'api', method: 'put' },
 	{ path: '/api/memento/attributes', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/settings', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/followups', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/followups', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/followups/000000000000000000000000', group: 'memento_users', kind: 'api', method: 'patch' },
+	{ path: '/api/memento/export.vcf', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/contacts/000000000000000000000000/vcard', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/contacts/000000000000000000000000/nudge', group: 'memento_users', kind: 'api', method: 'post' },
 	{ path: '/api/memento/events/000000000000000000000000/photos', group: 'memento_users', kind: 'api', method: 'post' },
 	{ path: '/api/memento/photos/00000000-0000-0000-0000-000000000000.webp', group: 'memento_users', kind: 'api' }

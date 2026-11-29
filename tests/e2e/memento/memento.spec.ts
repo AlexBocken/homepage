@@ -43,7 +43,9 @@ test('create → event → search → company → delete', async ({ page }) => {
 	await page.locator('#tags').fill(`e2e-${stamp}, investor`);
 	await page.locator('#recognise').fill('tall, red glasses, green scarf');
 	await page.getByRole('button', { name: /Stelle hinzufügen|Add job/ }).click();
-	await page.locator('.job-company').fill(company);
+	// A company that doesn't exist yet: typed, it becomes a new one on save.
+	await page.locator('#job-0-company').fill(company);
+	await page.locator('#job-0-company').press('Enter');
 	await page.locator('.job-role').fill('Founder');
 	await page.locator('#met-place').fill('Lisbon');
 	await page.locator('button[type=submit]').click();
@@ -131,6 +133,43 @@ test('events list, query and event page with edit', async ({ page }) => {
 	await page.waitForURL(/\/memento\/c\//);
 	await page.getByRole('link', { name: `${title} (edited)` }).first().click();
 	await page.waitForURL(/\/memento\/events\//);
+});
+
+test('follow-ups: add on the person, tick off, log as event', async ({ page }) => {
+	await gotoHydrated(page, `/memento?q=${encodeURIComponent(given)}`);
+	await page.getByRole('link', { name: fullName }).click();
+	await page.waitForURL(/\/memento\/c\//);
+	await page.getByRole('button', { name: /^\+ Follow-up$/ }).click();
+	await page.locator('#followup-title').fill(`Send the deck ${stamp}`);
+	await page.locator('.followup-form button[type=submit]').click();
+	const row = page.locator('.followups li', { hasText: `Send the deck ${stamp}` });
+	await expect(row).toBeVisible();
+	await gotoHydrated(page, '/memento/upcoming');
+	await expect(page.getByText(`Send the deck ${stamp}`)).toBeVisible();
+	await page.locator('.followups li', { hasText: `Send the deck ${stamp}` }).locator('.tick').click();
+	await page.getByRole('button', { name: /Festhalten|Log it/ }).click();
+	await gotoHydrated(page, `/memento/events?q=${encodeURIComponent(`with:"${fullName}"`)}`);
+	await expect(page.getByRole('link', { name: `Send the deck ${stamp}` })).toBeVisible();
+});
+
+test('quick add from a LinkedIn link, and vCard', async ({ page, request }) => {
+	const slug = `quick-person-${stamp}`;
+	await gotoHydrated(page, '/memento/new');
+	await page.locator('#quick-link').fill(`https://www.linkedin.com/in/${slug}`);
+	await page.getByRole('button', { name: /Ausfüllen|Fill in/ }).click();
+	await expect(page.locator('#given')).toHaveValue('Quick');
+	await expect(page.locator('#family')).toHaveValue('Person');
+	await page.locator('button[type=submit]').last().click();
+	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
+	const id = new URL(page.url()).pathname.split('/').pop()!;
+	// Same link again opens the existing person.
+	await gotoHydrated(page, `/memento/new?linkedin=${encodeURIComponent(`https://www.linkedin.com/in/${slug}`)}`);
+	await page.waitForURL(new RegExp(`/memento/c/${id}\\?already=1$`));
+	// vCard of one person.
+	const v = await (await request.get(`/api/memento/contacts/${id}/vcard`)).text();
+	expect(v).toContain('FN:Quick Person');
+	expect(v).toContain(`URL;TYPE=LinkedIn:https://www.linkedin.com/in/${slug}`);
+	await request.delete(`/api/memento/contacts/${id}`);
 });
 
 test('companies and projects lists speak the query language', async ({ page }) => {

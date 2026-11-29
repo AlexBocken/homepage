@@ -34,3 +34,32 @@ describe('ContactForm connections and introducer', () => {
 		expect(sent.links).toEqual([{ contactId: 'ben', kind: 'partner', note: 'husband' }]);
 	});
 });
+
+describe('ContactForm company picker', () => {
+	const companies = [
+		{ _id: 'sbb', name: 'SBB', aliases: ['CFF'], website: '', industry: 'Transport', location: '', notes: '', tags: [], image: '', icon: '', iconDark: '' }
+	];
+	it('picks an existing company, takes a typed new one, and matches names passed in', async () => {
+		const onsubmit = vi.fn(async () => {});
+		const initial: ContactInput = {
+			...emptyContactInput(),
+			name: { given: 'Nora', family: 'N', display: '' },
+			// As quick add passes it: by name, matching an existing company's alias.
+			employment: [{ companyName: 'cff', role: 'CISO', from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }]
+		};
+		render(ContactForm, { initial, companies, attributes: [], contactNames: people, lang: 'en', submitLabel: 'Save', onsubmit });
+		expect(screen.getByRole('button', { name: 'Remove SBB' })).toBeInTheDocument();
+
+		await fireEvent.click(screen.getByRole('button', { name: /Add job/ }));
+		const second = document.getElementById('job-1-company') as HTMLInputElement;
+		await fireEvent.input(second, { target: { value: 'Swiss Re' } });
+		await fireEvent.keyDown(second, { key: 'Enter' });
+		await tick();
+		await fireEvent.submit(document.querySelector('form')!);
+		await waitFor(() => expect(onsubmit).toHaveBeenCalled());
+		const sent = (onsubmit.mock.calls[0] as unknown as [ContactInput])[0];
+		expect(sent.employment[0]).toMatchObject({ companyId: 'sbb', role: 'CISO' });
+		expect(sent.employment[1]).toMatchObject({ companyName: 'Swiss Re' });
+		expect(sent.employment[1].companyId).toBeUndefined();
+	});
+});
