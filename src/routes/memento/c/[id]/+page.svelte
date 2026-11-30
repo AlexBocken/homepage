@@ -10,6 +10,7 @@
 	import ReportingLines from '$lib/components/memento/ReportingLines.svelte';
 	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
 	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
+	import NewsList from '$lib/components/memento/NewsList.svelte';
 	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
@@ -137,6 +138,16 @@
 	const channelHref = (kind: string, value: string) =>
 		kind === 'email' ? `mailto:${value}` : kind === 'phone' ? `tel:${value.replace(/\s+/g, '')}` : kind === 'url' && /^https?:\/\//.test(value) ? value : null;
 	const customValue = (v: string | string[]) => (Array.isArray(v) ? v.join(', ') : v);
+	// Recent news about them (by name first) or their companies, with talking points for them.
+	const talking = $derived(
+		[...data.news]
+			.sort(
+				(a, b) =>
+					Number(b.mentionedContactIds.includes(c._id)) - Number(a.mentionedContactIds.includes(c._id)) ||
+					(b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
+			)
+			.slice(0, 5)
+	);
 </script>
 
 <svelte:head><title>{name} · Memento</title></svelte:head>
@@ -267,6 +278,13 @@
 		{/if}
 	</dl>
 </section>
+
+{#if talking.length}
+	<section class="block">
+		<h2>{t.talking_points}</h2>
+		<NewsList items={talking} people={data.contactNames} companies={data.companies} {lang} showCompany forContact={c._id} />
+	</section>
+{/if}
 
 <section class="block">
 	<div class="section-head">

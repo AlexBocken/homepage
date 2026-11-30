@@ -135,6 +135,13 @@ test('reads and writes by id answer 404', async () => {
 	expect((await b.delete(`/api/memento/projects/${ids.project}`)).status()).toBe(404);
 	expect((await b.get(`/memento/projects/${ids.project}`)).status()).toBe(404);
 	expect((await b.put(`/api/memento/projects/${ids.project}/members`, { data: [] })).status()).toBe(404);
+	// Client research: A's company can't be watched or researched by B, nor its news read.
+	expect((await b.patch(`/api/memento/companies/${ids.company}`, { data: { newsWatch: 'on' } })).status()).toBe(404);
+	expect((await b.post('/api/memento/research/run', { data: { companyId: ids.company } })).status()).toBe(404);
+	expect((await b.get(`/api/memento/news?contactId=${ids.contact}`)).status()).toBe(404);
+	expect(await (await b.get(`/api/memento/news?companyId=${ids.company}`)).json()).toEqual([]);
+	expect((await b.patch('/api/memento/news/000000000000000000000000', { data: { status: 'pinned' } })).status()).toBe(404);
+	expect((await b.get('/api/memento/research/runs/000000000000000000000000')).status()).toBe(404);
 });
 
 test("another user's ids can't be used as references", async () => {

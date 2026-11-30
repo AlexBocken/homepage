@@ -450,6 +450,40 @@ replace them, `--remove` deletes them, real records are never touched):
 Moved from phase 1 to phase 2: contact↔contact links (`MementoLink`; only
 "introduced by" exists so far), merging duplicate contacts/companies, event photos.
 
+## Client research & news (R1–R3 done)
+
+Watched companies (`newsWatch`: auto = client of an active/proposed project,
+on, off) are researched by a bounded pipeline in
+`src/lib/server/memento/research/`: queries (name, alias, people with
+closeness ≥ 3) → SearXNG JSON + Google News RSS → dedupe (canonical URL,
+title overlap) → article text via jsdom (memory only) → one structured
+Ollama call per article (classify, relevance, 2-sentence summary, names) →
+deterministic name matching → talking points → store summary + link only.
+Irrelevant items are kept hidden (`filtered`) for 3 weeks so they aren't
+re-read. Budget 40 articles per run, one model call at a time.
+Company page: News + watch control + "Research now"; Settings: research
+switch/hour/language and the run log.
+
+Server env: `SEARXNG_URL` (JSON format enabled, localhost), `RESEARCH_MODEL`
+(default `qwen3.5:9b`), `RESEARCH_DRY_RUN=1` for synthetic sources and a
+stand-in model (used by e2e).
+
+R2: hourly cron tick (production only, `research/schedule.ts`) runs users
+whose `research.hour` (Zurich time) has come, one after the other. Coming up
+→ "Worth mentioning" (new items naming or with a talking point for someone I
+know); person page → talking points; search `has:news`, `news:…` on people and
+companies.
+
+R3: web push (`web-push`, `MementoPushSubscription`, `push` +
+`notificationclick` in the service worker). Settings → "Notifications on this
+device" + test. After a nightly run with relevant news: one notification →
+Coming up. Server env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+`VAPID_SUBJECT` (`pnpm exec web-push generate-vapid-keys`); without them push
+is off.
+
+Next: R4 bounded follow-up searches (the model proposes ≤ 2 extra searches
+per company), optional embeddings for dedupe.
+
 ## TODO (deferred)
 
 - [ ] **Native notifications in the Tauri Android app.** Web push works in the browser

@@ -241,7 +241,17 @@ const GROUP_ROUTES: GroupRoute[] = [
 		kind: 'api',
 		method: 'post'
 	},
-	{ path: '/api/memento/photos/00000000-0000-0000-0000-000000000000.webp', group: 'memento_users', kind: 'api' }
+	{ path: '/api/memento/photos/00000000-0000-0000-0000-000000000000.webp', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/companies/000000000000000000000000', group: 'memento_users', kind: 'api', method: 'patch' },
+	{ path: '/api/memento/news', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/news/000000000000000000000000', group: 'memento_users', kind: 'api', method: 'patch' },
+	{ path: '/api/memento/news/seen', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/research/run', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/research/runs', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/research/runs/000000000000000000000000', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/push', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/push', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/push/test', group: 'memento_users', kind: 'api', method: 'post' }
 ];
 
 // Login-only: any authenticated user is allowed; no group differentiates.

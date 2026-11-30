@@ -18,6 +18,8 @@ import { MementoAttributeDef } from '$models/MementoAttributeDef';
 import { MementoProject } from '$models/MementoProject';
 import { MementoSettings } from '$models/MementoSettings';
 import { MementoFollowUp } from '$models/MementoFollowUp';
+import { MementoNewsItem } from '$models/MementoNewsItem';
+import { MementoResearchRun } from '$models/MementoResearchRun';
 import { isIsoDay, normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
 import {
 	AGE_RANGES,
@@ -46,6 +48,9 @@ import {
 	type MementoIndex,
 	type MementoSettingsDTO,
 	type FollowUpDTO,
+	type NewsItemDTO,
+	type ResearchRunDTO,
+	NEWS_WATCH,
 	type ProjectDTO
 } from '$lib/memento/types';
 import { cropPhoto, deletePhotoFiles } from './photos';
@@ -176,7 +181,41 @@ function toCompany(d: Lean): CompanyDTO {
 		tags: d.tags ?? [],
 		image: d.image ?? '',
 		icon: d.icon ?? '',
-		iconDark: d.iconDark ?? ''
+		iconDark: d.iconDark ?? '',
+		newsWatch: d.newsWatch ?? 'auto'
+	};
+}
+
+function toNews(d: Lean): NewsItemDTO {
+	return {
+		_id: String(d._id),
+		companyId: String(d.companyId),
+		url: d.url,
+		title: d.title,
+		source: d.source ?? '',
+		publishedAt: d.publishedAt ?? null,
+		summary: d.summary ?? '',
+		category: d.category ?? 'other',
+		relevance: d.relevance ?? 0,
+		mentionedContactIds: (d.mentionedContactIds ?? []).map(String),
+		talkingPoints: (d.talkingPoints ?? []).map((p: Lean) => ({ contactId: String(p.contactId), text: p.text ?? '' })),
+		status: d.status ?? 'new',
+		createdAt: iso(d.createdAt)
+	};
+}
+
+function toRun(d: Lean): ResearchRunDTO {
+	return {
+		_id: String(d._id),
+		trigger: d.trigger,
+		status: d.status,
+		startedAt: iso(d.startedAt),
+		finishedAt: d.finishedAt ? iso(d.finishedAt) : null,
+		companyIds: (d.companyIds ?? []).map(String),
+		found: d.found ?? 0,
+		read: d.read ?? 0,
+		kept: d.kept ?? 0,
+		problems: d.problems ?? []
 	};
 }
 
@@ -269,7 +308,9 @@ function sanitizeCompany(raw: Lean) {
 		industry: str(raw.industry, 120),
 		location: str(raw.location, 200),
 		notes: str(raw.notes, 20000),
-		tags: tagArr(raw.tags)
+		tags: tagArr(raw.tags),
+		// Only when given: the edit form doesn't carry it, and must not reset it.
+		...(raw.newsWatch !== undefined ? { newsWatch: oneOf(raw.newsWatch, NEWS_WATCH) || 'auto' } : {})
 	};
 }
 
@@ -306,7 +347,11 @@ export async function getCompanyPage(user: string, id: string) {
 	const current = contacts.filter((c) => c.employment.some((e) => e.companyId === id && !e.ended));
 	const former = contacts.filter((c) => !current.includes(c));
 	const projects = (await MementoProject.find({ createdBy: user, clientId: id }).lean()).map(toProject);
-	return { company, current, former, events, projects, contactNames: await contactLites(user) };
+	const [news, lastRun] = await Promise.all([
+		listNews(user, { companyId: id }),
+		MementoResearchRun.findOne({ createdBy: user, companyIds: id }).sort({ startedAt: -1 }).lean()
+	]);
+	return { company, current, former, events, projects, contactNames: await contactLites(user), news, lastRun: lastRun ? toRun(lastRun) : null };
 }
 
 export async function createCompany(user: string, raw: Lean): Promise<CompanyDTO> {
@@ -323,6 +368,17 @@ export async function updateCompany(user: string, id: string, raw: Lean): Promis
 	return toCompany(doc);
 }
 
+/** Just the "watch news" setting. */
+export async function setCompanyNewsWatch(user: string, id: string, value: unknown): Promise<CompanyDTO> {
+	assertOid(id, 'Company');
+	const v = oneOf(value, NEWS_WATCH);
+	if (!v) throw error(400, 'Bad newsWatch');
+	await dbConnect();
+	const doc = await MementoCompany.findOneAndUpdate({ _id: id, createdBy: user }, { $set: { newsWatch: v } }, { new: true }).lean();
+	if (!doc) throw error(404, 'Company not found');
+	return toCompany(doc);
+}
+
 /** Delete a company; employment entries pointing at it go, events lose the link. */
 export async function deleteCompany(user: string, id: string): Promise<void> {
 	assertOid(id, 'Company');
@@ -330,6 +386,7 @@ export async function deleteCompany(user: string, id: string): Promise<void> {
 	const doc = await MementoCompany.findOneAndDelete({ _id: id, createdBy: user }).lean();
 	if (!doc) throw error(404, 'Company not found');
 	await deletePhotoFiles(user, COMPANY_MEDIA.map((k) => doc[k]).filter(Boolean));
+	await MementoNewsItem.deleteMany({ createdBy: user, companyId: id });
 	await MementoContact.updateMany({ createdBy: user }, { $pull: { employment: { companyId: id } } });
 	await MementoEvent.updateMany({ createdBy: user, companyId: id }, { $set: { companyId: null } });
 	await MementoProject.updateMany({ createdBy: user, clientId: id }, { $set: { clientId: null } });
@@ -871,6 +928,7 @@ export async function getContactPage(user: string, id: string) {
 		getSettings(user),
 		listFollowUps(user, { contactIds: id })
 	]);
+	const news = await listNews(user, { contactId: id });
 	// Reporting lines around this person, per current job — as small person cards.
 	const all = everyone.map(toContact);
 	const card = (c: ContactDTO, companyId?: string) => ({
@@ -899,7 +957,7 @@ export async function getContactPage(user: string, id: string) {
 		.filter((x) => x.other && !x.other.archived)
 		.map((x) => ({ kind: x.kind, note: x.note, person: card(x.other!) }))
 		.filter((x, i, arr) => arr.findIndex((y) => y.person._id === x.person._id) === i);
-	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings, followUps };
+	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings, followUps, news };
 }
 
 export async function createContact(user: string, raw: Lean): Promise<ContactDTO> {
@@ -1238,6 +1296,63 @@ export async function deleteFollowUp(user: string, id: string): Promise<void> {
 	if (!res.deletedCount) throw error(404, 'Follow-up not found');
 }
 
+// ---------------------------------------------------------------- news
+
+const NEWS_RECENT_DAYS = 45;
+
+/** News for a company, a person (mentioned, or at their current companies), or everything recent. */
+export async function listNews(user: string, by: { companyId?: string; contactId?: string; includeDismissed?: boolean } = {}): Promise<NewsItemDTO[]> {
+	await dbConnect();
+	const q: Lean = { createdBy: user };
+	q.status = by.includeDismissed ? { $ne: 'filtered' } : { $nin: ['dismissed', 'filtered'] };
+	if (by.companyId) {
+		assertOid(by.companyId, 'Company');
+		q.companyId = by.companyId;
+	} else if (by.contactId) {
+		assertOid(by.contactId, 'Contact');
+		const c = await MementoContact.findOne({ _id: by.contactId, createdBy: user }, { employment: 1 }).lean();
+		if (!c) throw error(404, 'Contact not found');
+		const at = (c.employment ?? []).filter((e: Lean) => !e.ended).map((e: Lean) => e.companyId);
+		q.$or = [{ mentionedContactIds: by.contactId }, { companyId: { $in: at } }];
+		q.createdAt = { $gte: new Date(Date.now() - NEWS_RECENT_DAYS * 86_400_000) };
+	} else {
+		q.createdAt = { $gte: new Date(Date.now() - NEWS_RECENT_DAYS * 86_400_000) };
+	}
+	const docs = await MementoNewsItem.find(q).sort({ publishedAt: -1, createdAt: -1 }).limit(200).lean();
+	return docs.map(toNews);
+}
+
+export async function setNewsStatus(user: string, id: string, status: unknown): Promise<NewsItemDTO> {
+	assertOid(id, 'News');
+	await dbConnect();
+	const s = oneOf(status, ['new', 'seen', 'dismissed', 'pinned'] as const);
+	if (!s) throw error(400, 'Bad status');
+	const doc = await MementoNewsItem.findOneAndUpdate({ _id: id, createdBy: user }, { $set: { status: s } }, { new: true }).lean();
+	if (!doc) throw error(404, 'News not found');
+	return toNews(doc);
+}
+
+/** Mark several items seen at once (the digest's "all seen"). */
+export async function markNewsSeen(user: string, ids: unknown): Promise<number> {
+	await dbConnect();
+	const list = (Array.isArray(ids) ? ids : []).map(String).filter(isOid).slice(0, 500);
+	const res = await MementoNewsItem.updateMany({ createdBy: user, _id: { $in: list }, status: 'new' }, { $set: { status: 'seen' } });
+	return res.modifiedCount;
+}
+
+export async function listResearchRuns(user: string, limit = 10): Promise<ResearchRunDTO[]> {
+	await dbConnect();
+	return (await MementoResearchRun.find({ createdBy: user }).sort({ startedAt: -1 }).limit(limit).lean()).map(toRun);
+}
+
+export async function getResearchRun(user: string, id: string): Promise<ResearchRunDTO> {
+	assertOid(id, 'Run');
+	await dbConnect();
+	const doc = await MementoResearchRun.findOne({ _id: id, createdBy: user }).lean();
+	if (!doc) throw error(404, 'Run not found');
+	return toRun(doc);
+}
+
 // ---------------------------------------------------------------- settings & nudges
 
 export async function getSettings(user: string): Promise<MementoSettingsDTO> {
@@ -1250,7 +1365,12 @@ export async function getSettings(user: string): Promise<MementoSettingsDTO> {
 		const v = intInRange(doc.intervals?.[k] ?? doc.intervals?.[String(k)], 1, 3650);
 		if (v) intervals[k] = v;
 	}
-	return { nudgesEnabled: doc.nudgesEnabled !== false, intervals };
+	const r = doc.research ?? {};
+	return {
+		nudgesEnabled: doc.nudgesEnabled !== false,
+		intervals,
+		research: { enabled: !!r.enabled, hour: intInRange(r.hour, 0, 23) ?? 4, lang: r.lang === 'en' ? 'en' : 'de' }
+	};
 }
 
 function intInRange(v: unknown, lo: number, hi: number): number | null {
@@ -1262,11 +1382,15 @@ export async function updateSettings(user: string, raw: Lean): Promise<MementoSe
 	await dbConnect();
 	const intervals: Record<string, number> = {};
 	for (const k of [1, 2, 3, 4, 5]) intervals[k] = intInRange(raw.intervals?.[k], 1, 3650) ?? INTERVAL_BY_CLOSENESS[k];
-	await MementoSettings.findOneAndUpdate(
-		{ createdBy: user },
-		{ $set: { nudgesEnabled: raw.nudgesEnabled !== false, intervals } },
-		{ upsert: true }
-	);
+	const set: Lean = { nudgesEnabled: raw.nudgesEnabled !== false, intervals };
+	if (raw.research && typeof raw.research === 'object') {
+		set.research = {
+			enabled: !!raw.research.enabled,
+			hour: intInRange(raw.research.hour, 0, 23) ?? 4,
+			lang: raw.research.lang === 'en' ? 'en' : 'de'
+		};
+	}
+	await MementoSettings.findOneAndUpdate({ createdBy: user }, { $set: set }, { upsert: true });
 	return getSettings(user);
 }
 
@@ -1302,18 +1426,20 @@ export async function logCheckIn(user: string, id: string, title: unknown): Prom
 /** The user's whole dataset for client-side search. Only `user`'s records. */
 export async function getIndex(user: string): Promise<MementoIndex> {
 	await dbConnect();
-	const [contacts, companies, projects, events, attributes, settings, followUps] = await Promise.all([
+	const [contacts, companies, projects, events, attributes, settings, followUps, news] = await Promise.all([
 		MementoContact.find({ createdBy: user }).lean(),
 		MementoCompany.find({ createdBy: user }).lean(),
 		MementoProject.find({ createdBy: user }).sort({ name: 1 }).lean(),
 		MementoEvent.find({ createdBy: user }).lean(),
 		MementoAttributeDef.find({ createdBy: user }).lean(),
 		getSettings(user),
-		listFollowUps(user)
+		listFollowUps(user),
+		listNews(user)
 	]);
 	return {
 		settings,
 		followUps,
+		news,
 		contacts: contacts.map(toContact),
 		companies: companies.map(toCompany),
 		projects: projects.map(toProject),

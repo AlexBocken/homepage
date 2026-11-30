@@ -1,9 +1,17 @@
 import type { PageServerLoad } from './$types';
 import { mementoUser } from '$lib/server/memento/auth';
-import { contactKeys, getSettings, listAttributes } from '$lib/server/memento/repo';
+import { contactKeys, getIndex, getSettings, listAttributes, listResearchRuns } from '$lib/server/memento/repo';
+import { watchedCompanies } from '$lib/server/memento/research/run';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = await mementoUser(locals);
-	const [attributes, settings, existing] = await Promise.all([listAttributes(user), getSettings(user), contactKeys(user)]);
-	return { attributes, settings, existing };
+	const [attributes, settings, existing, runs, idx] = await Promise.all([
+		listAttributes(user),
+		getSettings(user),
+		contactKeys(user),
+		listResearchRuns(user),
+		getIndex(user)
+	]);
+	const watched = watchedCompanies(idx).map((c) => ({ _id: c._id, name: c.name }));
+	return { attributes, settings, existing, runs, watched };
 };

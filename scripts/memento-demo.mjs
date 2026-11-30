@@ -473,7 +473,7 @@ const events = [
 // ── write ───────────────────────────────────────────────────────────────────
 await mongoose.connect(MONGO_URL);
 const db = mongoose.connection.db;
-const cols = ['mementoevents', 'mementocontacts', 'mementoprojects', 'mementocompanies', 'mementoattributedefs'];
+const cols = ['mementoevents', 'mementocontacts', 'mementoprojects', 'mementocompanies', 'mementoattributedefs', 'mementonewsitems'];
 
 // Delete the previous demo companies' picture files first.
 if (IMAGE_DIR) {
@@ -564,6 +564,31 @@ await db.collection('mementoevents').insertMany(
 		projectId: eventProject[e.title] ? projectId[eventProject[e.title]] : null,
 		photos: IMAGE_DIR ? (eventPhotos[e.title] ?? []) : [],
 		contactIds: who.map((k) => contactId[k])
+	}))
+);
+
+// News from client research (what a nightly run would have kept).
+const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const news = [
+	{ co: 'ubs', url: 'https://example.com/demo-news/ubs-ciso', title: 'UBS beruft Hannah Weber in die Konzernleitung IT', source: 'finews.ch', publishedAt: daysAgo(1), category: 'leadership', relevance: 0.9,
+	  summary: 'UBS ernennt Hannah Weber per 1. Februar zur Group Chief Information Security Officer. Sie verantwortet damit auch das laufende IAM-Programm.',
+	  mentioned: ['hannah'], points: [['hannah', 'Gratuliere zur neuen Rolle — verschiebt die Konzernleitungsfunktion die Prioritäten im JML-Programm?']] },
+	{ co: 'ubs', url: 'https://example.com/demo-news/ubs-finma', title: 'FINMA verschärft Vorgaben zu Zugriffsrezertifizierungen', source: 'nzz.ch', publishedAt: daysAgo(4), category: 'regulatory', relevance: 0.7,
+	  summary: 'Die FINMA verlangt von Grossbanken häufigere Rezertifizierungen privilegierter Zugriffe. Die Übergangsfrist endet 2027.',
+	  mentioned: [], points: [['hannah', 'Wie trifft euch die neue FINMA-Frist für privilegierte Zugriffe — passt das zum JML-Zeitplan?']] },
+	{ co: 'swisscom', url: 'https://example.com/demo-news/swisscom-tender', title: 'Swisscom schreibt Zero-Trust-Plattform öffentlich aus', source: 'inside-it.ch', publishedAt: daysAgo(2), category: 'deal', relevance: 0.8,
+	  summary: 'Swisscom sucht einen Partner für den Aufbau einer Zero-Trust-Plattform für interne Anwendungen. Die Eingabefrist läuft bis Ende Januar.',
+	  mentioned: ['reto'], points: [['reto', 'Ich habe von der Zero-Trust-Ausschreibung gelesen — ist das die Fortsetzung der Referenzarchitektur?'], ['samuel', 'Baut die Ausschreibung auf eurer Referenzarchitektur auf?']] },
+	{ co: 'helvetia', url: 'https://example.com/demo-news/helvetia-results', title: 'Helvetia steigert Halbjahresgewinn und kündigt Effizienzprogramm an', source: 'cash.ch', publishedAt: daysAgo(6), category: 'results', relevance: 0.55,
+	  summary: 'Helvetia meldet einen höheren Halbjahresgewinn. Ein Effizienzprogramm soll bis 2027 die IT-Kosten um zehn Prozent senken.',
+	  mentioned: [], points: [['luca', 'Betrifft das neue Effizienzprogramm auch die IAM-Roadmap?']], status: 'seen' }
+];
+await db.collection('mementonewsitems').insertMany(
+	news.map((n) => ({
+		_id: oid(), ...base(), companyId: companyId[n.co], url: n.url, title: n.title, source: n.source, publishedAt: n.publishedAt,
+		lang: 'de', summary: n.summary, category: n.category, relevance: n.relevance, status: n.status ?? 'new',
+		mentionedContactIds: n.mentioned.map((k) => contactId[k]),
+		talkingPoints: n.points.map(([k, text]) => ({ contactId: contactId[k], text }))
 	}))
 );
 

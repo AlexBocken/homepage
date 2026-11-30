@@ -5,6 +5,7 @@
 	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import CompanyOrgSection from '$lib/components/memento/CompanyOrgSection.svelte';
+	import CompanyNews from '$lib/components/memento/CompanyNews.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
@@ -212,6 +213,8 @@
 		</ul>
 	</section>
 {/if}
+
+<CompanyNews company={co} news={data.news} lastRun={data.lastRun} people={data.contactNames} {lang} />
 
 <CompanyOrgSection company={co} people={data.current} contactNames={data.contactNames} {lang} />
 

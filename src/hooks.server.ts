@@ -4,6 +4,7 @@ import { sequence } from "@sveltejs/kit/hooks"
 import { building } from "$app/environment"
 import * as auth from "./auth"
 import { initializeScheduler } from "./lib/server/scheduler"
+import { startResearchSchedule } from "./lib/server/memento/research/schedule"
 import { dbConnect } from "./utils/db"
 import { errorLang, errorWithVerse, getRandomVerse } from "$lib/server/errorQuote"
 import { pathLang } from "$lib/js/slugs"
@@ -146,6 +147,7 @@ export const init: ServerInit = async () => {
     console.log('✅ Database connected successfully');
     initializeScheduler();
     console.log('✅ Recurring payment scheduler initialized');
+    startResearchSchedule();
   } catch (error) {
     console.error('❌ Failed to connect to database on startup:', error);
     // Don't crash the server - API routes will attempt reconnection

@@ -47,6 +47,13 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 	const attrById = new Map(index.attributes.map((a) => [a._id, a]));
 	const org = orgNames(index.contacts);
 	const withOpenFollowUp = new Set((index.followUps ?? []).filter((f) => !f.done).flatMap((f) => f.contactIds));
+	// News that names someone or has a talking point for them.
+	const newsByContact = new Map<string, string[]>();
+	for (const n of index.news ?? []) {
+		for (const id of new Set([...n.mentionedContactIds, ...n.talkingPoints.map((p) => p.contactId)])) {
+			newsByContact.set(id, [...(newsByContact.get(id) ?? []), `${n.title} ${n.summary}`]);
+		}
+	}
 	// Connections are stored once but count for both people.
 	const linkedNames = new Map<string, string[]>();
 	for (const c of index.contacts) {
@@ -112,6 +119,7 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 		}
 
 		c.tags.forEach((tg) => add('tags', tg));
+		(newsByContact.get(c._id) ?? []).forEach((n) => add('notes', n, 'news'));
 		// Reporting lines: searchable by the names around the person (not free text).
 		const lines = org.get(c._id);
 		const named = (key: string, names: string[] | undefined) => {
@@ -163,7 +171,7 @@ export function buildDocs(index: MementoIndex): SearchDoc[] {
 			nums: { close: c.closeness ?? 0 },
 			dates: { met: c.met.date ? [c.met.date] : [], event: evDates, when: [...(c.met.date ? [c.met.date] : []), ...evDates] },
 			days: { last: c.lastContactAt },
-			flag: contactFlag(c, projects.length > 0, evs.length > 0, projects.some((p) => p.meInvolved), index.settings, withOpenFollowUp.has(c._id)),
+			flag: contactFlag(c, projects.length > 0, evs.length > 0, projects.some((p) => p.meInvolved), index.settings, withOpenFollowUp.has(c._id), newsByContact.has(c._id)),
 			scopes: { project: projects, event: eventRows },
 			eventDates: evs.map((e) => ({ date: e.date, type: e.type as string })),
 			metDate: c.met.date,

@@ -8,6 +8,7 @@
 	import { parseVCards, type ParsedCard } from '$lib/memento/vcard';
 	import { emptyContactInput } from '$lib/memento/types';
 	import { linkedinFromText } from '$lib/memento/quickadd';
+	import { disablePush, enablePush, pushState, type PushState } from '$lib/memento/push';
 	import { clearOffline, lastOfflineSync, offlineEnabled, setOfflineEnabled, syncOffline } from '$lib/memento/offline';
 	import { onMount } from 'svelte';
 	import { confirm } from '$lib/js/confirmDialog.svelte';
@@ -35,6 +36,29 @@
 		);
 		if (!errorMsg) savedNudges = true;
 	}
+
+	// Client research: nightly switch, hour, summary language; run log.
+	// svelte-ignore state_referenced_locally
+	let research = $state({ ...data.settings.research });
+	let savedResearch = $state(false);
+	let researchBusy = $state(false);
+	async function saveResearch() {
+		savedResearch = false;
+		await run(() =>
+			api('/settings', 'PUT', {
+				nudgesEnabled: data.settings.nudgesEnabled,
+				intervals: data.settings.intervals,
+				research: { ...research, hour: Math.min(23, Math.max(0, Math.round(research.hour || 0))) }
+			})
+		);
+		if (!errorMsg) savedResearch = true;
+	}
+	async function researchAll() {
+		researchBusy = true;
+		await run(() => api('/research/run', 'POST', {}));
+		researchBusy = false;
+	}
+	const fmtRun = (iso: string) => new Date(iso).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 	// The bookmarklet: on a LinkedIn profile, read name + headline from the
 	// page and open a filled-in Memento form. Nothing else leaves the page.
@@ -103,7 +127,29 @@
 	onMount(() => {
 		offlineOn = offlineEnabled();
 		offlineAt = lastOfflineSync();
+		pushState()
+			.then((r) => ((push = r.state), (pushKey = r.publicKey), (pushOn = r.state === 'on')))
+			.catch(() => (push = 'unsupported'));
 	});
+
+	// Notifications on this device (web push).
+	let push = $state<PushState | null>(null);
+	let pushKey = $state<string | null>(null);
+	let pushOn = $state(false);
+	let pushMsg = $state('');
+	async function pushToggle(on: boolean) {
+		pushMsg = '';
+		try {
+			push = on && pushKey ? await enablePush(pushKey) : await disablePush();
+		} catch (e) {
+			pushMsg = e instanceof Error ? e.message : t.error_generic;
+		}
+		pushOn = push === 'on';
+	}
+	async function pushTest() {
+		pushMsg = '';
+		await api('/push/test', 'POST').catch((e) => (pushMsg = e instanceof Error ? e.message : t.error_generic));
+	}
 	async function offlineSync() {
 		offlineBusy = true;
 		offlineMsg = '';
@@ -187,6 +233,69 @@
 		{#if savedNudges}<span class="m-muted" role="status">✓</span>{/if}
 		<button type="button" class="m-btn primary" onclick={saveNudges}>{t.save}</button>
 	</div>
+</section>
+
+<section class="m-card m-section">
+	<h2>{t.research_title}</h2>
+	<p class="m-hint">{t.research_hint}</p>
+	<div class="nudge-toggle"><Toggle bind:checked={research.enabled} label={t.research_enabled} /></div>
+	{#if research.enabled}
+		<div class="research-opts">
+			<label class="m-field">
+				<span>{t.research_hour}</span>
+				<span class="months"><input id="research-hour" type="number" min="0" max="23" bind:value={research.hour} /> :00</span>
+			</label>
+			<div class="m-field">
+				<span>{t.research_lang}</span>
+				<span class="segmented" role="group" aria-label={t.research_lang}>
+					{#each ['de', 'en'] as const as l (l)}
+						<button type="button" aria-pressed={research.lang === l} onclick={() => (research.lang = l)}>{l === 'de' ? 'Deutsch' : 'English'}</button>
+					{/each}
+				</span>
+			</div>
+		</div>
+	{/if}
+	<p class="m-muted watched">
+		{data.watched.length ? t.research_watched.replace('{list}', data.watched.map((c) => c.name).join(', ')) : t.research_none_watched}
+	</p>
+	<div class="nudge-actions">
+		{#if savedResearch}<span class="m-muted" role="status">✓</span>{/if}
+		<button type="button" class="m-btn" disabled={researchBusy || !data.watched.length} onclick={researchAll}>{t.research_run_all}</button>
+		<button type="button" class="m-btn primary" onclick={saveResearch}>{t.save}</button>
+	</div>
+	{#if data.runs.length}
+		<h3>{t.research_runs}</h3>
+		<ul class="runs">
+			{#each data.runs as r (r._id)}
+				<li data-status={r.status}>
+					<span>{fmtRun(r.startedAt)}</span>
+					<span class="m-muted">{enumLabel(t, 'run_', r.trigger)} · {enumLabel(t, 'run_', r.status)}</span>
+					<span>{t.run_stats.replace('{read}', String(r.read)).replace('{kept}', String(r.kept))}</span>
+					{#if r.problems.length}
+						<details><summary>{t.research_problems.replace('{n}', String(r.problems.length))}</summary><ul>{#each r.problems as p (p)}<li>{p}</li>{/each}</ul></details>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</section>
+
+<section class="m-card m-section">
+	<h2>{t.push_title}</h2>
+	<p class="m-hint">{t.push_hint}</p>
+	{#if push === 'unsupported'}
+		<p class="m-muted">{t.push_unsupported}</p>
+	{:else if push === 'not-configured'}
+		<p class="m-muted">{t.push_not_configured}</p>
+	{:else if push === 'denied'}
+		<p class="m-muted">{t.push_denied}</p>
+	{:else if push}
+		<div class="nudge-toggle"><Toggle bind:checked={pushOn} label={t.push_toggle} onchange={() => pushToggle(pushOn)} /></div>
+		{#if pushOn}
+			<div class="vcard-actions"><button type="button" class="m-btn" onclick={pushTest}>{t.push_test}</button></div>
+		{/if}
+	{/if}
+	{#if pushMsg}<p class="m-error" role="alert">{pushMsg}</p>{/if}
 </section>
 
 <section class="m-card m-section">
@@ -293,6 +402,61 @@
 </section>
 
 <style>
+	.research-opts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
+		margin: 0.75rem 0;
+	}
+	.watched {
+		font-size: 0.88rem;
+	}
+	.segmented {
+		display: inline-flex;
+		background: var(--color-bg-tertiary);
+		border-radius: var(--radius-md);
+		padding: 2px;
+		gap: 2px;
+	}
+	.segmented button {
+		border: none;
+		background: none;
+		color: var(--color-text-secondary);
+		border-radius: calc(var(--radius-md) - 2px);
+		padding: 0.3rem 0.75rem;
+		font: inherit;
+		font-size: 0.88rem;
+		cursor: pointer;
+	}
+	.segmented button[aria-pressed='true'] {
+		background: var(--color-surface);
+		color: var(--color-text-primary);
+		box-shadow: var(--shadow-sm);
+	}
+	h3 {
+		font-size: 0.95rem;
+		margin: 1.25rem 0 0.4rem;
+	}
+	.runs {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 0.88rem;
+	}
+	.runs > li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1rem;
+		padding: 0.4rem 0;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.runs > li[data-status='failed'] {
+		color: var(--red);
+	}
+	.runs details {
+		flex-basis: 100%;
+		color: var(--color-text-secondary);
+	}
 	h1 {
 		font-size: 1.6rem;
 		margin: 0 0 1rem;

@@ -488,3 +488,40 @@ sw.addEventListener('message', (event) => {
 		});
 	}
 });
+
+// Push notifications (Memento: news about people you know after the nightly
+// research). The payload is { title, body, url, tag }; tapping opens `url`,
+// reusing an open tab of the site when there is one.
+sw.addEventListener('push', (event) => {
+	let data: { title?: string; body?: string; url?: string; tag?: string } = {};
+	try {
+		data = event.data?.json() ?? {};
+	} catch {
+		data = { body: event.data?.text() };
+	}
+	event.waitUntil(
+		sw.registration.showNotification(data.title || 'bocken.org', {
+			body: data.body ?? '',
+			tag: data.tag,
+			icon: '/favicon-192.png',
+			badge: '/favicon-192.png',
+			data: { url: data.url || '/' }
+		})
+	);
+});
+
+sw.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const target = new URL((event.notification.data as { url?: string })?.url || '/', sw.location.origin);
+	if (target.origin !== sw.location.origin) return;
+	event.waitUntil(
+		(async () => {
+			const tabs = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			const tab = tabs.find((c) => new URL(c.url).origin === target.origin) as WindowClient | undefined;
+			if (tab) {
+				await tab.focus();
+				await tab.navigate(target.href).catch(() => {});
+			} else await sw.clients.openWindow(target.href);
+		})()
+	);
+});

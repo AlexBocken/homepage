@@ -18,6 +18,11 @@ export interface OllamaGenerateRequest {
 	think?: boolean;
 	/** How long to keep the model resident after the call, e.g. "15m". */
 	keep_alive?: string;
+	/**
+	 * Structured output: "json", or a JSON schema the reply must follow
+	 * (Ollama constrains decoding to it — reliable even with small models).
+	 */
+	format?: 'json' | Record<string, unknown>;
 	options?: {
 		temperature?: number;
 		top_p?: number;

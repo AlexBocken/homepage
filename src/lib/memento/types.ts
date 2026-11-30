@@ -167,6 +167,41 @@ export interface CompanyDTO {
 	/** Logo for light backgrounds, and an optional one for dark mode. */
 	icon: string;
 	iconDark: string;
+	/** News research: 'auto' = while it's the client of an active or proposed project. */
+	newsWatch?: NewsWatch;
+}
+
+export const NEWS_WATCH = ['auto', 'on', 'off'] as const;
+export type NewsWatch = (typeof NEWS_WATCH)[number];
+
+/** A news item from client research: summary and link only. */
+export interface NewsItemDTO {
+	_id: string;
+	companyId: string;
+	url: string;
+	title: string;
+	source: string;
+	publishedAt: string | null;
+	summary: string;
+	category: string;
+	relevance: number;
+	mentionedContactIds: string[];
+	talkingPoints: { contactId: string; text: string }[];
+	status: 'new' | 'seen' | 'dismissed' | 'pinned';
+	createdAt: string;
+}
+
+export interface ResearchRunDTO {
+	_id: string;
+	trigger: 'manual' | 'nightly';
+	status: 'running' | 'done' | 'failed';
+	startedAt: string;
+	finishedAt: string | null;
+	companyIds: string[];
+	found: number;
+	read: number;
+	kept: number;
+	problems: string[];
 }
 
 /** The company picture slots that take an upload. */
@@ -230,6 +265,8 @@ export interface MementoSettingsDTO {
 	nudgesEnabled: boolean;
 	/** Default reconnect interval in days by closeness 1–5. */
 	intervals: Record<number, number>;
+	/** Client research: nightly on/off, hour (server time), summary language. */
+	research: { enabled: boolean; hour: number; lang: 'de' | 'en' };
 }
 
 export interface AttributeDefDTO {
@@ -248,6 +285,8 @@ export interface MementoIndex {
 	attributes: AttributeDefDTO[];
 	settings?: MementoSettingsDTO;
 	followUps?: FollowUpDTO[];
+	/** Recent news (not dismissed), for search and the digest. */
+	news?: NewsItemDTO[];
 }
 
 /**
@@ -362,7 +401,11 @@ export function tagUsage(lists: string[][]): { tags: string[]; counts: Record<st
 /** Default reconnect interval (days) by closeness; a contact may override it. */
 export const INTERVAL_BY_CLOSENESS: Record<number, number> = { 1: 365, 2: 270, 3: 180, 4: 90, 5: 60 };
 
-export const defaultSettings = (): MementoSettingsDTO => ({ nudgesEnabled: true, intervals: { ...INTERVAL_BY_CLOSENESS } });
+export const defaultSettings = (): MementoSettingsDTO => ({
+	nudgesEnabled: true,
+	intervals: { ...INTERVAL_BY_CLOSENESS },
+	research: { enabled: false, hour: 4, lang: 'de' }
+});
 
 type NudgeSubject = Pick<ContactDTO, 'nudge' | 'archived' | 'lastContactAt' | 'met' | 'createdAt' | 'closeness'> & { stub?: boolean };
 

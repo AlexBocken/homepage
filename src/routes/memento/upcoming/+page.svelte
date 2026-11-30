@@ -5,6 +5,9 @@
 	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
 	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
 	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
+	import NewsList from '$lib/components/memento/NewsList.svelte';
+	import { worthMentioning } from '$lib/memento/news';
+	import { api } from '$lib/memento/api';
 	import { invalidateAll } from '$app/navigation';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
@@ -22,6 +25,11 @@
 	const openFollowUps = $derived(data.followUps.filter((f) => !f.done).length);
 	let addingFollowUp = $state(false);
 	const companyById = $derived(new Map(data.companies.map((c) => [c._id, c])));
+	const digest = $derived(worthMentioning(data.news));
+	async function allSeen() {
+		await api('/news/seen', 'POST', { ids: digest.map((n) => n._id) }).catch(() => {});
+		await invalidateAll();
+	}
 	const dates = $derived(upcomingDates(data.contacts, now, 30));
 	const due = $derived(
 		data.contacts
@@ -91,6 +99,16 @@
 		<p class="empty">{t.followups_empty}</p>
 	{/if}
 </section>
+
+{#if digest.length}
+	<section class="segment" aria-labelledby="news-h">
+		<div class="segment-head">
+			<h2 id="news-h">{t.worth_mentioning} <span class="n">{digest.length}</span></h2>
+			<button type="button" class="m-btn" onclick={allSeen}>{t.news_all_seen}</button>
+		</div>
+		<NewsList items={digest} {people} companies={data.companies} {lang} showCompany />
+	</section>
+{/if}
 
 <section class="segment" aria-labelledby="due-h">
 	<h2 id="due-h">{t.upcoming_reconnect} {#if due.length}<span class="n">{due.length}</span>{/if}</h2>

@@ -26,7 +26,7 @@ const eventJoining = () => f('event', 'textdate', ['ev', 'erlebnis'], 'event:fon
 
 // ------------------------------------------------------------------ schemas
 
-export const HAS_CONTACT = ['photo', 'email', 'phone', 'linkedin', 'project', 'notes', 'birthday', 'events', 'followup'] as const;
+export const HAS_CONTACT = ['photo', 'email', 'phone', 'linkedin', 'project', 'notes', 'birthday', 'events', 'followup', 'news'] as const;
 
 export const CONTACT_SCHEMA: QuerySchema = {
 	entity: 'contact',
@@ -63,6 +63,7 @@ export const CONTACT_SCHEMA: QuerySchema = {
 		f('last', 'date', ['zuletzt'], 'last>6m', { templates: AGO_TEMPLATES }),
 		f('notes', 'text', ['note', 'notizen'], 'notes:marathon'),
 		f('via', 'text', ['intro', 'über'], 'via:sophie', { source: 'names' }),
+		f('news', 'text', ['nachrichten'], 'news:cio'),
 		f('has', 'flag', ['hat'], 'has:photo', { values: HAS_CONTACT }),
 		f('is', 'flag', ['ist'], 'is:overdue', { values: ['archived', 'overdue', 'me', 'stub'] })
 	],
@@ -102,7 +103,8 @@ export const COMPANY_SCHEMA: QuerySchema = {
 		typeField('event'),
 		whenJoining('when:2025'),
 		f('notes', 'text', ['note', 'notizen'], 'notes:budget'),
-		f('has', 'flag', ['hat'], 'has:logo', { values: ['logo', 'image', 'website', 'notes', 'people', 'projects', 'events'] })
+		f('news', 'text', ['nachrichten'], 'news:tender'),
+		f('has', 'flag', ['hat'], 'has:logo', { values: ['logo', 'image', 'website', 'notes', 'people', 'projects', 'events', 'news'] })
 	],
 	examples: [
 		['insurance', 'q_ex_words'],
@@ -264,6 +266,8 @@ export function buildCompanySubjects(index: MementoIndex): CompanySubject[] {
 		co.tags.forEach((tg) => c.add('tags', tg));
 		c.add('notes', co.notes, 'notes');
 		c.add('notes', co.website);
+		const news = (index.news ?? []).filter((n) => n.companyId === co._id);
+		for (const n of news) c.add('notes', `${n.title} ${n.summary}`, 'news');
 		const people = index.contacts.filter((p) => p.employment.some((e) => e.companyId === co._id));
 		for (const p of people) c.add('projects', contactName(p), 'people');
 		const projects = (index.projects ?? []).filter((p) => p.clientId === co._id);
@@ -303,7 +307,9 @@ export function buildCompanySubjects(index: MementoIndex): CompanySubject[] {
 										? projects.length > 0
 										: v === 'events'
 											? events.length > 0
-											: false)
+											: v === 'news'
+												? news.length > 0
+												: false)
 		};
 	});
 }
@@ -441,7 +447,8 @@ export function contactFlag(
 	hasEvents: boolean,
 	meOnProject: boolean,
 	settings?: MementoSettingsDTO,
-	hasOpenFollowUp = false
+	hasOpenFollowUp = false,
+	hasNews = false
 ) {
 	return (key: string, v: string, now: Date): boolean => {
 		if (key === 'is') return v === 'archived' ? c.archived : v === 'overdue' ? isOverdue(c, now, settings) : v === 'me' ? meOnProject : v === 'stub' ? c.stub : false;
@@ -464,6 +471,8 @@ export function contactFlag(
 				return hasEvents;
 			case 'followup':
 				return hasOpenFollowUp;
+			case 'news':
+				return hasNews;
 		}
 		return false;
 	};
