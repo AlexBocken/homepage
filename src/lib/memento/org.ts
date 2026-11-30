@@ -118,7 +118,15 @@ export function orgAround(contacts: ContactDTO[], id: string): OrgView[] {
 	if (!me) return [];
 	const live = contacts.filter((c) => !c.archived);
 	const views: OrgView[] = [];
-	for (const job of currentJobsAt(me)) {
+	// One view per company: several current jobs at the same one ("Partner" and
+	// "Board member") would otherwise give the same view twice — and the page keys
+	// its views by company. The job that carries the reporting line wins.
+	const perCompany = new Map<string, Employment>();
+	for (const j of currentJobsAt(me)) {
+		const had = perCompany.get(j.companyId);
+		if (!had || (!had.reportsTo && j.reportsTo) || (!had.reportsTo && !had.level && j.level)) perCompany.set(j.companyId, j);
+	}
+	for (const job of perCompany.values()) {
 		const at = job.companyId;
 		const manager = job.reportsTo ? (byId.get(job.reportsTo) ?? null) : null;
 		const chain = chainAbove(byId, me, at);

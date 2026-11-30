@@ -23,7 +23,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 	return run;
 }
 
-export function ollamaLlm(model: string): Llm {
+export function ollamaLlm(model: string, numPredict = 500): Llm {
 	return (prompt, schema) =>
 		serial(() =>
 			generateWithOllama({
@@ -32,7 +32,7 @@ export function ollamaLlm(model: string): Llm {
 				format: schema,
 				think: false,
 				keep_alive: '10m',
-				options: { temperature: 0.2, num_ctx: 8192, num_predict: 500 }
+				options: { temperature: 0.2, num_ctx: 8192, num_predict: numPredict }
 			})
 		);
 }

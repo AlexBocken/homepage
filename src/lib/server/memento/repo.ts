@@ -20,6 +20,8 @@ import { MementoSettings } from '$models/MementoSettings';
 import { MementoFollowUp } from '$models/MementoFollowUp';
 import { MementoNewsItem } from '$models/MementoNewsItem';
 import { MementoResearchRun } from '$models/MementoResearchRun';
+import { MementoReport } from '$models/MementoReport';
+import { deleteReportPdf } from '$lib/server/memento/reportFiles';
 import { isIsoDay, normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
 import {
 	AGE_RANGES,
@@ -50,6 +52,7 @@ import {
 	type FollowUpDTO,
 	type NewsItemDTO,
 	type ResearchRunDTO,
+	type ReportDTO,
 	NEWS_WATCH,
 	type ProjectDTO
 } from '$lib/memento/types';
@@ -204,6 +207,37 @@ function toNews(d: Lean): NewsItemDTO {
 	};
 }
 
+export function toReport(d: Lean): ReportDTO {
+	return {
+		_id: String(d._id),
+		companyId: String(d.companyId),
+		kind: d.kind ?? 'annual',
+		year: d.year,
+		title: d.title ?? '',
+		url: d.url ?? '',
+		hasFile: !!d.file,
+		status: d.status ?? 'queued',
+		pages: d.pages ?? 0,
+		progress: { done: d.progress?.done ?? 0, total: d.progress?.total ?? 0 },
+		summary: d.summary ?? '',
+		facts: (d.facts ?? []).map((f: Lean) => ({
+			kind: f.kind,
+			text: f.text ?? '',
+			label: f.label ?? '',
+			value: f.value ?? '',
+			change: f.change ?? '',
+			name: f.name ?? '',
+			role: f.role ?? '',
+			contactId: f.contactId ? String(f.contactId) : null,
+			page: f.page ?? 0
+		})),
+		talkingPoints: (d.talkingPoints ?? []).map((p: Lean) => ({ contactId: String(p.contactId), text: p.text ?? '' })),
+		problems: d.problems ?? [],
+		readAt: d.readAt ? iso(d.readAt) : null,
+		createdAt: iso(d.createdAt)
+	};
+}
+
 function toRun(d: Lean): ResearchRunDTO {
 	return {
 		_id: String(d._id),
@@ -347,11 +381,12 @@ export async function getCompanyPage(user: string, id: string) {
 	const current = contacts.filter((c) => c.employment.some((e) => e.companyId === id && !e.ended));
 	const former = contacts.filter((c) => !current.includes(c));
 	const projects = (await MementoProject.find({ createdBy: user, clientId: id }).lean()).map(toProject);
-	const [news, lastRun] = await Promise.all([
+	const [news, lastRun, reports] = await Promise.all([
 		listNews(user, { companyId: id }),
-		MementoResearchRun.findOne({ createdBy: user, companyIds: id }).sort({ startedAt: -1 }).lean()
+		MementoResearchRun.findOne({ createdBy: user, companyIds: id }).sort({ startedAt: -1 }).lean(),
+		listReports(user, { companyId: id })
 	]);
-	return { company, current, former, events, projects, contactNames: await contactLites(user), news, lastRun: lastRun ? toRun(lastRun) : null };
+	return { company, current, former, events, projects, contactNames: await contactLites(user), news, lastRun: lastRun ? toRun(lastRun) : null, reports };
 }
 
 export async function createCompany(user: string, raw: Lean): Promise<CompanyDTO> {
@@ -387,6 +422,8 @@ export async function deleteCompany(user: string, id: string): Promise<void> {
 	if (!doc) throw error(404, 'Company not found');
 	await deletePhotoFiles(user, COMPANY_MEDIA.map((k) => doc[k]).filter(Boolean));
 	await MementoNewsItem.deleteMany({ createdBy: user, companyId: id });
+	for (const r of await MementoReport.find({ createdBy: user, companyId: id, file: { $ne: '' } }, { file: 1 }).lean()) await deleteReportPdf(user, r.file);
+	await MementoReport.deleteMany({ createdBy: user, companyId: id });
 	await MementoContact.updateMany({ createdBy: user }, { $pull: { employment: { companyId: id } } });
 	await MementoEvent.updateMany({ createdBy: user, companyId: id }, { $set: { companyId: null } });
 	await MementoProject.updateMany({ createdBy: user, clientId: id }, { $set: { clientId: null } });
@@ -929,6 +966,7 @@ export async function getContactPage(user: string, id: string) {
 		listFollowUps(user, { contactIds: id })
 	]);
 	const news = await listNews(user, { contactId: id });
+	const reports = await listReports(user, { contactId: id });
 	// Reporting lines around this person, per current job — as small person cards.
 	const all = everyone.map(toContact);
 	const card = (c: ContactDTO, companyId?: string) => ({
@@ -957,7 +995,7 @@ export async function getContactPage(user: string, id: string) {
 		.filter((x) => x.other && !x.other.archived)
 		.map((x) => ({ kind: x.kind, note: x.note, person: card(x.other!) }))
 		.filter((x, i, arr) => arr.findIndex((y) => y.person._id === x.person._id) === i);
-	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings, followUps, news };
+	return { contact, events: events.map(toEvent), companies, projects, attributes, contactNames, ...tagList, ...eventTags, org, connections, settings, followUps, news, reports };
 }
 
 export async function createContact(user: string, raw: Lean): Promise<ContactDTO> {
@@ -1446,4 +1484,68 @@ export async function getIndex(user: string): Promise<MementoIndex> {
 		events: events.map(toEvent),
 		attributes: attributes.map(toAttribute)
 	};
+}
+
+// ------------------------------------------------------------------ reports
+
+/**
+ * Reports of a company (all but dismissed, newest first), or the ready ones
+ * that name a person or have a talking point for them.
+ */
+export async function listReports(user: string, by: { companyId?: string; contactId?: string }): Promise<ReportDTO[]> {
+	await dbConnect();
+	const q: Lean = { createdBy: user, status: { $ne: 'dismissed' } };
+	if (by.companyId) {
+		assertOid(by.companyId, 'Company');
+		q.companyId = by.companyId;
+	}
+	if (by.contactId) {
+		assertOid(by.contactId, 'Contact');
+		q.status = 'ready';
+		q.$or = [{ 'talkingPoints.contactId': by.contactId }, { 'facts.contactId': by.contactId }];
+	}
+	const docs = await MementoReport.find(q).sort({ year: -1, kind: 1, createdAt: -1 }).limit(by.contactId ? 6 : 30).lean();
+	return docs.map(toReport);
+}
+
+/** A report added by link or upload, queued for reading. */
+export async function createReport(user: string, r: { companyId: string; kind: string; year: number; title: string; url: string; file: string }): Promise<ReportDTO> {
+	assertOid(r.companyId, 'Company');
+	await dbConnect();
+	const doc = await MementoReport.create({ createdBy: user, ...r, title: r.title.slice(0, 500), status: 'queued' });
+	return toReport(doc.toObject());
+}
+
+export async function getReport(user: string, id: string): Promise<ReportDTO> {
+	assertOid(id, 'Report');
+	await dbConnect();
+	const d = await MementoReport.findOne({ _id: id, createdBy: user }).lean();
+	if (!d) throw error(404, 'Report not found');
+	return toReport(d);
+}
+
+/** The stored PDF's file name of my report ('' for a linked one). */
+export async function reportFile(user: string, id: string): Promise<string> {
+	assertOid(id, 'Report');
+	await dbConnect();
+	const d = await MementoReport.findOne({ _id: id, createdBy: user }, { file: 1 }).lean();
+	if (!d) throw error(404, 'Report not found');
+	return d.file ?? '';
+}
+
+/** "Not this one": a suggestion is kept as dismissed so it is never suggested again. */
+export async function dismissReport(user: string, id: string): Promise<void> {
+	assertOid(id, 'Report');
+	await dbConnect();
+	const d = await MementoReport.findOneAndUpdate({ _id: id, createdBy: user }, { $set: { status: 'dismissed', facts: [], talkingPoints: [], summary: '' } }).lean();
+	if (!d) throw error(404, 'Report not found');
+	if (d.file) await deleteReportPdf(user, d.file);
+}
+
+export async function deleteReport(user: string, id: string): Promise<void> {
+	assertOid(id, 'Report');
+	await dbConnect();
+	const d = await MementoReport.findOneAndDelete({ _id: id, createdBy: user }).lean();
+	if (!d) throw error(404, 'Report not found');
+	if (d.file) await deleteReportPdf(user, d.file);
 }

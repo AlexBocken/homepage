@@ -4,6 +4,8 @@
  */
 import { MementoNewsItem } from '$models/MementoNewsItem';
 import { MementoResearchRun } from '$models/MementoResearchRun';
+import { MementoReport } from '$models/MementoReport';
+import { MementoCompany } from '$models/MementoCompany';
 import { getSettings } from '$lib/server/memento/repo';
 import { sendToUser } from '$lib/server/memento/push';
 import { m } from '$lib/js/mementoI18n';
@@ -31,4 +33,20 @@ export async function afterNightlyRun(user: string, runId: string): Promise<void
 		tag: 'memento-news'
 	});
 	console.log(`[research] ${user}: ${n} items about people they know, pushed to ${sent} devices`);
+}
+
+/** New report suggestions: one push, to the company page (or the first of several). */
+export async function afterReportsFound(user: string, reportIds: string[]): Promise<void> {
+	if (!reportIds.length) return;
+	const reports = await MementoReport.find({ _id: { $in: reportIds }, createdBy: user }, { companyId: 1 }).lean();
+	const companies = await MementoCompany.find({ _id: { $in: reports.map((r) => r.companyId) }, createdBy: user }, { name: 1 }).lean();
+	if (!companies.length) return;
+	const t = m[(await getSettings(user)).research.lang];
+	const names = companies.map((c) => c.name).join(', ');
+	await sendToUser(user, {
+		title: t.push_reports_title,
+		body: t.push_reports_body.replace('{names}', names),
+		url: `/memento/companies/${String(companies[0]._id)}`,
+		tag: 'memento-reports'
+	});
 }

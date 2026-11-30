@@ -4,6 +4,7 @@
 	import ContactForm from '$lib/components/memento/ContactForm.svelte';
 	import QrScanner from '$lib/components/memento/QrScanner.svelte';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
+	import Toggle from '$lib/components/Toggle.svelte';
 	import { languageStore } from '$lib/stores/language.svelte';
 	import { m, mementoLang } from '$lib/js/mementoI18n';
 	import { api } from '$lib/memento/api';
@@ -23,9 +24,12 @@
 			...base,
 			name: { given: q.given, family: q.family, display: '' },
 			linkedinUrl: q.linkedinUrl,
-			employment: q.companyName || q.role
-				? [{ companyName: q.companyName, role: q.role, from: null, to: null, ended: false, reportsTo: null, dottedTo: [], level: '' }]
-				: []
+			// Every job the profile shows (bookmarklet), else the one from the headline.
+			employment: q.jobs.length
+				? q.jobs.map((j) => ({ companyName: j.companyName, role: j.role, from: j.from, to: j.to, ended: j.ended, reportsTo: null, dottedTo: [], level: '' as const }))
+				: q.companyName || q.role
+					? [{ companyName: q.companyName, role: q.role, from: null, to: null, ended: q.ended, reportsTo: null, dottedTo: [], level: '' as const }]
+					: []
 		};
 	});
 
@@ -44,9 +48,21 @@
 		goto(resolve('/memento/new') + `?linkedin=${encodeURIComponent(url)}`);
 	}
 
+	// The LinkedIn profile photo the bookmarklet found: kept unless switched off.
+	let usePhoto = $state(true);
+
 	async function create(input: ContactInput) {
 		const c = await api<ContactDTO>('/contacts', 'POST', input);
-		await goto(resolve('/memento/c/[id]', { id: c._id }));
+		let photoFailed = false;
+		if (data.quick?.photoUrl && usePhoto) {
+			try {
+				await api(`/contacts/${c._id}/photos`, 'POST', { url: data.quick.photoUrl });
+			} catch {
+				photoFailed = true; // the contact is saved; the page says the photo wasn't
+			}
+		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve()d path plus a query string
+		await goto(resolve('/memento/c/[id]', { id: c._id }) + (photoFailed ? '?nophoto=1' : ''));
 	}
 </script>
 
@@ -83,6 +99,12 @@
 </form>
 {#if quickError}<p class="m-error" role="alert">{quickError}</p>{/if}
 {#if data.quick}<p class="filled">{t.quick_filled}</p>{/if}
+{#if data.quick?.photoUrl}
+	<div class="li-photo">
+		<img src={data.quick.photoUrl} alt="" referrerpolicy="no-referrer" class={{ off: !usePhoto }} />
+		<Toggle bind:checked={usePhoto} label={t.quick_photo} />
+	</div>
+{/if}
 
 {#if scanning}
 	<QrScanner
@@ -112,6 +134,23 @@
 {/key}
 
 <style>
+	.li-photo {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 0 0 1rem;
+	}
+	.li-photo img {
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		object-fit: cover;
+		background: var(--color-bg-tertiary);
+		transition: opacity var(--transition-normal, 200ms);
+	}
+	.li-photo img.off {
+		opacity: 0.35;
+	}
 	h1 {
 		font-size: 1.6rem;
 		margin: 0 0 1rem;

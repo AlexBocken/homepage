@@ -8,7 +8,7 @@
  * The "agent" is deliberately a bounded pipeline: an 8–9B model on an 8 GB GPU
  * is reliable at one structured task per call, not at long tool loops.
  */
-import { env } from '$env/dynamic/private';
+import { RESEARCH_DRY_RUN, RESEARCH_MODEL, SEARXNG_URL } from '$env/static/private';
 import { dbConnect } from '$utils/db';
 import { MementoNewsItem } from '$models/MementoNewsItem';
 import { MementoResearchRun } from '$models/MementoResearchRun';
@@ -35,12 +35,12 @@ export interface ResearchDeps {
 	dryRun?: boolean;
 }
 
-/** From the environment: SEARXNG_URL, RESEARCH_MODEL, RESEARCH_DRY_RUN=1. */
+/** From the build env (.env, .env_prod): SEARXNG_URL, RESEARCH_MODEL, RESEARCH_DRY_RUN=1. */
 export function defaultDeps(): ResearchDeps {
-	const dryRun = env.RESEARCH_DRY_RUN === '1';
+	const dryRun = RESEARCH_DRY_RUN === '1';
 	return {
-		llm: dryRun ? dryRunLlm : ollamaLlm(env.RESEARCH_MODEL || DEFAULT_MODEL),
-		searxngUrl: env.SEARXNG_URL || undefined,
+		llm: dryRun ? dryRunLlm : ollamaLlm(RESEARCH_MODEL || DEFAULT_MODEL),
+		searxngUrl: SEARXNG_URL || undefined,
 		dryRun
 	};
 }

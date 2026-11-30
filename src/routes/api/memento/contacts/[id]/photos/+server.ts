@@ -1,14 +1,21 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
+import { jsonBody, mementoUser } from '$lib/server/memento/auth';
 import { addPhoto, getContact } from '$lib/server/memento/repo';
-import { deletePhotoFiles, storePhoto } from '$lib/server/memento/photos';
+import { deletePhotoFiles, fetchLinkedinPhoto, storePhoto } from '$lib/server/memento/photos';
 
-// Upload a photo to one of my contacts (multipart, field `image`).
+// Add a photo to one of my contacts: an upload (multipart, field `image`), or
+// JSON { url } for a LinkedIn profile photo the bookmarklet found.
 export const POST: RequestHandler = async ({ locals, params, request }) => {
 	const user = await mementoUser(locals);
 	await getContact(user, params.id!); // 404 before touching the disk
-	const form = await request.formData().catch(() => null);
-	const image = form?.get('image');
+	let image: unknown;
+	if ((request.headers.get('content-type') ?? '').startsWith('application/json')) {
+		const { url } = await jsonBody(request);
+		image = await fetchLinkedinPhoto(typeof url === 'string' ? url : '');
+	} else {
+		const form = await request.formData().catch(() => null);
+		image = form?.get('image');
+	}
 	if (!(image instanceof File)) throw error(400, 'No image provided');
 	const file = await storePhoto(user, image);
 	try {

@@ -204,6 +204,47 @@ export interface ResearchRunDTO {
 	problems: string[];
 }
 
+export const REPORT_KINDS = ['annual', 'interim'] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+export const REPORT_FACT_KINDS = ['figure', 'strategy', 'outlook', 'relevant', 'risk', 'leadership'] as const;
+export type ReportFactKind = (typeof REPORT_FACT_KINDS)[number];
+
+/** One checked fact from a report, with the page it is on. */
+export interface ReportFactDTO {
+	kind: ReportFactKind;
+	text: string;
+	/** Key figures: label, value and the change against the year before. */
+	label: string;
+	value: string;
+	change: string;
+	/** Leadership: a person on the board or executive board. */
+	name: string;
+	role: string;
+	contactId: string | null;
+	page: number;
+}
+
+/** An annual / half-year report and the brief read from it. */
+export interface ReportDTO {
+	_id: string;
+	companyId: string;
+	kind: ReportKind;
+	year: number;
+	title: string;
+	url: string;
+	/** An uploaded PDF (served privately), rather than a link. */
+	hasFile: boolean;
+	status: 'suggested' | 'queued' | 'reading' | 'ready' | 'failed' | 'dismissed';
+	pages: number;
+	progress: { done: number; total: number };
+	summary: string;
+	facts: ReportFactDTO[];
+	talkingPoints: { contactId: string; text: string }[];
+	problems: string[];
+	readAt: string | null;
+	createdAt: string;
+}
+
 /** The company picture slots that take an upload. */
 export const COMPANY_MEDIA = ['image', 'icon', 'iconDark'] as const;
 export type CompanyMediaSlot = (typeof COMPANY_MEDIA)[number];

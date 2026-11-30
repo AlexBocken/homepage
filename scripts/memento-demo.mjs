@@ -473,7 +473,7 @@ const events = [
 // ── write ───────────────────────────────────────────────────────────────────
 await mongoose.connect(MONGO_URL);
 const db = mongoose.connection.db;
-const cols = ['mementoevents', 'mementocontacts', 'mementoprojects', 'mementocompanies', 'mementoattributedefs', 'mementonewsitems'];
+const cols = ['mementoevents', 'mementocontacts', 'mementoprojects', 'mementocompanies', 'mementoattributedefs', 'mementonewsitems', 'mementoreports'];
 
 // Delete the previous demo companies' picture files first.
 if (IMAGE_DIR) {
@@ -591,6 +591,41 @@ await db.collection('mementonewsitems').insertMany(
 		talkingPoints: n.points.map(([k, text]) => ({ contactId: contactId[k], text }))
 	}))
 );
+
+// Reports: one read (what the model would have kept, with pages) and one found, waiting for "read it".
+const fact = (kind, page, o) => ({ kind, page, text: '', label: '', value: '', change: '', name: '', role: '', contactId: null, ...o });
+await db.collection('mementoreports').insertMany([
+	{
+		_id: oid(), ...base(), companyId: companyId.ubs, kind: 'annual', year: 2025, title: 'UBS Geschäftsbericht 2025',
+		url: 'https://example.com/demo-reports/ubs-geschaeftsbericht-2025.pdf', file: '', status: 'ready', lang: 'de', pages: 412,
+		progress: { done: 14, total: 14 }, readAt: new Date(), problems: [],
+		summary: 'UBS schliesst die Integration der Credit Suisse weitgehend ab und steigert den Betriebsertrag um 6 Prozent. Die Gruppe will ihre Technologie-Landschaft bis 2027 halbieren und setzt dabei auf Cloud und ein gruppenweites Zugriffsmanagement. Für 2026 erwartet sie moderates Wachstum und weitere Kosteneinsparungen.',
+		facts: [
+			fact('figure', 6, { label: 'Betriebsertrag', value: 'USD 48,2 Mrd.', change: '+6 %' }),
+			fact('figure', 6, { label: 'Reingewinn', value: 'USD 6,1 Mrd.', change: '+18 %' }),
+			fact('figure', 6, { label: 'Kostenreduktion', value: 'USD 10,8 Mrd.', change: 'kumuliert' }),
+			fact('figure', 7, { label: 'Mitarbeitende', value: '104 400', change: '−7 %' }),
+			fact('strategy', 14, { text: 'Bis 2027 sollen 70 Prozent der Anwendungen in der Cloud laufen und die Zahl der Applikationen halbiert werden.' }),
+			fact('strategy', 15, { text: 'Die Integration der Credit Suisse soll 2026 mit der Migration der Schweizer Kundenkonten abgeschlossen werden.' }),
+			fact('relevant', 48, { text: 'Ein gruppenweites Programm für Identity & Access Management vereinheitlicht die Zugriffsverwaltung bis Ende 2026.' }),
+			fact('relevant', 49, { text: 'Privilegierte Zugriffe werden neu quartalsweise rezertifiziert, als Antwort auf verschärfte FINMA-Vorgaben.' }),
+			fact('outlook', 22, { text: 'Für 2026 erwartet UBS ein moderates Wachstum der verwalteten Vermögen und weitere Einsparungen von USD 2,5 Mrd.' }),
+			fact('risk', 131, { text: 'Als wesentliche Risiken nennt die Gruppe Cyberangriffe, höhere Kapitalanforderungen und Verzögerungen bei der Integration.' }),
+			fact('leadership', 201, { name: 'Thomas Gerber', role: 'Group Chief Information Officer', contactId: contactId.gerber }),
+			fact('leadership', 201, { name: 'Sergio Ermotti', role: 'Group Chief Executive Officer' }),
+			fact('leadership', 88, { name: 'Hannah Weber', role: '', contactId: contactId.hannah })
+		],
+		talkingPoints: [
+			{ contactId: contactId.gerber, text: 'Applikationen bis 2027 halbieren ist ambitioniert — wo steht ihr bei der Stilllegung der Credit-Suisse-Systeme?' },
+			{ contactId: contactId.hannah, text: 'Der Bericht nennt das IAM-Programm explizit bis Ende 2026 — hilft euch die Sichtbarkeit beim Budget für die Rezertifizierung?' }
+		]
+	},
+	{
+		_id: oid(), ...base(), companyId: companyId.swisscom, kind: 'annual', year: 2025, title: 'Swisscom Geschäftsbericht 2025',
+		url: 'https://example.com/demo-reports/swisscom-geschaeftsbericht-2025.pdf', file: '', status: 'suggested', lang: '', pages: 0,
+		progress: { done: 0, total: 0 }, summary: '', facts: [], talkingPoints: [], problems: []
+	}
+]);
 
 console.log(
 	`Seeded ${USER}: ${Object.keys(companies).length} companies, ${Object.keys(projects).length} projects, ${personKeys.length} contacts, ${events.length} events, ${Object.keys(attrs).length} attributes.`

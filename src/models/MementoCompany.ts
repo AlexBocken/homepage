@@ -18,7 +18,9 @@ const MementoCompanySchemaDef: mongoose.SchemaDefinition = {
 	icon: { type: String, default: '' },
 	iconDark: { type: String, default: '' },
 	/** News research: 'auto' = on while it's the client of an active/proposed project. */
-	newsWatch: { type: String, enum: ['auto', 'on', 'off'], default: 'auto' }
+	newsWatch: { type: String, enum: ['auto', 'on', 'off'], default: 'auto' },
+	/** Last automatic search for its annual / half-year report (searched at most weekly). */
+	reportCheckedAt: { type: Date, default: null }
 };
 const MementoCompanySchema = new mongoose.Schema<MementoDoc>(MementoCompanySchemaDef, { timestamps: true });
 MementoCompanySchema.index({ createdBy: 1, name: 1 });

@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.165.0",
+  "version": "2.166.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -62,7 +62,6 @@
     "@vitest/ui": "^4.1.12",
     "bwip-js": "^4.11.4",
     "imagetracerjs": "^1.2.6",
-    "jsdom": "^27.4.0",
     "mdsvex": "^0.12.8",
     "node-addon-api": "^8.9.2",
     "node-gyp": "^13.1.0",
@@ -94,6 +93,7 @@
     "maplibre-gl": "^6.15.0",
     "mongoose": "^9.11.4",
     "node-cron": "^4.6.0",
+    "jsdom": "^27.4.0",
     "nodemailer": "^10.2.1",
     "romcal": "git+https://git.bocken.org/Alexander/romcal1962.git#dev",
     "sharp": "^0.35.5",
@@ -102,3 +102,4 @@
     "web-push": "^4.0.0"
   }
 }
+    "unpdf": "^1.9.1",

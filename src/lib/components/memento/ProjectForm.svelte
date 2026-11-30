@@ -168,7 +168,7 @@
 			/>
 			{#if members.length}
 				<ul class="rows">
-					{#each members as row, i (row.contactId)}
+					{#each members as row, i (i)}
 						{@const p = personById.get(row.contactId)}
 						<li>
 							<span class="who"><Avatar file={p?.photo ?? null} name={p?.name ?? '?'} size={28} /><span>{p?.name ?? '?'}</span></span>

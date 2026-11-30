@@ -52,6 +52,15 @@ describe('orgAround', () => {
 		expect(orgAround(contacts, 'claudia')[0].chain.map((c) => c._id)).toEqual(['beat', 'petra']);
 		expect(orgAround(contacts, 'samuel').map((v) => v.job.companyId)).toEqual(['swisscom']);
 	});
+	it('two current jobs at one company: one view (the page keys views by company)', () => {
+		const twoHats = contacts.map((c) =>
+			c._id === 'beat' ? { ...c, employment: [job('sbb', 'Board member'), job('sbb', 'Head of IAM', 'petra', 'head'), job('swisscom', 'Advisor', 'reto')] } : c
+		);
+		const views = orgAround(twoHats, 'beat');
+		expect(views.map((v) => v.job.companyId)).toEqual(['sbb', 'swisscom']);
+		expect(views[0].job.role).toBe('Head of IAM');
+		expect(views[0].reports.map((c) => c._id)).toEqual(['claudia', 'stefan']);
+	});
 	it('names for search', () => {
 		const n = orgNames(contacts).get('claudia')!;
 		expect(n).toEqual({ managers: ['Beat'], above: ['Beat', 'Petra'], peers: ['Stefan'], dotted: [] });

@@ -5,14 +5,16 @@
  * with page chrome removed. Good enough for news pages; a page we can't read
  * falls back to the search snippet.
  */
-import { JSDOM } from 'jsdom';
 
 const UA = 'Mozilla/5.0 (compatible; MementoResearch/1.0; +https://bocken.org)';
 const MAX_BYTES = 2 * 1024 * 1024;
 export const MAX_CHARS = 6000;
 
 /** Main text of an HTML page (pure; exported for tests). */
-export function extractText(html: string): string {
+export async function extractText(html: string): Promise<string> {
+	// Loaded on first use, not at startup: the scheduler imports this module from
+	// hooks.server.ts, so a jsdom that fails to load must not take the server down.
+	const { JSDOM } = await import('jsdom');
 	const dom = new JSDOM(html);
 	const doc = dom.window.document;
 	for (const el of doc.querySelectorAll('script, style, noscript, nav, header, footer, aside, form, figure, iframe, [aria-hidden="true"]')) el.remove();
@@ -39,7 +41,7 @@ export async function fetchArticleText(url: string, fetchImpl: typeof fetch = fe
 		if (len > MAX_BYTES) return null;
 		const html = await r.text();
 		if (html.length > MAX_BYTES) return null;
-		const text = extractText(html);
+		const text = await extractText(html);
 		return text.length > 200 ? text : null;
 	} catch {
 		return null;

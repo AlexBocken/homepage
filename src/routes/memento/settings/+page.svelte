@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bookmarkletHref } from '$lib/memento/bookmarklet';
 	import { invalidateAll } from '$app/navigation';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Toggle from '$lib/components/Toggle.svelte';
@@ -60,17 +61,9 @@
 	}
 	const fmtRun = (iso: string) => new Date(iso).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
-	// The bookmarklet: on a LinkedIn profile, read name + headline from the
-	// page and open a filled-in Memento form. Nothing else leaves the page.
-	const bookmarklet = $derived(
-		'javascript:(()=>{' +
-			"const h=document.querySelector('main h1')||document.querySelector('h1');" +
-			"const n=((h&&h.textContent)||document.title.replace(/^\\(\\d+\\)\\s*/,'').replace(/\\s*\\|.*$/,'')).trim();" +
-			"const r=document.querySelector('.text-body-medium.break-words');" +
-			"const u=location.origin+location.pathname;" +
-			`window.open('${page.url.origin}/memento/new?linkedin='+encodeURIComponent(u)+'&name='+encodeURIComponent(n)+'&role='+encodeURIComponent(r?r.textContent.trim():''),'_blank');` +
-			'})()'
-	);
+	// The bookmarklet (see bookmarklet.ts): on a LinkedIn profile, read name,
+	// headline, position, company and photo address, open a filled-in form.
+	const bookmarklet = $derived(bookmarkletHref(page.url.origin));
 
 	// vCard import: parse in the browser, preview, then create one by one
 	// through the normal API (so every check still applies).

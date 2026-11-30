@@ -19,7 +19,9 @@ test.describe.configure({ mode: 'serial' });
 let a: APIRequestContext;
 let b: APIRequestContext;
 const stamp = Date.now();
-const ids = { contact: '', company: '', event: '', photo: '', project: '', logo: '', followUp: '' };
+const ids = { contact: '', company: '', event: '', photo: '', project: '', logo: '', followUp: '', report: '' };
+// The smallest file the report upload accepts (it checks the %PDF- magic; e2e reads in dry-run mode).
+const PDF = Buffer.from('%PDF-1.4\n%%EOF\n');
 // A tiny SVG logo: uploaded as markup, stored and served only as webp.
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#5E81AC"/></svg>');
 
@@ -65,6 +67,12 @@ test.beforeAll(async () => {
 	expect(fu.status()).toBe(201);
 	ids.followUp = (await fu.json())._id;
 	expect(ids.logo).toMatch(/\.webp$/);
+
+	const rep = await a.post('/api/memento/reports', {
+		multipart: { companyId: ids.company, kind: 'annual', year: '2025', file: { name: `iso-report-${stamp}.pdf`, mimeType: 'application/pdf', buffer: PDF } }
+	});
+	expect(rep.status()).toBe(201);
+	ids.report = (await rep.json())._id;
 });
 
 test.afterAll(async () => {
@@ -142,6 +150,15 @@ test('reads and writes by id answer 404', async () => {
 	expect(await (await b.get(`/api/memento/news?companyId=${ids.company}`)).json()).toEqual([]);
 	expect((await b.patch('/api/memento/news/000000000000000000000000', { data: { status: 'pinned' } })).status()).toBe(404);
 	expect((await b.get('/api/memento/research/runs/000000000000000000000000')).status()).toBe(404);
+	// Reports: B can't read, re-read, dismiss, delete or download A's, nor add or search one for A's company.
+	expect((await b.get(`/api/memento/reports/${ids.report}`)).status()).toBe(404);
+	expect((await b.get(`/api/memento/reports/${ids.report}/pdf`)).status()).toBe(404);
+	expect((await b.patch(`/api/memento/reports/${ids.report}`, { data: { action: 'read' } })).status()).toBe(404);
+	expect((await b.patch(`/api/memento/reports/${ids.report}`, { data: { action: 'dismiss' } })).status()).toBe(404);
+	expect((await b.delete(`/api/memento/reports/${ids.report}`)).status()).toBe(404);
+	expect((await b.post('/api/memento/reports', { data: { companyId: ids.company, url: 'https://example.com/r.pdf' } })).status()).toBe(404);
+	expect((await b.post('/api/memento/reports/find', { data: { companyId: ids.company } })).status()).toBe(404);
+	expect(await (await b.get(`/api/memento/reports?companyId=${ids.company}`)).json()).toEqual([]);
 });
 
 test("another user's ids can't be used as references", async () => {
@@ -201,4 +218,7 @@ test("A's data survived B's attempts", async () => {
 	expect(c.projects[0].projectId).toBe(ids.project);
 	const p = await (await a.get(`/api/memento/projects/${ids.project}`)).json();
 	expect(p.name).toBe(`IsoProject ${stamp}`);
+	const r = await a.get(`/api/memento/reports/${ids.report}`);
+	expect(r.status()).toBe(200);
+	expect((await a.get(`/api/memento/reports/${ids.report}/pdf`)).status()).toBe(200);
 });

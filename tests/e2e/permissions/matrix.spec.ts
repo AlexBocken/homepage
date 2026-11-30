@@ -15,7 +15,7 @@ const BASE = 'http://localhost:4173';
 const RIGHT_ROLE: Record<string, string> = { rezepte_users: 'recipes', cospend: 'cospend', task_users: 'tasks', memento_users: 'memento' };
 const WRONG_ROLE: Record<string, string> = { rezepte_users: 'cospend', cospend: 'recipes', task_users: 'recipes', memento_users: 'tasks' };
 
-async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'patch' | 'put' = 'get', form = false): Promise<APIResponse> {
+async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'patch' | 'put' | 'delete' = 'get', form = false): Promise<APIResponse> {
 	const ctx = await request.newContext({
 		baseURL: BASE,
 		storageState: role === 'anon' ? undefined : storageStateFor(role)
@@ -29,6 +29,7 @@ async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'pat
 		if (method === 'post') return await ctx.post(path, form ? { form: { _: '' }, maxRedirects: 0 } : { data: {}, maxRedirects: 0 });
 		if (method === 'patch') return await ctx.patch(path, { data: [], maxRedirects: 0 });
 		if (method === 'put') return await ctx.put(path, { data: [], maxRedirects: 0 });
+		if (method === 'delete') return await ctx.delete(path, { maxRedirects: 0 });
 		return await ctx.get(path, { maxRedirects: 0 });
 	} finally {
 		await ctx.dispose();
@@ -119,7 +120,7 @@ function expectAnonBlockedExactly(res: APIResponse, path: string) {
 	}
 }
 
-type Route = { path: string; kind: 'page' | 'api'; method?: 'get' | 'post' | 'patch' | 'put'; form?: boolean };
+type Route = { path: string; kind: 'page' | 'api'; method?: 'get' | 'post' | 'patch' | 'put' | 'delete'; form?: boolean };
 type GroupRoute = Route & { group: keyof typeof RIGHT_ROLE };
 
 const GROUP_ROUTES: GroupRoute[] = [
@@ -251,7 +252,14 @@ const GROUP_ROUTES: GroupRoute[] = [
 	{ path: '/api/memento/research/runs/000000000000000000000000', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/push', group: 'memento_users', kind: 'api' },
 	{ path: '/api/memento/push', group: 'memento_users', kind: 'api', method: 'post' },
-	{ path: '/api/memento/push/test', group: 'memento_users', kind: 'api', method: 'post' }
+	{ path: '/api/memento/push/test', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/reports', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/reports', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/reports/find', group: 'memento_users', kind: 'api', method: 'post' },
+	{ path: '/api/memento/reports/000000000000000000000000', group: 'memento_users', kind: 'api' },
+	{ path: '/api/memento/reports/000000000000000000000000', group: 'memento_users', kind: 'api', method: 'patch' },
+	{ path: '/api/memento/reports/000000000000000000000000', group: 'memento_users', kind: 'api', method: 'delete' },
+	{ path: '/api/memento/reports/000000000000000000000000/pdf', group: 'memento_users', kind: 'api' }
 ];
 
 // Login-only: any authenticated user is allowed; no group differentiates.

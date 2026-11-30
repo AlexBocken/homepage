@@ -484,6 +484,37 @@ is off.
 Next: R4 bounded follow-up searches (the model proposes ≤ 2 extra searches
 per company), optional embeddings for dedupe.
 
+## Annual & half-year reports (done)
+
+Rarely in the news, but the best material before a client meeting. Company
+page → "Reports": find, add (link to the PDF or the investor page, or upload a
+PDF), and the brief of a read one; person page → their talking point and where
+the report names them.
+
+- **Finding** (`research/report.ts`, needs SearXNG): `"<co>" Geschäftsbericht
+  <year>` / `annual report <year> pdf`; hits scored in code (`reportText.ts`:
+  PDF, company's own domain, right year, not a compensation/sustainability
+  part, not a half-year report). Nightly in season (Feb–Jun annual of last
+  year, Aug–Oct half-year), at most weekly per watched company
+  (`MementoCompany.reportCheckedAt`). A found report is only **suggested**
+  (push "New annual report") and read after "Read it"; "Not this one" is
+  remembered.
+- **Reading** (map → reduce, ~15 calls, a few minutes): `unpdf` text per page →
+  pages scored by topic keywords (letter, figures, strategy, outlook, IT /
+  security / IAM + the client's project topics, risks, board) → ≤ 10 sections,
+  one call each with a verbatim quote per fact → **quote checked against the
+  page** (spaces/hyphenation ignored), figure digits must be on that page,
+  board names too; otherwise dropped → one call writes the summary and picks
+  facts by id (can't add any) → talking points for people named in it / closest
+  there. Contacts at the company named anywhere in the report are found in code.
+- **Stored**: summary + facts with page numbers (`MementoReport`); an uploaded
+  PDF privately under `$IMAGE_DIR/memento/<user>/reports/`, served only via
+  `/api/memento/reports/[id]/pdf`. A found report's PDF is not kept, only its
+  link (page links use `#page=N`).
+- Tried on the real `qwen3.5:9b`: right pages, no invented numbers; ~70 s for
+  3 sections. Uploads up to 80 MB: adapter-node `BODY_SIZE_LIMIT` and nginx
+  `client_max_body_size` must allow it.
+
 ## TODO (deferred)
 
 - [ ] **Native notifications in the Tauri Android app.** Web push works in the browser

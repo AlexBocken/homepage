@@ -54,7 +54,7 @@ describe('sources', () => {
 });
 
 describe('extract', () => {
-	it('keeps article paragraphs, drops chrome', () => {
+	it('keeps article paragraphs, drops chrome', async () => {
 		const html = `<html><head><title>T</title><script>evil()</script></head><body>
 			<nav><p>Home · News · Sport · Wetter · Kontakt · Impressum · Datenschutz</p></nav>
 			<article><h1>SBB ernennt Petra Keller zur CIO</h1>
@@ -62,7 +62,7 @@ describe('extract', () => {
 			<p>Kurz.</p>
 			<p>Keller leitete zuvor das Identity- und Access-Management-Programm und folgt auf einen langjährigen Vorgänger.</p></article>
 			<footer><p>© 2026 Verlag · Alle Rechte vorbehalten · Kontakt · Werbung · Abo bestellen</p></footer></body></html>`;
-		const t = extractText(html);
+		const t = await extractText(html);
 		expect(t.split('\n')).toEqual([
 			'SBB ernennt Petra Keller zur CIO',
 			'Die SBB hat Petra Keller per 1. Januar zur Chief Information Officer ernannt, wie das Unternehmen mitteilte.',

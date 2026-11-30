@@ -1,9 +1,22 @@
 /**
  * Quick add: turn what arrives at /memento/new — a pasted or scanned LinkedIn
  * link, a share from the LinkedIn app (title / text / url), or the bookmarklet
- * (name, headline) — into a pre-filled contact. Nothing is fetched from
- * LinkedIn: we only read what we were handed.
+ * (name, headline, position, company, photo) — into a pre-filled contact.
+ * Nothing is fetched from LinkedIn's pages: we only read what we were handed.
+ * The one exception is the profile photo, fetched from LinkedIn's image CDN on
+ * save, and only when the user keeps it.
  */
+
+import { fuzzyFromInput, type FuzzyDate } from './fuzzyDate';
+
+/** One job from the profile's Experience section. */
+export interface QuickJob {
+	role: string;
+	companyName: string;
+	from: FuzzyDate | null;
+	to: FuzzyDate | null;
+	ended: boolean;
+}
 
 export interface QuickAdd {
 	linkedinUrl: string;
@@ -11,6 +24,71 @@ export interface QuickAdd {
 	family: string;
 	role: string;
 	companyName: string;
+	/** The position has an end date (the person's latest job, but a past one). */
+	ended: boolean;
+	/** A profile photo on LinkedIn's image CDN, or ''. */
+	photoUrl: string;
+	/** Every job the profile shows, newest first (the first is role/companyName above). */
+	jobs: QuickJob[];
+}
+
+const MONTHS: [RegExp, number][] = [
+	[/^(jan|janv|j\u00e4n|gen)/, 1],
+	[/^(feb|f\u00e9v|fev)/, 2],
+	[/^(mar|m\u00e4r|maerz|mrz)/, 3],
+	[/^(apr|avr)/, 4],
+	[/^(may|mai|mag)/, 5],
+	[/^(jun|juin|giu)/, 6],
+	[/^(jul|juil|lug)/, 7],
+	[/^(aug|ao\u00fb|aou|ago)/, 8],
+	[/^(sep|set)/, 9],
+	[/^(oct|okt|ott)/, 10],
+	[/^nov/, 11],
+	[/^(dec|dez|d\u00e9c|dic)/, 12]
+];
+
+/** "Jul 2019" / "März 2022" / "2008" → a month or year; anything else → null. */
+function linkedinDate(s: string): FuzzyDate | null {
+	const y = /\b(19|20)\d\d\b/.exec(s)?.[0];
+	if (!y) return null;
+	const word = s.toLowerCase().replace(/[^a-z\u00e0-\u00ff]+/g, ' ').trim().split(' ')[0] ?? '';
+	const mo = word ? MONTHS.find(([re]) => re.test(word))?.[1] : undefined;
+	return mo ? fuzzyFromInput('month', `${y}-${String(mo).padStart(2, '0')}`) : fuzzyFromInput('year', y);
+}
+
+/** "Jul 2019 - Jul 2026 · 7 yrs 1 mo" / "2008 – 2016" / "Mar 2022 - Present" → from, to, ended. */
+export function linkedinRange(d: string): { from: FuzzyDate | null; to: FuzzyDate | null; ended: boolean } {
+	const [span] = d.split(/\s+\u00b7\s+/);
+	const [a, b] = span.split(/\s+[-\u2013\u2014]\s+/);
+	const from = linkedinDate(a ?? '');
+	const to = b ? linkedinDate(b) : null;
+	// No end, or "Present" / "heute" / …: a current job. A lone date: we can't tell.
+	return { from, to, ended: !!to };
+}
+
+/** The bookmarklet's `jobs` parameter: JSON [{ r: role, c: company, d: dates }]. */
+function parseJobs(raw: string | null): QuickJob[] {
+	if (!raw) return [];
+	try {
+		const list = JSON.parse(raw);
+		if (!Array.isArray(list)) return [];
+		return list
+			.slice(0, 15)
+			.map((j) => ({ role: String(j?.r ?? '').trim().slice(0, 200), companyName: String(j?.c ?? '').trim().slice(0, 200), ...linkedinRange(String(j?.d ?? '')) }))
+			.filter((j) => j.role || j.companyName);
+	} catch {
+		return [];
+	}
+}
+
+/** Only LinkedIn's image CDN over https: the server fetches this address. */
+export function linkedinPhoto(s: string | null | undefined): string {
+	try {
+		const u = new URL(s ?? '');
+		return u.protocol === 'https:' && (u.hostname === 'media.licdn.com' || u.hostname.endsWith('.licdn.com')) && !u.username && !u.port ? u.toString() : '';
+	} catch {
+		return '';
+	}
 }
 
 const LI = /https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([^/?#\s]+)/i;
@@ -65,9 +143,20 @@ export function parseQuickAdd(p: URLSearchParams): QuickAdd | null {
 	const text = p.get('text') ?? '';
 	const linkedinUrl = linkedinFromText(p.get('linkedin')) || linkedinFromText(p.get('url')) || linkedinFromText(text) || linkedinFromText(title);
 	const name = (p.get('name') ?? '').trim() || nameFromShare(title, text) || (linkedinUrl ? nameFromSlug(linkedinUrl) : '');
-	const headline = (p.get('role') ?? p.get('headline') ?? '').trim();
-	const { role, companyName } = splitHeadline(headline);
-	const company = (p.get('company') ?? '').trim() || companyName;
+	const headline = (p.get('headline') ?? p.get('role') ?? '').trim();
+	const fromHeadline = splitHeadline(headline);
+	// The current position (from Experience) beats the headline, which is often a slogan.
+	const position = (p.get('position') ?? '').trim();
+	const company = (p.get('company') ?? '').trim() || fromHeadline.companyName;
 	if (!linkedinUrl && !name) return null;
-	return { linkedinUrl, ...splitName(name), role, companyName: company };
+	const jobs = parseJobs(p.get('jobs'));
+	return {
+		linkedinUrl,
+		...splitName(name),
+		role: position || fromHeadline.role,
+		companyName: company,
+		ended: jobs[0]?.ended ?? p.get('ended') === '1',
+		photoUrl: linkedinPhoto(p.get('photo')),
+		jobs
+	};
 }

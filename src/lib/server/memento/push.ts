@@ -5,7 +5,7 @@
  * push is simply off.
  */
 import { error } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
+import { VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '$env/static/private';
 import * as webpush from 'web-push';
 import { dbConnect } from '$utils/db';
 import { MementoPushSubscription } from '$models/MementoPushSubscription';
@@ -22,10 +22,10 @@ export interface PushPayload {
 let configured: boolean | null = null;
 export function pushPublicKey(): string | null {
 	if (configured === null) {
-		configured = !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
-		if (configured) webpush.setVapidDetails(env.VAPID_SUBJECT || 'mailto:admin@bocken.org', env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
+		configured = !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+		if (configured) webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:admin@bocken.org', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 	}
-	return configured ? env.VAPID_PUBLIC_KEY! : null;
+	return configured ? VAPID_PUBLIC_KEY : null;
 }
 
 const b64url = /^[A-Za-z0-9_-]+={0,2}$/;

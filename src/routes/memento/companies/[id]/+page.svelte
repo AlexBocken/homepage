@@ -6,6 +6,7 @@
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import CompanyOrgSection from '$lib/components/memento/CompanyOrgSection.svelte';
 	import CompanyNews from '$lib/components/memento/CompanyNews.svelte';
+	import CompanyReports from '$lib/components/memento/CompanyReports.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
@@ -213,6 +214,8 @@
 		</ul>
 	</section>
 {/if}
+
+<CompanyReports company={co} reports={data.reports} people={data.contactNames} {lang} />
 
 <CompanyNews company={co} news={data.news} lastRun={data.lastRun} people={data.contactNames} {lang} />
 

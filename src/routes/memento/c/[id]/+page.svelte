@@ -148,6 +148,18 @@
 			)
 			.slice(0, 5)
 	);
+	// From the latest read report per company: their talking point, and where the report names them.
+	const reportNotes = $derived(
+		data.reports
+			.filter((r, i, a) => a.findIndex((x) => x.companyId === r.companyId) === i)
+			.map((r) => ({
+				r,
+				point: r.talkingPoints.find((p) => p.contactId === c._id)?.text ?? '',
+				named: r.facts.find((f) => f.kind === 'leadership' && f.contactId === c._id) ?? null
+			}))
+			.filter((x) => x.point || x.named)
+	);
+	const reportHref = (r: (typeof data.reports)[number], page: number) => `${r.hasFile ? `/api/memento/reports/${r._id}/pdf` : r.url}#page=${page}`;
 </script>
 
 <svelte:head><title>{name} · Memento</title></svelte:head>
@@ -194,6 +206,7 @@
 
 {#if errorMsg}<p class="m-error" role="alert">{errorMsg}</p>{/if}
 {#if page.url.searchParams.has('already')}<p class="already" role="status">{t.already_exists}</p>{/if}
+{#if page.url.searchParams.has('nophoto')}<p class="already" role="status">{t.quick_photo_failed}</p>{/if}
 
 <section class="index-card" aria-label={t.cheat_sheet}>
 	<h2>{t.cheat_sheet}</h2>
@@ -231,7 +244,7 @@
 				<dt>{t.projects}</dt>
 				<dd>
 					<ul class="plain projects">
-						{#each projectRows as r (r.projectId)}
+						{#each projectRows as r, i (i)}
 							{@const client = r.p!.clientId ? companyById.get(r.p!.clientId) : null}
 							<li>
 								<a class="m-link" href={resolve('/memento/projects/[id]', { id: r.projectId })}>{r.p!.name}</a>
@@ -279,10 +292,30 @@
 	</dl>
 </section>
 
-{#if talking.length}
+{#if talking.length || reportNotes.length}
 	<section class="block">
 		<h2>{t.talking_points}</h2>
-		<NewsList items={talking} people={data.contactNames} companies={data.companies} {lang} showCompany forContact={c._id} />
+		{#if reportNotes.length}
+			<ul class="report-notes">
+				{#each reportNotes as { r, point, named } (r._id)}
+					{@const co = companyById.get(r.companyId)}
+					<li>
+						<span class="rn-head">
+							{#if co}<a href={resolve('/memento/companies/[id]', { id: co._id })}><CompanyMark company={co} />{co.name}</a>{/if}
+							<span class="m-muted">{t.report_from.replace('{kind}', enumLabel(t, 'rk_', r.kind)).replace('{year}', String(r.year))}</span>
+							{#if named}
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the report PDF -->
+								<a class="m-muted" href={reportHref(r, named.page)} target="_blank" rel="noopener noreferrer">{named.role ? `${named.role}, ` : ''}{t.report_named.replace('{n}', String(named.page))}</a>
+							{/if}
+						</span>
+						{#if point}<span class="rn-point">{point}</span>{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if talking.length}
+			<NewsList items={talking} people={data.contactNames} companies={data.companies} {lang} showCompany forContact={c._id} />
+		{/if}
 	</section>
 {/if}
 
@@ -517,6 +550,37 @@
 </section>
 
 <style>
+	.report-notes {
+		list-style: none;
+		margin: 0 0 0.5rem;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+	.report-notes li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--color-border);
+	}
+	.rn-head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		align-items: baseline;
+		font-size: 0.82rem;
+	}
+	.rn-head a:first-child {
+		color: var(--color-text-primary);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.rn-point {
+		font-family: var(--m-serif);
+		font-style: italic;
+	}
 	/* Hero: the one tilted print, captioned with how to recognise them. */
 	.hero {
 		display: grid;

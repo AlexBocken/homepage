@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { error } from '@sveltejs/kit';
 import { IMAGE_DIR } from '$env/static/private';
+import { linkedinPhoto } from '$lib/memento/quickadd';
 
 const FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
 const ACCEPTED = ['jpeg', 'png', 'webp', 'heif', 'avif'];
@@ -166,4 +167,26 @@ export async function deletePhotoFiles(user: string, files: string[]): Promise<v
 			unlink(join(dir, 'thumb', f)).catch(() => {})
 		])
 	);
+}
+
+/**
+ * A profile photo from LinkedIn's image CDN (the bookmarklet hands us its
+ * address). Only *.licdn.com over https, no redirects elsewhere, capped like an
+ * upload; the result goes through storePhoto like any upload.
+ */
+export async function fetchLinkedinPhoto(url: string, fetchImpl: typeof fetch = fetch): Promise<File> {
+	const safe = linkedinPhoto(url);
+	if (!safe) throw error(400, 'Not a LinkedIn photo');
+	let res: Response;
+	try {
+		res = await fetchImpl(safe, { redirect: 'error', signal: AbortSignal.timeout(15_000), headers: { Accept: 'image/*' } });
+	} catch {
+		throw error(502, 'Could not fetch the photo');
+	}
+	// LinkedIn's photo links expire after a while: then it's a 403/404.
+	if (!res.ok) throw error(502, `Could not fetch the photo (${res.status})`);
+	if (Number(res.headers.get('content-length') ?? 0) > MAX_PHOTO_BYTES) throw error(400, 'Image too large');
+	const bytes = new Uint8Array(await res.arrayBuffer());
+	if (bytes.length > MAX_PHOTO_BYTES) throw error(400, 'Image too large');
+	return new File([bytes], 'linkedin.jpg', { type: res.headers.get('content-type') ?? 'image/jpeg' });
 }

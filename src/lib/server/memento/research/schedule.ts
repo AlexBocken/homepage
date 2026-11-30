@@ -10,7 +10,8 @@ import { dbConnect } from '$utils/db';
 import { MementoSettings } from '$models/MementoSettings';
 import { MementoResearchRun } from '$models/MementoResearchRun';
 import { runResearch } from './run';
-import { afterNightlyRun } from './notify';
+import { afterNightlyRun, afterReportsFound } from './notify';
+import { findReportsInSeason } from './report';
 
 const TZ = 'Europe/Zurich';
 let task: ReturnType<typeof cron.schedule> | null = null;
@@ -30,6 +31,9 @@ export async function nightlyTick(hour = zurichHour()): Promise<void> {
 			console.log(`[research] nightly run for ${user}`);
 			const runId = await runResearch(user, { trigger: 'nightly' });
 			await afterNightlyRun(user, runId).catch((e) => console.error('[research] notify failed', e));
+			// Reporting season: look for new annual / half-year reports (suggested, read on confirm).
+			const reports = await findReportsInSeason(user).catch((e) => (console.error('[reports] search failed', e), [] as string[]));
+			await afterReportsFound(user, reports).catch((e) => console.error('[reports] notify failed', e));
 		}
 	} catch (e) {
 		console.error('[research] nightly tick failed', e);
