@@ -6,7 +6,8 @@
  * them; search runs on the cached index as usual.
  */
 import { precacheShells } from '$lib/offline/precacheShells';
-import { photoUrl, type MementoIndex } from './types';
+import { contactName, photoUrl, type MementoIndex } from './types';
+import { slugParam } from './slug';
 
 const KEY_ON = 'memento-offline';
 /** The service worker caches Memento only while this cache exists (see service-worker.ts). */
@@ -52,9 +53,9 @@ async function activeSW(): Promise<ServiceWorker | null> {
 /** Everything to cache for one user's Memento. */
 export function offlineUrls(idx: MementoIndex): { data: string[]; images: string[] } {
 	const data = [
-		...idx.contacts.map((c) => `/memento/c/${c._id}/__data.json`),
-		...idx.companies.map((c) => `/memento/companies/${c._id}/__data.json`),
-		...(idx.projects ?? []).map((p) => `/memento/projects/${p._id}/__data.json`),
+		...idx.contacts.map((c) => `/memento/c/${slugParam(c._id, contactName(c))}/__data.json`),
+		...idx.companies.map((c) => `/memento/companies/${slugParam(c._id, c.name)}/__data.json`),
+		...(idx.projects ?? []).map((p) => `/memento/projects/${slugParam(p._id, p.name)}/__data.json`),
 		...idx.events.map((e) => `/memento/events/${e._id}/__data.json`)
 	];
 	const files = new Set<string>();

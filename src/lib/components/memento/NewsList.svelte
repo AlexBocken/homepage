@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
@@ -60,7 +61,7 @@
 			<div class="head">
 				<span class="cat" data-cat={n.category}>{enumLabel(t, 'nc_', n.category)}</span>
 				{#if showCompany && co}
-					<a class="co" href={resolve('/memento/companies/[id]', { id: co._id })}><CompanyMark company={co} />{co.name}</a>
+					<a class="co" href={resolve('/memento/companies/[id]', { id: slugParam(co._id, co.name) })}><CompanyMark company={co} />{co.name}</a>
 				{/if}
 				<span class="meta">
 					{#if n.source}<span>{n.source}</span>{/if}
@@ -76,7 +77,7 @@
 						{@const who = personById.get(p.contactId)}
 						<li>
 							{#if who}
-								<a class="who" href={resolve('/memento/c/[id]', { id: p.contactId })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
+								<a class="who" href={resolve('/memento/c/[id]', { id: slugParam(p.contactId, who.name) })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
 							{/if}
 							<span class="point">{p.text}</span>
 						</li>

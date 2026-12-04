@@ -13,7 +13,7 @@ describe('offlineUrls', () => {
 			attributes: []
 		};
 		const { data, images } = offlineUrls(idx);
-		expect(data).toEqual(['/memento/c/c1/__data.json', '/memento/companies/co1/__data.json', '/memento/projects/p1/__data.json', '/memento/events/e1/__data.json']);
+		expect(data).toEqual(['/memento/c/c1/__data.json', '/memento/companies/sbb-co1/__data.json', '/memento/projects/x-p1/__data.json', '/memento/events/e1/__data.json']);
 		expect(images.sort()).toEqual(
 			['/api/memento/photos/a.webp?thumb=1', '/api/memento/photos/logo.webp?thumb=1', '/api/memento/photos/logo.webp', '/api/memento/photos/ev.webp?thumb=1'].sort()
 		);

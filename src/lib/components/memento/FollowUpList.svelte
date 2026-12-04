@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
@@ -109,7 +110,7 @@
 						{#each f.contactIds as id (id)}
 							{@const p = personById.get(id)}
 							{#if p}
-								<a class="who" href={resolve('/memento/c/[id]', { id })}><Avatar file={p.photo ?? null} name={p.name} size={18} />{p.name}</a>
+								<a class="who" href={resolve('/memento/c/[id]', { id: slugParam(id, p.name) })}><Avatar file={p.photo ?? null} name={p.name} size={18} />{p.name}</a>
 							{/if}
 						{/each}
 					{/if}

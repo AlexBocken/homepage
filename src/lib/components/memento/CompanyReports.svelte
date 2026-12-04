@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Search from '@lucide/svelte/icons/search';
@@ -284,7 +285,7 @@
 						{@const who = f.contactId ? personById.get(f.contactId) : undefined}
 						<li class={{ known: !!who }}>
 							{#if who}
-								<a class="who" href={resolve('/memento/c/[id]', { id: who._id })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
+								<a class="who" href={resolve('/memento/c/[id]', { id: slugParam(who._id, who.name) })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
 							{:else}
 								<span class="who">{f.name}</span>
 							{/if}
@@ -302,7 +303,7 @@
 						{@const who = personById.get(p.contactId)}
 						<li>
 							{#if who}
-								<a class="who" href={resolve('/memento/c/[id]', { id: p.contactId })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
+								<a class="who" href={resolve('/memento/c/[id]', { id: slugParam(p.contactId, who.name) })}><Avatar file={who.photo ?? null} name={who.name} size={22} /><span>{who.name}</span></a>
 							{/if}
 							<span class="point">{p.text}</span>
 						</li>

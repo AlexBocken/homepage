@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
@@ -180,7 +181,7 @@
 		{#if c.pronunciation}<p class="pron">{c.pronunciation}</p>{/if}
 		{#each current as job, i (i)}
 			<p class="job">
-				{job.role}{job.role ? ` ${t.works_as} ` : ''}<a class="m-link" href={resolve('/memento/companies/[id]', { id: job.companyId })}
+				{job.role}{job.role ? ` ${t.works_as} ` : ''}<a class="m-link" href={resolve('/memento/companies/[id]', { id: slugParam(job.companyId, companyById.get(job.companyId)?.name) })}
 					><CompanyMark company={companyById.get(job.companyId)} />{companyById.get(job.companyId)?.name ?? ''}</a
 				>
 			</p>
@@ -196,7 +197,7 @@
 			</div>
 		{/if}
 		<div class="hero-actions">
-			<a class="m-btn" href={resolve('/memento/c/[id]/edit', { id: c._id })}><Pencil size={15} /> {t.edit}</a>
+			<a class="m-btn" href={resolve('/memento/c/[id]/edit', { id: slugParam(c._id, name) })}><Pencil size={15} /> {t.edit}</a>
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a file download, not a page -->
 			<a class="m-btn icon" href="/api/memento/contacts/{c._id}/vcard" download aria-label={t.vcard_download} title={t.vcard_download}><Download size={16} /></a>
 			<button type="button" class="m-btn danger icon" onclick={removeContact} aria-label={t.delete} title={t.delete}><Trash size={16} /></button>
@@ -216,7 +217,7 @@
 				<dt>{t.how_we_met}</dt>
 				<dd>
 					{metLine.join(', ')}{#if c.met.introducedBy && nameById.has(c.met.introducedBy)}{metLine.length ? ', ' : ''}{t.via}
-						<a class="m-link" href={resolve('/memento/c/[id]', { id: c.met.introducedBy })}>{nameById.get(c.met.introducedBy)}</a>{/if}
+						<a class="m-link" href={resolve('/memento/c/[id]', { id: slugParam(c.met.introducedBy, nameById.get(c.met.introducedBy)) })}>{nameById.get(c.met.introducedBy)}</a>{/if}
 				</dd>
 			</div>
 		{/if}
@@ -247,7 +248,7 @@
 						{#each projectRows as r, i (i)}
 							{@const client = r.p!.clientId ? companyById.get(r.p!.clientId) : null}
 							<li>
-								<a class="m-link" href={resolve('/memento/projects/[id]', { id: r.projectId })}>{r.p!.name}</a>
+								<a class="m-link" href={resolve('/memento/projects/[id]', { id: slugParam(r.projectId, r.p!.name) })}>{r.p!.name}</a>
 								{#if client}<span>{t.for_client} <CompanyMark company={client} />{client.name}</span>{/if}
 								{#if r.role}<span class="m-muted">{r.role}</span>{/if}
 								{#if r.p!.period}<span class="m-muted">{formatFuzzy(r.p!.period, lang)}</span>{/if}
@@ -301,7 +302,7 @@
 					{@const co = companyById.get(r.companyId)}
 					<li>
 						<span class="rn-head">
-							{#if co}<a href={resolve('/memento/companies/[id]', { id: co._id })}><CompanyMark company={co} />{co.name}</a>{/if}
+							{#if co}<a href={resolve('/memento/companies/[id]', { id: slugParam(co._id, co.name) })}><CompanyMark company={co} />{co.name}</a>{/if}
 							<span class="m-muted">{t.report_from.replace('{kind}', enumLabel(t, 'rk_', r.kind)).replace('{year}', String(r.year))}</span>
 							{#if named}
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the report PDF -->
@@ -340,7 +341,7 @@
 		<ul class="connections">
 			{#each data.connections as x (x.person._id)}
 				<li>
-					<a class={['conn', { stub: x.person.stub }]} href={resolve('/memento/c/[id]', { id: x.person._id })}>
+					<a class={['conn', { stub: x.person.stub }]} href={resolve('/memento/c/[id]', { id: slugParam(x.person._id, x.person.name) })}>
 						<Avatar file={x.person.photo} name={x.person.name} size={28} />
 						<span class="conn-text">
 							<span class="conn-name">{x.person.name}</span>
@@ -412,7 +413,7 @@
 						{#if ev.date}<span>{formatFuzzy(ev.date, lang)}</span>{/if}
 						{#if ev.location}<span>{ev.location}</span>{/if}
 						{#if ev.companyId && companyById.has(ev.companyId)}
-							<a class="m-link" href={resolve('/memento/companies/[id]', { id: ev.companyId })}
+							<a class="m-link" href={resolve('/memento/companies/[id]', { id: slugParam(ev.companyId, companyById.get(ev.companyId)?.name) })}
 								><CompanyMark company={companyById.get(ev.companyId)} />{companyById.get(ev.companyId)?.name}</a
 							>
 						{/if}
@@ -421,7 +422,7 @@
 						<p class="with">
 							<span class="m-muted">{t.with}</span>
 							{#each ev.contactIds.filter((id) => id !== c._id) as id (id)}
-								<a class="m-link" href={resolve('/memento/c/[id]', { id })}>{nameById.get(id) ?? '?'}</a>
+								<a class="m-link" href={resolve('/memento/c/[id]', { id: slugParam(id, nameById.get(id)) })}>{nameById.get(id) ?? '?'}</a>
 							{/each}
 						</p>
 					{/if}
@@ -497,7 +498,7 @@
 					<ul class="plain">
 						{#each former as job, i (i)}
 							<li>
-								{job.role}{job.role ? ` ${t.works_as} ` : ''}<a class="m-link" href={resolve('/memento/companies/[id]', { id: job.companyId })}
+								{job.role}{job.role ? ` ${t.works_as} ` : ''}<a class="m-link" href={resolve('/memento/companies/[id]', { id: slugParam(job.companyId, companyById.get(job.companyId)?.name) })}
 									><CompanyMark company={companyById.get(job.companyId)} />{companyById.get(job.companyId)?.name ?? ''}</a
 								>
 								{#if job.from || job.to}<span class="m-muted">({formatFuzzy(job.from, lang)} – {formatFuzzy(job.to, lang)})</span>{/if}
@@ -886,14 +887,18 @@
 	.upload {
 		cursor: pointer;
 	}
+	/* overflow-x clips on both axes, so the strip is padded out (and pulled back
+	   by a matching negative margin) to leave room for the prints' shadow and
+	   the primary ring — otherwise the first print loses its left edge. */
 	.strip {
 		list-style: none;
-		padding: 0.25rem 0 0.75rem;
-		margin: 0;
+		padding: 0.5rem 0.6rem 0.75rem;
+		margin: -0.25rem -0.6rem 0;
 		display: flex;
 		gap: 1rem;
 		overflow-x: auto;
 		scroll-snap-type: x proximity;
+		scroll-padding-inline: 0.6rem;
 	}
 	.strip li {
 		position: relative;

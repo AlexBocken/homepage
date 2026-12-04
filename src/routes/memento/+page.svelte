@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import QueryInput from '$lib/components/memento/QueryInput.svelte';
@@ -304,7 +305,7 @@
 					{@const c = h.doc.contact}
 					<li>
 						<PersonPrint
-							href={resolve('/memento/c/[id]', { id: c._id })}
+							href={resolve('/memento/c/[id]', { id: slugParam(c._id, contactName(c)) })}
 							name={contactName(c)}
 							file={primaryPhoto(c)?.file}
 							line={jobLine(c)}

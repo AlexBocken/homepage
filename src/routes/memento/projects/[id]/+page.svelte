@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
@@ -83,7 +84,7 @@
 <header class="head">
 	<div class="title">
 		{#if client}
-			<a class="client" href={resolve('/memento/companies/[id]', { id: client._id })}><CompanyMark company={client} />{client.name}</a>
+			<a class="client" href={resolve('/memento/companies/[id]', { id: slugParam(client._id, client.name) })}><CompanyMark company={client} />{client.name}</a>
 		{/if}
 		<h1>{p.name}</h1>
 		{#if p.aliases.length}<p class="aliases">{p.aliases.join(', ')}</p>{/if}
@@ -144,7 +145,7 @@
 				{#each team.people as c (c._id)}
 					<li>
 						<PersonPrint
-							href={resolve('/memento/c/[id]', { id: c._id })}
+							href={resolve('/memento/c/[id]', { id: slugParam(c._id, contactName(c)) })}
 							name={contactName(c)}
 							file={primaryPhoto(c)?.file}
 							line={roleOf(c)?.role ?? ''}
@@ -188,7 +189,7 @@
 					<span class="m-muted">{enumLabel(t, 'ev_', ev.type)}</span>
 					<span class="who">
 						{#each ev.contactIds as id (id)}
-							<a class="m-link" href={resolve('/memento/c/[id]', { id })}>{nameById.get(id) ?? '?'}</a>
+							<a class="m-link" href={resolve('/memento/c/[id]', { id: slugParam(id, nameById.get(id)) })}>{nameById.get(id) ?? '?'}</a>
 						{/each}
 					</span>
 				</li>

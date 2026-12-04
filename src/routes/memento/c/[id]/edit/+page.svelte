@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ContactForm from '$lib/components/memento/ContactForm.svelte';
@@ -23,7 +24,7 @@
 
 	async function save(input: ContactInput) {
 		await api(`/contacts/${data.contact._id}`, 'PUT', input);
-		await goto(resolve('/memento/c/[id]', { id: data.contact._id }), { invalidateAll: true });
+		await goto(resolve('/memento/c/[id]', { id: slugParam(data.contact._id, contactName(input)) }), { invalidateAll: true });
 	}
 </script>
 
@@ -43,7 +44,7 @@
 		{lang}
 		submitLabel={t.save}
 		onsubmit={save}
-		oncancel={() => goto(resolve('/memento/c/[id]', { id: data.contact._id }))}
+		oncancel={() => goto(resolve('/memento/c/[id]', { id: slugParam(data.contact._id, contactName(data.contact)) }))}
 	/>
 {/key}
 

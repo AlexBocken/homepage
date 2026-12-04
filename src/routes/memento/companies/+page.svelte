@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
 	import QuickAdd from '$lib/components/memento/QuickAdd.svelte';
@@ -61,7 +62,7 @@
 		errorMsg = '';
 		try {
 			const c = await api<CompanyDTO>('/companies', 'POST', { name, industry });
-			await goto(resolve('/memento/companies/[id]', { id: c._id }));
+			await goto(resolve('/memento/companies/[id]', { id: slugParam(c._id, c.name) }));
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		} finally {
@@ -101,7 +102,7 @@
 			{#each shown as c (c._id)}
 				{@const file = logo(c)}
 				<li>
-					<a class="card" href={resolve('/memento/companies/[id]', { id: c._id })}>
+					<a class="card" href={resolve('/memento/companies/[id]', { id: slugParam(c._id, c.name) })}>
 						<span class="logo">
 							{#if file}<img src={photoUrl(file)} alt="" />{:else}<Avatar name={c.name} size={0} shape="square" />{/if}
 						</span>

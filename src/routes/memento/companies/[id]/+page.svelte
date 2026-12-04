@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -121,7 +122,7 @@
 
 {#snippet person(c: ContactDTO)}
 	<li>
-		<PersonPrint href={resolve('/memento/c/[id]', { id: c._id })} name={contactName(c)} file={primaryPhoto(c)?.file} line={roleHere(c)} muted={c.stub} />
+		<PersonPrint href={resolve('/memento/c/[id]', { id: slugParam(c._id, contactName(c)) })} name={contactName(c)} file={primaryPhoto(c)?.file} line={roleHere(c)} muted={c.stub} />
 	</li>
 {/snippet}
 
@@ -206,7 +207,7 @@
 		<ul class="client-projects">
 			{#each projects as p (p._id)}
 				<li>
-					<a class="pname" href={resolve('/memento/projects/[id]', { id: p._id })}>{p.name}</a>
+					<a class="pname" href={resolve('/memento/projects/[id]', { id: slugParam(p._id, p.name) })}>{p.name}</a>
 					{#if p.period}<span class="m-muted">{formatFuzzy(p.period, lang)}</span>{/if}
 					{#each p.topics as tp (tp)}<span class="m-tag hued" style={tagStyle(tp)}>{tp}</span>{/each}
 				</li>
@@ -251,7 +252,7 @@
 					<span class="m-muted">{enumLabel(t, 'ev_', ev.type)}</span>
 					<span class="who">
 						{#each ev.contactIds as id (id)}
-							<a class="m-link" href={resolve('/memento/c/[id]', { id })}>{nameById.get(id) ?? '?'}</a>
+							<a class="m-link" href={resolve('/memento/c/[id]', { id: slugParam(id, nameById.get(id)) })}>{nameById.get(id) ?? '?'}</a>
 						{/each}
 					</span>
 				</li>

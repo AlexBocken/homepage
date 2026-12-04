@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
 	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
@@ -47,7 +48,7 @@
 			{@render body(n, name, inner.photo)}
 		</button>
 	{:else}
-		<a class={['card', { stub: n.contact.stub }]} href={resolve('/memento/c/[id]', { id: n.contact._id })}>
+		<a class={['card', { stub: n.contact.stub }]} href={resolve('/memento/c/[id]', { id: slugParam(n.contact._id, name) })}>
 			{@render body(n, name, inner.photo)}
 		</a>
 	{/if}

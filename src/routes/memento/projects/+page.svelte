@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -81,7 +82,7 @@
 	async function create(input: ProjectInput, members: MemberInput[] | null) {
 		const p = await api<ProjectDTO>('/projects', 'POST', input);
 		if (members?.length) await api(`/projects/${p._id}/members`, 'PUT', members);
-		await goto(resolve('/memento/projects/[id]', { id: p._id }));
+		await goto(resolve('/memento/projects/[id]', { id: slugParam(p._id, p.name) }));
 	}
 </script>
 
@@ -118,14 +119,14 @@
 	{#each groups as g (g.id)}
 		<section class="client">
 			<h2>
-				{#if g.id}<a href={resolve('/memento/companies/[id]', { id: g.id })}><CompanyMark company={companyById.get(g.id)} />{g.name}</a>{:else}{g.name}{/if}
+				{#if g.id}<a href={resolve('/memento/companies/[id]', { id: slugParam(g.id, g.name) })}><CompanyMark company={companyById.get(g.id)} />{g.name}</a>{:else}{g.name}{/if}
 			</h2>
 			<ul class="projects">
 				{#each g.projects as p (p._id)}
 					{@const people = membersOf[p._id] ?? []}
 					<li>
 						<div class="what">
-							<a class="name" href={resolve('/memento/projects/[id]', { id: p._id })}>{p.name}</a>
+							<a class="name" href={resolve('/memento/projects/[id]', { id: slugParam(p._id, p.name) })}>{p.name}</a>
 							<span class="meta">
 								{#if p.period}<span>{formatFuzzy(p.period, lang)}</span>{/if}
 								{#if p.status && p.status !== 'done'}<span>{enumLabel(t, 'ps_', p.status)}</span>{/if}

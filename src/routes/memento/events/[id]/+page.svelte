@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import Markdown from '$lib/components/memento/Markdown.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -151,7 +152,7 @@
 				<div>
 					<dt>{t.event_company}</dt>
 					<dd>
-						<a class="m-link" href={resolve('/memento/companies/[id]', { id: company._id })}><CompanyMark {company} />{company.name}</a>
+						<a class="m-link" href={resolve('/memento/companies/[id]', { id: slugParam(company._id, company.name) })}><CompanyMark {company} />{company.name}</a>
 					</dd>
 				</div>
 			{/if}
@@ -159,7 +160,7 @@
 				<div>
 					<dt>{t.project}</dt>
 					<dd>
-						<a class="m-link" href={resolve('/memento/projects/[id]', { id: project._id })}>{project.name}</a>
+						<a class="m-link" href={resolve('/memento/projects/[id]', { id: slugParam(project._id, project.name) })}>{project.name}</a>
 						{#if client}<span class="m-muted">{t.for_client} <CompanyMark company={client} />{client.name}</span>{/if}
 					</dd>
 				</div>
@@ -239,7 +240,7 @@
 		{#each people as c (c._id)}
 			<li>
 				<PersonPrint
-					href={resolve('/memento/c/[id]', { id: c._id })}
+					href={resolve('/memento/c/[id]', { id: slugParam(c._id, contactName(c)) })}
 					name={contactName(c)}
 					file={primaryPhoto(c)?.file}
 					line={jobLine(c)}

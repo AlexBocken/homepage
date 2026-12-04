@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { slugParam } from '$lib/memento/slug';
 	export interface OrgCard {
 		_id: string;
 		name: string;
@@ -42,7 +43,7 @@
 </script>
 
 {#snippet pill(p: OrgCard)}
-	<a class={['pill', { stub: p.stub }]} href={resolve('/memento/c/[id]', { id: p._id })} title={p.role || undefined}>
+	<a class={['pill', { stub: p.stub }]} href={resolve('/memento/c/[id]', { id: slugParam(p._id, p.name) })} title={p.role || undefined}>
 		<Avatar file={p.photo} name={p.name} size={26} />
 		<span class="who"><span class="name">{p.name}</span>{#if p.role}<span class="role">{p.role}</span>{/if}</span>
 	</a>
@@ -53,7 +54,7 @@
 	<div class="view">
 		{#if views.length > 1 || v.level}
 			<p class="where">
-				{#if co}<a href={resolve('/memento/companies/[id]', { id: co._id })}><CompanyMark company={co} />{co.name}</a>{/if}
+				{#if co}<a href={resolve('/memento/companies/[id]', { id: slugParam(co._id, co.name) })}><CompanyMark company={co} />{co.name}</a>{/if}
 				{#if v.level}<span class="m-muted">{enumLabel(t, 'lvl_', v.level)}</span>{/if}
 			</p>
 		{/if}
@@ -62,7 +63,7 @@
 			<p class="chain" aria-label={t.org_above}>
 				{#each [...v.chain].reverse() as c, i (c._id)}
 					{#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
-					<a href={resolve('/memento/c/[id]', { id: c._id })} class={{ stub: c.stub }}>{c.name}</a>
+					<a href={resolve('/memento/c/[id]', { id: slugParam(c._id, c.name) })} class={{ stub: c.stub }}>{c.name}</a>
 				{/each}
 			</p>
 		{/if}

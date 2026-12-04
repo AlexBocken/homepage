@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { slugParam } from '$lib/memento/slug';
 	import { resolve } from '$app/paths';
 	import Avatar from '$lib/components/memento/Avatar.svelte';
 	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
@@ -65,7 +66,7 @@
 			{#each dates as d (d.contact._id + d.kind + d.label)}
 				{@const l = leaf(d.inDays)}
 				<li>
-					<a class={['leaf', d.kind, { today: d.inDays === 0 }]} href={resolve('/memento/c/[id]', { id: d.contact._id })}>
+					<a class={['leaf', d.kind, { today: d.inDays === 0 }]} href={resolve('/memento/c/[id]', { id: slugParam(d.contact._id, contactName(d.contact)) })}>
 						<span class="page">
 							<span class="month">{l.month}</span>
 							<span class="day">{l.day}</span>
@@ -119,7 +120,7 @@
 			{#each due as x (x.c._id)}
 				{@const job = jobOf(x.c)}
 				<li>
-					<a class="person" href={resolve('/memento/c/[id]', { id: x.c._id })}>
+					<a class="person" href={resolve('/memento/c/[id]', { id: slugParam(x.c._id, contactName(x.c)) })}>
 						<Avatar file={primaryPhoto(x.c)?.file} name={contactName(x.c)} size={40} />
 						<span class="text">
 							<span class="name">{contactName(x.c)}</span>

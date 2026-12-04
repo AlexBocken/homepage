@@ -9,6 +9,7 @@ import { MementoCompany } from '$models/MementoCompany';
 import { getSettings } from '$lib/server/memento/repo';
 import { sendToUser } from '$lib/server/memento/push';
 import { m } from '$lib/js/mementoI18n';
+import { slugParam } from '$lib/memento/slug';
 
 /** New items from this run that touch people I know. */
 export async function newsWorthTelling(user: string, runId: string): Promise<number> {
@@ -46,7 +47,7 @@ export async function afterReportsFound(user: string, reportIds: string[]): Prom
 	await sendToUser(user, {
 		title: t.push_reports_title,
 		body: t.push_reports_body.replace('{names}', names),
-		url: `/memento/companies/${String(companies[0]._id)}`,
+		url: `/memento/companies/${slugParam(String(companies[0]._id), companies[0].name)}`,
 		tag: 'memento-reports'
 	});
 }

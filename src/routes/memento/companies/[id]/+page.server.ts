@@ -1,9 +1,11 @@
 import type { PageServerLoad } from './$types';
 import { mementoUser } from '$lib/server/memento/auth';
 import { getCompanyPage, listCompanies } from '$lib/server/memento/repo';
+import { healParam } from '$lib/server/memento/prettyUrl';
 
-export const load: PageServerLoad = async ({ locals, params }) => {
+export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const user = await mementoUser(locals);
-	const [page, companies] = await Promise.all([getCompanyPage(user, params.id), listCompanies(user)]);
+	const id = await healParam('company', user, params.id, url);
+	const [page, companies] = await Promise.all([getCompanyPage(user, id), listCompanies(user)]);
 	return { ...page, companies };
 };
