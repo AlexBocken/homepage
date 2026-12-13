@@ -34,7 +34,9 @@
 	/** The pace the chooser cuts its estimates to: the running plan's, until the reader picks another. */
 	let picked = $state<number | null>(null);
 	const minutes = $derived(picked ?? plan?.minutesPerDay ?? 15);
-	let credit = $state<Record<string, boolean>>({});
+	// Every plan has an entry: the toggles bind to them, and a Toggle cannot bind
+	// to undefined.
+	let credit = $state<Record<string, boolean>>(Object.fromEntries(PLAN_IDS.map((id) => [id, false])));
 	let busy = $state(false);
 	let burst = $state(false);
 	/** The chooser, opened from under a running plan to take up another. */
