@@ -30,7 +30,7 @@ test('switching language keeps the document, and translates the section', async 
 
 test('an article number is an address into the document', async ({ page }) => {
 	await gotoHydrated(page, '/glaube/lehrschreiben/centesimus-annus/24');
-	await expect(page).toHaveURL(/\/glaube\/lehrschreiben\/centesimus-annus#a24$/);
+	await expect(page).toHaveURL(/\/glaube\/lehrschreiben\/centesimus-annus\?r=24-24#a24$/);
 	await expect(page.locator('#a24')).toBeVisible();
 });
 
@@ -53,7 +53,9 @@ test('a document with no German says which language it is showing', async ({ pag
 test('an edition with no article numbers is read as what it is', async ({ page }) => {
 	await gotoHydrated(page, '/fides/magisterium/rerum-novarum');
 	await expect(page.locator('.notice')).toContainText('sine numeris articulorum');
-	await expect(page.locator('#a1')).toContainText('Rerum novarum');
+	// The acta as set: the heading lines first, the incipit under them.
+	await expect(page.locator('#a1')).toContainText('Leonis Papae XIII');
+	await expect(page.getByText(/Rerum novarum\s+semel excitata/)).toBeVisible();
 	// No number is set in the margin that the edition never printed.
 	await expect(page.locator('#a1 .n')).toHaveCount(0);
 });

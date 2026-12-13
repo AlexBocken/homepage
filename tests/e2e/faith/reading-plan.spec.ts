@@ -6,6 +6,9 @@ import { gotoHydrated } from '../helpers/nav';
 // spec ends with the log wiped, so it stays idempotent for the e2e_none user.
 
 test.use({ storageState: storageStateFor('none') });
+// In order, in one worker: every test starts by wiping the same reader's log and
+// plan, which in parallel would wipe another test's progress mid-way.
+test.describe.configure({ mode: 'default' });
 
 const dayOf = (offset = 0) => {
 	const d = new Date();
@@ -29,7 +32,7 @@ test('marking a chapter feeds the log, the streak and the index', async ({ page 
 	await expect(mark).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.locator('.rail .streak-row .number')).toHaveText('1');
 	await page.goto('/glaube/bibel');
-	await expect(page.locator('.books li.tracked', { hasText: 'Johannes' }).locator('.count')).toHaveText('1 / 21');
+	await expect(page.locator('.books li.tracked:has(a[href="/glaube/bibel/joh"]) .count')).toHaveText('1 / 21');
 });
 
 test('a plan starts, shows today, re-paces and can be ended', async ({ page }) => {
@@ -59,6 +62,10 @@ test('on a phone, the day is drawn as a bar and its completion celebrated full-s
 	await page.locator('.dock .mark').click();
 	await expect(page.locator('.dock .mark')).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.locator('.celebrate')).toHaveCount(0);
+	// Unmarked again: a chapter of the plan's books read today counts toward the
+	// day's goal, whenever the plan was started.
+	await page.locator('.dock .mark').click();
+	await expect(page.locator('.dock .mark')).toHaveAttribute('aria-pressed', 'false');
 	// A one-minute plan: Matthew 1 alone completes the day. The bar fills to
 	// the end and the celebration shows the ring and the streak; a tap
 	// dismisses it.
@@ -66,7 +73,9 @@ test('on a phone, the day is drawn as a bar and its completion celebrated full-s
 	await gotoHydrated(page, '/glaube/bibel/mt/1');
 	const bar = page.getByRole('progressbar', { name: 'Heute' });
 	await expect(bar).toBeVisible();
-	await expect(bar).toHaveAttribute('aria-valuenow', '0');
+	// Not done on arrival — though the part of the chapter already on screen
+	// counts as read, so the bar is not empty either.
+	await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow'))).toBeLessThan(100);
 	await page.locator('.dock .mark').click();
 	const celebrate = page.locator('.celebrate');
 	await expect(celebrate).toBeVisible();

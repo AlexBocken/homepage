@@ -66,7 +66,10 @@ test('the streak explainer cites the Catechism, and the citation peeks over the 
 	await peek.hover();
 	await expect(dialog).toBeVisible();
 
-	// The verse in the same paragraph peeks too, out of the Bible.
+	// The verse in the same paragraph peeks too, out of the Bible — once the
+	// pointer has left the Catechism's peek, which sits over it.
+	await page.mouse.move(5, 5);
+	await expect(page.locator('.peek')).toHaveCount(0);
 	const verse = dialog.locator('.ref').first();
 	await expect(verse).toHaveText('Mt 6,7');
 	await verse.hover();

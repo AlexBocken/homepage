@@ -30,7 +30,7 @@ test('log a full workout: start → log a PR set → finish → PR summary → h
 
 	// The saved session is reachable in history and shows the exercise.
 	await page.getByRole('button', { name: /VIEW WORKOUT/i }).click();
-	await expect(page).toHaveURL(/\/fitness\/history\/[a-f0-9]+/);
+	await expect(page).toHaveURL(/\/fitness\/history\/(?:[a-z0-9-]+-)?[a-f0-9]{24}$/);
 	await expect(page.getByText(/Squat/i).first()).toBeVisible();
 	const sessionUrl = page.url();
 	const sessionId = sessionUrl.split('/').pop()!;

@@ -15,7 +15,8 @@ test('create a task and see it in the list', async ({ page }) => {
 
 	await page.getByRole('button', { name: 'Erstellen', exact: true }).click();
 	await expect(page).toHaveURL(/\/tasks$/);
-	await expect(page.getByText(title)).toBeVisible();
+	// Its card in the list: the title can turn up elsewhere on the page as well.
+	await expect(page.locator('.task-card', { hasText: title })).toBeVisible();
 });
 
 test('rewards album renders', async ({ page }) => {

@@ -24,10 +24,12 @@ test('log a food, then delete it from the diary', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/nutrition');
 	const name = await logFood(page, 'nutella');
 	const card = page.locator('.food-card').filter({ hasText: name });
+	// One fewer, not none: the day can already hold the same food.
+	const before = await card.count();
 
 	await card.first().locator('button[aria-label="Delete"]').click();
 	await page.locator('button.confirm-btn.confirm').click();
-	await expect(card).toHaveCount(0);
+	await expect(card).toHaveCount(before - 1);
 });
 
 test('set a calorie goal via the wizard and it persists', async ({ page }) => {

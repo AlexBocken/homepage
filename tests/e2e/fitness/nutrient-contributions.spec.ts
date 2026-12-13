@@ -6,7 +6,9 @@ test.use({ storageState: storageStateFor('fitness') });
 
 /**
  * The contribution breakdown needs a food log to break down, and nothing is seeded
- * for it, so each test owns its entries and removes them again. Values are chosen so
+ * for it, so each test owns its entries and removes them again. The foods are OFF
+ * products seeded by scripts/e2e/seed.mjs: per 100 g, 9000 µg of vitamin A at
+ * 100 kcal, 20000 µg at 50 kcal and 25000 µg at 900 kcal. Values are chosen so
  * the ranking is unambiguous: the liver-like fixture dominates by amount while the
  * lean concentrated one wins per calorie, which is exactly the disagreement the sort
  * toggle exists to show. The oily fixture is the richest of the three per gram and
@@ -14,26 +16,23 @@ test.use({ storageState: storageStateFor('fitness') });
  */
 const RICH = {
 	name: 'E2E Vitamin A Fixture',
-	source: 'bls',
-	sourceId: 'E2E-VITA-1',
+	source: 'off',
+	sourceId: '0000000000031',
 	amountGrams: 100,
-	per100g: { calories: 100, protein: 1, fat: 1, carbs: 1, vitaminA: 9000 },
 };
 
 const CONCENTRATED = {
 	name: 'E2E Concentrated Fixture',
-	source: 'bls',
-	sourceId: 'E2E-VITA-2',
+	source: 'off',
+	sourceId: '0000000000048',
 	amountGrams: 2,
-	per100g: { calories: 50, protein: 1, fat: 1, carbs: 1, vitaminA: 20000 },
 };
 
 const OILY = {
 	name: 'E2E Oily Fixture',
-	source: 'bls',
-	sourceId: 'E2E-VITA-3',
+	source: 'off',
+	sourceId: '0000000000055',
 	amountGrams: 1,
-	per100g: { calories: 900, protein: 0, fat: 100, carbs: 0, vitaminA: 25000 },
 };
 
 /** Today in the local calendar, matching how the diary keys days. */
@@ -59,8 +58,8 @@ test('nutrient contributions rank foods and can be re-sorted by concentration', 
 		await gotoHydrated(page, `/fitness/nutrition/nutrient/vitaminA?date=${date}`);
 
 		// Both foods reported the nutrient, so both are listed.
-		await expect(page.getByText(RICH.name)).toBeVisible();
-		await expect(page.getByText(CONCENTRATED.name)).toBeVisible();
+		await expect(page.locator('.rows').getByText(RICH.name)).toBeVisible();
+		await expect(page.locator('.rows').getByText(CONCENTRATED.name)).toBeVisible();
 
 		// By amount, 100 g at 9000 beats 2 g at 20000.
 		const byAmount = page.locator('.rows li').first();
@@ -94,12 +93,12 @@ test('a nutrient row in the diary links through to its breakdown', async ({ page
 	try {
 		await gotoHydrated(page, `/fitness/nutrition/${date}`);
 
-		// The breakdown lives behind the collapsible details panel.
-		await page.getByRole('button', { name: /^Details$/i }).first().click();
+		// The breakdown is reached from the details section.
+		await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
 
-		await page.getByRole('link', { name: /Vitamin A/i }).first().click();
+		await page.getByRole('link', { name: /Vitamin A/i }).filter({ visible: true }).first().click();
 		await expect(page).toHaveURL(/\/nutrient\/vitaminA/);
-		await expect(page.getByText(RICH.name)).toBeVisible();
+		await expect(page.locator('.rows').getByText(RICH.name)).toBeVisible();
 	} finally {
 		if (id) await request.delete(`/api/fitness/food-log/${id}`);
 	}

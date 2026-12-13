@@ -26,11 +26,21 @@ for (const s of SOURCES) {
 		const row = page.locator('.fs-result-row').filter({ has: page.locator(s.badge) }).first();
 		await expect(row).toBeVisible();
 		const foodName = (await row.locator('.fs-result-name').innerText()).trim();
+		// Its diary cards, counted first: the day can already hold it.
+		const cards = page.locator('.food-card').filter({ hasText: foodName });
+		const before = await cards.count();
 
 		await row.locator('button.fs-result').click();
 		await page.locator('button.fs-btn-confirm').click();
 
-		// The logged entry surfaces in the day view.
-		await expect(page.getByText(foodName, { exact: false }).first()).toBeVisible();
+		// The logged entry surfaces in the day view — as a card: the name alone
+		// also turns up in the (hidden) suggestions.
+		await expect(cards).toHaveCount(before + 1);
+		await expect(cards.last()).toBeVisible();
+
+		// Take it out again, so the diary is as it was for the next spec.
+		await cards.last().locator('button[aria-label="Delete"]').click();
+		await page.locator('button.confirm-btn.confirm').click();
+		await expect(cards).toHaveCount(before);
 	});
 }

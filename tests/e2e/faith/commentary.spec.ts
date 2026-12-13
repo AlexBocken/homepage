@@ -11,7 +11,8 @@ test.use({ storageState: ANONYMOUS });
 test('a verse shows its commentators and a click opens the peek with a portrait', async ({ page }) => {
 	await page.setViewportSize({ width: 1400, height: 900 });
 	await gotoHydrated(page, '/glaube/bibel/joh/3');
-	await expect(page.locator('.commentaries a[href$="/kommentar/chrysostom"]')).toBeVisible();
+	// Only the default commentators are listed until the picker widens the circle.
+	await expect(page.locator('.commentaries a[href$="/kommentar/augustine"]')).toBeVisible();
 	const disc = page.locator('#v1 .fathers .disc[data-father="augustine"]');
 	await expect(disc).toBeVisible();
 	await disc.click();
@@ -50,7 +51,8 @@ test('only Aquinas and Augustine show by default; the picker widens the circle',
 	// Alcuin (a regular in the Catena on John) waits for the toggle.
 	await expect(page.locator('.fathers .disc[data-father="alcuin"]')).toHaveCount(0);
 	await page.locator('.picker .minor-row label').click();
-	await expect(page.locator('.fathers .disc[data-father="alcuin"]').first()).toBeVisible();
+	// Present, though as a minor voice it can sit behind a verse's "+N" overflow.
+	await expect(page.locator('.fathers .disc[data-father="alcuin"]')).not.toHaveCount(0);
 	await page.locator('.picker .minor-row label').click();
 	await expect(page.locator('.fathers .disc[data-father="alcuin"]')).toHaveCount(0);
 	await page.locator('.picker .seg button', { hasText: 'Alle, auch' }).click();

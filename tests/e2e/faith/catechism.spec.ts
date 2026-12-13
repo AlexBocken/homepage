@@ -13,7 +13,7 @@ test('a paragraph number is an address into the reader', async ({ page }) => {
 	// The citation redirects into the section that holds it, anchored at it.
 	await expect(page).toHaveURL(/\/kkk\/p3s3c1a1#n2095$/);
 	await expect(page.locator('#n2095')).toBeVisible();
-	await expect(page.locator('#n2095')).toContainText('Anbetung');
+	await expect(page.locator('#n2095')).toContainText('Gottesverehrung');
 });
 
 test('a range is marked where it was asked for', async ({ page }) => {

@@ -11,7 +11,7 @@ test.use({ storageState: ANONYMOUS });
 test('the index links every book of the canon', async ({ page }) => {
 	await page.goto('/glaube/bibel');
 	await expect(page.getByRole('heading', { level: 1, name: 'Bibel' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Johannes' })).toHaveAttribute('href', '/glaube/bibel/joh');
+	await expect(page.getByRole('link', { name: 'Johannes', exact: true })).toHaveAttribute('href', '/glaube/bibel/joh');
 	await expect(page.locator('.books .soon')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Römer' })).toHaveAttribute('href', '/glaube/bibel/röm');
 });
@@ -97,7 +97,8 @@ test("the book's own page: the introduction, the prefaces inline, chapter 1 behi
 	await expect(page.locator('#preface-aquinas .who-link')).toHaveAttribute('href', '/faith/bible/patres/aquinas');
 	// Allioli's introduction with its footnote markers, in German.
 	await page.goto('/glaube/bibel/mt');
-	await expect(page.locator('.intro p .t').first()).toContainText('Das heilige Evangelium');
+	// Its first paragraph is its title.
+	await expect(page.locator('.intro h2')).toContainText('Das heilige Evangelium');
 	await expect(page.locator('.intro .fn').first()).toBeVisible();
 	await expect(page.locator('.intro-notes li').first()).toBeVisible();
 	// Ecclesiastes has Allioli's introduction and Haydock's preface, off by default but inline all the same.
@@ -106,7 +107,7 @@ test("the book's own page: the introduction, the prefaces inline, chapter 1 behi
 	// Exodus has no introduction of its own (Genesis introduces the Pentateuch): the commentators' list instead.
 	await page.goto('/glaube/bibel/ex');
 	await expect(page.locator('.none')).toContainText('keine Einleitung');
-	await expect(page.locator('.who .row').first()).toBeVisible();
+	await expect(page.locator('.who-list .row').first()).toBeVisible();
 	// The first chapter's "previous" is the book.
 	await page.goto('/glaube/bibel/mt/1');
 	await expect(page.locator('.chapter-nav .prev')).toHaveAttribute('href', '/glaube/bibel/mt');

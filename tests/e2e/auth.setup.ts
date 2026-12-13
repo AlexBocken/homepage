@@ -13,6 +13,8 @@ setup.beforeAll(() => {
 
 for (const user of USERS) {
 	setup(`authenticate: ${user.key} (${user.username})`, async ({ browser }) => {
+		// Room for login() to resubmit a password Authentik dropped mid-render.
+		setup.setTimeout(90_000);
 		// Fresh context per user so Authentik's SSO session cookie from a previous
 		// role can't silently skip the login form.
 		const context = await browser.newContext();

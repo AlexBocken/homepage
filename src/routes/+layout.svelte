@@ -93,6 +93,12 @@
 	 *  instead of trapping them inside the app window. No-op in a normal browser tab. */
 	onMount(() => initExternalLinks());
 
+	// Marks the document interactive once it has hydrated. The e2e helper
+	// gotoHydrated waits on it: before this, a click is a silent no-op.
+	onMount(() => {
+		document.documentElement.dataset.hydrated = '';
+	});
+
 	/** Drive the native Android workout notification (persistent set card + rest
 	 *  beep + "complete set" actions) for the whole session, so it survives
 	 *  navigating away from the active-workout page. No-op outside the Android app. */

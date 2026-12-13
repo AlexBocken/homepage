@@ -56,8 +56,8 @@ async function connect(url, name) {
 	return c;
 }
 
-async function copyAll(src, dst, coll, limit = 0) {
-	const cursor = src.collection(coll).find({}, limit ? { limit } : {});
+async function copyAll(src, dst, coll, limit = 0, filter = {}) {
+	const cursor = src.collection(coll).find(filter, limit ? { limit } : {});
 	const docs = await cursor.toArray();
 	await dst.collection(coll).deleteMany({});
 	if (docs.length) {
@@ -85,6 +85,37 @@ async function cloneOffTargeted(src, dst) {
 		.createIndex({ name: 'text', nameDe: 'text', brands: 'text' }, { name: 'off_text' })
 		.catch(() => {});
 	console.log(`  openfoodfacts: ${all.length} (terms: ${OFF_TERMS.join(', ')}) + text index`);
+}
+
+// The Church Fathers' commentary is ~87k documents (150 MB) in dev, filled by
+// `pnpm commentary:import`. The faith specs read a handful of chapters, so only
+// those come across, with every book introduction (chapter 0) — about 9 MB.
+const COMMENTARY_CHAPTERS = {
+	joh: [1, 3, 4],
+	mt: [1, 28],
+	gen: [1],
+	ex: [1],
+	'1sam': [1],
+	lk: [1, 24],
+	mk: [1],
+};
+const COMMENTARY_FILTER = {
+	$or: [
+		{ chapter: 0 },
+		...Object.entries(COMMENTARY_CHAPTERS).map(([slug, chapters]) => ({ slug, chapter: { $in: chapters } })),
+	],
+};
+
+// The commentators' index lists everyone who speaks anywhere in the reader, so
+// every author needs to be present, if only by one passage.
+async function cloneOnePerAuthor(src, dst) {
+	const have = new Set(await dst.collection('commentaries').distinct('author'));
+	const docs = (await src.collection('commentaries')
+		.aggregate([{ $group: { _id: '$author', doc: { $first: '$$ROOT' } } }]).toArray())
+		.filter((r) => !have.has(r._id))
+		.map((r) => r.doc);
+	if (docs.length) await dst.collection('commentaries').insertMany(docs, { ordered: false });
+	console.log(`  commentaries: +${docs.length} (one for each author not already in)`);
 }
 
 // Personal activity data (owned by 'alexander' in dev) remapped onto the
@@ -128,6 +159,10 @@ async function main() {
 
 	console.log('📋 Cloning content collections dev → test:');
 	for (const coll of COLLECTIONS) await copyAll(src, dst, coll);
+
+	console.log('📖 Cloning the commentary the faith specs read:');
+	await copyAll(src, dst, 'commentaries', 0, COMMENTARY_FILTER);
+	await cloneOnePerAuthor(src, dst);
 
 	console.log('🏋️  Cloning fitness activity data (remapped to e2e_fitness):');
 	await cloneFitnessRemapped(src, dst);

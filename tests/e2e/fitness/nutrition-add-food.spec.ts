@@ -47,7 +47,7 @@ test('micronutrients are collapsed by default and expand on demand', async ({ pa
 	await expect(micros).toBeVisible();
 	// Bell pepper's headline micronutrient — proves real values, not an empty table.
 	await expect(micros.locator('.fs-micro-row', { hasText: 'Vitamin C' })).toBeVisible();
-	await expect(micros.getByText('Minerals')).toBeVisible();
+	await expect(micros.getByText('Minerals', { exact: true })).toBeVisible();
 
 	await toggle.click();
 	await expect(page.locator('.fs-micros')).toHaveCount(0);

@@ -49,7 +49,8 @@ test('running a segment records an effort shown on the segment leaderboard', asy
 	// Discover a segment from the UI, then read its geometry to run exactly along it.
 	await gotoHydrated(page, '/fitness/segments');
 	const segHref = await page.locator('a[href*="/fitness/segments/"]').first().getAttribute('href');
-	const segId = segHref!.split('/').pop()!;
+	// The address ends in the id, after a readable name.
+	const segId = segHref!.match(/[a-f0-9]{24}$/)![0];
 	const seg = (await (await request.get(`/api/fitness/segments/${segId}`)).json()).segment;
 
 	const start = Date.now() - 3_600_000;

@@ -152,6 +152,17 @@ test('follow-ups: add on the person, tick off, log as event', async ({ page }) =
 	await expect(page.getByRole('link', { name: `Send the deck ${stamp}` })).toBeVisible();
 });
 
+test('coming up has a news section with views', async ({ page }) => {
+	await gotoHydrated(page, '/memento/upcoming');
+	const news = page.locator('section[aria-labelledby="news-h"]');
+	await expect(news.getByRole('heading', { name: /^News/ })).toBeVisible();
+	const pinned = news.getByRole('button', { name: /^(Pinned|Angeheftet)/ });
+	await pinned.click();
+	await expect(pinned).toHaveAttribute('aria-pressed', 'true');
+	await news.getByRole('button', { name: /^(All|Alle)$/ }).click();
+	await expect(news.locator('.news > li').or(news.locator('.empty')).first()).toBeVisible();
+});
+
 test('quick add from a LinkedIn link, and vCard', async ({ page, request }) => {
 	const slug = `quick-person-${stamp}`;
 	await gotoHydrated(page, '/memento/new');

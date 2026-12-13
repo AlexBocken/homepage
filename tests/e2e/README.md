@@ -81,6 +81,13 @@ alone still yields a working DB.
 - Recipe card names live in the link's `aria-label`, not a text node.
 - Skip capabilities headless Chromium can't provide (GPS/Tauri workouts, the pose
   camera, barcode scanning) or mock their endpoints.
+- The suite is fully parallel, tests within a file included. Tests that change the
+  same record (a fixture recipe, a user's reading plan, a shared setting) need
+  `test.describe.configure({ mode: 'default' })` to run in order. Files that drive
+  `e2e_fitness`'s one active workout belong in `ACTIVE_WORKOUT_SPECS` in
+  `playwright.config.ts`, a project that runs them one at a time.
+- Delete what a test logs, and count "one fewer" rather than "none": a day or a
+  list can already hold the same item.
 
 ## Permission matrix
 

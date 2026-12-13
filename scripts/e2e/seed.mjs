@@ -72,6 +72,26 @@ function recipe(o) {
 	};
 }
 
+// Foods with chosen nutrients for the fitness specs that read them back
+// (fat-composition, nutrient-contributions). The diary stores references and
+// resolves them live, so a fixture food has to exist in a source table; OFF is
+// the one the e2e database owns. OFF's convention: grams per 100 g for
+// everything but energy, so 9000 µg of vitamin A is 0.009.
+const NUTRIENT_FIXTURES = [
+	{
+		barcode: '0000000000024', name: 'E2E Omega Fixture', brands: 'E2E',
+		per100g: {
+			calories: 200, protein: 20, fat: 13, carbs: 0,
+			monounsaturatedFat: 3.9, polyunsaturatedFat: 3.7,
+			linoleicAcid: 0.6, arachidonicAcid: 0.3,
+			alphaLinolenicAcid: 0.4, epa: 0.7, dha: 1.5,
+		},
+	},
+	{ barcode: '0000000000031', name: 'E2E Vitamin A Fixture', brands: 'E2E', per100g: { calories: 100, protein: 1, fat: 1, carbs: 1, vitaminA: 0.009 } },
+	{ barcode: '0000000000048', name: 'E2E Concentrated Fixture', brands: 'E2E', per100g: { calories: 50, protein: 1, fat: 1, carbs: 1, vitaminA: 0.02 } },
+	{ barcode: '0000000000055', name: 'E2E Oily Fixture', brands: 'E2E', per100g: { calories: 900, protein: 0, fat: 100, carbs: 0, vitaminA: 0.025 } },
+];
+
 const RECIPES = [
 	// --- Deletion fixtures (tests/e2e/recipes/delete.spec.ts) ---
 	// Deleted by that spec; the seed puts them back (replaceOne by short_name).
@@ -582,6 +602,44 @@ async function main() {
 
 	console.log('🌱 Seeding test Mongo (deterministic overlay)...');
 	await upsertBy('recipes', 'short_name', RECIPES);
+
+	// An Open Food Facts product with a serving size, for the portion specs
+	// (tests/e2e/fitness/nutrition-portions.spec.ts). The cloned OFF products are
+	// whichever forty matched a brand term, so which of them carries a serving —
+	// and which one a search lists first — changes from clone to clone.
+	await upsertBy('openfoodfacts', 'barcode', [{
+		barcode: '0000000000017',
+		name: 'E2E Portionsaufstrich',
+		brands: 'E2E',
+		category: 'cocoa and hazelnuts spreads',
+		serving: { description: '1 Portion (15 g)', grams: 15 },
+		productQuantityG: 400,
+		per100g: { calories: 540, protein: 6, fat: 31, saturatedFat: 10, carbs: 58, fiber: 3, sugars: 56, sodium: 0.04 },
+	}, ...NUTRIENT_FIXTURES]);
+
+	// A fortnight of weight and body fat for e2e_fitness, ending today. The stats
+	// page charts the last fourteen days, and the clone only carries whatever was
+	// last measured in dev — weeks old as often as not, which leaves the charts
+	// and the change tiles beside them empty. Tagged, so a re-seed replaces them.
+	{
+		const SEED_NOTE = 'e2e-seed';
+		await db.collection('bodymeasurements').deleteMany({ createdBy: 'e2e_fitness', notes: SEED_NOTE });
+		const today = new Date();
+		today.setUTCHours(0, 0, 0, 0);
+		const readings = [];
+		for (let i = 13; i >= 0; i--) {
+			const date = new Date(today);
+			date.setUTCDate(date.getUTCDate() - i);
+			readings.push({
+				createdBy: 'e2e_fitness', date, notes: SEED_NOTE,
+				weight: Math.round((86 - i * 0.1) * 10) / 10,
+				bodyFatPercent: Math.round((19 - i * 0.05) * 10) / 10,
+				createdAt: date, updatedAt: date,
+			});
+		}
+		await db.collection('bodymeasurements').insertMany(readings);
+		console.log(`  bodymeasurements: ${readings.length} recent for e2e_fitness`);
+	}
 
 	// Cospend: not cloned (personal), so own it fully here.
 	await db.collection('payments').deleteMany({});

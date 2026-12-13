@@ -11,10 +11,13 @@ const rows = (page: import('@playwright/test').Page) => page.locator('.exercise-
 
 test('filters live in the URL, so a search survives a reload', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/exercises');
+	const all = await rows(page).count();
 
 	await page.getByRole('tab', { name: /Cardio/i }).click();
 	await expect(page).toHaveURL(/type=cardio/);
 
+	// Counted once the list has caught up with the tab.
+	await expect.poll(() => rows(page).count()).toBeLessThan(all);
 	const filtered = await rows(page).count();
 	await page.reload();
 	await expect.poll(() => rows(page).count()).toBe(filtered);
@@ -55,9 +58,11 @@ test.describe('without JavaScript', () => {
 		const all = await rows(page).count();
 
 		// Every region of the body is an SVG link to the same search filtered by it.
-		const chest = page.locator('.svg-wrap a[aria-label]').first();
-		await expect(chest).toBeVisible();
-		await chest.click();
+		// The lower back, because it is one shape: a muscle drawn as a left and a
+		// right half has nothing at the middle of its box, where a click lands.
+		const lowerBack = page.locator('.svg-wrap a[aria-label="Lower Back"]');
+		await expect(lowerBack).toBeVisible();
+		await lowerBack.click();
 
 		await expect(page).toHaveURL(/[?&]muscle=/);
 		await expect.poll(() => rows(page).count()).toBeLessThan(all);

@@ -26,6 +26,9 @@ function loadEnvTest() {
 loadEnvTest();
 
 const PORT = 4173;
+
+/** Specs that start, finish or discard e2e_fitness's active workout. */
+const ACTIVE_WORKOUT_SPECS = /fitness\/(workout|workout-edit|gps-reattach|snap-to-paths)\.spec\.ts$/;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -52,6 +55,17 @@ export default defineConfig({
 			name: 'chromium',
 			dependencies: ['setup'],
 			testMatch: /.*\.spec\.ts/,
+			testIgnore: ACTIVE_WORKOUT_SPECS,
+			use: { ...devices['Desktop Chrome'] }
+		},
+		// The specs that drive e2e_fitness's one in-progress workout, one at a time:
+		// starting, finishing or discarding it in one file ends whatever another
+		// file was in the middle of. Everything else stays fully parallel.
+		{
+			name: 'chromium-workout',
+			dependencies: ['setup'],
+			testMatch: ACTIVE_WORKOUT_SPECS,
+			workers: 1,
 			use: { ...devices['Desktop Chrome'] }
 		},
 		// Opt-in page-HTML snapshots (tests/e2e/snapshots/*.snap.ts), for "record a

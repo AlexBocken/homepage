@@ -118,9 +118,16 @@ test('the heart in a search row toggles the favourite', async ({ page }) => {
 	const heart = row.locator('.fs-fav-mark');
 	await expect(heart).not.toHaveClass(/is-fav/);
 
+	// The heart flips at once and saves in the background: wait for the save
+	// before reloading, or the reload can outrun it.
+	const saved = () =>
+		page.waitForResponse((r) => r.url().includes('/api/fitness/favorite-ingredients') && r.request().method() !== 'GET');
+
 	try {
+		const on = saved();
 		await heart.click();
 		await expect(heart).toHaveClass(/is-fav/);
+		await on;
 
 		// Survives a reload, i.e. the toggle actually persisted server-side, and the
 		// food now ranks first.
@@ -130,8 +137,10 @@ test('the heart in a search row toggles the favourite', async ({ page }) => {
 		await expect(first.locator('.fs-fav-mark')).toHaveClass(/is-fav/);
 
 		// Toggling back off from the row leaves no heart filled.
+		const off = saved();
 		await first.locator('.fs-fav-mark').click();
 		await expect(first.locator('.fs-fav-mark')).not.toHaveClass(/is-fav/);
+		await off;
 		await openSearch(page, QUERY);
 		await expect(page.locator(MARK)).toHaveCount(0);
 	} finally {

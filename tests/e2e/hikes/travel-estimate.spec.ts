@@ -48,7 +48,9 @@ test('switching hubs changes the estimate without loading a page', async ({ page
 
 	// Survives a client-side state change, dies on a real navigation.
 	await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
-	await hubSelect(page).selectOption('chur');
+	// Basel, being across the country from the default Zürich: a nearer hub can
+	// round to the same "ca. 1 h 10".
+	await hubSelect(page).selectOption('basel');
 
 	await expect.poll(() => estimate(page).innerText()).not.toBe(before);
 	expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
@@ -56,7 +58,10 @@ test('switching hubs changes the estimate without loading a page', async ({ page
 
 test('the chosen hub is remembered on the next hike page', async ({ page }) => {
 	await gotoHydrated(page, HIKE);
+	const before = await estimate(page).innerText();
 	await hubSelect(page).selectOption('bern');
+	// Taken once the page has acted on it, and only then left.
+	await expect.poll(() => estimate(page).innerText()).not.toBe(before);
 	const picked = await estimate(page).innerText();
 
 	await gotoHydrated(page, HIKE);

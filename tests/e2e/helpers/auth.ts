@@ -56,14 +56,27 @@ export async function login(page: Page, username: string, password: string = PAS
 	const pw = page.locator('input[name="password"]');
 	await pw.waitFor({ state: 'visible', timeout: 30_000 });
 	await page.waitForTimeout(800); // let the password stage finish rendering
-	await pw.fill(password);
-	await page.waitForTimeout(300);
-	await submit.first().click();
 
 	// Back on the app origin (any path) once the OIDC callback has set the session.
-	await page.waitForURL((url) => url.port === '4173' && !url.pathname.startsWith('/login'), {
-		timeout: 30_000
-	});
+	// Committed is enough — the cookie came with the callback — and waiting for the
+	// landing page to load as well meant waiting for a cold dev server to compile
+	// it, seven logins at once, past the timeout.
+	const backOnApp = (url: URL) => url.port === '4173' && !url.pathname.startsWith('/login');
+	// The password can still land mid-render and be dropped, which Authentik
+	// answers with "This field may not be blank" rather than moving on. So type
+	// it, check it took, submit, and go round again if the stage is still there.
+	for (let attempt = 0; attempt < 3; attempt++) {
+		if (backOnApp(new URL(page.url())) || !(await pw.isVisible())) break;
+		await pw.fill(password);
+		await expect(pw).toHaveValue(password);
+		await submit.first().click();
+		const left = await page
+			.waitForURL(backOnApp, { timeout: 15_000, waitUntil: 'commit' })
+			.then(() => true)
+			.catch(() => false);
+		if (left) break;
+	}
+	await page.waitForURL(backOnApp, { timeout: 15_000, waitUntil: 'commit' });
 	// Sanity: the Auth.js session cookie exists on the app origin.
 	const cookies = await page.context().cookies();
 	expect(cookies.some((c) => c.name.includes('authjs.session-token'))).toBe(true);

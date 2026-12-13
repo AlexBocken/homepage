@@ -10,24 +10,22 @@ import { gotoHydrated } from '../helpers/nav';
 
 test.use({ storageState: storageStateFor('fitness') });
 
+// An OFF product seeded by scripts/e2e/seed.mjs, with EPA, DHA and ALA for the
+// omega-3 group and linoleic and arachidonic acid for omega-6.
 const OILY_FISH = {
 	name: 'E2E Omega Fixture',
-	source: 'bls',
-	sourceId: 'E2E-OMEGA-1',
+	source: 'off',
+	sourceId: '0000000000024',
 	amountGrams: 100,
-	per100g: {
-		calories: 200, protein: 20, fat: 13, carbs: 0,
-		monounsaturatedFat: 3.9, polyunsaturatedFat: 3.7,
-		linoleicAcid: 0.6, arachidonicAcid: 0.3,
-		alphaLinolenicAcid: 0.4, epa: 0.7, dha: 1.5,
-	},
 };
 
-/** Today in the local calendar, matching how the diary keys days. */
-function today() {
+/** A day in the local calendar, matching how the diary keys days. */
+function day(offset = 0) {
 	const d = new Date();
+	d.setDate(d.getDate() + offset);
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+const today = () => day(0);
 
 test('the diary nests the fatty acids under their omega total', async ({ page, request }) => {
 	const date = today();
@@ -39,23 +37,38 @@ test('the diary nests the fatty acids under their omega total', async ({ page, r
 
 	try {
 		await gotoHydrated(page, `/fitness/nutrition/${date}`);
-		await page.getByRole('button', { name: /^Details$/i }).first().click();
+		// The details are an open section now, not a disclosure.
+		await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
 
-		// The total heads the group…
-		const omega3 = page.locator('.micro-row.is-group', { hasText: 'Omega-3' });
+		// The total heads the group… (the diary lays the details out twice, one
+		// of them hidden, so the visible one is meant throughout)
+		const omega3 = page.locator('.micro-row.is-group', { hasText: 'Omega-3' }).filter({ visible: true });
 		await expect(omega3).toBeVisible();
 		// …and the acids it sums are indented under it.
-		await expect(page.locator('.micro-row.is-child', { hasText: 'EPA' }).first()).toBeVisible();
-		await expect(page.locator('.micro-row.is-group', { hasText: 'Omega-6' })).toBeVisible();
+		await expect(page.locator('.micro-row.is-child', { hasText: 'EPA' }).filter({ visible: true }).first()).toBeVisible();
+		await expect(page.locator('.micro-row.is-group', { hasText: 'Omega-6' }).filter({ visible: true })).toBeVisible();
 	} finally {
 		if (id) await request.delete(`/api/fitness/food-log/${id}`);
 	}
 });
 
-test('the nutrient averages show the same section, structured the same way', async ({ page }) => {
-	await gotoHydrated(page, '/fitness/stats/nutrients');
+test('the nutrient averages show the same section, structured the same way', async ({ page, request }) => {
+	// Logged here too, and yesterday: the averages cover the last seven complete
+	// days — today is left out while it is still going — and on a fresh stack
+	// those hold nothing else.
+	const res = await request.post('/api/fitness/food-log', {
+		data: { ...OILY_FISH, date: day(-1), mealType: 'lunch' },
+	});
+	expect(res.ok()).toBeTruthy();
+	const { _id: id } = await res.json();
 
-	await expect(page.getByRole('heading', { name: 'Fat Composition' })).toBeVisible();
-	await expect(page.locator('.micro-row.is-group', { hasText: 'Omega-3' })).toBeVisible();
-	await expect(page.locator('.micro-row.is-child').first()).toBeVisible();
+	try {
+		await gotoHydrated(page, '/fitness/stats/nutrients');
+
+		await expect(page.getByRole('heading', { name: 'Fat Composition' })).toBeVisible();
+		await expect(page.locator('.micro-row.is-group', { hasText: 'Omega-3' })).toBeVisible();
+		await expect(page.locator('.micro-row.is-child').first()).toBeVisible();
+	} finally {
+		if (id) await request.delete(`/api/fitness/food-log/${id}`);
+	}
 });

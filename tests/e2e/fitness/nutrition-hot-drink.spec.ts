@@ -7,8 +7,14 @@ import { gotoHydrated } from '../helpers/nav';
 // second one, and can be switched off entirely.
 
 test.use({ storageState: storageStateFor('fitness') });
+// In order, in one worker: all three share the drink setting and the day's tea,
+// and one of them switches the button off.
+test.describe.configure({ mode: 'default' });
 
 const BLACK_TEA = 'Schwarztee (Getränk)';
+/** The button in served markup — its class attribute, not the class name, which
+ *  the dev server's inlined component CSS carries either way. */
+const HOT_DRINK_BUTTON = /class="[^"]*\bhot-drink-add\b/;
 
 /** Removes every logged black tea, so the spec can be re-run as-is. */
 async function clearTea(page: import('@playwright/test').Page) {
@@ -27,7 +33,7 @@ test('the mug button logs 250 ml and tops up the same entry on a second tap', as
 	const mugButton = page.locator('button.hot-drink-add');
 	await expect(mugButton).toBeVisible();
 	// On by default, and present in the server's own markup.
-	expect(await (await page.request.get('/fitness/nutrition')).text()).toContain('hot-drink-add');
+	expect(await (await page.request.get('/fitness/nutrition')).text()).toMatch(HOT_DRINK_BUTTON);
 
 	const teaRow = page.locator('.beverage-item').filter({ hasText: BLACK_TEA });
 	await mugButton.click();
@@ -89,7 +95,7 @@ test('the drink settings switch the button off and pick another BLS drink', asyn
 	// And the choice survives a reload — served that way, not corrected afterwards.
 	// The button used to render for everyone and vanish a moment after hydration.
 	const html = await (await page.request.get('/fitness/nutrition')).text();
-	expect(html).not.toContain('hot-drink-add');
+	expect(html).not.toMatch(HOT_DRINK_BUTTON);
 
 	await gotoHydrated(page, '/fitness/nutrition');
 	await expect(page.locator('button.hot-drink-add')).toHaveCount(0);

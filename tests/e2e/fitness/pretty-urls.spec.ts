@@ -67,7 +67,8 @@ test('an unknown id still 404s instead of redirecting to a prettier 404', async 
 
 test('a segment URL carries its name and heals from a bare id', async ({ page, request }) => {
 	await gotoHydrated(page, '/fitness/segments');
-	const first = page.locator('.segment-card').first();
+	// Not one session-detail.spec is creating and deleting alongside this test.
+	const first = page.locator('.segment-card').filter({ hasNotText: 'E2E Segment' }).first();
 	test.skip(!(await first.count()), 'no segments seeded for this user');
 
 	const href = await first.getAttribute('href');

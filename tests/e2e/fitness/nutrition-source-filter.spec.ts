@@ -20,11 +20,12 @@ async function openSearch(page: import('@playwright/test').Page, query: string) 
 }
 
 /**
- * "cola" matches BLS ("Colagetränk…"), USDA ("…pina colada…") and OFF products —
- * OFF data is only cloned for a handful of brand terms (see clone-dev.mjs), and
- * cola is one of them, so every source is represented and a filter is observable.
+ * "coca-cola" matches both USDA ("Beverages, COCA-COLA…") and OFF products — OFF
+ * data is only cloned for a handful of brand terms (see clone-dev.mjs), and
+ * coca-cola is one of them. A bare "cola" no longer will: BLS and USDA, which
+ * publish micronutrients, outrank OFF's colas and fill the thirty rows.
  */
-const QUERY = 'cola';
+const QUERY = 'coca-cola';
 
 test('all sources are enabled by default', async ({ page }) => {
 	await openSearch(page, QUERY);

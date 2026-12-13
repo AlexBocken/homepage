@@ -7,8 +7,8 @@ import { gotoHydrated } from '../helpers/nav';
 // only how the amount is entered and restated. Serial since these share the
 // e2e_fitness diary; each test deletes what it logs.
 //
-// 'nutella' is an OFF product cloned from the dev DB and carries a serving size,
-// so its portion dropdown is populated.
+// 'E2E Portionsaufstrich' is an OFF product seeded by scripts/e2e/seed.mjs with a
+// 15 g serving, so its portion dropdown is populated.
 
 test.use({ storageState: storageStateFor('fitness') });
 test.describe.configure({ mode: 'serial' });
@@ -26,14 +26,16 @@ async function selectFood(page: Page, query: string): Promise<string> {
 
 async function deleteCard(page: Page, name: string) {
 	const card = page.locator('.food-card').filter({ hasText: name });
+	// One fewer, not none: the day can already hold the same food.
+	const before = await card.count();
 	await card.first().locator('button[aria-label="Delete"]').click();
 	await page.locator('button.confirm-btn.confirm').click();
-	await expect(card).toHaveCount(0);
+	await expect(card).toHaveCount(before - 1);
 }
 
 test('an OFF food offers portions and defaults to one of them', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/nutrition');
-	await selectFood(page, 'nutella');
+	await selectFood(page, 'portionsaufstrich');
 
 	// A portion basis, not raw grams: the unit select carries 'g' plus at least
 	// one real portion, and the amount defaults to 1 of it.
@@ -49,7 +51,7 @@ test('an OFF food offers portions and defaults to one of them', async ({ page })
 
 test('logging 2 portions stores 2x the grams and restates it as a portion count', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/nutrition');
-	const name = await selectFood(page, 'nutella');
+	const name = await selectFood(page, 'portionsaufstrich');
 
 	// Read the portion's gram weight off the hint at qty 1, then log two of them.
 	const hint = page.locator('.pa-hint');
@@ -71,7 +73,7 @@ test('logging 2 portions stores 2x the grams and restates it as a portion count'
 
 test('the chosen portion survives a reload and reopens in the edit form', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/nutrition');
-	const name = await selectFood(page, 'nutella');
+	const name = await selectFood(page, 'portionsaufstrich');
 	const unitLabel = await page.locator('.pa-unit option:checked').innerText();
 	await page.locator('.pa-qty').fill('2');
 	await page.locator('button.fs-btn-confirm').click();
@@ -93,7 +95,7 @@ test('the chosen portion survives a reload and reopens in the edit form', async 
 
 test('switching the unit to grams holds the amount steady and drops the portion', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/nutrition');
-	const name = await selectFood(page, 'nutella');
+	const name = await selectFood(page, 'portionsaufstrich');
 
 	const grams = Number((await page.locator('.pa-hint').innerText()).match(/= (\d+) g/)![1]);
 	await page.locator('.pa-unit').selectOption('-1');

@@ -28,6 +28,9 @@ async function unlink(ctx: APIRequestContext, code: string) {
 }
 
 test.describe('barcode → BLS/USDA overrides', () => {
+	// In order, in one worker: the last test maps both barcodes the first two own.
+	test.describe.configure({ mode: 'default' });
+
 	test('a mapped barcode resolves to its BLS entry instead of OFF', async () => {
 		const ctx = await ctxFor('fitness');
 		try {

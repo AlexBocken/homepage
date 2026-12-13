@@ -72,7 +72,7 @@ test('nutrient averages switches between the 7- and 30-day range', async ({ page
 	await gotoHydrated(page, '/fitness/stats/nutrients');
 	await expect(page.getByText(/7-day average/i)).toBeVisible();
 
-	await page.getByRole('link', { name: '30', exact: true }).click();
+	await page.getByRole('link', { name: '30 days', exact: true }).click();
 	await expect(page).toHaveURL(/days=30/);
 	await expect(page.getByText(/30-day average/i)).toBeVisible();
 });

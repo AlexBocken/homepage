@@ -45,7 +45,7 @@ export async function createLoggedSession(
 	await expect(page.getByRole('heading', { name: 'Workout Complete' })).toBeVisible();
 
 	await page.getByRole('button', { name: /VIEW WORKOUT/i }).click();
-	await expect(page).toHaveURL(/\/fitness\/history\/[a-f0-9]+/);
+	await expect(page).toHaveURL(/\/fitness\/history\/(?:[a-z0-9-]+-)?[a-f0-9]{24}$/);
 	return page.url();
 }
 

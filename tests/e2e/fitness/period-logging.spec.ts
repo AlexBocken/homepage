@@ -65,7 +65,9 @@ test('edit a period entry date and see the change persist', async ({ page }) => 
 	await page.locator('.history-item.editing button[aria-label="Next day"]').nth(1).click();
 	await page.getByRole('button', { name: /^Save$/i }).click();
 
-	// The history row now shows a later end date / longer duration.
+	// The history row now shows a later end date / longer duration — read once the
+	// form has closed, since the open form's own text already differs from the row.
+	await expect(page.locator('.history-item.editing')).toHaveCount(0);
 	await expect.poll(() => items(page).first().innerText().then((t) => t.replace(/\s+/g, ' ').trim())).not.toBe(originalText);
 
 	// Survives a reload.
@@ -77,6 +79,7 @@ test('edit a period entry date and see the change persist', async ({ page }) => 
 	await items(page).first().locator('button[aria-label="Edit"]').click();
 	await page.locator('.history-item.editing button[aria-label="Previous day"]').nth(1).click();
 	await page.getByRole('button', { name: /^Save$/i }).click();
+	await expect(page.locator('.history-item.editing')).toHaveCount(0);
 	await expect.poll(() => items(page).first().innerText().then((t) => t.replace(/\s+/g, ' ').trim())).toBe(originalText);
 });
 

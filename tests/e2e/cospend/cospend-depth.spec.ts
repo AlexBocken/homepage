@@ -43,6 +43,8 @@ test('add a payment, edit its amount, then delete it', async ({ page }) => {
 	await page.locator('a[href*="/payments/edit/"]').first().click();
 	await page.getByRole('button', { name: /Delete payment/i }).click();
 	await page.locator('button.confirm-btn.confirm').click();
+	// The page leaves for the list once the delete has gone through.
+	await expect(page).toHaveURL(/\/payments$/);
 
 	await gotoHydrated(page, '/expenses/payments');
 	await expect(page.getByText(title)).toHaveCount(0);
