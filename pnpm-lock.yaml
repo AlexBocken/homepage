@@ -16,7 +16,7 @@ overrides:
   sharp@0: ^0.35.0
 
 patchedDependencies:
-  '@auth/sveltekit@1.11.3': 87bcc3d395609b4fe4b9de84d1e57df8048fa2098e67c9b23cc4bd5278298718
+  '@auth/sveltekit@1.11.3': 63910875b72a1871af4b78e8bd4211f501c7fdbcccf7a1f621cde9fc9123fbb7
 
 importers:
 
@@ -24,7 +24,7 @@ importers:
     dependencies:
       '@auth/sveltekit':
         specifier: ^1.11.3
-        version: 1.11.3(patch_hash=87bcc3d395609b4fe4b9de84d1e57df8048fa2098e67c9b23cc4bd5278298718)(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2)(vite@8.3.5(@types/node@22.20.5)))(svelte@5.57.2)(typescript@6.0.3)(vite@8.3.5(@types/node@22.20.5)))(nodemailer@10.2.1)(svelte@5.57.2)
+        version: 1.11.3(patch_hash=63910875b72a1871af4b78e8bd4211f501c7fdbcccf7a1f621cde9fc9123fbb7)(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2)(vite@8.3.5(@types/node@22.20.5)))(svelte@5.57.2)(typescript@6.0.3)(vite@8.3.5(@types/node@22.20.5)))(nodemailer@10.2.1)(svelte@5.57.2)
       '@huggingface/transformers':
         specifier: ^4.3.1
         version: 4.3.1(@types/node@22.20.5)
@@ -2398,7 +2398,7 @@ snapshots:
     optionalDependencies:
       nodemailer: 10.2.1
 
-  '@auth/sveltekit@1.11.3(patch_hash=87bcc3d395609b4fe4b9de84d1e57df8048fa2098e67c9b23cc4bd5278298718)(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2)(vite@8.3.5(@types/node@22.20.5)))(svelte@5.57.2)(typescript@6.0.3)(vite@8.3.5(@types/node@22.20.5)))(nodemailer@10.2.1)(svelte@5.57.2)':
+  '@auth/sveltekit@1.11.3(patch_hash=63910875b72a1871af4b78e8bd4211f501c7fdbcccf7a1f621cde9fc9123fbb7)(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2)(vite@8.3.5(@types/node@22.20.5)))(svelte@5.57.2)(typescript@6.0.3)(vite@8.3.5(@types/node@22.20.5)))(nodemailer@10.2.1)(svelte@5.57.2)':
     dependencies:
       '@auth/core': 0.41.3(nodemailer@10.2.1)
       '@sveltejs/kit': 3.5.2(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2)(vite@8.3.5(@types/node@22.20.5)))(svelte@5.57.2)(typescript@6.0.3)(vite@8.3.5(@types/node@22.20.5))

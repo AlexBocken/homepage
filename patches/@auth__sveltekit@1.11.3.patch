@@ -1,8 +1,17 @@
 diff --git a/dist/actions.js b/dist/actions.js
-index 45ef0af1816902b3036bbfa5a331142d3946ba5c..4c92be6d405b68b451b53eb4f1418f3907622a38 100644
+index 45ef0af1816902b3036bbfa5a331142d3946ba5c..629323aa17cebfba475b36cef217afc3017da73d 100644
 --- a/dist/actions.js
 +++ b/dist/actions.js
-@@ -12,7 +12,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
+@@ -1,6 +1,7 @@
+ import { redirect } from "@sveltejs/kit";
+ import { parse } from "set-cookie-parser";
+-import { env } from "$env/dynamic/private";
++// SvelteKit 3: $env/dynamic/private is this namespace, minus the deprecation warning.
++import * as env from "$app/env/private";
+ import { Auth, createActionURL, raw } from "@auth/core";
+ import { setEnvDefaults } from "./env";
+ export async function signIn(provider, options = {}, authorizationParams, config, event) {
+@@ -12,7 +13,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
      if (!provider) {
          signInURL.searchParams.append("callbackUrl", callbackUrl);
          if (shouldRedirect)
@@ -11,7 +20,7 @@ index 45ef0af1816902b3036bbfa5a331142d3946ba5c..4c92be6d405b68b451b53eb4f1418f39
          return signInURL.toString();
      }
      let url = `${signInURL}/${provider}?${new URLSearchParams(authorizationParams)}`;
-@@ -31,7 +31,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
+@@ -31,7 +32,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
      if (!foundProvider.id) {
          const url = `${signInURL}?${new URLSearchParams({ callbackUrl })}`;
          if (shouldRedirect)
@@ -20,7 +29,7 @@ index 45ef0af1816902b3036bbfa5a331142d3946ba5c..4c92be6d405b68b451b53eb4f1418f39
          return url;
      }
      if (foundProvider.type === "credentials") {
-@@ -45,7 +45,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
+@@ -45,7 +46,7 @@ export async function signIn(provider, options = {}, authorizationParams, config
          event.cookies.set(c.name, c.value, { path: "/", ...c.options });
      }
      if (shouldRedirect) {
@@ -29,7 +38,7 @@ index 45ef0af1816902b3036bbfa5a331142d3946ba5c..4c92be6d405b68b451b53eb4f1418f39
      }
      // eslint-disable-next-line @typescript-eslint/no-explicit-any
      return res.redirect;
-@@ -62,7 +62,7 @@ export async function signOut(options, config, event) {
+@@ -62,7 +63,7 @@ export async function signOut(options, config, event) {
      for (const c of res?.cookies ?? [])
          event.cookies.set(c.name, c.value, { path: "/", ...c.options });
      if (options?.redirect ?? true)
@@ -51,19 +60,39 @@ index 011c78aaa83e47befdbac5feb7487958ff0cfe38..12f556ed381ce611f4ac8eca96153de1
      const { callbackUrl, ...rest } = options ?? {};
      const { redirect = true, redirectTo = callbackUrl ?? window.location.href, ...signInParams } = rest;
 diff --git a/dist/env.js b/dist/env.js
-index a1a26c80305ed6c96cb4352a2cdea717362f47db..ecbced9e7fc5d6fb7a1fdce6d51808dec0e22fd1 100644
+index a1a26c80305ed6c96cb4352a2cdea717362f47db..1071eae89e89a4a1ebf4f72170565fd895e1382c 100644
 --- a/dist/env.js
 +++ b/dist/env.js
 @@ -1,6 +1,8 @@
  import { setEnvDefaults as coreSetEnvDefaults, skipCSRFCheck } from "@auth/core";
- import { dev, building } from "$app/environment";
+-import { dev, building } from "$app/environment";
 -import { base } from "$app/paths";
++import { dev, building } from "$app/env";
 +// SvelteKit 3 removed `base` from $app/paths; resolve("/") is base + "/".
 +import { resolve } from "$app/paths";
 +const base = resolve("/").replace(/\/$/, "");
  export function setEnvDefaults(envObject, config) {
      config.trustHost ??= dev;
      config.basePath = `${base}/auth`;
+diff --git a/dist/index.js b/dist/index.js
+index a2fb0150da6c36659aae038b99030e2dc699c1df..4aae815f4b501bdd6eacecd6c559fd7c821aeadc 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -281,11 +281,12 @@
+  * @module @auth/sveltekit
+  */
+ import "@sveltejs/kit";
+-import { env } from "$env/dynamic/private";
++// SvelteKit 3: $env/dynamic/private is this namespace, minus the deprecation warning.
++import * as env from "$app/env/private";
+ import { setEnvDefaults } from "./env";
+ import { auth, signIn, signOut } from "./actions";
+ import { Auth, isAuthAction, customFetch } from "@auth/core";
+-import { building } from "$app/environment";
++import { building } from "$app/env";
+ export { customFetch };
+ export { AuthError, CredentialsSignin } from "@auth/core/errors";
+ const authorizationParamsPrefix = "authorizationParams-";
 diff --git a/dist/webauthn.js b/dist/webauthn.js
 index 651aa3d6d9d60182927f1cf753b55bba88bfe3d0..a7dd5793a85908b391b62ccd25b57d03c4a7211e 100644
 --- a/dist/webauthn.js
