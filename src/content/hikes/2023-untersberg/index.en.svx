@@ -10,7 +10,7 @@ country: AT
 state: Salzburg
 region: Untersberg
 heroAlt:
-translatedFrom: 83a42f6f0015
+translatedFrom: abd7b09aae90
 machine: true
 ---
 

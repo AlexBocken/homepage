@@ -7,7 +7,7 @@ tags: [Gipfel, Ausgesetzt, Montanstufe, Subalpinstufe]
 seasons: 5-9
 summary: A challenging but short summit ascent
 heroAlt: View of the rock face, the most difficult part of the route
-translatedFrom: ab25bc171590
+translatedFrom: ed260cec1350
 machine: true
 ---
 

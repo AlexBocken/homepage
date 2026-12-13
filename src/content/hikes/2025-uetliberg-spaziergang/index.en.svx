@@ -9,7 +9,7 @@ summary: From Triemli up to the Uetliberg and along the Albis ridge to the Albis
 heroAlt:
 iconNumber: 47
 iconNumberPosition: top-left
-translatedFrom: 77fab12514ba
+translatedFrom: 821c0be6add8
 machine: true
 ---
 

@@ -7,7 +7,7 @@ tags: [Gipfel, Montanstufe, Panorama]
 seasons: 4-9
 summary: A quick hike to the summit in the Schwyz mountains
 heroAlt: View from the Sihltal valley towards Unteriberg
-translatedFrom: d4b0d31fbbfa
+translatedFrom: a8905a1329ca
 machine: true
 ---
 

@@ -9,7 +9,7 @@ summary: From the Maschgenkamm over seven summits of the Flumserberg — Ziger, 
 heroAlt:
 iconNumber: 932
 iconNumberPosition: bottom-right
-translatedFrom: ff87fcff1778
+translatedFrom: 74d6c6132a91
 machine: true
 ---
 

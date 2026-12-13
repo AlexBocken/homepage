@@ -9,7 +9,7 @@ summary: A sunny winter’s day in Entlebuch — take the gondola from Sörenber
 heroAlt:
 iconNumber: 65
 iconNumberPosition: bottom-left
-translatedFrom: 981c0b028181
+translatedFrom: 4ae02cbb0fce
 machine: true
 ---
 

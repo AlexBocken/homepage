@@ -9,7 +9,7 @@ summary: A pleasant hike through the rolling countryside of Appenzell
 heroAlt:
 iconNumber: 22
 iconNumberPosition: top-right
-translatedFrom: 51c24cc7947a
+translatedFrom: 1387667da0d8
 machine: true
 ---
 

@@ -7,7 +7,7 @@ tags: [Millstättersee, Höhenweg, Alpinstufe, Panorama]
 seasons: 4-9
 summary: A scenic circular walk above the Millstätter Alpe — a steep start, followed by a long, winding high-altitude trail and a good place to stop for refreshments halfway along the route.
 heroAlt: View across Lake Millstatt during the hike
-translatedFrom: d877a9c0e9fb
+translatedFrom: 3f0c7a809dd1
 machine: true
 ---
 

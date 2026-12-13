@@ -9,7 +9,7 @@ summary: An autumn day on the Rossberg — from Arth-Goldau up to the Gnipen, wh
 heroAlt: View from the Rossberg ridge towards the two Mythen mountains shrouded in mist
 iconNumber: 63
 iconNumberPosition: bottom-left
-translatedFrom: 11be7f0c6f52
+translatedFrom: 3fdaf181958a
 machine: true
 ---
 

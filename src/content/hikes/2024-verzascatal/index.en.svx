@@ -9,7 +9,7 @@ heroAlt:
 seasons: 5-9
 iconNumber: 74
 iconNumberPosition: top-left
-translatedFrom: 38daa965a352
+translatedFrom: b72187d43e6e
 machine: true
 ---
 

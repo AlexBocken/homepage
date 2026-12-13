@@ -9,7 +9,7 @@ summary: A long day above Flims — from Bargis over the Flimserstein, across th
 heroAlt:
 iconNumber: 764
 iconNumberPosition: top-left
-translatedFrom: 7c931ca1810c
+translatedFrom: 2edb26f1e9c6
 machine: true
 ---
 

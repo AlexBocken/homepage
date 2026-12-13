@@ -9,7 +9,7 @@ summary: From Amden, high above Lake Walen, along the high-altitude trail throug
 heroAlt:
 iconNumber: 68
 iconNumberPosition: center
-translatedFrom: 0b154456583f
+translatedFrom: 7a41c3f3a70b
 machine: true
 ---
 

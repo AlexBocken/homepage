@@ -7,7 +7,7 @@ tags: [Flims, Gletschermühlen, Alpinstufe, Panorama]
 seasons: 5-8
 summary: From Bargis, above Flims, via the Flimserstein to the glacial mills and down to Trin. 17.6 km and just under 1,200 vertical metres up and down, T2 – a long day featuring karst formations, views and the eroded rock basins as the highlight.
 heroAlt:
-translatedFrom: 856e795eeebb
+translatedFrom: b6578471dfee
 machine: true
 ---
 
