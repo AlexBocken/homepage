@@ -732,6 +732,7 @@
 	function onKey(e: KeyboardEvent) {
 		if ((e.target as HTMLElement).matches('input, textarea')) return;
 		if (e.key === 'Escape') {
+			if (celebrate) closeCelebration();
 			peeks?.closeAll();
 			closeSheet();
 			menuOpen = false;
@@ -1160,9 +1161,10 @@
 		</div>
 	{/if}
 	{#if celebrate}
-		<!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
-		<div class="celebrate" role="status" aria-live="polite" transition:fade={{ duration: 220 }} onclick={closeCelebration}>
-			<div class="celebrate-body">
+		<div class="celebrate" transition:fade={{ duration: 220 }}>
+			<!-- Covers the overlay so a click anywhere dismisses it; Escape does too. -->
+			<button type="button" class="celebrate-dismiss" aria-label={t.bible_close} onclick={closeCelebration}></button>
+			<div class="celebrate-body" role="status" aria-live="polite">
 				{#if planTarget > 0}
 					<div class="big-ring">
 						<svg viewBox="0 0 36 36" aria-hidden="true">
@@ -1559,9 +1561,11 @@
 		background: var(--glass-bg);
 		backdrop-filter: blur(var(--glass-blur));
 		font-family: var(--font-ui);
-		cursor: pointer;
 	}
-	.celebrate-body { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; padding: 1.5rem; }
+	.celebrate-dismiss { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+	.celebrate-dismiss:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
+	/* Above the dismiss button but click-through, so a click on the text dismisses too. */
+	.celebrate-body { position: relative; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; padding: 1.5rem; }
 	.big-ring { position: relative; width: 11rem; height: 11rem; display: grid; place-items: center; margin-bottom: 0.5rem; }
 	.big-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 	.big-ring circle { fill: none; stroke: var(--color-border); stroke-width: 2.6; }
@@ -1652,10 +1656,8 @@
 	.v .cited { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; justify-content: flex-end; margin-top: 0.2rem; font-family: var(--font-ui); font-size: 0.72rem; }
 	.v .cited-label { color: var(--color-text-secondary); letter-spacing: 0.06em; }
 	.v .cited .cref { padding: 0 0.35rem; border-radius: var(--radius-sm); background: var(--color-bg-tertiary); color: var(--color-text-secondary); text-decoration: none; font-variant-numeric: tabular-nums; }
-	.v .cited .cref:hover, .v .cited .cref:focus-visible, .v .cited .cref.on { background: var(--color-primary); color: var(--color-text-on-primary); }
+	.v .cited .cref:hover, .v .cited .cref:focus-visible { background: var(--color-primary); color: var(--color-text-on-primary); }
 	.pop .pop-sep { height: 1px; background: var(--color-border); margin: 0.25rem 0; }
-	.pop button[role="menuitemcheckbox"]::before { content: ''; width: 6px; height: 6px; border-radius: 2px; }
-	.pop button[role="menuitemcheckbox"][aria-checked="true"]::before { background: var(--rubric); }
 	.pop button:disabled { opacity: 0.4; cursor: default; }
 	.sheet .father-head { display: flex; align-items: center; gap: 0.7rem; margin: 0 -0.5rem 0.8rem; padding: 0.4rem 0.5rem; border-radius: var(--radius-md); color: inherit; text-decoration: none; }
 	.sheet .father-head:active, .sheet .father-head:hover { background: var(--color-bg-secondary); }
