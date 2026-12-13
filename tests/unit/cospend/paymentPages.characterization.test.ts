@@ -31,7 +31,9 @@ beforeAll(async () => {
 	AddPage = await loadPatched('src/routes/[cospendRoot=cospendRoot]/payments/add/+page.svelte');
 	EditPage = await loadPatched('src/routes/[cospendRoot=cospendRoot]/payments/edit/[id]/+page.svelte');
 	RecurringEditPage = await loadPatched('src/routes/[cospendRoot=cospendRoot]/recurring/edit/[id]/+page.svelte');
-});
+	// Compiling three pages takes a few seconds alone and well past the default
+	// 10 s when the whole suite runs at once.
+}, 60_000);
 afterAll(cleanupPatched);
 
 type Call = { url: string; method: string; body: Any };
