@@ -11,8 +11,12 @@
 		name,
 		size = 48,
 		shape = 'round',
-		thumb = true
-	}: { file?: string | null; name: string; size?: number; shape?: 'round' | 'square'; thumb?: boolean } = $props();
+		thumb = true,
+		/** A full image URL instead of a memento photo file (my own account avatar). */
+		src = null
+	}: { file?: string | null; name: string; size?: number; shape?: 'round' | 'square'; thumb?: boolean; src?: string | null } = $props();
+	let failed = $state(false);
+	const url = $derived(src && !failed ? src : file ? photoUrl(file, thumb) : null);
 
 	const HUES = ['--nord7', '--nord8', '--nord9', '--nord10', '--nord11', '--nord12', '--nord13', '--nord14', '--nord15'];
 	const hue = $derived.by(() => {
@@ -31,10 +35,11 @@
 	const dim = $derived(size ? `${size}px` : '100%');
 </script>
 
-{#if file}
+{#if url}
 	<img
 		class={['avatar', shape]}
-		src={photoUrl(file, thumb)}
+		src={url}
+		onerror={() => (failed = true)}
 		alt={name}
 		width={size || undefined}
 		height={size || undefined}

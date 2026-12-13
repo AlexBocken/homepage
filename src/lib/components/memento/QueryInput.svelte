@@ -211,7 +211,7 @@
 				>
 					{#if s.kind === 'tag'}<span class="swatch hued" style={tagStyle(s.label.replace(/^#|^[a-z]+:/, ''))}></span>{/if}
 					<span class={['label', `k-${s.kind}`]}
-						>{#if s.company}<CompanyMark company={vocab.marks?.[s.company]} size="1.05em" />{/if}{s.label}</span
+						>{#if s.company}<CompanyMark company={vocab.marks?.[s.company]} size="1.35em" />{/if}{s.label}</span
 					>
 					{#if s.detail}<span class="detail">{s.detail}</span>{/if}
 				</li>

@@ -132,7 +132,7 @@
 
 <header class="head">
 	<div>
-		<h1><CompanyMark company={co} size="1.1em" />{co.name}</h1>
+		<h1><CompanyMark company={co} size="1.25em" />{co.name}</h1>
 		{#if co.aliases.length}<p class="m-muted">{co.aliases.join(', ')}</p>{/if}
 		{#if co.industry || co.location}
 			<p class="facts">

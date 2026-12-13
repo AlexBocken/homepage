@@ -14,6 +14,7 @@
 	import { api } from '#lib/memento/api.ts';
 	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
 	import { attrSlug } from '#lib/memento/search.ts';
+	import { myAvatarUrl } from '#lib/memento/me.ts';
 	import { parseQuery, rank } from '#lib/memento/query.ts';
 	import { PROJECT_SCHEMA, buildProjectSubjects, buildVocab } from '#lib/memento/schemas.ts';
 	import { contactName, emptyProjectInput, primaryPhoto, type ContactDTO, type ProjectDTO, type ProjectInput, tagStyle, tagUsage } from '#lib/memento/types.ts';
@@ -26,6 +27,9 @@
 	const companyById = $derived(new Map(index.companies.map((c) => [c._id, c])));
 	const topicUsage = $derived(tagUsage(index.projects.map((p) => p.topics)));
 	const topics = $derived(topicUsage.tags);
+	const me = $derived(data.session?.user);
+	const myFace = $derived(myAvatarUrl(me));
+	const myName = $derived(me?.name || me?.nickname || '');
 	const membersOf = $derived.by(() => {
 		const out: Record<string, ContactDTO[]> = {};
 		for (const c of index.contacts) {
@@ -124,6 +128,7 @@
 			<ul class="projects">
 				{#each g.projects as p (p._id)}
 					{@const people = membersOf[p._id] ?? []}
+					{@const withMe = p.me.involved ? 1 : 0}
 					<li>
 						<div class="what">
 							<a class="name" href={resolve('/memento/projects/[id]', { id: slugParam(p._id, p.name) })}>{p.name}</a>
@@ -141,13 +146,15 @@
 								</span>
 							{/if}
 						</div>
-						{#if people.length}
+						{#if people.length || withMe}
+							{@const shown = people.slice(0, 5 - withMe)}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve()d path plus a query string -->
-							<a class="faces" href={resolve('/memento') + `?project=${p._id}`} aria-label="{people.length} {people.length === 1 ? t.person : t.people}">
-								{#each people.slice(0, 5) as c (c._id)}
+							<a class="faces" href={resolve('/memento') + `?project=${p._id}`} aria-label="{people.length + withMe} {people.length + withMe === 1 ? t.person : t.people}">
+								{#if withMe}<Avatar src={myFace} name={myName || t.me} size={30} />{/if}
+								{#each shown as c (c._id)}
 									<Avatar file={primaryPhoto(c)?.file} name={contactName(c)} size={30} />
 								{/each}
-								{#if people.length > 5}<span class="more">+{people.length - 5}</span>{/if}
+								{#if people.length > shown.length}<span class="more">+{people.length - shown.length}</span>{/if}
 							</a>
 						{/if}
 					</li>

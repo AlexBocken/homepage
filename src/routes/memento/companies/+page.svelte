@@ -186,9 +186,12 @@
 		background: var(--color-bg-tertiary);
 		overflow: hidden;
 	}
+	/* Height fixed: square icons keep their size, wordmarks spread out sideways
+	   instead of shrinking to fit a square. */
 	.logo img {
-		width: 62%;
 		height: 62%;
+		width: auto;
+		max-width: 90%;
 		object-fit: contain;
 	}
 	.logo :global(.avatar) {

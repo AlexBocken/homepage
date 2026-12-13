@@ -14,6 +14,7 @@
 	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
 	import { api } from '#lib/memento/api.ts';
 	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { myAvatarUrl } from '#lib/memento/me.ts';
 	import { contactName, primaryPhoto, PROJECT_SIDES, type ContactDTO, type ProjectInput, type ProjectSide, tagStyle } from '#lib/memento/types.ts';
 
 	let { data } = $props();
@@ -33,6 +34,10 @@
 				.sort((a, b) => contactName(a).localeCompare(contactName(b)))
 		}))
 	);
+	// Me, on our own team, when I'm part of it.
+	const me = $derived(data.session?.user);
+	const myFace = $derived(myAvatarUrl(me, true));
+	const myName = $derived(me?.name || me?.nickname || t.me);
 	const TEAM_LABEL: Record<ProjectSide, 'team_firm' | 'team_client' | 'team_partner'> = {
 		firm: 'team_firm',
 		client: 'team_client',
@@ -128,20 +133,23 @@
 		{/key}
 	</section>
 {:else}
-	{#if p.me.involved}
-		<p class="mine"><strong>{t.me}</strong>{p.me.role ? ` — ${p.me.role}` : ''}</p>
-	{/if}
 	{#if p.notes}<div class="notes"><Markdown text={p.notes} /></div>{/if}
 {/if}
 
-{#if !data.members.length}
+{#if !data.members.length && !p.me.involved}
 	<p class="m-muted block">{t.no_members}</p>
 {/if}
 {#each teams as team (team.side)}
-	{#if team.people.length}
+	{@const withMe = team.side === 'firm' && p.me.involved}
+	{#if team.people.length || withMe}
 		<section class="block">
 			<h2>{t[TEAM_LABEL[team.side]]}</h2>
 			<ul class="people">
+				{#if withMe}
+					<li class="me">
+						<PersonPrint name={myName} src={myFace} line={p.me.role ? `${t.me} · ${p.me.role}` : t.me} />
+					</li>
+				{/if}
 				{#each team.people as c (c._id)}
 					<li>
 						<PersonPrint
@@ -253,10 +261,11 @@
 	.edit {
 		margin-top: 1.25rem;
 	}
-	.mine {
-		margin: 1.25rem 0 0;
-		padding-left: 0.75rem;
-		border-left: 3px solid var(--color-primary);
+	/* Me among the team: the same print, with my side of it marked. */
+	.people .me :global(.print) {
+		box-shadow:
+			inset 0 3px 0 var(--color-primary),
+			var(--shadow-sm);
 	}
 	.notes {
 		max-width: 65ch;

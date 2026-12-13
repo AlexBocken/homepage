@@ -12,14 +12,18 @@
 		href,
 		name,
 		file = null,
+		src = null,
 		line = '',
 		muted = false,
 		lineCompany = null,
 		children
 	}: {
-		href: string;
+		/** Without one the print is not a link (me, who has no contact page). */
+		href?: string | null;
 		name: string;
 		file?: string | null;
+		/** A full image URL instead of `file`. */
+		src?: string | null;
 		line?: string;
 		muted?: boolean;
 		/** The company the line names, for its logo. */
@@ -28,15 +32,21 @@
 	} = $props();
 </script>
 
-<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolve()d hrefs -->
-<a class={['print', { muted }]} {href} aria-label={name}>
-	<Avatar {file} {name} size={0} shape="square" />
+{#snippet body()}
+	<Avatar {file} {src} {name} size={0} shape="square" />
 	<span class="caption">
 		<span class="name">{name}</span>
-		{#if line}<span class="line"><CompanyMark company={lineCompany} size="1.1em" />{line}</span>{/if}
+		{#if line}<span class="line"><CompanyMark company={lineCompany} size="1.5em" />{line}</span>{/if}
 		{@render children?.()}
 	</span>
-</a>
+{/snippet}
+
+{#if href}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolve()d hrefs -->
+	<a class={['print', { muted }]} {href} aria-label={name}>{@render body()}</a>
+{:else}
+	<div class={['print', 'static', { muted }]}>{@render body()}</div>
+{/if}
 
 <style>
 	.print {
@@ -53,7 +63,7 @@
 			scale var(--transition-normal),
 			box-shadow var(--transition-normal);
 	}
-	.print:hover {
+	.print:not(.static):hover {
 		scale: 1.02;
 		box-shadow: var(--shadow-hover);
 	}

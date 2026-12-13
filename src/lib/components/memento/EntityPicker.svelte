@@ -126,7 +126,7 @@
 	{#if item.photo !== undefined}
 		<Avatar file={item.photo} name={item.label} size={22} />
 	{:else if item.company?.icon || item.company?.iconDark}
-		<CompanyMark company={item.company} size="1.15em" />
+		<CompanyMark company={item.company} size="1.5em" />
 	{/if}
 {/snippet}
 

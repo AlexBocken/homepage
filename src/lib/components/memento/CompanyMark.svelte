@@ -6,8 +6,10 @@
 	 * A company's logo, inline next to its name (the name stays as text — the
 	 * mark is decorative). Uses the dark-mode logo on dark pages when there is
 	 * one, else whichever exists. Renders nothing without a logo.
+	 * `size` is the height; the width follows the logo, so a wordmark is as
+	 * tall (and legible) as a square icon instead of shrinking into a square box.
 	 */
-	let { company, size = '1.2em' }: { company: Pick<CompanyDTO, 'icon' | 'iconDark'> | null | undefined; size?: string } = $props();
+	let { company, size = '1.6em' }: { company: Pick<CompanyDTO, 'icon' | 'iconDark'> | null | undefined; size?: string } = $props();
 
 	// The server can't know the theme; pick after mount so hydration matches.
 	let mounted = $state(false);
@@ -28,11 +30,15 @@
 <style>
 	.mark {
 		display: inline-block;
-		width: var(--size);
 		height: var(--size);
+		width: auto;
+		/* Only a guard against extreme banners; contain keeps those undistorted. */
+		max-width: calc(var(--size) * 5);
 		object-fit: contain;
-		vertical-align: -0.2em;
-		margin-right: 0.3em;
+		vertical-align: middle;
+		/* Don't let a tall mark push the line apart. */
+		margin-block: -0.3em;
+		margin-right: 0.35em;
 		flex: 0 0 auto;
 	}
 </style>
