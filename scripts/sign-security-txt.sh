@@ -6,6 +6,12 @@
 # (an expired security.txt must be ignored by readers) and re-signs the result.
 # Both outputs are build artifacts and gitignored; the template lives here.
 #
+# The same file is served on every *.bocken.org host (nginx snippet in
+# scripts/nginx/security-txt.conf). It deliberately has no Canonical field:
+# RFC 9116 says a file fetched from a URL its Canonical lines don't list
+# should not be trusted, and listing every subdomain is noise. The signature
+# still vouches for the contents; it just doesn't pin them to one host.
+#
 # Usage: scripts/sign-security-txt.sh
 #   SECURITY_TXT_KEY  fingerprint of the signing key (default: Alexander's)
 
@@ -41,7 +47,6 @@ Contact: mailto:security@bocken.org
 Encryption: $SITE/pgp-key.txt
 Expires: $expires
 Preferred-Languages: en, de
-Canonical: $SITE/.well-known/security.txt
 EOF
 
 gpg --batch --yes --local-user "$KEY" --digest-algo SHA512 \

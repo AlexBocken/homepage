@@ -33,6 +33,10 @@ HIKES_ASSETS_OWNER="${HIKES_ASSETS_OWNER:-http:http}"
 # rsync that tree to the path nginx serves.
 STICKERS_ASSETS_DIR="${STICKERS_ASSETS_DIR:-/var/www/static/stickers}"
 STICKERS_ASSETS_OWNER="${STICKERS_ASSETS_OWNER:-http:http}"
+# The signed security.txt, served by nginx for every *.bocken.org host via
+# scripts/nginx/security-txt.conf (installed by hand as a snippet).
+SECURITY_TXT_DIR="${SECURITY_TXT_DIR:-/var/www/security}"
+SECURITY_TXT_OWNER="${SECURITY_TXT_OWNER:-http:http}"
 # Android APK: built + signed by scripts/android-build-deploy.sh and published to
 # the nginx-served path below, but ONLY when the Tauri app version was bumped.
 # "Bumped" = src-tauri/tauri.conf.json version differs from the sidecar
@@ -67,12 +71,14 @@ SERVICE_DROPIN="scripts/systemd/homepage.service.d/data.conf"
 # Never ship these, whatever directory they turn up in: dotfiles (.claude/
 # agent settings, .env, .git, editor state) and source maps (the server never
 # loads them — node runs without --enable-source-maps — and they carry the
-# full source). /.well-known/ is the one dot-path a site legitimately serves.
+# full source). .well-known/ is the one dot-path a site legitimately serves.
+# Left unanchored on purpose: it sits at static/.well-known but at
+# build/client/.well-known, and the Node app serves the latter.
 # --delete-excluded also removes them from the server where an older deploy
 # already put them. Not used for node_modules/, whose .pnpm/ and .bin/ are
 # load-bearing.
 RSYNC_EXCLUDES=(
-    --include='/.well-known/***'
+    --include='.well-known/***'
     --exclude='.*'
     --exclude='*.map'
     --delete-excluded
@@ -203,6 +209,11 @@ fi
 echo ":: Syncing static/ → $REMOTE:$REMOTE_DIR/static/"
 rsync -az --delete $DRY --info=progress2 "${RSYNC_APP_PERMS[@]}" "${RSYNC_EXCLUDES[@]}" \
     static/ "$REMOTE:$REMOTE_DIR/static/"
+
+echo ":: Syncing security.txt → $REMOTE:$SECURITY_TXT_DIR/ (nginx-served on every *.bocken.org host)"
+ssh "$REMOTE" "mkdir -p $SECURITY_TXT_DIR"
+rsync -az $DRY --chown="$SECURITY_TXT_OWNER" --chmod=D0755,F0644 \
+    static/.well-known/security.txt "$REMOTE:$SECURITY_TXT_DIR/security.txt"
 
 echo ":: Syncing static/stickers/ → $REMOTE:$STICKERS_ASSETS_DIR/ (nginx-served)"
 ssh "$REMOTE" "mkdir -p $STICKERS_ASSETS_DIR"
