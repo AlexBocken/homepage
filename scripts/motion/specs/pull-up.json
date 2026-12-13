@@ -1,0 +1,22 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "pull-up",
+	"catalogId": "exr_41n2hsBtDXapcADg",
+	"title": "Pull-up",
+	"notes": "Overhand grip slightly wider than the shoulders. Film from the side. Start each rep from a full dead hang, chin over the bar, no kipping.",
+	"views": ["side", "front"],
+	"ground": { "mode": "lowest", "clearance_m": 0.25, "lock_feet": false },
+	"props": [{ "type": "bar" }],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "bar", "max_cm": 8 },
+		{ "joint": "right_wrist", "prop": "bar", "max_cm": 8 }
+	],
+	"cycle": { "type": "rep", "driver": "elbow_flexion", "start": "min" },
+	"checks": [
+		{ "metric": "elbow_flexion", "agg": "min", "max": 30, "level": "warn", "why": "Full dead hang between reps" },
+		{ "metric": "elbow_flexion", "agg": "max", "min": 100, "why": "Pulled all the way up" },
+		{ "metric": "pelvis_height", "agg": "range", "min": 0.35, "why": "Real vertical travel, not a shrug" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "level": "warn", "why": "Even left/right" },
+		{ "metric": "duration_s", "min": 1.5, "max": 6, "level": "warn", "why": "A plausible rep tempo" }
+	]
+}

@@ -1,0 +1,119 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Exercise motion spec",
+	"description": "Everything the motion pipeline needs to know about one exercise beyond the clip itself. Coordinates are +Y up, the body faces +Z.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["slug", "title", "cycle"],
+	"properties": {
+		"$schema": { "type": "string" },
+		"slug": {
+			"type": "string",
+			"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+			"description": "Internal exercise id from src/lib/data/exercises.ts."
+		},
+		"catalogId": {
+			"type": "string",
+			"pattern": "^exr_",
+			"description": "ExerciseDB id when the exercise has one (src/lib/data/exercisedb-map.ts)."
+		},
+		"title": { "type": "string" },
+		"notes": { "type": "string", "description": "Coaching cues and recording hints for whoever films it." },
+		"views": {
+			"type": "array",
+			"items": { "enum": ["side", "front", "oblique45", "back", "top"] },
+			"minItems": 1,
+			"maxItems": 3,
+			"default": ["side", "front"],
+			"description": "Preview camera views, left to right. The first view is also the one to film from."
+		},
+		"ground": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"mode": {
+					"enum": ["feet", "lowest"],
+					"description": "feet: the feet stand on the floor. lowest: the body never touches it (dead hang); its lowest point is clearance_m above it."
+				},
+				"clearance_m": { "type": "number", "minimum": 0 },
+				"lock_feet": { "type": "boolean", "default": true }
+			}
+		},
+		"props": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["type"],
+				"properties": {
+					"type": { "enum": ["barbell", "bar", "bench", "cable"] },
+					"name": { "type": "string", "description": "Defaults to the type; must be unique." },
+					"anchor": {
+						"enum": ["palms", "upper_back"],
+						"description": "barbell: what it follows each frame."
+					},
+					"side": { "enum": ["left", "right"], "description": "cable: which hand." },
+					"pulley": { "enum": ["high", "mid", "low"], "description": "cable: pulley height." },
+					"spread_m": { "type": "number", "description": "cable: pulley distance from the midline." },
+					"length": { "type": "number" },
+					"width": { "type": "number" },
+					"pad_gap_m": { "type": "number", "description": "bench: distance from the pelvis/spine3 joints down to the pad." }
+				},
+				"allOf": [
+					{ "if": { "properties": { "type": { "const": "barbell" } } }, "then": { "required": ["anchor"] } },
+					{ "if": { "properties": { "type": { "const": "cable" } } }, "then": { "required": ["side", "name"] } }
+				]
+			}
+		},
+		"contacts": {
+			"type": "array",
+			"description": "Joints that must stay on a prop. QA measures the per-frame distance; the 95th percentile must stay under max_cm.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["joint", "prop", "max_cm"],
+				"properties": {
+					"joint": { "type": "string" },
+					"prop": { "type": "string" },
+					"max_cm": { "type": "number" },
+					"level": { "enum": ["fail", "warn"], "default": "fail" }
+				}
+			}
+		},
+		"cycle": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["type"],
+			"properties": {
+				"type": { "enum": ["rep", "hold"] },
+				"driver": { "type": "string", "description": "rep: the per-frame metric whose oscillation defines a rep (see lib/metrics.py)." },
+				"start": { "enum": ["min", "max"], "description": "rep: which extreme of the driver the loop starts at." },
+				"min_range": { "type": "number", "description": "rep: smallest driver range that counts as movement." },
+				"seconds": { "type": "number", "description": "hold: loop length." }
+			},
+			"if": { "properties": { "type": { "const": "rep" } } },
+			"then": { "required": ["driver", "start"] },
+			"else": { "required": ["seconds"] }
+		},
+		"checks": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["metric"],
+				"anyOf": [{ "required": ["min"] }, { "required": ["max"] }],
+				"properties": {
+					"metric": { "type": "string" },
+					"agg": {
+						"enum": ["min", "max", "mean", "range", "p5", "p95", "value"],
+						"description": "How a per-frame metric becomes one number. Ignored for scalar metrics."
+					},
+					"min": { "type": "number" },
+					"max": { "type": "number" },
+					"level": { "enum": ["fail", "warn"], "default": "fail" },
+					"why": { "type": "string" }
+				}
+			}
+		}
+	}
+}

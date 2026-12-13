@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.170.8",
+  "version": "2.171.0",
   "private": true,
   "type": "module",
   "imports": {
@@ -12,6 +12,8 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "postinstall": "node scripts/sharp-heic.mjs",
+    "motion": "uv run --project scripts/motion python scripts/motion/motion.py",
+    "motion:test": "uv run --project scripts/motion pytest scripts/motion/tests -q",
     "dev": "NODE_OPTIONS='--disable-warning=DEP0205' vite dev",
     "prebuild": "bash scripts/subset-emoji-font.sh && pnpm exec vite-node scripts/generate-mystery-verses.ts && pnpm exec vite-node scripts/download-models.ts && pnpm exec vite-node scripts/generate-loyalty-cards.ts && pnpm exec vite-node scripts/generate-error-quotes.ts && pnpm run hikes:build && pnpm exec vite-node scripts/build-static-blur.ts",
     "build": "vite build",

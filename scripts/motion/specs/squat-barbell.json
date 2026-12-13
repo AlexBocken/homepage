@@ -1,0 +1,23 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "squat-barbell",
+	"title": "Barbell Back Squat",
+	"notes": "High-bar back squat. Film from the side. Feet shoulder-width, toes slightly out, at least parallel depth, controlled descent (~2 s), drive up.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet" },
+	"props": [{ "type": "barbell", "anchor": "upper_back" }],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "barbell", "max_cm": 20, "level": "warn" },
+		{ "joint": "right_wrist", "prop": "barbell", "max_cm": 20, "level": "warn" }
+	],
+	"cycle": { "type": "rep", "driver": "knee_flexion", "start": "min" },
+	"checks": [
+		{ "metric": "knee_flexion", "agg": "max", "min": 95, "why": "At least parallel depth" },
+		{ "metric": "knee_flexion", "agg": "min", "max": 20, "level": "warn", "why": "Full lockout at the top" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 55, "level": "warn", "why": "High-bar: chest stays fairly upright" },
+		{ "metric": "spine_flexion", "agg": "max", "max": 30, "level": "warn", "why": "Neutral spine, no butt wink" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "level": "warn", "why": "Even left/right" },
+		{ "metric": "foot_slide_cm", "max": 2, "why": "Feet stay planted" },
+		{ "metric": "duration_s", "min": 1.5, "max": 6, "level": "warn", "why": "A plausible rep tempo" }
+	]
+}

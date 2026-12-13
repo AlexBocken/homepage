@@ -1,0 +1,21 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cable-crossover",
+	"title": "Cable Crossover",
+	"notes": "High pulleys, staggered stance, slight forward lean. Film from 45 degrees in front. Elbows keep a soft, fixed bend; hands meet in front of the lower chest.",
+	"views": ["oblique45", "front"],
+	"ground": { "mode": "feet" },
+	"props": [
+		{ "type": "cable", "name": "cable_left", "side": "left", "pulley": "high" },
+		{ "type": "cable", "name": "cable_right", "side": "right", "pulley": "high" }
+	],
+	"cycle": { "type": "rep", "driver": "wrist_spread", "start": "max", "min_range": 0.3 },
+	"checks": [
+		{ "metric": "wrist_spread", "agg": "range", "min": 0.5, "why": "Arms open wide and close fully" },
+		{ "metric": "elbow_flexion", "agg": "range", "max": 35, "level": "warn", "why": "It's a fly, not a press: elbow angle stays fixed" },
+		{ "metric": "elbow_flexion", "agg": "min", "min": 5, "level": "warn", "why": "Elbows never lock" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 35, "level": "warn", "why": "Slight forward lean only" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 15, "level": "warn", "why": "Even left/right" },
+		{ "metric": "foot_slide_cm", "max": 2, "why": "Feet stay planted" }
+	]
+}
