@@ -121,6 +121,12 @@ function expectAnonBlockedExactly(res: APIResponse, path: string) {
 }
 
 type Route = { path: string; kind: 'page' | 'api'; method?: 'get' | 'post' | 'patch' | 'put' | 'delete'; form?: boolean };
+
+/** A route's name in test titles. The same path can be listed once per method
+ *  (GET and POST on an API), so a non-GET method is part of the name — Playwright
+ *  rejects duplicate titles. */
+const label = (r: { path: string; method?: string }) =>
+	r.method && r.method !== 'get' ? `${r.method.toUpperCase()} ${r.path}` : r.path;
 type GroupRoute = Route & { group: keyof typeof RIGHT_ROLE };
 
 const GROUP_ROUTES: GroupRoute[] = [
@@ -356,7 +362,7 @@ const LOGIN_ONLY_ROUTES: Route[] = [
 ];
 
 for (const r of GROUP_ROUTES) {
-	test.describe(`${r.path} [needs ${r.group}]`, () => {
+	test.describe(`${label(r)} [needs ${r.group}]`, () => {
 		test('right permissions → allowed', async () => expectAllowed(await fetchAs(RIGHT_ROLE[r.group], r.path, r.method, r.form)));
 		test('different permissions → 403', async () => expectForbidden(await fetchAs(WRONG_ROLE[r.group], r.path, r.method, r.form)));
 		test('no permissions → 403', async () => expectForbidden(await fetchAs('none', r.path, r.method, r.form)));
@@ -365,7 +371,7 @@ for (const r of GROUP_ROUTES) {
 }
 
 for (const r of LOGIN_ONLY_ROUTES) {
-	test.describe(`${r.path} [login-only]`, () => {
+	test.describe(`${label(r)} [login-only]`, () => {
 		test('logged in (no groups) → allowed', async () => expectAllowed(await fetchAs('none', r.path, r.method, r.form)));
 		test('logged out → blocked', async () => expectAnonBlockedExactly(await fetchAs('anon', r.path, r.method, r.form), r.path));
 	});
@@ -423,12 +429,12 @@ const OWNER_ONLY_ROUTES: Route[] = [
 // The owner gets in on the username alone. (/finances needs the ledger service,
 // which the e2e stack doesn't run, so it's left to the forbidden checks above.)
 for (const r of OWNER_ONLY_ROUTES.filter((r) => r.path.startsWith('/case-math') || r.path.startsWith('/api/case-math'))) {
-	test(`${r.path} [owner-only] owner (no groups) → allowed`, async () =>
+	test(`${label(r)} [owner-only] owner (no groups) → allowed`, async () =>
 		expectAllowed(await fetchAs('owner', r.path, r.method)));
 }
 
 for (const r of OWNER_ONLY_ROUTES) {
-	test.describe(`${r.path} [owner-only]`, () => {
+	test.describe(`${label(r)} [owner-only]`, () => {
 		test('most-privileged user (full) → 403', async () => expectForbidden(await fetchAs('full', r.path, r.method)));
 		test('no permissions → 403', async () => expectForbidden(await fetchAs('none', r.path, r.method)));
 		test('logged out → blocked', async () => expectAnonBlockedExactly(await fetchAs('anon', r.path, r.method), r.path));
@@ -446,7 +452,7 @@ const MINDFULNESS_ROUTES: Route[] = [
 	{ path: '/api/mindfulness/1', kind: 'api' }
 ];
 for (const r of MINDFULNESS_ROUTES) {
-	test.describe(`${r.path} [alexander + barbara only]`, () => {
+	test.describe(`${label(r)} [alexander + barbara only]`, () => {
 		test('barbara → allowed', async () => expectAllowed(await fetchAs('barbara', r.path)));
 		test('owner (alexander) → allowed', async () => expectAllowed(await fetchAs('owner', r.path)));
 		test('most-privileged other user (full) → 403', async () => expectForbidden(await fetchAs('full', r.path)));
