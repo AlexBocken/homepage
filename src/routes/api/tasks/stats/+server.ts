@@ -1,7 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { TaskCompletion } from '#models/TaskCompletion.ts';
 import { dbConnect } from '#utils/db.ts';
-import { json } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -22,7 +21,7 @@ export const GET: RequestHandler = async ({ locals }) => {
     TaskCompletion.find().sort({ completedAt: -1 }).limit(500).lean()
   ]);
 
-  return json({ userStats, userStickers, recentCompletions });
+  return Response.json({ userStats, userStickers, recentCompletions });
 };
 
 export const DELETE: RequestHandler = async ({ locals }) => {
@@ -32,5 +31,5 @@ export const DELETE: RequestHandler = async ({ locals }) => {
 
   const { deletedCount } = await TaskCompletion.deleteMany({ completedBy: user.nickname });
 
-  return json({ deletedCount });
+  return Response.json({ deletedCount });
 };

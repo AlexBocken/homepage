@@ -1,4 +1,4 @@
-import { json, error, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { dbConnect } from '#utils/db.ts';
 import { NutritionOverwrite } from '#models/NutritionOverwrite.ts';
 import { invalidateOverwriteCache } from '#lib/server/nutritionMatcher.ts';
@@ -9,7 +9,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	await requireAuth(locals);
 	await dbConnect();
 	const overwrites = await NutritionOverwrite.find({}).sort({ ingredientNameDe: 1 }).lean();
-	return json(overwrites);
+	return Response.json(overwrites);
 };
 
 /** POST: Create a new global nutrition overwrite */
@@ -39,7 +39,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	).lean();
 
 	invalidateOverwriteCache();
-	return json(overwrite, { status: 201 });
+	return Response.json(overwrite, { status: 201 });
 };
 
 /** DELETE: Remove a global nutrition overwrite by ingredientNameDe */
@@ -57,5 +57,5 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
 	});
 
 	invalidateOverwriteCache();
-	return json({ deleted: result.deletedCount });
+	return Response.json({ deleted: result.deletedCount });
 };

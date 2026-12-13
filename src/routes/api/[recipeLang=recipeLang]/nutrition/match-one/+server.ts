@@ -12,7 +12,7 @@
  * English names — comes from the saved recipe, which is what the matcher needs
  * and what the client has no reason to be trusted for.
  */
-import { json, error, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { requireGroup } from '#lib/server/middleware/auth.ts';
@@ -56,5 +56,5 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 		ingredientIndex,
 	);
 
-	return json({ mapping });
+	return Response.json({ mapping });
 };

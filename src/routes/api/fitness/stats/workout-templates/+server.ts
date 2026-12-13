@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -23,5 +22,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	await dbConnect();
 	const templates = await templateBoard(user.nickname, kind);
 
-	return json({ activity: kind, templates });
+	return Response.json({ activity: kind, templates });
 };

@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import type { BriefRecipeType } from '#types/types.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -78,8 +78,8 @@ export const GET: RequestHandler = async ({ url, params, locals }) => {
       });
     }
 
-    return json(recipes);
+    return Response.json(recipes);
   } catch (e) {
-    return json({ error: 'Search failed' }, { status: 500 });
+    return Response.json({ error: 'Search failed' }, { status: 500 });
   }
 };

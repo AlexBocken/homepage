@@ -1,4 +1,4 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { addPhoto, getContact } from '#lib/server/memento/repo.ts';
 import { deletePhotoFiles, fetchLinkedinPhoto, storePhoto } from '#lib/server/memento/photos.ts';
@@ -19,7 +19,7 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 	if (!(image instanceof File)) throw error(400, 'No image provided');
 	const file = await storePhoto(user, image);
 	try {
-		return json(await addPhoto(user, params.id!, file), { status: 201 });
+		return Response.json(await addPhoto(user, params.id!, file), { status: 201 });
 	} catch (e) {
 		await deletePhotoFiles(user, [file]);
 		throw e;

@@ -1,4 +1,4 @@
-import { json, type RequestHandler, error } from '@sveltejs/kit';
+import { type RequestHandler, error } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { requireGroup } from '#lib/server/middleware/auth.ts';
@@ -33,7 +33,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 			translationStatus: recipe.translations?.en?.translationStatus || undefined
 		}));
 
-		return json(result);
+		return Response.json(result);
 	} catch (e) {
 		console.error('Error fetching untranslated recipes:', e);
 		throw error(500, 'Fehler beim Laden der unübersetzten Rezepte');

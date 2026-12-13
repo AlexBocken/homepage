@@ -1,4 +1,4 @@
-import { json, error, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import type { Model } from 'mongoose';
 import { dbConnect } from '#utils/db.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
@@ -33,7 +33,7 @@ export function streakHandlers(spec: StreakApiSpec): { GET: RequestHandler; POST
 
 		try {
 			const streak = await spec.model.findOne({ username: user.nickname }).lean();
-			return json(answer(streak));
+			return Response.json(answer(streak));
 		} catch {
 			throw error(500, `Failed to fetch ${spec.what}`);
 		}
@@ -60,7 +60,7 @@ export function streakHandlers(spec: StreakApiSpec): { GET: RequestHandler; POST
 				.findOneAndUpdate({ username: user.nickname }, updateFields, { upsert: true, returnDocument: 'after' })
 				.lean();
 
-			return json(answer(updated));
+			return Response.json(answer(updated));
 		} catch {
 			throw error(500, `Failed to update ${spec.what}`);
 		}

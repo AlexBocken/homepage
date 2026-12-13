@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -113,5 +112,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		totals[g] = { primary, secondary, total, weeklyAvg: total / weeks };
 	}
 
-	return json({ weeks: weeklyData, totals, muscleGroups: [...MUSCLE_GROUPS] });
+	return Response.json({ weeks: weeklyData, totals, muscleGroups: [...MUSCLE_GROUPS] });
 };

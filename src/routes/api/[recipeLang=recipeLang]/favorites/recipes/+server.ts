@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { UserFavorites } from '#models/UserFavorites.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     }).lean();
 
     if (!userFavorites?.favorites?.length) {
-      return json([]);
+      return Response.json([]);
     }
 
     const { approvalFilter, projection } = briefQueryConfig(params.recipeLang!);
@@ -34,7 +34,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
       ...approvalFilter
     }, projection).lean() as unknown as RecipeModelType[];
 
-    return json(recipes.map((recipe) => toBrief(recipe, params.recipeLang!)));
+    return Response.json(recipes.map((recipe) => toBrief(recipe, params.recipeLang!)));
   } catch (e) {
     throw error(500, 'Failed to fetch favorite recipes');
   }

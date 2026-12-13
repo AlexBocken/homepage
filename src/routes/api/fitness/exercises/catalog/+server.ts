@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { catalogQueryFromParams } from '#lib/fitness/exerciseCatalog.ts';
@@ -15,5 +14,5 @@ export const GET: RequestHandler = async ({ url, locals, setHeaders }) => {
 	// Static data, identical for every user: let the browser keep a query for a
 	// while, but never a shared cache (the response is auth-gated).
 	setHeaders({ 'Cache-Control': 'private, max-age=300' });
-	return json({ exercises });
+	return Response.json({ exercises });
 };

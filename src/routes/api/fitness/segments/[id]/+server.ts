@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { Segment } from '#models/Segment.ts';
@@ -18,9 +17,9 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     const me = user.nickname;
 
     const segment = await Segment.findById(params.id).lean();
-    if (!segment) return json({ error: 'Segment not found' }, { status: 404 });
+    if (!segment) return Response.json({ error: 'Segment not found' }, { status: 404 });
     if (!segment.public && segment.createdBy !== me) {
-      return json({ error: 'Segment not found' }, { status: 404 });
+      return Response.json({ error: 'Segment not found' }, { status: 404 });
     }
 
     const optedOut = [...(await optedOutUsernames())];
@@ -85,10 +84,10 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     const since = new Date(Date.now() - 30 * 86_400_000);
     const recentCount = await SegmentEffort.countDocuments({ segmentId: segment._id, date: { $gte: since } });
 
-    return json({ segment, leaderboard, myEfforts, myBest, myRank, recentCount });
+    return Response.json({ segment, leaderboard, myEfforts, myBest, myRank, recentCount });
   } catch (error) {
     console.error('Error fetching segment:', error);
-    return json({ error: 'Failed to fetch segment' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch segment' }, { status: 500 });
   }
 };
 
@@ -106,13 +105,13 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       createdBy: user.nickname
     });
     if (!segment) {
-      return json({ error: 'Segment not found or unauthorized' }, { status: 404 });
+      return Response.json({ error: 'Segment not found or unauthorized' }, { status: 404 });
     }
     await SegmentEffort.deleteMany({ segmentId: params.id });
 
-    return json({ message: 'Segment deleted' });
+    return Response.json({ message: 'Segment deleted' });
   } catch (error) {
     console.error('Error deleting segment:', error);
-    return json({ error: 'Failed to delete segment' }, { status: 500 });
+    return Response.json({ error: 'Failed to delete segment' }, { status: 500 });
   }
 };

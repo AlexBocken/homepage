@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { replaceState } from '$app/navigation';
+	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
@@ -50,9 +51,9 @@
 
 	// Keep the address bar in step so a filtered listing is shareable, and keep the
 	// remembered set in step with it so the two can never disagree.
-	// `replaceState` rather than `goto`: toggling four keywords should not leave
-	// four back-button stops.
-	// Waits for the router too, which replaceState needs.
+	// A shallow, replacing `goto`: toggling four keywords should not leave four
+	// back-button stops, nor rerun the load.
+	// Waits for the router too, which shallow routing needs.
 	const router = createRouterReady();
 	$effect(() => {
 		if (!urlApplied || !router.ready || typeof window === 'undefined') return;
@@ -64,7 +65,7 @@
 		rememberFilters(memoryKey, next);
 		if (next === url.searchParams.toString()) return;
 		url.search = next;
-		replaceState(url, page.state);
+		goto(url, { shallow: true, replace: true, state: untrack(() => page.state) });
 	});
 
 	// Pick a seasonal hero recipe (changes daily) — only recipes with hashed images

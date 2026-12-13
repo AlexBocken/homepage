@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { DISTINCT_LIST_CACHE } from '#lib/server/recipeBriefs.ts';
@@ -9,5 +9,5 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 
   setHeaders({ 'Cache-Control': DISTINCT_LIST_CACHE });
 
-  return json(icons);
+  return Response.json(icons);
 };

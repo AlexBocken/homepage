@@ -2,7 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { Payment } from '#models/Payment.ts';
 import { PaymentSplit } from '#models/PaymentSplit.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
       throw error(404, 'Payment not found');
     }
 
-    return json({ payment });
+    return Response.json({ payment });
   } catch (e: unknown) {
     if (e && typeof e === 'object' && 'status' in e && (e as { status: number }).status === 404) throw e;
     throw error(500, 'Failed to fetch payment');
@@ -76,7 +76,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       await Promise.all(splitPromises);
     }
 
-    return json({ success: true, payment: updatedPayment });
+    return Response.json({ success: true, payment: updatedPayment });
   } catch (e: unknown) {
     if (e && typeof e === 'object' && 'status' in e) throw e;
     throw error(500, 'Failed to update payment');
@@ -104,7 +104,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
     await PaymentSplit.deleteMany({ paymentId: id } as any);
     await Payment.findByIdAndDelete(id);
 
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch (e: unknown) {
     if (e && typeof e === 'object' && 'status' in e) throw e;
     throw error(500, 'Failed to delete payment');

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -99,7 +98,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		return Math.round((recent.reduce((s, d) => s + (d.gPerKg as number), 0) / recent.length) * 100) / 100;
 	};
 
-	return json({
+	return Response.json({
 		days,
 		start: windowStart.toISOString().slice(0, 10),
 		end: localDateOffset(-1),

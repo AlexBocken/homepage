@@ -1,5 +1,4 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { json } from '@sveltejs/kit';
 import { requireSelf } from '#lib/server/authentik.ts';
 // Inlined at build time. The dynamic form reads process.env on the *server*,
 // which the deploy never populates — it sources .env_prod around `pnpm build`
@@ -51,7 +50,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		console.error('anki-bridge unreachable:', err);
 	}
 
-	return json({
+	return Response.json({
 		available: bridge !== null,
 		hasGroup,
 		username: nickname,

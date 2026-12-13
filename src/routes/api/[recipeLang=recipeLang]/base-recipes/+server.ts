@@ -1,7 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
-import { json } from '@sveltejs/kit';
 
 // GET: List all base recipes for selector UI
 export const GET: RequestHandler = async () => {
@@ -12,5 +11,5 @@ export const GET: RequestHandler = async () => {
 		.sort({ name: 1 })
 		.lean();
 
-	return json(baseRecipes);
+	return Response.json(baseRecipes);
 };

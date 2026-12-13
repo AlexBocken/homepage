@@ -2,8 +2,7 @@
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { refreshAll } from '$app/navigation';
-  import { pushState } from '$app/navigation';
+  import { goto, refreshAll } from '$app/navigation';
   import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
   import EnhancedBalance from '#lib/components/cospend/EnhancedBalance.svelte';
   import DebtBreakdown from '#lib/components/cospend/DebtBreakdown.svelte';
@@ -145,12 +144,10 @@
   }
 
   function handlePaymentClick(/** @type {string} */ paymentId, /** @type {Event} */ event) {
-    // Progressive enhancement: if JavaScript is available, use pushState for modal behavior
-    if (typeof pushState !== 'undefined') {
-      event.preventDefault();
-      pushState(`/${root}/payments/view/${paymentId}`, { paymentId });
-    }
-    // Otherwise, let the regular link navigation happen (no preventDefault)
+    // Progressive enhancement: with JavaScript the payment opens as a modal over
+    // the dashboard (shallow routing); without it, the link navigates normally.
+    event.preventDefault();
+    goto(`/${root}/payments/view/${paymentId}`, { shallow: true, state: { paymentId } });
   }
 
   function getSettlementReceiverFromSplit(/** @type {any} */ split) {

@@ -1,4 +1,4 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { getCompany } from '#lib/server/memento/repo.ts';
 import { startResearch } from '#lib/server/memento/research/run.ts';
@@ -16,5 +16,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		await getCompany(user, body.companyId); // 404 for anything not mine
 		companyIds = [body.companyId];
 	}
-	return json({ runId: await startResearch(user, { companyIds, trigger: 'manual' }) }, { status: 202 });
+	return Response.json({ runId: await startResearch(user, { companyIds, trigger: 'manual' }) }, { status: 202 });
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { OpenFoodFact } from '#models/OpenFoodFact.ts';
@@ -11,7 +10,7 @@ import { resolveBarcodeOverride } from '#lib/server/barcodeOverrides.ts';
 export const GET: RequestHandler = async ({ url }) => {
 	const code = (url.searchParams.get('code') || '').trim();
 	if (!code || code.length < 4) {
-		return json({ error: 'Invalid barcode' }, { status: 400 });
+		return Response.json({ error: 'Invalid barcode' }, { status: 400 });
 	}
 
 	await dbConnect();
@@ -19,12 +18,12 @@ export const GET: RequestHandler = async ({ url }) => {
 	// A mapping wins over OFF entirely — including for codes OFF has never heard
 	// of, which is why this runs before both the cache and the live lookup.
 	const override = await resolveBarcodeOverride(code);
-	if (override) return json(override);
+	if (override) return Response.json(override);
 
 	const doc = await OpenFoodFact.findOne({ barcode: code }).lean();
 
 	if (doc) {
-		return json({
+		return Response.json({
 			source: 'off',
 			id: doc.barcode,
 			name: doc.name,
@@ -41,7 +40,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	// Fallback: query OFF live API
 	const live = await fetchFromOffApi(code);
-	if (!live) return json({ error: 'Product not found' }, { status: 404 });
+	if (!live) return Response.json({ error: 'Product not found' }, { status: 404 });
 
 	// Cache under both OFF's canonical code and the code that was scanned.
 	await cacheOffProduct(live, code);
@@ -49,5 +48,5 @@ export const GET: RequestHandler = async ({ url }) => {
 	// `per100gRaw` exists only so the cache write above can keep OFF's units — it is
 	// not part of what a client consumes.
 	const { per100gRaw: _raw, ...response } = live;
-	return json(response);
+	return Response.json(response);
 };

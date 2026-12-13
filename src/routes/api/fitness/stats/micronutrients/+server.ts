@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -174,7 +173,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		? (composition.fat - composition.fatUnknown) / composition.fat
 		: 1;
 
-	return json({
+	return Response.json({
 		days,
 		daysTracked,
 		// Open Food Facts products carry no micronutrient data, so a diary built from

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -23,7 +22,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		added: addedIds.has(t.id),
 	}));
 
-	return json({ templates: library });
+	return Response.json({ templates: library });
 };
 
 // POST /api/fitness/templates/library — add a library template to user's collection
@@ -34,7 +33,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const { id } = await request.json();
 	const libTemplate = defaultTemplates.find((t) => t.id === id);
 	if (!libTemplate) {
-		return json({ error: 'Template not found in library' }, { status: 404 });
+		return Response.json({ error: 'Template not found in library' }, { status: 404 });
 	}
 
 	// Prevent duplicates
@@ -43,7 +42,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		libraryId: id
 	});
 	if (exists) {
-		return json({ error: 'Template already added' }, { status: 409 });
+		return Response.json({ error: 'Template already added' }, { status: 409 });
 	}
 
 	const template = await WorkoutTemplate.create({
@@ -54,5 +53,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		createdBy: user.nickname,
 	});
 
-	return json({ template }, { status: 201 });
+	return Response.json({ template }, { status: 201 });
 };

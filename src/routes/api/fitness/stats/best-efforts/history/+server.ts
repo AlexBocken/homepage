@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -51,5 +51,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     pace: (r.seconds as number) / 60 / km // min/km
   }));
 
-  return json({ km, activity: kind, history });
+  return Response.json({ km, activity: kind, history });
 };

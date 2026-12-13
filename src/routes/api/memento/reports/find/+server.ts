@@ -1,4 +1,4 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { getCompany, getReport } from '#lib/server/memento/repo.ts';
 import { findReportNow } from '#lib/server/memento/research/report.ts';
@@ -10,5 +10,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (typeof companyId !== 'string') throw error(400, 'Bad company');
 	await getCompany(user, companyId);
 	const r = await findReportNow(user, companyId);
-	return json({ searched: r.searched, report: r.id ? await getReport(user, r.id) : null });
+	return Response.json({ searched: r.searched, report: r.id ? await getReport(user, r.id) : null });
 };

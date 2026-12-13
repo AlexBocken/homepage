@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { PLAN_IDS } from '#lib/faith/readingPlan.ts';
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const { nickname: username } = await requireAuth(locals);
 	const today = url.searchParams.get('today');
 	if (!validDay(today)) throw error(400, 'today must be a local YYYY-MM-DD');
-	return json(await state(username, today));
+	return Response.json(await state(username, today));
 };
 
 export const POST: RequestHandler = async ({ locals, request, params }) => {
@@ -35,17 +35,17 @@ export const POST: RequestHandler = async ({ locals, request, params }) => {
 		if (!validPace(body.minutesPerDay)) throw error(400, 'minutesPerDay must be 1–240');
 		if (!validDay(body.today)) throw error(400, 'today must be a local YYYY-MM-DD');
 		await startPlan(username, body.plan, lang, body.minutesPerDay, body.today, body.creditEarlier === true);
-		return json(await state(username, body.today));
+		return Response.json(await state(username, body.today));
 	}
 	if (body.action === 'pace') {
 		if (!validPace(body.minutesPerDay)) throw error(400, 'minutesPerDay must be 1–240');
 		if (!validDay(body.today)) throw error(400, 'today must be a local YYYY-MM-DD');
 		if (!(await setPace(username, body.minutesPerDay, body.today))) throw error(404, 'no active plan');
-		return json(await state(username, body.today));
+		return Response.json(await state(username, body.today));
 	}
 	if (body.action === 'finish') {
 		const done = await finishPlan(username, validDay(body.today) ? body.today : localDateStr());
-		return json({ ok: done });
+		return Response.json({ ok: done });
 	}
 	throw error(400, 'action must be start, pace or finish');
 };

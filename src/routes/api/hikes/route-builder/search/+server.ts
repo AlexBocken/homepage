@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { rateLimit } from '#lib/server/hikesRouting.ts';
 import type { GeoResult } from '#lib/data/geocode.ts';
@@ -40,7 +40,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const user = await requireAuth(locals);
 
 	const q = url.searchParams.get('q')?.trim() ?? '';
-	if (q.length < 2) return json({ results: [] satisfies GeoResult[] });
+	if (q.length < 2) return Response.json({ results: [] satisfies GeoResult[] });
 
 	const rateKey = user.nickname;
 	const { ok, retryAfter } = rateLimit(`geocode:${rateKey}`);
@@ -86,5 +86,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		})
 		.filter((r): r is GeoResult => r !== null);
 
-	return json({ results });
+	return Response.json({ results });
 };

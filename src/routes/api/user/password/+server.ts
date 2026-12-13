@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireSelf, verifyPassword, setPassword } from '#lib/server/authentik.ts';
 
 const MIN_PASSWORD_LENGTH = 10;
@@ -28,5 +28,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (!valid) throw error(403, 'Aktuelles Passwort ist falsch.');
 
 	await setPassword(pk, newPassword);
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

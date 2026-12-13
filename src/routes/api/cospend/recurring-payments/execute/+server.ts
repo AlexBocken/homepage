@@ -3,7 +3,7 @@ import { RecurringPayment } from '#models/RecurringPayment.ts';
 import { Payment } from '#models/Payment.ts';
 import { PaymentSplit } from '#models/PaymentSplit.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { calculateNextExecutionDate } from '#lib/utils/recurring.ts';
 import { convertToCHF } from '#lib/utils/currency.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
@@ -126,7 +126,7 @@ export const POST: RequestHandler = async ({ locals }) => {
       }
     }
 
-    return json({
+    return Response.json({
       success: true,
       executed: results.filter(r => r.success).length,
       failed: results.filter(r => !r.success).length,

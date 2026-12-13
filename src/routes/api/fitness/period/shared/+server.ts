@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -15,7 +14,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	const shares = await PeriodShare.find({ sharedWith: user.nickname.toLowerCase() }).lean();
 	const owners = shares.map(s => s.owner);
 
-	if (owners.length === 0) return json({ shared: [] });
+	if (owners.length === 0) return Response.json({ shared: [] });
 
 	// Fetch period entries for all sharing owners
 	const entries = await PeriodEntry.find({ createdBy: { $in: owners } })
@@ -35,5 +34,5 @@ export const GET: RequestHandler = async ({ locals }) => {
 	// editor can start the first period on an empty calendar.
 	const shared = owners.map(owner => ({ owner, entries: byOwner.get(owner) ?? [] }));
 
-	return json({ shared });
+	return Response.json({ shared });
 };

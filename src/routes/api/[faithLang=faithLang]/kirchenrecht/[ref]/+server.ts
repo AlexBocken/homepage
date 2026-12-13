@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { canons } from '#lib/server/council.ts';
 import { LAST_CANON, canonPath, parseRange } from '#lib/faith/councilTypes.ts';
@@ -14,10 +14,10 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	const lang = langFromFaithSlug(params.faithLang);
 
 	const found = await canons(lang, range.from, Math.min(range.to, range.from + MOST - 1));
-	if (!found.length) return json({ missing: true, reference: params.ref }, { status: 404 });
+	if (!found.length) return Response.json({ missing: true, reference: params.ref }, { status: 404 });
 
 	setHeaders({ 'Cache-Control': 'public, max-age=86400' });
-	return json({
+	return Response.json({
 		label: `${m[lang].canon_canon} ${range.from}${range.to !== range.from ? `-${range.to}` : ''}`,
 		where: found[0].where[found[0].where.length - 1] ?? '',
 		goto: `${canonPath(lang, range.from)}#c${range.from}`,

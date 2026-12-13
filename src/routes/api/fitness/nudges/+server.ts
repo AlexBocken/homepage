@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -227,7 +227,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	// projected-workout toggle starts off), and no suggestions for a past day, which
 	// cannot be added to.
 	if (!remaining) {
-		if (dateStr < localDateStr()) return json({ nudges: [], stapleCount: staples.length, remaining: null });
+		if (dateStr < localDateStr()) return Response.json({ nudges: [], stapleCount: staples.length, remaining: null });
 
 		const [goal, weightHistory, sessions, dayTarget] = await Promise.all([
 			FitnessGoal.findOne({ username: user.nickname }).lean() as any,
@@ -248,7 +248,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		]);
 
 		const baseGoal = dayTarget ?? goal?.dailyCalories ?? null;
-		if (!baseGoal) return json({ nudges: [], stapleCount: staples.length, remaining: null });
+		if (!baseGoal) return Response.json({ nudges: [], stapleCount: staples.length, remaining: null });
 
 		const burned = sessions.reduce((sum, s) => sum + (s.kcalEstimate?.kcal ?? 0), 0);
 		const calorieGoal = baseGoal + Math.round(burned);
@@ -280,5 +280,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	// The remainders are echoed back so a caller that did not supply them (the page's
 	// load) can tell whether its own live numbers still match what these were built
 	// from, and skip re-requesting the identical list on hydration.
-	return json({ nudges, stapleCount: staples.length, remaining });
+	return Response.json({ nudges, stapleCount: staples.length, remaining });
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -10,7 +9,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	await dbConnect();
 
 	const doc = await PeriodShare.findOne({ owner: user.nickname }).lean();
-	return json({ sharedWith: doc?.sharedWith ?? [] });
+	return Response.json({ sharedWith: doc?.sharedWith ?? [] });
 };
 
 /** PUT: Update share list (set full list of usernames) */
@@ -20,7 +19,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 
 	const { sharedWith } = await request.json();
 	if (!Array.isArray(sharedWith)) {
-		return json({ error: 'sharedWith must be an array of usernames' }, { status: 400 });
+		return Response.json({ error: 'sharedWith must be an array of usernames' }, { status: 400 });
 	}
 
 	// Sanitize: lowercase, trim, dedupe, remove self
@@ -34,5 +33,5 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 		{ upsert: true, returnDocument: 'after' }
 	);
 
-	return json({ sharedWith: doc?.sharedWith ?? cleaned });
+	return Response.json({ sharedWith: doc?.sharedWith ?? cleaned });
 };

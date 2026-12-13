@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { categorizeItem } from '#lib/server/shoppingCategorizer.ts';
 import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
@@ -14,5 +14,5 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
   }
 
   const result = await categorizeItem(name);
-  return json(result);
+  return Response.json(result);
 };

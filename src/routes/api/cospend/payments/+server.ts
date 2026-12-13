@@ -6,7 +6,7 @@ import { convertToCHF, isValidCurrencyCode } from '#lib/utils/currency.ts';
 import { PAYMENT_CATEGORIES } from '#lib/js/cospendI18n.ts';
 import { assertPersonalWithinTotal, isSplitMethod } from '#lib/server/cospendValidation.ts';
 import { buildPaymentFilter } from '#lib/server/cospendFilter.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 interface SplitInput {
@@ -60,7 +60,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
       .skip(offset)
       .lean();
 
-    return json({ payments });
+    return Response.json({ payments });
   } catch (e) {
     throw error(500, 'Failed to fetch payments');
   }
@@ -161,7 +161,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
     await Promise.all(splitPromises);
 
-    return json({
+    return Response.json({
       success: true,
       payment: payment._id
     });

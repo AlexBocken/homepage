@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
 import { parseSubmission, recordSession } from '#lib/server/caseMath.ts';
 
@@ -16,5 +16,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		throw error(400, 'Invalid JSON');
 	}
 	const result = await recordSession(user.nickname, parseSubmission(body));
-	return json(result, { status: 201 });
+	return Response.json(result, { status: 201 });
 };

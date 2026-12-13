@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -66,5 +65,5 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     mine: (r.createdBy as string) === user.nickname
   }));
 
-  return json({ scope, activity: kind, efforts });
+  return Response.json({ scope, activity: kind, efforts });
 };

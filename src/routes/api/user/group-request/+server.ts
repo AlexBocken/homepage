@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireSelf, getUser } from '#lib/server/authentik.ts';
 import { sendGroupRequest } from '#lib/server/mailer.ts';
 import { isRequestable, groupLabel } from '#lib/server/groups.ts';
@@ -37,5 +37,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		note
 	});
 
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

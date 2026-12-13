@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {
 	rateLimit,
@@ -61,5 +61,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		forceLinear: body.forceLinear === true
 	});
 
-	return json({ segments, source });
+	return Response.json({ segments, source });
 };

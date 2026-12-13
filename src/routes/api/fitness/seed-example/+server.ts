@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
@@ -18,7 +17,7 @@ export const POST: RequestHandler = async ({ locals }) => {
     });
 
     if (existingTemplate) {
-      return json({ message: 'Example template already exists', template: existingTemplate });
+      return Response.json({ message: 'Example template already exists', template: existingTemplate });
     }
 
     // Create the example template with barbell squats and barbell bench press
@@ -51,12 +50,12 @@ export const POST: RequestHandler = async ({ locals }) => {
 
     await exampleTemplate.save();
     
-    return json({ 
+    return Response.json({ 
       message: 'Example template created successfully!', 
       template: exampleTemplate 
     }, { status: 201 });
   } catch (error) {
     console.error('Error creating example template:', error);
-    return json({ error: 'Failed to create example template' }, { status: 500 });
+    return Response.json({ error: 'Failed to create example template' }, { status: 500 });
   }
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { getEnrichedExerciseById, getExerciseMetrics } from '#lib/data/exercisedb.ts';
@@ -11,7 +10,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 
 	const exercise = getEnrichedExerciseById(params.id);
 	if (!exercise) {
-		return json({ error: 'Exercise not found' }, { status: 404 });
+		return Response.json({ error: 'Exercise not found' }, { status: 404 });
 	}
 
 	await dbConnect();
@@ -54,7 +53,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			bestDuration = Math.max(bestDuration, sessionDuration);
 		}
 
-		return json({
+		return Response.json({
 			charts: { distanceOverTime, durationOverTime },
 			personalRecords: { bestDistance, bestDuration },
 			records: [],
@@ -126,7 +125,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			estimated1rm: data.estimated1rm
 		}));
 
-	return json({
+	return Response.json({
 		charts: {
 			est1rmOverTime,
 			maxWeightOverTime,

@@ -1,4 +1,4 @@
-import { json, error, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
@@ -26,7 +26,7 @@ export const POST: RequestHandler = async ({ params, locals, url }) => {
 
 	// In preview mode, return pure auto-matches without saving (client merges manual edits)
 	if (preview) {
-		return json({ mappings: newMappings, count: newMappings.length });
+		return Response.json({ mappings: newMappings, count: newMappings.length });
 	}
 
 	// Preserve manually edited mappings
@@ -53,5 +53,5 @@ export const POST: RequestHandler = async ({ params, locals, url }) => {
 	);
 	markRecipesChanged();
 
-	return json({ mappings: finalMappings, count: finalMappings.length });
+	return Response.json({ mappings: finalMappings, count: finalMappings.length });
 };

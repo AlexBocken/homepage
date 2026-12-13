@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireSelf, patchUser } from '#lib/server/authentik.ts';
 
 /**
@@ -13,5 +13,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (body?.confirm !== true) throw error(400, 'Bestätigung erforderlich.');
 
 	await patchUser(pk, { is_active: false });
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

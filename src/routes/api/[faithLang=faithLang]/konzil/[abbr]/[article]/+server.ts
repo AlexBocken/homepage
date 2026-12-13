@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { articles } from '#lib/server/council.ts';
 import { addressed } from '#lib/faith/councilText.ts';
@@ -17,10 +17,10 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	const lang = langFromFaithSlug(params.faithLang);
 
 	const found = await articles(lang, params.abbr, range.from, Math.min(range.to, range.from + MOST - 1));
-	if (!found) return json({ missing: true, reference: params.article }, { status: 404 });
+	if (!found) return Response.json({ missing: true, reference: params.article }, { status: 404 });
 
 	setHeaders({ 'Cache-Control': 'public, max-age=86400' });
-	return json({
+	return Response.json({
 		label: `${params.abbr.toUpperCase()} ${range.from}${range.to !== range.from ? `-${range.to}` : ''}`,
 		where: found.document.title,
 		goto: `${councilPath(lang, params.abbr)}#a${range.from}`,

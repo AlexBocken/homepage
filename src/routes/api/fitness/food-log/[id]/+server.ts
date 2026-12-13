@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -47,7 +47,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 
 	await entry.save();
 	const [hydrated] = await resolveEntries([entry.toObject() as any]);
-	return json(hydrated);
+	return Response.json(hydrated);
 };
 
 export const DELETE: RequestHandler = async ({ params, locals }) => {
@@ -59,5 +59,5 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 		createdBy: user.nickname,
 	});
 	if (!deleted) throw error(404, 'Entry not found');
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

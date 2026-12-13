@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	const rows = await FinanceQuery.find({ createdBy: user.nickname })
 		.sort({ name: 1 })
 		.lean();
-	return json(
+	return Response.json(
 		rows.map((r) => ({ id: String(r._id), name: r.name, query: r.query }))
 	);
 };
@@ -32,5 +32,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		{ query },
 		{ new: true, upsert: true }
 	).lean();
-	return json({ id: String(doc._id), name: doc.name, query: doc.query });
+	return Response.json({ id: String(doc._id), name: doc.name, query: doc.query });
 };

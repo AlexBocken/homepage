@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Task } from '#models/Task.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -13,7 +13,7 @@ export const GET: RequestHandler = async ({ locals }) => {
     .sort({ nextDueDate: 1 })
     .lean();
 
-  return json({ tasks });
+  return Response.json({ tasks });
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -42,5 +42,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     active: true
   });
 
-  return json({ task }, { status: 201 });
+  return Response.json({ task }, { status: 201 });
 };

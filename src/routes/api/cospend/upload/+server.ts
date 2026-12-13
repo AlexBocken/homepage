@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
@@ -84,7 +84,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     }
 
     // Store just the filename; the URL is constructed at display time.
-    return json({
+    return Response.json({
       success: true,
       path: filename
     });

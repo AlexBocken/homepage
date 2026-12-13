@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { ShoppingItemCategory } from '#models/ShoppingItemCategory.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -25,5 +25,5 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
   // Teach the classifier, so similar names follow this label too
   scheduleRetrain();
 
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -30,7 +29,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		});
 
 		if (!workoutSession) {
-			return json({ error: 'Session not found' }, { status: 404 });
+			return Response.json({ error: 'Session not found' }, { status: 404 });
 		}
 
 		// First refresh per-set distance from the GPS track so a re-snapped /
@@ -181,7 +180,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 			console.error('Weather lookup during recalculate failed:', err);
 		}
 
-		return json({
+		return Response.json({
 			totalVolume: totalVolume > 0 ? totalVolume : undefined,
 			totalDistance: totalDistance > 0 ? totalDistance : undefined,
 			prs: prs.length,
@@ -192,6 +191,6 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		});
 	} catch (error) {
 		console.error('Error recalculating session:', error);
-		return json({ error: 'Failed to recalculate' }, { status: 500 });
+		return Response.json({ error: 'Failed to recalculate' }, { status: 500 });
 	}
 };

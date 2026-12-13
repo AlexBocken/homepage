@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { paragraphs, sectionTitle } from '#lib/server/ccc.ts';
 import { addressed, cccPath } from '#lib/faith/cccText.ts';
@@ -17,10 +17,10 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	const lang = langFromFaithSlug(params.faithLang);
 
 	const found = await paragraphs(lang, range.from, Math.min(range.to, range.from + MOST - 1));
-	if (!found || found.paragraphs.length === 0) return json({ missing: true, reference: params.ref }, { status: 404 });
+	if (!found || found.paragraphs.length === 0) return Response.json({ missing: true, reference: params.ref }, { status: 404 });
 
 	setHeaders({ 'Cache-Control': 'public, max-age=86400' });
-	return json({
+	return Response.json({
 		label: cccLabel(lang, range.from, range.to),
 		where: sectionTitle(lang, found.section),
 		goto: cccPath(lang, params.ref),

@@ -2,7 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { PaymentSplit } from '#models/PaymentSplit.ts';
 import type { IPayment } from '#models/Payment.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 type PopulatedPayment = IPayment & { _id: import('mongoose').Types.ObjectId };
@@ -104,7 +104,7 @@ export const GET: RequestHandler = async ({ locals }) => {
       totalIOwe: whoIOwe.reduce((sum, debt) => sum + debt.netAmount, 0)
     };
 
-    return json(result);
+    return Response.json(result);
 
   } catch (e) {
     console.error('Error calculating debt breakdown:', e);

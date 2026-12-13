@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { canonSlug } from '#lib/faith/bibleCanon.ts';
 import { chapterCount } from '#lib/faith/readingPlan.ts';
@@ -23,5 +23,5 @@ export const GET: RequestHandler = async ({ url, params, setHeaders }) => {
 	const [father, entries] = await Promise.all([fatherFor(author), verseEntries(slug, chapter, verse, author, lang, allowed)]);
 	if (!father) throw error(404, 'unknown author');
 	setHeaders({ 'Cache-Control': 'public, max-age=86400' });
-	return json({ author: { id: father.id, name: father.name, saint: !!father.saint, died: father.died, group: father.group, portrait: father.portrait ? { artist: father.portrait.artist, title: father.portrait.title, year: father.portrait.year } : null }, entries });
+	return Response.json({ author: { id: father.id, name: father.name, saint: !!father.saint, died: father.died, group: father.group, portrait: father.portrait ? { artist: father.portrait.artist, title: father.portrait.title, year: father.portrait.year } : null }, entries });
 };

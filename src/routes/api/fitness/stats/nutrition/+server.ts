@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -216,7 +215,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		}
 	}
 
-	return json({
+	return Response.json({
 		avgProteinPerKg,
 		avgCalorieBalance,
 		avgDailyExpenditure,

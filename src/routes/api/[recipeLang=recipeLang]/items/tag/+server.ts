@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { isEnglish, briefQueryConfig } from '#lib/server/recipeHelpers.ts';
@@ -18,9 +18,9 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
         recipe.translations.en.tags.forEach((tag: string) => tagsSet.add(tag));
       }
     });
-    return json(Array.from(tagsSet).sort());
+    return Response.json(Array.from(tagsSet).sort());
   }
 
   const tags = await Recipe.distinct('tags').lean();
-  return json(tags);
+  return Response.json(tags);
 };

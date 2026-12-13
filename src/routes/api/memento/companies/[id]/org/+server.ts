@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { setOrgLine } from '#lib/server/memento/repo.ts';
 
@@ -6,5 +6,5 @@ import { setOrgLine } from '#lib/server/memento/repo.ts';
 // { contactId, reportsTo | reportsToName, dottedTo, level }.
 export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 	const user = await mementoUser(locals);
-	return json(await setOrgLine(user, params.id!, await jsonBody(request)));
+	return Response.json(await setOrgLine(user, params.id!, await jsonBody(request)));
 };

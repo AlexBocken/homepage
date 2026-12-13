@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { Payment } from '#models/Payment.ts';
@@ -94,7 +94,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
 		.map(([username, netBalance]) => ({ username, netBalance: money(netBalance) }))
 		.sort((a, b) => a.username.localeCompare(b.username));
 
-	return json({
+	return Response.json({
 		generatedAt: new Date().toISOString(),
 		operatingCurrency: 'CHF',
 		count: payments.length,

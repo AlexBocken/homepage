@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -282,7 +281,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 				}
 			: { dates: [], sma: [], baseline: 0 };
 
-	return json({
+	return Response.json({
 		totalWorkouts,
 		totalTonnage: Math.round(totalTonnage / 1000 * 10) / 10,
 		totalCardioKm: Math.round(totalCardioKm * 10) / 10,

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		for (const ing of m.ingredients ?? []) ing.per100g = resolved[idx++]?.per100g ?? {};
 	}
 
-	return json({ meals });
+	return Response.json({ meals });
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -42,5 +42,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		createdBy: user.nickname,
 	});
 
-	return json(meal.toObject(), { status: 201 });
+	return Response.json(meal.toObject(), { status: 201 });
 };

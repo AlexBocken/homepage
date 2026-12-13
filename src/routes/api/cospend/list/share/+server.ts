@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { createShareToken } from '#lib/server/shoppingAuth.ts';
 import { ShoppingShareToken } from '#models/ShoppingShareToken.ts';
@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ locals }) => {
     .sort({ createdAt: -1 })
     .lean();
 
-  return json(tokens.map(t => ({
+  return Response.json(tokens.map(t => ({
     id: t._id.toString(),
     token: t.token,
     expiresAt: t.expiresAt,
@@ -28,7 +28,7 @@ export const POST: RequestHandler = async ({ locals }) => {
   const user = await requireAuth(locals);
 
   const { token, expiresAt } = await createShareToken(user.nickname);
-  return json({ token, expiresAt: expiresAt.toISOString() });
+  return Response.json({ token, expiresAt: expiresAt.toISOString() });
 };
 
 // PATCH /api/cospend/list/share — update a token's expiry
@@ -46,7 +46,7 @@ export const PATCH: RequestHandler = async ({ request, locals }) => {
   );
   if (!doc) throw error(404, 'Token not found');
 
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };
 
 // DELETE /api/cospend/list/share — revoke a token
@@ -59,5 +59,5 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
   await dbConnect();
   await ShoppingShareToken.findByIdAndDelete(id);
 
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };

@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { recurringPaymentScheduler } from '#lib/server/scheduler.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
@@ -9,7 +9,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 
   try {
     const status = recurringPaymentScheduler.getStatus();
-    return json({
+    return Response.json({
       success: true,
       scheduler: status,
       message: status.isScheduled ? 'Scheduler is running' : 'Scheduler is stopped'
@@ -30,14 +30,14 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     switch (action) {
       case 'execute':
         await recurringPaymentScheduler.executeNow();
-        return json({
+        return Response.json({
           success: true,
           message: 'Manual execution completed'
         });
 
       case 'status':
         const status = recurringPaymentScheduler.getStatus();
-        return json({
+        return Response.json({
           success: true,
           scheduler: status
         });

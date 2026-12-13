@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { resolveReference } from '#lib/server/bibleBooks.ts';
 
@@ -13,8 +13,8 @@ export const GET: RequestHandler = async ({ url, params, setHeaders }) => {
 	// A reference whose book exists but whose verse does not comes back as a
 	// passage with nothing in it; that is a miss, and a peek should say so
 	// rather than open an empty window.
-	if (!passage || passage.verses.length === 0) return json({ missing: true, reference: ref }, { status: 404 });
+	if (!passage || passage.verses.length === 0) return Response.json({ missing: true, reference: ref }, { status: 404 });
 	// Static text: let browsers and the CDN keep it for a day.
 	setHeaders({ 'Cache-Control': 'public, max-age=86400' });
-	return json(passage);
+	return Response.json(passage);
 };

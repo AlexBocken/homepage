@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -19,7 +18,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 			.sort({ date: -1 }).select('measurements date').lean(),
 	]);
 
-	return json({
+	return Response.json({
 		weight: latestWithWeight
 			? { value: latestWithWeight.weight, date: latestWithWeight.date }
 			: null,

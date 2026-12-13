@@ -2,7 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { Payment } from '#models/Payment.ts';
 import { dbConnect } from '#utils/db.ts';
 import { buildPaymentFilter } from '#lib/server/cospendFilter.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 const BUCKETS = 24;
@@ -35,7 +35,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		]);
 
 		if (!bounds) {
-			return json({ amount: { min: 0, max: 0 }, date: { min: null, max: null }, histogram: [], overflow: false });
+			return Response.json({ amount: { min: 0, max: 0 }, date: { min: null, max: null }, histogram: [], overflow: false });
 		}
 
 		// Histogram over the set matching all filters except the amount range.
@@ -74,7 +74,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 			}
 		}
 
-		return json({
+		return Response.json({
 			amount: { min, max },
 			date: { min: bounds.minDate, max: bounds.maxDate },
 			histogram,

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { translationService } from '#utils/translation.ts';
 import type { RequestHandler } from './$types';
 import { requireGroup } from '#lib/server/middleware/auth.ts';
@@ -37,7 +37,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			translationMetadata = null; // Full translation, all fields are new
 		}
 
-		return json({
+		return Response.json({
 			success: true,
 			translatedRecipe,
 			translationMetadata,
@@ -76,14 +76,14 @@ export const GET: RequestHandler = async () => {
 		// Simple check to verify API key is configured
 		const isConfigured = process.env.DEEPL_API_KEY ? true : false;
 
-		return json({
+		return Response.json({
 			configured: isConfigured,
 			service: 'DeepL Translation API',
 			status: isConfigured ? 'ready' : 'not configured',
 		});
 	} catch (err: unknown) {
 		const message = err instanceof Error ? err.message : String(err);
-		return json({
+		return Response.json({
 			configured: false,
 			status: 'error',
 			error: message,

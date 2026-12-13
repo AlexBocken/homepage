@@ -1,7 +1,7 @@
 <script>
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import { page } from '$app/state';
 	import { toggledParams, withParams } from '#lib/js/queryToggle.ts';
@@ -99,17 +99,20 @@
 		return withParams(page.url.pathname, params);
 	}
 
-	// Keep the address bar in step. `replaceState` rather than `goto`: toggling four
-	// muscles should not leave four back-button stops. Waits for the router, which
-	// replaceState needs.
+	// Keep the address bar in step with a shallow, replacing `goto`: toggling four
+	// muscles should not leave four back-button stops, nor rerun the load. Waits for
+	// the router, which shallow routing needs.
 	const router = createRouterReady();
 	$effect(() => {
 		if (!router.ready) return;
 		const next = currentParams().toString();
-		if (next === page.url.searchParams.toString()) return;
+		// Compare with the address bar, not `page.url`: a shallow `goto` settles
+		// asynchronously, and `page.url` lagging behind it re-fired this effect in
+		// a loop.
 		const url = new URL(window.location.href);
+		if (next === url.searchParams.toString()) return;
 		url.search = next;
-		replaceState(url, page.state);
+		goto(url, { shallow: true, replace: true, state: untrack(() => page.state) });
 	});
 
 	const filterOptions = $derived(data.filterOptions);

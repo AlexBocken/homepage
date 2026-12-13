@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { IntervalTemplate, validateIntervalEntries } from '#models/IntervalTemplate.ts';
@@ -19,13 +18,13 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     });
 
     if (!template) {
-      return json({ error: 'Template not found' }, { status: 404 });
+      return Response.json({ error: 'Template not found' }, { status: 404 });
     }
 
-    return json({ template });
+    return Response.json({ template });
   } catch (error) {
     console.error('Error fetching interval template:', error);
-    return json({ error: 'Failed to fetch interval template' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch interval template' }, { status: 500 });
   }
 };
 
@@ -41,11 +40,11 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     const { name, steps } = data;
 
     if (!name || !steps) {
-      return json({ error: 'Name and at least one step are required' }, { status: 400 });
+      return Response.json({ error: 'Name and at least one step are required' }, { status: 400 });
     }
 
     const validationError = validateIntervalEntries(steps);
-    if (validationError) return json({ error: validationError }, { status: 400 });
+    if (validationError) return Response.json({ error: validationError }, { status: 400 });
 
     const template = await IntervalTemplate.findOneAndUpdate(
       { _id: params.id, createdBy: user.nickname },
@@ -54,13 +53,13 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     );
 
     if (!template) {
-      return json({ error: 'Template not found or unauthorized' }, { status: 404 });
+      return Response.json({ error: 'Template not found or unauthorized' }, { status: 404 });
     }
 
-    return json({ template });
+    return Response.json({ template });
   } catch (error) {
     console.error('Error updating interval template:', error);
-    return json({ error: 'Failed to update interval template' }, { status: 500 });
+    return Response.json({ error: 'Failed to update interval template' }, { status: 500 });
   }
 };
 
@@ -78,12 +77,12 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
     });
 
     if (!template) {
-      return json({ error: 'Template not found or unauthorized' }, { status: 404 });
+      return Response.json({ error: 'Template not found or unauthorized' }, { status: 404 });
     }
 
-    return json({ message: 'Template deleted successfully' });
+    return Response.json({ message: 'Template deleted successfully' });
   } catch (error) {
     console.error('Error deleting interval template:', error);
-    return json({ error: 'Failed to delete interval template' }, { status: 500 });
+    return Response.json({ error: 'Failed to delete interval template' }, { status: 500 });
   }
 };

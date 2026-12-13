@@ -2,7 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { Task } from '#models/Task.ts';
 import { TaskCompletion } from '#models/TaskCompletion.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { getStickerForTags, getStickerById } from '#lib/utils/stickers.ts';
 import { addDays } from 'date-fns';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
@@ -74,5 +74,5 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 
   await task.save();
 
-  return json({ completion, sticker, task });
+  return Response.json({ completion, sticker, task });
 };

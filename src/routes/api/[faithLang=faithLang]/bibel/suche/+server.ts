@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { searchBible, searchBook } from '#lib/server/bibleBooks.ts';
 import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
@@ -13,5 +13,5 @@ export const GET: RequestHandler = async ({ url, params, setHeaders }) => {
 	if (!q) return error(400, 'q missing');
 	const lang = langFromFaithSlug(params.faithLang);
 	setHeaders({ 'Cache-Control': 'public, max-age=3600' });
-	return json({ hits: book ? await searchBook(book, q, lang) : await searchBible(q, lang) });
+	return Response.json({ hits: book ? await searchBook(book, q, lang) : await searchBible(q, lang) });
 };

@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { RecurringPayment } from '#models/RecurringPayment.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { calculateNextExecutionDate, validateCronExpression } from '#lib/utils/recurring.ts';
 import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '#lib/js/cospendI18n.ts';
 import { assertPersonalWithinTotal, isSplitMethod } from '#lib/server/cospendValidation.ts';
@@ -25,7 +25,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
       throw error(404, 'Recurring payment not found');
     }
 
-    return json({ recurringPayment });
+    return Response.json({ recurringPayment });
   } catch (e) {
     rethrowHttp(e);
     console.error('Error fetching recurring payment:', e);
@@ -122,7 +122,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       { returnDocument: 'after', runValidators: true }
     );
 
-    return json({ 
+    return Response.json({ 
       success: true, 
       recurringPayment 
     });
@@ -152,7 +152,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       throw error(404, 'Recurring payment not found');
     }
 
-    return json({ success: true });
+    return Response.json({ success: true });
 
   } catch (e) {
     rethrowHttp(e);

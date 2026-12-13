@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { TaskCompletion } from '#models/TaskCompletion.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const PATCH: RequestHandler = async ({ params, request, locals }) => {
@@ -29,7 +29,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 
   await completion.save();
 
-  return json({ completion });
+  return Response.json({ completion });
 };
 
 export const DELETE: RequestHandler = async ({ params, locals }) => {
@@ -46,5 +46,5 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 
   await completion.deleteOne();
 
-  return json({ success: true });
+  return Response.json({ success: true });
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -170,10 +169,10 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       WorkoutSession.countDocuments(query)
     ]);
 
-    return json({ sessions, total, limit, offset });
+    return Response.json({ sessions, total, limit, offset });
   } catch (error) {
     console.error('Error fetching workout sessions:', error);
-    return json({ error: 'Failed to fetch workout sessions' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch workout sessions' }, { status: 500 });
   }
 };
 
@@ -188,7 +187,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const { templateId, name, mode, activityType, exercises, startTime, endTime, notes, gpsTrack, totalDistance: gpsDistance } = data;
 
     if (!name || (!exercises?.length && !gpsTrack?.length)) {
-      return json({ error: 'Name and at least one exercise or GPS track required' }, { status: 400 });
+      return Response.json({ error: 'Name and at least one exercise or GPS track required' }, { status: 400 });
     }
 
     let templateName;
@@ -406,9 +405,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       console.error('Weather lookup failed:', err);
     }
 
-    return json({ session: workoutSession, segmentAchievements, bestEffortPrs }, { status: 201 });
+    return Response.json({ session: workoutSession, segmentAchievements, bestEffortPrs }, { status: 201 });
   } catch (error) {
     console.error('Error creating workout session:', error);
-    return json({ error: 'Failed to create workout session' }, { status: 500 });
+    return Response.json({ error: 'Failed to create workout session' }, { status: 500 });
   }
 };

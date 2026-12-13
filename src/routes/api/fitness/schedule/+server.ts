@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSchedule } from '#models/WorkoutSchedule.ts';
@@ -13,10 +12,10 @@ export const GET: RequestHandler = async ({ locals }) => {
   try {
     await dbConnect();
 
-    return json(await getNextScheduledTemplate(user.nickname));
+    return Response.json(await getNextScheduledTemplate(user.nickname));
   } catch (error) {
     console.error('Error fetching workout schedule:', error);
-    return json({ error: 'Failed to fetch workout schedule' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch workout schedule' }, { status: 500 });
   }
 };
 
@@ -30,7 +29,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
     const { templateOrder } = await request.json();
 
     if (!Array.isArray(templateOrder)) {
-      return json({ error: 'templateOrder must be an array' }, { status: 400 });
+      return Response.json({ error: 'templateOrder must be an array' }, { status: 400 });
     }
 
     // Validate all template IDs belong to this user. A template may legitimately
@@ -42,7 +41,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
         createdBy: user.nickname
       });
       if (count !== uniqueIds.length) {
-        return json({ error: 'Some template IDs are invalid' }, { status: 400 });
+        return Response.json({ error: 'Some template IDs are invalid' }, { status: 400 });
       }
     }
 
@@ -54,9 +53,9 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
       { upsert: true, returnDocument: 'after' }
     );
 
-    return json({ schedule: { templateOrder: schedule.templateOrder } });
+    return Response.json({ schedule: { templateOrder: schedule.templateOrder } });
   } catch (error) {
     console.error('Error saving workout schedule:', error);
-    return json({ error: 'Failed to save workout schedule' }, { status: 500 });
+    return Response.json({ error: 'Failed to save workout schedule' }, { status: 500 });
   }
 };

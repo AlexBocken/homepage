@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import HikeCard from '#lib/components/hikes/HikeCard.svelte';
 	import HikesFilterBar from '#lib/components/hikes/HikesFilterBar.svelte';
@@ -119,8 +119,8 @@
 
 	// With script, a facet click mutates the filter directly and the address bar
 	// follows — which keeps every link in the bar pointing at the right place, since
-	// those hrefs are built from the filter as it stands. `replaceState` rather than
-	// `goto` keeps history clean: toggling four tags would otherwise leave four
+	// those hrefs are built from the filter as it stands. A shallow, replacing `goto`
+	// keeps history clean: toggling four tags would otherwise leave four
 	// back-button stops.
 	// The first run can already differ from the URL (a `trav` range adds its hub),
 	// so it has to wait for the router.
@@ -130,11 +130,11 @@
 		const next = filterToParams(filter, bounds).toString();
 		const current = new URL(window.location.href);
 		const currentQuery = current.searchParams.toString();
-		// Skip the no-op rewrite — `replaceState` would still touch history's state
+		// Skip the no-op rewrite — a shallow `goto` would still touch history's state
 		// object and trigger downstream `page.url` effects for no UX benefit.
 		if (next === currentQuery) return;
 		current.search = next;
-		replaceState(current, page.state);
+		goto(current, { shallow: true, replace: true, state: untrack(() => page.state) });
 	});
 
 	const visible = $derived.by(() => {

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -16,6 +15,6 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 		token: params.token,
 		$or: [{ createdBy: user.nickname.toLowerCase() }, { dataOwner: user.nickname }]
 	});
-	if (res.deletedCount === 0) return json({ error: 'Not found' }, { status: 404 });
-	return json({ ok: true });
+	if (res.deletedCount === 0) return Response.json({ error: 'Not found' }, { status: 404 });
+	return Response.json({ ok: true });
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -88,15 +87,15 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     });
 
     if (!workoutSession) {
-      return json({ error: 'Session not found' }, { status: 404 });
+      return Response.json({ error: 'Session not found' }, { status: 404 });
     }
 
     const segmentEfforts = await buildRunSegmentEfforts(params.id, user.nickname);
 
-    return json({ session: workoutSession, segmentEfforts });
+    return Response.json({ session: workoutSession, segmentEfforts });
   } catch (error) {
     console.error('Error fetching workout session:', error);
-    return json({ error: 'Failed to fetch workout session' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch workout session' }, { status: 500 });
   }
 };
 
@@ -113,7 +112,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     const { name, exercises, startTime, endTime, duration, notes } = data;
 
     if (exercises && (!Array.isArray(exercises) || exercises.length === 0)) {
-      return json({ error: 'At least one exercise is required' }, { status: 400 });
+      return Response.json({ error: 'At least one exercise is required' }, { status: 400 });
     }
 
     const updateData: Record<string, unknown> = {};
@@ -183,13 +182,13 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     );
 
     if (!workoutSession) {
-      return json({ error: 'Session not found or unauthorized' }, { status: 404 });
+      return Response.json({ error: 'Session not found or unauthorized' }, { status: 404 });
     }
 
-    return json({ session: workoutSession });
+    return Response.json({ session: workoutSession });
   } catch (error) {
     console.error('Error updating workout session:', error);
-    return json({ error: 'Failed to update workout session' }, { status: 500 });
+    return Response.json({ error: 'Failed to update workout session' }, { status: 500 });
   }
 };
 
@@ -208,7 +207,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
     });
 
     if (!workoutSession) {
-      return json({ error: 'Session not found or unauthorized' }, { status: 404 });
+      return Response.json({ error: 'Session not found or unauthorized' }, { status: 404 });
     }
 
     // Cascade: drop this run's segment efforts so leaderboards stay accurate.
@@ -216,9 +215,9 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
     // And withdraw it from the auto-detect grid.
     await removeRunFromGrid(user.nickname, params.id);
 
-    return json({ message: 'Session deleted successfully' });
+    return Response.json({ message: 'Session deleted successfully' });
   } catch (error) {
     console.error('Error deleting workout session:', error);
-    return json({ error: 'Failed to delete workout session' }, { status: 500 });
+    return Response.json({ error: 'Failed to delete workout session' }, { status: 500 });
   }
 };

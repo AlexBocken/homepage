@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { RecurringPayment, type IRecurringPayment } from '#models/RecurringPayment.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { calculateNextExecutionDate, validateCronExpression } from '#lib/utils/recurring.ts';
 import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '#lib/js/cospendI18n.ts';
 import { assertPersonalWithinTotal, isSplitMethod } from '#lib/server/cospendValidation.ts';
@@ -28,7 +28,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
       .skip(offset)
       .lean();
 
-    return json({ recurringPayments });
+    return Response.json({ recurringPayments });
   } catch (e) {
     console.error('Error fetching recurring payments:', e);
     throw error(500, 'Failed to fetch recurring payments');
@@ -111,7 +111,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
     const recurringPayment = await RecurringPayment.create(recurringPaymentData);
 
-    return json({ 
+    return Response.json({ 
       success: true, 
       recurringPayment: recurringPayment._id 
     });

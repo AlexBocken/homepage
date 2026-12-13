@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -83,7 +83,7 @@ export const GET: RequestHandler = async () => {
 		return { ...rest, macros: recipeMacros(cachedPer100g, cachedTotalGrams, recipe.portions) };
 	});
 
-	return json({
+	return Response.json({
 		brief: briefWithMacros,
 		full: processedFullRecipes,
 		syncedAt: new Date().toISOString()

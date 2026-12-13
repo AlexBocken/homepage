@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -39,7 +39,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			.lean() as any,
 	]);
 
-	return json({
+	return Response.json({
 		templateId,
 		name: template?.name || latest?.templateName || '',
 		exists: !!template,

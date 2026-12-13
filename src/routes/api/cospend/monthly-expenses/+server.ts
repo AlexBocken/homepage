@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { Payment } from '#models/Payment.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -7,7 +6,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
   const session = locals.session ?? await locals.auth();
 
   if (!session || !session.user?.nickname) {
-    return json({ error: 'Unauthorized' }, { status: 401 });
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   await dbConnect();
@@ -119,7 +118,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       data: months.map(month => monthsMap.get(month)[category] || 0)
     }));
 
-    return json({
+    return Response.json({
       labels: months.map(month => {
         const [year, monthNum] = month.split('-');
         const date = new Date(parseInt(year), parseInt(monthNum) - 1);
@@ -131,6 +130,6 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 
   } catch (error) {
     console.error('Error fetching monthly expenses:', error);
-    return json({ error: 'Failed to fetch monthly expenses' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch monthly expenses' }, { status: 500 });
   }
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { Exercise } from '#models/Exercise.ts';
@@ -50,10 +49,10 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       Exercise.countDocuments(query)
     ]);
 
-    return json({ exercises, total, limit, offset });
+    return Response.json({ exercises, total, limit, offset });
   } catch (error) {
     console.error('Error fetching exercises:', error);
-    return json({ error: 'Failed to fetch exercises' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch exercises' }, { status: 500 });
   }
 };
 
@@ -72,7 +71,7 @@ export const POST: RequestHandler = async ({ locals }) => {
     
     const difficulties = ['beginner', 'intermediate', 'advanced'];
     
-    return json({
+    return Response.json({
       bodyParts: bodyParts.sort(),
       equipment: equipment.sort(),
       targets: targets.sort(),
@@ -80,6 +79,6 @@ export const POST: RequestHandler = async ({ locals }) => {
     });
   } catch (error) {
     console.error('Error fetching filter options:', error);
-    return json({ error: 'Failed to fetch filter options' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch filter options' }, { status: 500 });
   }
 };

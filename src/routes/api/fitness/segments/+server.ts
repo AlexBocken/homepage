@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { Segment } from '#models/Segment.ts';
@@ -18,26 +17,26 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const { sessionId, exerciseIndex, startIdx, endIdx, name, public: isPublic } = await request.json();
 
     if (!name || typeof name !== 'string' || !name.trim()) {
-      return json({ error: 'Name is required' }, { status: 400 });
+      return Response.json({ error: 'Name is required' }, { status: 400 });
     }
     if (!mongoose.Types.ObjectId.isValid(sessionId)) {
-      return json({ error: 'Invalid session ID' }, { status: 400 });
+      return Response.json({ error: 'Invalid session ID' }, { status: 400 });
     }
     if (!Number.isInteger(startIdx) || !Number.isInteger(endIdx) || endIdx <= startIdx) {
-      return json({ error: 'Invalid track range' }, { status: 400 });
+      return Response.json({ error: 'Invalid track range' }, { status: 400 });
     }
 
     const ws = await WorkoutSession.findOne({
       _id: sessionId,
       createdBy: user.nickname
     }).lean();
-    if (!ws) return json({ error: 'Session not found' }, { status: 404 });
+    if (!ws) return Response.json({ error: 'Session not found' }, { status: 404 });
 
     // Running and cycling only — a walk or a hike has no segment board to land
     // on (`#lib/fitness/segmentActivities.ts`). An untyped run is refused for the
     // same reason: nothing would ever match it.
     if (!isSegmentActivity(ws.activityType)) {
-      return json(
+      return Response.json(
         { error: 'Segments can only be created from a run or a ride' },
         { status: 400 }
       );
@@ -47,16 +46,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const track: IGpsPoint[] | undefined =
       exIdx == null ? ws.gpsTrack : ws.exercises?.[exIdx]?.gpsTrack;
     if (!track || track.length < 2) {
-      return json({ error: 'No GPS track for that source' }, { status: 400 });
+      return Response.json({ error: 'No GPS track for that source' }, { status: 400 });
     }
     if (startIdx < 0 || endIdx >= track.length) {
-      return json({ error: 'Track range out of bounds' }, { status: 400 });
+      return Response.json({ error: 'Track range out of bounds' }, { status: 400 });
     }
 
     const slice = track.slice(startIdx, endIdx + 1);
     const geom = buildSegmentGeometry(slice);
     if (!geom) {
-      return json({ error: 'Selected section is too short' }, { status: 400 });
+      return Response.json({ error: 'Selected section is too short' }, { status: 400 });
     }
 
     const segment = await Segment.create({
@@ -84,10 +83,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       return 0;
     });
 
-    return json({ segment, effortCount }, { status: 201 });
+    return Response.json({ segment, effortCount }, { status: 201 });
   } catch (error) {
     console.error('Error creating segment:', error);
-    return json({ error: 'Failed to create segment' }, { status: 500 });
+    return Response.json({ error: 'Failed to create segment' }, { status: 500 });
   }
 };
 
@@ -150,9 +149,9 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       };
     });
 
-    return json({ segments: result });
+    return Response.json({ segments: result });
   } catch (error) {
     console.error('Error listing segments:', error);
-    return json({ error: 'Failed to list segments' }, { status: 500 });
+    return Response.json({ error: 'Failed to list segments' }, { status: 500 });
   }
 };

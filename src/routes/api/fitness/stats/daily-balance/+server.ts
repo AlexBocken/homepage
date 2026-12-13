@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -102,7 +101,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 			return { date, calories: Math.round(calories), expenditure, balance, goal: dayGoal != null ? Math.round(dayGoal) : null, adhered };
 		});
 
-	return json({
+	return Response.json({
 		days,
 		start: windowStart.toISOString().slice(0, 10),
 		end: localDateOffset(-1),

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -43,13 +43,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}).lean() as any[];
 
 	if (source.length === 0) {
-		return json({ copied: 0, ids: [] });
+		return Response.json({ copied: 0, ids: [] });
 	}
 
 	// Water is a running total for the day rather than a logged item, so copying it
 	// would double-count a target day that already has some.
 	const copyable = source.filter(e => e.mealType !== 'water');
-	if (copyable.length === 0) return json({ copied: 0, ids: [] });
+	if (copyable.length === 0) return Response.json({ copied: 0, ids: [] });
 
 	const targetDate = new Date(to + 'T00:00:00.000Z');
 	const docs = copyable.map(e => ({
@@ -67,7 +67,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// The target day now has food, so pin it to the current goal (see dailyTargets).
 	stampDailyTargets(user.nickname, [to]).catch(() => {});
 
-	return json({
+	return Response.json({
 		copied: created.length,
 		// Returned so the caller can offer an exact undo rather than guessing which
 		// entries were its own.

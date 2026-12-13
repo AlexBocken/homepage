@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
@@ -42,7 +42,7 @@ export const POST: RequestHandler = async ({ locals }) => {
 	}
 	markRecipesChanged();
 
-	return json({
+	return Response.json({
 		updated: results.length,
 		skipped,
 		total: recipes.length,

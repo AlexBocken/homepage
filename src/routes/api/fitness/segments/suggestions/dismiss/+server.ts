@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { DismissedSuggestion } from '#models/DismissedSuggestion.ts';
@@ -12,7 +11,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   try {
     const { routeHash } = await request.json();
     if (!routeHash || typeof routeHash !== 'string') {
-      return json({ error: 'routeHash required' }, { status: 400 });
+      return Response.json({ error: 'routeHash required' }, { status: 400 });
     }
     await dbConnect();
     await DismissedSuggestion.updateOne(
@@ -20,9 +19,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       { $setOnInsert: { userId: user.nickname, routeHash } },
       { upsert: true }
     );
-    return json({ ok: true });
+    return Response.json({ ok: true });
   } catch (error) {
     console.error('Error dismissing suggestion:', error);
-    return json({ error: 'Failed to dismiss' }, { status: 500 });
+    return Response.json({ error: 'Failed to dismiss' }, { status: 500 });
   }
 };

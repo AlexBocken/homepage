@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireSelf, getUser } from '#lib/server/authentik.ts';
 import { sendEmailChangeVerification } from '#lib/server/mailer.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -45,5 +45,5 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 	const link = `${url.origin}/verify-email?token=${token}`;
 	await sendEmailChangeVerification(newEmail, displayName, link);
 
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

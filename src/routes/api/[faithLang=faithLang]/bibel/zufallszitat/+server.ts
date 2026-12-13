@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { bibleVersePath, slugFromDrb, slugFromTsv } from '#lib/faith/bibleCanon.ts';
 
@@ -70,7 +70,7 @@ export const GET: RequestHandler = async ({ fetch, params }) => {
     // Where the verse can be read in context, in the reader of the same language.
     const english = params.faithLang === 'faith';
     const slug = english ? slugFromDrb(randomVerse.abbreviation) : slugFromTsv(randomVerse.abbreviation);
-    return json({
+    return Response.json({
       text: randomVerse.text,
       reference: formatVerse(randomVerse),
       book: randomVerse.bookName,

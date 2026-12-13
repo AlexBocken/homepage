@@ -5,7 +5,7 @@
  * them; the tokens themselves are checked by ./apiTokenAuth.ts on the export
  * endpoint.
  */
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 import { dbConnect } from '#utils/db.ts';
 import type { ApiTokenModel } from '#models/apiToken.ts';
@@ -28,7 +28,7 @@ export function createApiTokenRoutes(model: ApiTokenModel, authorize: Authorize)
 			.sort({ createdAt: -1 })
 			.select('token label createdAt lastUsedAt')
 			.lean();
-		return json({
+		return Response.json({
 			tokens: docs.map((d) => ({
 				token: d.token,
 				label: d.label,
@@ -50,7 +50,7 @@ export function createApiTokenRoutes(model: ApiTokenModel, authorize: Authorize)
 			createdBy: user.nickname.toLowerCase(),
 			label
 		});
-		return json(
+		return Response.json(
 			{ token: doc.token, label: doc.label, createdAt: doc.createdAt, lastUsedAt: null },
 			{ status: 201 }
 		);
@@ -63,8 +63,8 @@ export function createApiTokenRoutes(model: ApiTokenModel, authorize: Authorize)
 			token: params.token,
 			createdBy: user.nickname.toLowerCase()
 		});
-		if (res.deletedCount === 0) return json({ error: 'Not found' }, { status: 404 });
-		return json({ ok: true });
+		if (res.deletedCount === 0) return Response.json({ error: 'Not found' }, { status: 404 });
+		return Response.json({ ok: true });
 	};
 
 	return { GET, POST, DELETE };

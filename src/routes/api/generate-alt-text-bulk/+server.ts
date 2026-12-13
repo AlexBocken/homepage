@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { generateAltText, DEFAULT_ALT_TEXT_MODEL, type RecipeContext } from '#lib/server/ai/alttext.ts';
 import { checkOllamaHealth, logModelAvailability, logRuntimePlacement } from '#lib/server/ai/ollama.ts';
@@ -57,7 +57,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		);
 
 		if (recipes.length === 0) {
-			return json({
+			return Response.json({
 				success: true,
 				processed: 0,
 				message: 'No recipes found matching criteria',
@@ -167,7 +167,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				`failed=${results.reduce((s, r) => s + r.failed, 0)}. Sending response.`
 		);
 
-		return json({
+		return Response.json({
 			success: true,
 			processed: results.reduce((sum, r) => sum + r.processed, 0),
 			failed: results.reduce((sum, r) => sum + r.failed, 0),
@@ -206,7 +206,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		// Check Ollama health
 		const ollamaAvailable = await checkOllamaHealth();
 
-		return json({
+		return Response.json({
 			totalWithImages,
 			missingAltText,
 			ollamaAvailable,

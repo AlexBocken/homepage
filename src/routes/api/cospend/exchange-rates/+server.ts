@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { getExchangeRate, isValidCurrencyCode } from '#lib/utils/currency.ts';
 
@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
   try {
     const rate = await getExchangeRate(fromCurrency, date);
-    return json({ rate, fromCurrency, toCurrency: 'CHF', date });
+    return Response.json({ rate, fromCurrency, toCurrency: 'CHF', date });
   } catch (e) {
     console.error('Error getting exchange rate:', e);
     throw error(500, 'Failed to get exchange rate');
@@ -42,11 +42,11 @@ async function getSupportedCurrencies() {
     const data = await response.json();
     const currencies = Object.keys(data);
     
-    return json({ currencies });
+    return Response.json({ currencies });
   } catch (e) {
     console.error('Error fetching supported currencies:', e);
     // Return common currencies as fallback
     const fallbackCurrencies = ['EUR', 'USD', 'GBP', 'JPY', 'CAD', 'AUD', 'SEK', 'NOK', 'DKK'];
-    return json({ currencies: fallbackCurrencies });
+    return Response.json({ currencies: fallbackCurrencies });
   }
 }

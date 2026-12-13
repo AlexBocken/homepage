@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { canonSlug } from '#lib/faith/bibleCanon.ts';
@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const today = url.searchParams.get('today');
 	if (!validDay(today)) throw error(400, 'today must be a local YYYY-MM-DD');
 	const [log, periods] = await Promise.all([readingLog(username), planPeriods(username)]);
-	return json({
+	return Response.json({
 		chapters: Object.fromEntries(log.chapters),
 		perBook: perBook(log),
 		days: log.days,
@@ -31,7 +31,7 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const plan = await activePlan(username);
 	await markRead(username, body.key, body.day, plan?._id ?? null);
 	const [log, periods] = await Promise.all([readingLog(username), planPeriods(username)]);
-	return json({ ok: true, streak: streakFor(log, periods, body.day), firstUnread: firstUnreadChapter(log, body.key.split('/')[0]) });
+	return Response.json({ ok: true, streak: streakFor(log, periods, body.day), firstUnread: firstUnreadChapter(log, body.key.split('/')[0]) });
 };
 
 export const DELETE: RequestHandler = async ({ locals, request }) => {
@@ -52,5 +52,5 @@ export const DELETE: RequestHandler = async ({ locals, request }) => {
 	}
 	const [log, periods] = await Promise.all([readingLog(username), planPeriods(username)]);
 	const today = typeof body.today === 'string' && validDay(body.today) ? body.today : (log.days[log.days.length - 1] ?? '2000-01-01');
-	return json({ ok: true, removed, streak: streakFor(log, periods, today), firstUnread: typeof body.key === 'string' ? firstUnreadChapter(log, body.key.split('/')[0]) : null });
+	return Response.json({ ok: true, removed, streak: streakFor(log, periods, today), firstUnread: typeof body.key === 'string' ? firstUnreadChapter(log, body.key.split('/')[0]) : null });
 };

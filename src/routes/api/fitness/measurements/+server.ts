@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -27,7 +26,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		BodyMeasurement.countDocuments(query)
 	]);
 
-	return json({ measurements, total, limit, offset });
+	return Response.json({ measurements, total, limit, offset });
 };
 
 export const POST: RequestHandler = async ({ request, locals, url }) => {
@@ -58,7 +57,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 			createdBy: user.nickname
 		});
 		await doc.save();
-		return json({ measurement: doc, merged: false }, { status: 201 });
+		return Response.json({ measurement: doc, merged: false }, { status: 201 });
 	}
 
 	type Conflict = { key: string; oldVal: unknown; newVal: unknown };
@@ -99,7 +98,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	}
 
 	if (conflicts.length > 0 && !overwrite) {
-		return json({ conflicts, existingId: existing._id }, { status: 409 });
+		return Response.json({ conflicts, existingId: existing._id }, { status: 409 });
 	}
 
 	if (overwrite && conflicts.length > 0) {
@@ -117,5 +116,5 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	Object.assign(existing, merges);
 	if (mergedBp !== undefined) existing.measurements = mergedBp;
 	await existing.save();
-	return json({ measurement: existing, merged: true });
+	return Response.json({ measurement: existing, merged: true });
 };

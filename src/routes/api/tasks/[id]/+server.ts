@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Task } from '#models/Task.ts';
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
@@ -29,7 +29,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
   if (active !== undefined) task.active = active;
 
   await task.save();
-  return json({ task });
+  return Response.json({ task });
 };
 
 export const DELETE: RequestHandler = async ({ params, locals }) => {
@@ -44,5 +44,5 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
   task.active = false;
   await task.save();
 
-  return json({ success: true });
+  return Response.json({ success: true });
 };

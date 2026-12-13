@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { error } from '@sveltejs/kit';
@@ -181,7 +181,7 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
       }));
     }
 
-    return json(recipe);
+    return Response.json(recipe);
   }
 
   // German: pass through with base recipe ref mapping
@@ -195,5 +195,5 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
   }
   // Resolve nutrition from referenced recipes (base refs + anchor tags)
   recipe.referencedNutrition = await resolveReferences(rawRecipe.ingredients || [], rawRecipe.nutritionMappings);
-  return json(recipe);
+  return Response.json(recipe);
 };

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { search, sectionTitle } from '#lib/server/ccc.ts';
 import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
@@ -12,5 +12,5 @@ export const GET: RequestHandler = async ({ url, params, setHeaders }) => {
 	const lang = langFromFaithSlug(params.faithLang);
 	setHeaders({ 'Cache-Control': 'public, max-age=3600' });
 	const hits = await search(lang, q);
-	return json({ hits: hits.map((hit) => ({ ...hit, title: sectionTitle(lang, hit.section) })) });
+	return Response.json({ hits: hits.map((hit) => ({ ...hit, title: sectionTitle(lang, hit.section) })) });
 };

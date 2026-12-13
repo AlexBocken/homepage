@@ -1,15 +1,15 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { deleteEvent, getEvent, updateEvent } from '#lib/server/memento/repo.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	const user = await mementoUser(locals);
-	return json(await getEvent(user, params.id!), { headers: { 'Cache-Control': 'private, no-store' } });
+	return Response.json(await getEvent(user, params.id!), { headers: { 'Cache-Control': 'private, no-store' } });
 };
 
 export const PUT: RequestHandler = async ({ locals, params, request }) => {
 	const user = await mementoUser(locals);
-	return json(await updateEvent(user, params.id!, await jsonBody(request)));
+	return Response.json(await updateEvent(user, params.id!, await jsonBody(request)));
 };
 
 export const DELETE: RequestHandler = async ({ locals, params }) => {

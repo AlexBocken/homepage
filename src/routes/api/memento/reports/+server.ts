@@ -1,4 +1,4 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
 import { createReport, getCompany, listReports } from '#lib/server/memento/repo.ts';
 import { storeReportPdf } from '#lib/server/memento/reportFiles.ts';
@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const user = await mementoUser(locals);
 	const companyId = url.searchParams.get('companyId');
 	if (!companyId) throw error(400, 'companyId required');
-	return json(await listReports(user, { companyId }));
+	return Response.json(await listReports(user, { companyId }));
 };
 
 /**
@@ -51,5 +51,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const stored = file ? await storeReportPdf(user, file) : '';
 	const report = await createReport(user, { companyId: fields.companyId, kind, year, title, url, file: stored });
 	await startReportRead(user, report._id);
-	return json(report, { status: 201 });
+	return Response.json(report, { status: 201 });
 };

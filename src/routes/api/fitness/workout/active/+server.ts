@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { ActiveWorkout } from '#models/ActiveWorkout.ts';
@@ -14,12 +13,12 @@ export const GET: RequestHandler = async ({ locals }) => {
     await dbConnect();
     const doc = await ActiveWorkout.findOne({ userId: user.nickname }).lean();
     if (!doc) {
-      return json({ active: false });
+      return Response.json({ active: false });
     }
-    return json({ active: true, workout: doc });
+    return Response.json({ active: true, workout: doc });
   } catch (error) {
     console.error('Error fetching active workout:', error);
-    return json({ error: 'Failed to fetch active workout' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch active workout' }, { status: 500 });
   }
 };
 
@@ -33,7 +32,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
     const { name, notes, mode, activityType, templateId, exercises, paused, elapsed, savedAt, expectedVersion, restStartedAt, restTotal, restExerciseIdx, restSetIdx, holdStartedAt, holdTotal, holdExerciseIdx, holdSetIdx } = data;
 
     if (!name) {
-      return json({ error: 'Name is required' }, { status: 400 });
+      return Response.json({ error: 'Name is required' }, { status: 400 });
     }
 
     const userId = user.nickname;
@@ -41,7 +40,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 
     if (existing && expectedVersion != null && existing.version !== expectedVersion) {
       // Conflict — client is out of date
-      return json(
+      return Response.json(
         { error: 'Version conflict', workout: existing },
         { status: 409 }
       );
@@ -80,10 +79,10 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
     // Broadcast to all other connected devices
     broadcast(userId, 'update', doc);
 
-    return json({ workout: doc });
+    return Response.json({ workout: doc });
   } catch (error) {
     console.error('Error updating active workout:', error);
-    return json({ error: 'Failed to update active workout' }, { status: 500 });
+    return Response.json({ error: 'Failed to update active workout' }, { status: 500 });
   }
 };
 
@@ -110,9 +109,9 @@ export const DELETE: RequestHandler = async ({ locals, url }) => {
 
     broadcast(userId, 'finished', { active: false, session: sessionDoc });
 
-    return json({ ok: true });
+    return Response.json({ ok: true });
   } catch (error) {
     console.error('Error deleting active workout:', error);
-    return json({ error: 'Failed to delete active workout' }, { status: 500 });
+    return Response.json({ error: 'Failed to delete active workout' }, { status: 500 });
   }
 };

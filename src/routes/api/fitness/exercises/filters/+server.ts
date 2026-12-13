@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { Exercise } from '#models/Exercise.ts';
@@ -25,7 +24,7 @@ export const GET: RequestHandler = async ({ locals, setHeaders }) => {
     // repeatedly during a single session.
     setHeaders({ 'Cache-Control': 'private, max-age=3600' });
 
-    return json({
+    return Response.json({
       bodyParts: bodyParts.sort(),
       equipment: equipment.sort(),
       targets: targets.sort(),
@@ -33,6 +32,6 @@ export const GET: RequestHandler = async ({ locals, setHeaders }) => {
     });
   } catch (error) {
     console.error('Error fetching filter options:', error);
-    return json({ error: 'Failed to fetch filter options' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch filter options' }, { status: 500 });
   }
 };

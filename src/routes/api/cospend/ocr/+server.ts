@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { OCR_SERVICE_URL } from '$app/env/private';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
@@ -35,5 +35,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		throw error(502, 'OCR service error');
 	}
 
-	return json(await res.json());
+	return Response.json(await res.json());
 };

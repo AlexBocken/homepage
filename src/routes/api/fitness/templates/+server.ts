@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
@@ -21,10 +20,10 @@ export const GET: RequestHandler = async ({ locals }) => {
       .collation({ locale: 'en', strength: 1 })
       .sort({ name: 1 });
     
-    return json({ templates });
+    return Response.json({ templates });
   } catch (error) {
     console.error('Error fetching workout templates:', error);
-    return json({ error: 'Failed to fetch workout templates' }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch workout templates' }, { status: 500 });
   }
 };
 
@@ -41,18 +40,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const isGps = mode === 'gps';
 
     if (!name) {
-      return json({ error: 'Name is required' }, { status: 400 });
+      return Response.json({ error: 'Name is required' }, { status: 400 });
     }
 
     if (!isGps && (!exercises || !Array.isArray(exercises) || exercises.length === 0)) {
-      return json({ error: 'At least one exercise is required' }, { status: 400 });
+      return Response.json({ error: 'At least one exercise is required' }, { status: 400 });
     }
 
     // Validate exercises structure
     if (exercises && Array.isArray(exercises)) {
       for (const exercise of exercises) {
         if (!exercise.exerciseId) {
-          return json({ error: 'Each exercise must have an exerciseId' }, { status: 400 });
+          return Response.json({ error: 'Each exercise must have an exerciseId' }, { status: 400 });
         }
       }
     }
@@ -69,9 +68,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
     await template.save();
     
-    return json({ template }, { status: 201 });
+    return Response.json({ template }, { status: 201 });
   } catch (error) {
     console.error('Error creating workout template:', error);
-    return json({ error: 'Failed to create workout template' }, { status: 500 });
+    return Response.json({ error: 'Failed to create workout template' }, { status: 500 });
   }
 };

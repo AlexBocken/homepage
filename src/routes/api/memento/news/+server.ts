@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { mementoUser } from '#lib/server/memento/auth.ts';
 import { listNews } from '#lib/server/memento/repo.ts';
 
@@ -9,5 +9,5 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		companyId: url.searchParams.get('companyId') ?? undefined,
 		contactId: url.searchParams.get('contactId') ?? undefined
 	});
-	return json(news, { headers: { 'Cache-Control': 'private, no-store' } });
+	return Response.json(news, { headers: { 'Cache-Control': 'private, no-store' } });
 };

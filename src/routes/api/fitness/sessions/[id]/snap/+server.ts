@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -74,7 +73,7 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 	try {
 		body = await request.json();
 	} catch {
-		return json({ error: 'Invalid JSON body' }, { status: 400 });
+		return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
 	}
 
 	const profile: RoutingProfile = VALID_PROFILES.includes(body.profile as RoutingProfile)
@@ -88,7 +87,7 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 			_id: params.id,
 			createdBy: user.nickname
 		});
-		if (!ws) return json({ error: 'Session not found' }, { status: 404 });
+		if (!ws) return Response.json({ error: 'Session not found' }, { status: 404 });
 
 		// Pick the target exercise: an explicit index if it has a track, else the
 		// first exercise carrying a GPS track.
@@ -102,7 +101,7 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 		} else {
 			idx = ws.exercises.findIndex((e) => (e.gpsTrack?.length ?? 0) >= 2);
 		}
-		if (idx < 0) return json({ error: 'No GPS track to snap' }, { status: 400 });
+		if (idx < 0) return Response.json({ error: 'No GPS track to snap' }, { status: 400 });
 
 		const original = ws.exercises[idx].gpsTrack as IGpsPoint[];
 		const snapped = await snapTrackToPaths({
@@ -110,13 +109,13 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 			profile
 		});
 		if (!snapped) {
-			return json({ error: 'Snapping failed' }, { status: 502 });
+			return Response.json({ error: 'Snapping failed' }, { status: 502 });
 		}
 
 		const snappedDistance = Math.round(trackDistanceKm(snapped.points) * 100) / 100;
 
 		if (!body.persist) {
-			return json({
+			return Response.json({
 				track: snapped.points,
 				distance: snappedDistance,
 				pointCount: snapped.points.length,
@@ -158,7 +157,7 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 		// so none of them can be forgotten here.
 		await refreshTrackDerived(ws, user.nickname, 'after snap');
 
-		return json({
+		return Response.json({
 			persisted: true,
 			distance: snappedDistance,
 			totalDistance: ws.totalDistance,
@@ -168,6 +167,6 @@ export const POST: RequestHandler = async ({ params, request, locals, getClientA
 		});
 	} catch (err) {
 		console.error('Error snapping session track:', err);
-		return json({ error: 'Failed to snap track' }, { status: 500 });
+		return Response.json({ error: 'Failed to snap track' }, { status: 500 });
 	}
 };

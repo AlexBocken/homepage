@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -27,7 +26,7 @@ export const GET: RequestHandler = async ({ locals }) => {
     if (typeof doc.bodyFatDeltaFrom === 'string') out.bodyFatDeltaFrom = doc.bodyFatDeltaFrom;
     if (doc.bodyDeltaUnit === 'kg' || doc.bodyDeltaUnit === 'pp') out.bodyDeltaUnit = doc.bodyDeltaUnit;
   }
-  return json(out);
+  return Response.json(out);
 };
 
 export const PUT: RequestHandler = async ({ request, locals }) => {
@@ -61,5 +60,5 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
   }
   await dbConnect();
   await FitnessDashboard.updateOne({ username: user.nickname }, { $set: update }, { upsert: true });
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };

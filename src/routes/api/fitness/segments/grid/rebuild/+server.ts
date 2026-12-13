@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { rebuildGridForUser } from '#lib/server/segmentGrid.ts';
@@ -12,9 +11,9 @@ export const POST: RequestHandler = async ({ locals }) => {
   try {
     await dbConnect();
     const result = await rebuildGridForUser(user.nickname);
-    return json(result);
+    return Response.json(result);
   } catch (error) {
     console.error('Error rebuilding segment grid:', error);
-    return json({ error: 'Failed to rebuild grid' }, { status: 500 });
+    return Response.json({ error: 'Failed to rebuild grid' }, { status: 500 });
   }
 };

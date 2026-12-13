@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
@@ -46,7 +46,7 @@ export const POST: RequestHandler = async ({ locals }) => {
 	const totalMapped = results.reduce((sum, r) => sum + r.mapped, 0);
 	const totalIngredients = results.reduce((sum, r) => sum + r.total, 0);
 
-	return json({
+	return Response.json({
 		recipes: results.length,
 		totalIngredients,
 		totalMapped,

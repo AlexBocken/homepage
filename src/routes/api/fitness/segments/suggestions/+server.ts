@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { suggestSegments, suggestSegmentsForRun } from '#lib/server/segmentSuggest.ts';
@@ -18,9 +17,9 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       sessionId && mongoose.Types.ObjectId.isValid(sessionId)
         ? await suggestSegmentsForRun(user.nickname, sessionId)
         : await suggestSegments(user.nickname);
-    return json({ suggestions });
+    return Response.json({ suggestions });
   } catch (error) {
     console.error('Error computing segment suggestions:', error);
-    return json({ error: 'Failed to compute suggestions' }, { status: 500 });
+    return Response.json({ error: 'Failed to compute suggestions' }, { status: 500 });
   }
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -18,7 +17,7 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	const exerciseIdx = parseInt(url.searchParams.get('exerciseIdx') ?? '', 10);
 	if (isNaN(exerciseIdx) || exerciseIdx < 0) {
-		return json({ error: 'Invalid exercise index' }, { status: 400 });
+		return Response.json({ error: 'Invalid exercise index' }, { status: 400 });
 	}
 
 	await dbConnect();
@@ -29,15 +28,15 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 	}).lean();
 
 	if (!workoutSession) {
-		return json({ error: 'Session not found' }, { status: 404 });
+		return Response.json({ error: 'Session not found' }, { status: 404 });
 	}
 
 	const ex = workoutSession.exercises[exerciseIdx];
 	if (!ex) {
-		return json({ error: 'Exercise index out of range' }, { status: 400 });
+		return Response.json({ error: 'Exercise index out of range' }, { status: 400 });
 	}
 	if (!ex.gpsTrack || ex.gpsTrack.length === 0) {
-		return json({ error: 'No GPS track on this exercise' }, { status: 404 });
+		return Response.json({ error: 'No GPS track on this exercise' }, { status: 404 });
 	}
 
 	const trackName = `${workoutSession.name} — ${ex.name}`;
@@ -73,17 +72,17 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 		const exerciseIdx = parseInt(formData.get('exerciseIdx') as string ?? '', 10);
 
 		if (!file || !(file instanceof File)) {
-			return json({ error: 'No GPX file provided' }, { status: 400 });
+			return Response.json({ error: 'No GPX file provided' }, { status: 400 });
 		}
 		if (isNaN(exerciseIdx) || exerciseIdx < 0) {
-			return json({ error: 'Invalid exercise index' }, { status: 400 });
+			return Response.json({ error: 'Invalid exercise index' }, { status: 400 });
 		}
 
 		const gpxText = await file.text();
 		const track = parseGpx(gpxText);
 
 		if (track.length === 0) {
-			return json({ error: 'No track points found in GPX file' }, { status: 400 });
+			return Response.json({ error: 'No track points found in GPX file' }, { status: 400 });
 		}
 
 		await dbConnect();
@@ -94,11 +93,11 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 		});
 
 		if (!workoutSession) {
-			return json({ error: 'Session not found' }, { status: 404 });
+			return Response.json({ error: 'Session not found' }, { status: 404 });
 		}
 
 		if (exerciseIdx >= workoutSession.exercises.length) {
-			return json({ error: 'Exercise index out of range' }, { status: 400 });
+			return Response.json({ error: 'Exercise index out of range' }, { status: 400 });
 		}
 
 		const distance = trackDistance(track);
@@ -128,14 +127,14 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 		// it was invisible — the run simply never turned up on a board.
 		await refreshTrackDerived(workoutSession, user.nickname, 'after GPX import');
 
-		return json({
+		return Response.json({
 			points: track.length,
 			distance: workoutSession.exercises[exerciseIdx].totalDistance,
 			kcalEstimate: workoutSession.kcalEstimate
 		});
 	} catch (error) {
 		console.error('Error processing GPX upload:', error);
-		return json({ error: 'Failed to process GPX file' }, { status: 500 });
+		return Response.json({ error: 'Failed to process GPX file' }, { status: 500 });
 	}
 };
 
@@ -156,11 +155,11 @@ export const DELETE: RequestHandler = async ({ params, request, locals }) => {
 		});
 
 		if (!workoutSession) {
-			return json({ error: 'Session not found' }, { status: 404 });
+			return Response.json({ error: 'Session not found' }, { status: 404 });
 		}
 
 		if (exerciseIdx >= workoutSession.exercises.length) {
-			return json({ error: 'Exercise index out of range' }, { status: 400 });
+			return Response.json({ error: 'Exercise index out of range' }, { status: 400 });
 		}
 
 		workoutSession.exercises[exerciseIdx].gpsTrack = undefined;
@@ -180,9 +179,9 @@ export const DELETE: RequestHandler = async ({ params, request, locals }) => {
 		// cells for a route it no longer claims to have taken.
 		await refreshTrackDerived(workoutSession, user.nickname, 'after GPX removal');
 
-		return json({ success: true, kcalEstimate: workoutSession.kcalEstimate });
+		return Response.json({ success: true, kcalEstimate: workoutSession.kcalEstimate });
 	} catch (error) {
 		console.error('Error removing GPS track:', error);
-		return json({ error: 'Failed to remove GPS track' }, { status: 500 });
+		return Response.json({ error: 'Failed to remove GPS track' }, { status: 500 });
 	}
 };

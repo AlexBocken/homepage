@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { rateLimit, enrichElevations } from '#lib/server/hikesRouting.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
@@ -28,7 +28,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	if (!isFinite(lat) || !isFinite(lng)) throw error(400, 'Invalid lat/lng');
 
 	const elevations = await enrichElevations([[lng, lat]]);
-	return json({ elevation: elevations[0] ?? null });
+	return Response.json({ elevation: elevations[0] ?? null });
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -69,5 +69,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}
 
 	const elevations = await enrichElevations(cleaned);
-	return json({ elevations });
+	return Response.json({ elevations });
 };

@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { sendAccountRequest } from '#lib/server/mailer.ts';
 import { isRequestable, groupLabel } from '#lib/server/groups.ts';
 import { rateLimit } from '#lib/server/hikesRouting.ts';
@@ -24,7 +24,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const body = await request.json().catch(() => null);
 	// Honeypot — real users never fill this hidden field. Silently accept (so a
 	// bot can't distinguish success from rejection) but send nothing.
-	if (typeof body?.website === 'string' && body.website.trim() !== '') return json({ ok: true });
+	if (typeof body?.website === 'string' && body.website.trim() !== '') return Response.json({ ok: true });
 
 	const email = typeof body?.email === 'string' ? body.email.trim() : '';
 	const username = typeof body?.username === 'string' ? body.username.trim() : '';
@@ -45,5 +45,5 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		note
 	});
 
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };

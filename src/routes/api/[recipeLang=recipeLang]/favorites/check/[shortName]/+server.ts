@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { UserFavorites } from '#models/UserFavorites.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -10,7 +10,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
   const user = await optionalAuth(locals);
   
   if (!user) {
-    return json({ isFavorite: false });
+    return Response.json({ isFavorite: false });
   }
   
   await dbConnect();
@@ -29,7 +29,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
     }).lean();
     
     
-    return json({
+    return Response.json({
       isFavorite: !!userFavorites
     });
   } catch (e) {

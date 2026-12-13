@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
 import { BLS_DB } from '#lib/data/blsDb.ts';
 import { Recipe } from '#models/Recipe.ts';
@@ -20,20 +20,20 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const id = url.searchParams.get('id');
 
 	if (!source || !id) {
-		return json({ error: 'source and id are required' }, { status: 400 });
+		return Response.json({ error: 'source and id are required' }, { status: 400 });
 	}
 
 	if (source === 'bls') {
 		const entry = BLS_DB.find(e => e.blsCode === id);
-		if (!entry) return json({ error: 'Not found' }, { status: 404 });
-		return json({ per100g: entry.per100g });
+		if (!entry) return Response.json({ error: 'Not found' }, { status: 404 });
+		return Response.json({ per100g: entry.per100g });
 	}
 
 	if (source === 'usda') {
 		const fdcId = Number(id);
 		const entry = NUTRITION_DB.find(e => e.fdcId === fdcId);
-		if (!entry) return json({ error: 'Not found' }, { status: 404 });
-		return json({ per100g: entry.per100g, portions: entry.portions });
+		if (!entry) return Response.json({ error: 'Not found' }, { status: 404 });
+		return Response.json({ per100g: entry.per100g, portions: entry.portions });
 	}
 
 	if (source === 'recipe') {
@@ -42,7 +42,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		const recipe = await Recipe.findOne(query)
 			.select('ingredients nutritionMappings portions finalWeight')
 			.lean();
-		if (!recipe) return json({ error: 'Not found' }, { status: 404 });
+		if (!recipe) return Response.json({ error: 'Not found' }, { status: 404 });
 
 		const mappings = recipe.nutritionMappings || [];
 		const ingredients = recipe.ingredients || [];
@@ -62,7 +62,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			portions.push({ description: '1 Portion', grams: Math.round(totalWeightGrams / portionCount) });
 		}
 
-		return json({ per100g, ...(portions.length > 0 && { portions }) });
+		return Response.json({ per100g, ...(portions.length > 0 && { portions }) });
 	}
 
 	if (source === 'off') {
@@ -70,7 +70,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		const entry = await OpenFoodFact.findOne({ barcode: id }).lean();
 		if (entry) {
 			const portions = offPortions(entry);
-			return json({
+			return Response.json({
 				// Stored in OFF's grams-for-everything convention; converted on read.
 				per100g: offPer100gToAppUnits(entry.per100g as Record<string, number>),
 				...(portions.length > 0 && { portions }),
@@ -80,9 +80,9 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		// this an OFF food that isn't in the local mirror 404s here, which the client
 		// surfaces as "Could not load food data" even though the product is resolvable.
 		const live = await fetchFromOffApi(id);
-		if (!live) return json({ error: 'Not found' }, { status: 404 });
+		if (!live) return Response.json({ error: 'Not found' }, { status: 404 });
 		await cacheOffProduct(live, id);
-		return json({
+		return Response.json({
 			per100g: live.per100g,
 			...(live.portions.length > 0 && { portions: live.portions }),
 		});
@@ -91,16 +91,16 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	if (source === 'custom') {
 		// Custom meals are private: only the owner can look one up.
 		const user = await requireAuth(locals);
-		if (!isObjectIdString(id)) return json({ error: 'Not found' }, { status: 404 });
+		if (!isObjectIdString(id)) return Response.json({ error: 'Not found' }, { status: 404 });
 		await dbConnect();
 		const meal = await CustomMeal.findOne({ _id: id, createdBy: user.nickname }).lean();
-		if (!meal) return json({ error: 'Not found' }, { status: 404 });
+		if (!meal) return Response.json({ error: 'Not found' }, { status: 404 });
 
 		// Ingredients are references; resolve them live and blend.
 		const { per100g, totalGrams } = await resolveMeal(meal);
 		const portions = customMealPortions(meal.name, totalGrams);
-		return json({ per100g, ...(portions.length > 0 && { portions }) });
+		return Response.json({ per100g, ...(portions.length > 0 && { portions }) });
 	}
 
-	return json({ error: 'Invalid source' }, { status: 400 });
+	return Response.json({ error: 'Invalid source' }, { status: 400 });
 };

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import {
@@ -27,7 +27,7 @@ const MAX_LIMIT = 25;
 // GET /api/admin/fitness-images — how much work a full run would be.
 export const GET: RequestHandler = async () => {
 	await dbConnect();
-	return json(await countRegenerable());
+	return Response.json(await countRegenerable());
 };
 
 // POST /api/admin/fitness-images — render one batch, or prune orphaned files.
@@ -42,9 +42,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		Number.isInteger(body?.limit) && body.limit > 0 ? body.limit : DEFAULT_LIMIT
 	);
 
-	if (kind === 'sessions') return json(await regenerateSessionBatch(skip, limit));
-	if (kind === 'segments') return json(await regenerateSegmentBatch(skip, limit));
-	if (kind === 'prune') return json(await pruneStaleImages());
+	if (kind === 'sessions') return Response.json(await regenerateSessionBatch(skip, limit));
+	if (kind === 'segments') return Response.json(await regenerateSegmentBatch(skip, limit));
+	if (kind === 'prune') return Response.json(await pruneStaleImages());
 
 	throw error(400, 'kind must be one of: sessions, segments, prune');
 };

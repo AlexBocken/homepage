@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { ShoppingList, type IShoppingList } from '#models/ShoppingList.ts';
@@ -21,7 +21,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
   await dbConnect();
   const list = await getOrCreateList();
-  return json(list);
+  return Response.json(list);
 };
 
 // PUT /api/cospend/list — update shopping list with version conflict detection
@@ -40,7 +40,7 @@ export const PUT: RequestHandler = async ({ request, locals, url }) => {
   const existing = await getOrCreateList();
 
   if (expectedVersion != null && existing.version !== expectedVersion) {
-    return json(
+    return Response.json(
       { error: 'Version conflict', list: existing },
       { status: 409 }
     );
@@ -56,7 +56,7 @@ export const PUT: RequestHandler = async ({ request, locals, url }) => {
 
   broadcast('update', doc);
 
-  return json(doc);
+  return Response.json(doc);
 };
 
 // DELETE /api/cospend/list — clear all items
@@ -76,5 +76,5 @@ export const DELETE: RequestHandler = async ({ locals, url }) => {
 
   broadcast('update', doc);
 
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };

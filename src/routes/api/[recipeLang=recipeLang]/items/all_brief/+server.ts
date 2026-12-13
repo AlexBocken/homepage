@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { rand_array } from '#lib/js/randomize.js';
@@ -40,5 +40,5 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
   // computed.
   setHeaders({ 'Cache-Control': 'public, max-age=28800, s-maxage=28800, stale-while-revalidate=86400' });
 
-  return json(rand_array(recipes));
+  return Response.json(rand_array(recipes));
 };

@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
@@ -29,7 +28,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	await dbConnect();
 
 	const dataOwner = await resolveDataOwner(user.nickname, url.searchParams.get('owner'));
-	if (!dataOwner) return json({ error: 'Forbidden' }, { status: 403 });
+	if (!dataOwner) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
 	const isOwner = dataOwner.toLowerCase() === user.nickname.toLowerCase();
 	const filter = isOwner
@@ -40,7 +39,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		.sort({ createdAt: -1 })
 		.select('token label createdAt createdBy')
 		.lean();
-	return json({
+	return Response.json({
 		username: user.nickname,
 		dataOwner,
 		isOwner,
@@ -62,7 +61,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	await dbConnect();
 	const dataOwner = await resolveDataOwner(user.nickname, owner);
-	if (!dataOwner) return json({ error: 'Forbidden' }, { status: 403 });
+	if (!dataOwner) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
 	const token = crypto.randomBytes(24).toString('base64url'); // 192-bit, URL-safe
 	const doc = await PeriodCalendarToken.create({
@@ -71,7 +70,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		createdBy: user.nickname.toLowerCase(),
 		label
 	});
-	return json(
+	return Response.json(
 		{
 			username: user.nickname,
 			dataOwner,

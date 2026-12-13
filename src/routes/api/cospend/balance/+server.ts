@@ -2,7 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { PaymentSplit } from '#models/PaymentSplit.ts';
 import { Payment } from '#models/Payment.ts'; // Need to import Payment for populate to work
 import { dbConnect } from '#utils/db.ts';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
@@ -47,7 +47,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
         allBalances: allSplits
       };
 
-      return json(result);
+      return Response.json(result);
 
     } else {
       // Run balance sum and recent splits in parallel
@@ -101,7 +101,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
         recentSplits
       };
 
-      return json(result);
+      return Response.json(result);
     }
 
   } catch (e) {

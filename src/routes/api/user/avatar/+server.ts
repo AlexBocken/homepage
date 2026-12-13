@@ -1,7 +1,7 @@
 import path from 'path';
 import { mkdir, writeFile } from 'fs/promises';
 import type { RequestHandler } from '@sveltejs/kit';
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { IMAGE_DIR } from '$app/env/private';
 import sharp from 'sharp';
 import { generateImageHashFromBuffer } from '#utils/imageHash.ts';
@@ -74,5 +74,5 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const current = await getUser(pk);
 	await patchUser(pk, { attributes: { ...current.attributes, avatar: { url: avatarUrl } } });
 
-	return json({ ok: true, avatar: avatarUrl });
+	return Response.json({ ok: true, avatar: avatarUrl });
 };

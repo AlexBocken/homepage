@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
 import { usdaDisplayName } from '#lib/data/usdaNamesDe.ts';
 import { BLS_DB } from '#lib/data/blsDb.ts';
@@ -124,7 +124,7 @@ function computeRecipePer100g(recipe: any): { per100g: Record<string, number>; t
 /** GET: Search recipes, BLS, USDA, and OpenFoodFacts by fuzzy name match */
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const q = (url.searchParams.get('q') || '').toLowerCase().trim();
-	if (q.length < 2) return json([]);
+	if (q.length < 2) return Response.json([]);
 
 	const full = url.searchParams.get('full') === 'true';
 	const wantFavorites = url.searchParams.get('favorites') === 'true';
@@ -403,8 +403,8 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	if (favResults.length > 0) {
 		const searchKeys = new Set(searchResults.map(r => `${r.source}:${r.id}`));
 		const uniqueFavs = favResults.filter(f => !searchKeys.has(`${f.source}:${f.id}`));
-		return json([...uniqueFavs, ...searchResults]);
+		return Response.json([...uniqueFavs, ...searchResults]);
 	}
 
-	return json(searchResults);
+	return Response.json(searchResults);
 };

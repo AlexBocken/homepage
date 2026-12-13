@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
 import { listOverrides, upsertOverride, OVERRIDE_FIELDS } from '#lib/server/financeOverrides.ts';
@@ -11,7 +11,7 @@ import { listOverrides, upsertOverride, OVERRIDE_FIELDS } from '#lib/server/fina
 /** GET: every stored override (so the UI can show which txns are already tagged). */
 export const GET: RequestHandler = async ({ locals }) => {
 	await requireFinanceOwner(locals);
-	return json({ overrides: await listOverrides() });
+	return Response.json({ overrides: await listOverrides() });
 };
 
 /**
@@ -31,5 +31,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	) as Record<(typeof OVERRIDE_FIELDS)[number], string>;
 
 	const saved = await upsertOverride(row);
-	return json({ ok: true, tagged: !!saved, override: saved });
+	return Response.json({ ok: true, tagged: !!saved, override: saved });
 };

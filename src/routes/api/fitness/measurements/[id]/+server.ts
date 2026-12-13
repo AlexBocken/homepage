@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -11,7 +10,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 
 	const measurement = await findOwnedOr404(BodyMeasurement, params.id, user.nickname, 'Measurement');
 
-	return json({ measurement });
+	return Response.json({ measurement });
 };
 
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
@@ -38,10 +37,10 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	);
 
 	if (!measurement) {
-		return json({ error: 'Measurement not found or unauthorized' }, { status: 404 });
+		return Response.json({ error: 'Measurement not found or unauthorized' }, { status: 404 });
 	}
 
-	return json({ measurement });
+	return Response.json({ measurement });
 };
 
 export const DELETE: RequestHandler = async ({ params, locals }) => {
@@ -56,8 +55,8 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 	});
 
 	if (!measurement) {
-		return json({ error: 'Measurement not found or unauthorized' }, { status: 404 });
+		return Response.json({ error: 'Measurement not found or unauthorized' }, { status: 404 });
 	}
 
-	return json({ message: 'Measurement deleted successfully' });
+	return Response.json({ message: 'Measurement deleted successfully' });
 };

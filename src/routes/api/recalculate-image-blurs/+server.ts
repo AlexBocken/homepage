@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { Recipe } from '#models/Recipe.ts';
 import { IMAGE_DIR } from '$app/env/private';
@@ -66,7 +66,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const recipes = await Recipe.find(query).limit(limit);
 
 		if (recipes.length === 0) {
-			return json({
+			return Response.json({
 				success: true,
 				processed: 0,
 				message: 'No recipes found matching criteria'
@@ -131,7 +131,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			}
 		}
 
-		return json({
+		return Response.json({
 			success: true,
 			processed: results.filter((r) => r.status === 'ok').length,
 			failed: results.filter((r) => r.status === 'error').length,
@@ -156,7 +156,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 
 		const missingBlur = await Recipe.countDocuments(MISSING_BLUR_QUERY);
 
-		return json({
+		return Response.json({
 			totalWithImages,
 			missingBlur,
 			withBlur: totalWithImages - missingBlur

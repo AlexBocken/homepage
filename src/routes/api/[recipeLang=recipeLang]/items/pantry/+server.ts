@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { getPantryIndex } from '#lib/server/pantryIndex.ts';
 import { BRIEF_LIST_CACHE } from '#lib/server/recipeBriefs.ts';
 
@@ -11,5 +11,5 @@ import { BRIEF_LIST_CACHE } from '#lib/server/recipeBriefs.ts';
  */
 export const GET: RequestHandler = async ({ setHeaders }) => {
   setHeaders({ 'Cache-Control': BRIEF_LIST_CACHE });
-  return json(await getPantryIndex());
+  return Response.json(await getPantryIndex());
 };

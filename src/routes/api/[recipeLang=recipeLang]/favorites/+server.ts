@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { UserFavorites } from '#models/UserFavorites.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ locals }) => {
     }).lean();
     
     
-    return json({
+    return Response.json({
       favorites: userFavorites?.favorites || []
     });
   } catch (e) {
@@ -53,7 +53,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     );
     
     
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch (e) {
     rethrowHttp(e);
     throw error(500, 'Failed to add favorite');
@@ -86,7 +86,7 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
     );
     
     
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch (e) {
     rethrowHttp(e);
     throw error(500, 'Failed to remove favorite');

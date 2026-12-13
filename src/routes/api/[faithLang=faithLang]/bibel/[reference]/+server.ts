@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { lookupReference } from '#lib/server/bible.ts';
 import { resolveStaticAsset } from '#lib/server/staticAsset.ts';
@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ params }) => {
       return error(404, 'No verses found for the given reference');
     }
 
-    return json(result);
+    return Response.json(result);
   } catch (err) {
     console.error('Error fetching Bible verses:', err);
     return error(500, 'Failed to fetch Bible verses');

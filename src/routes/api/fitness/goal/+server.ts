@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -35,11 +34,11 @@ export const GET: RequestHandler = async ({ locals }) => {
 
 	// If no goal set, return early
 	if (weeklyWorkouts === null) {
-		return json({ weeklyWorkouts: null, streak: 0, shareSegments, sex: goal?.sex ?? 'male', heightCm: goal?.heightCm ?? null, birthYear: goal?.birthYear ?? null, ...nutritionGoals, ...bodyTargets });
+		return Response.json({ weeklyWorkouts: null, streak: 0, shareSegments, sex: goal?.sex ?? 'male', heightCm: goal?.heightCm ?? null, birthYear: goal?.birthYear ?? null, ...nutritionGoals, ...bodyTargets });
 	}
 
 	const streak = await computeStreak(user.nickname, weeklyWorkouts);
-	return json({ weeklyWorkouts, streak, shareSegments, sex: goal?.sex ?? 'male', heightCm: goal?.heightCm ?? null, birthYear: goal?.birthYear ?? null, ...nutritionGoals, ...bodyTargets });
+	return Response.json({ weeklyWorkouts, streak, shareSegments, sex: goal?.sex ?? 'male', heightCm: goal?.heightCm ?? null, birthYear: goal?.birthYear ?? null, ...nutritionGoals, ...bodyTargets });
 };
 
 export const PUT: RequestHandler = async ({ request, locals }) => {
@@ -51,7 +50,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 	// can be toggled on their own), but validated when present.
 	const hasWeekly = weeklyWorkouts !== undefined;
 	if (hasWeekly && (typeof weeklyWorkouts !== 'number' || weeklyWorkouts < 1 || weeklyWorkouts > 14 || !Number.isInteger(weeklyWorkouts))) {
-		return json({ error: 'weeklyWorkouts must be an integer between 1 and 14' }, { status: 400 });
+		return Response.json({ error: 'weeklyWorkouts must be an integer between 1 and 14' }, { status: 400 });
 	}
 
 	const update: Record<string, unknown> = {};
@@ -120,7 +119,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 
 	const effectiveWeekly = goal?.weeklyWorkouts ?? weeklyWorkouts ?? 4;
 	const streak = await computeStreak(user.nickname, effectiveWeekly);
-	return json({
+	return Response.json({
 		weeklyWorkouts: effectiveWeekly, streak,
 		shareSegments: goal?.shareSegments ?? true,
 		sex: goal?.sex ?? 'male', heightCm: goal?.heightCm ?? null, birthYear: goal?.birthYear ?? null,

@@ -1,4 +1,4 @@
-import { json, error, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
 import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
@@ -83,5 +83,5 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 	await recipe.save();
 	markRecipesChanged();
 
-	return json({ updated: updates.length });
+	return Response.json({ updated: updates.length });
 };

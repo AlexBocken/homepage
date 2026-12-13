@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { catalogFilters } from '#lib/server/exerciseCatalog.ts';
@@ -9,5 +8,5 @@ import { catalogFilters } from '#lib/server/exerciseCatalog.ts';
 export const GET: RequestHandler = async ({ locals, setHeaders }) => {
 	await requireAuth(locals);
 	setHeaders({ 'Cache-Control': 'private, max-age=3600' });
-	return json(catalogFilters());
+	return Response.json(catalogFilters());
 };

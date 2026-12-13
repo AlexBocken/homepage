@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { generateAltText, DEFAULT_ALT_TEXT_MODEL, type RecipeContext } from '#lib/server/ai/alttext.ts';
 import { checkOllamaHealth } from '#lib/server/ai/ollama.ts';
@@ -88,7 +88,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		// Save to database
 		await recipe.save();
 
-		return json({
+		return Response.json({
 			success: true,
 			altText: altTextResult,
 			message: 'Alt text generated and saved successfully',

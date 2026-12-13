@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
@@ -44,7 +44,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	// them out, so clients see a blended per100g + derived amountGrams exactly as
 	// before, and a base-table fix shows up here with no re-log.
 	const entries = await resolveEntries(stored as any[]);
-	return json({ entries });
+	return Response.json({ entries });
 };
 
 /** Build the frozen components for one logged food / meal / recipe. Throws a 400
@@ -137,5 +137,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		}
 	}
 
-	return json(created, { status: 201 });
+	return Response.json(created, { status: 201 });
 };
