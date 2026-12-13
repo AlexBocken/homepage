@@ -7,7 +7,7 @@
  * document exists in and how many articles it has — and no hand-kept copy of
  * it to drift.
  */
-import index from '#lib/data/magisterium-index.json';
+import index from '#lib/data/magisterium-index.json' with { type: 'json' };
 import type { MagisteriumEntry, MagisteriumLang } from './magisteriumTypes';
 
 export const MAGISTERIUM = index as MagisteriumEntry[];
