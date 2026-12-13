@@ -1,0 +1,8003 @@
+[
+	{
+		"short_name": "aelplermagronen",
+		"path": "addendum",
+		"old": "dekanter",
+		"new": "dekadenter",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "aelplermagronen",
+		"path": "translations.en.ingredients.0.list.4.name",
+		"old": "Maccaroni",
+		"new": "Macaroni",
+		"why": "EN spelling"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "ingredients.1.list.1.name",
+		"old": "Grana  Padano",
+		"new": "Grana Padano",
+		"why": "double space"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.0",
+		"old": "Raviolteig",
+		"new": "Ravioliteig",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.2",
+		"old": "schlussendlich",
+		"new": "Schlussendlich",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.2",
+		"old": "enstpannen",
+		"new": "entspannen",
+		"why": "typo"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.3",
+		"old": "zum befüllen",
+		"new": "zum Befüllen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.4",
+		"old": "fein gemahlen Pfeffer",
+		"new": "fein gemahlenem Pfeffer",
+		"why": "case ending"
+	},
+	{
+		"short_name": "baerlauchravioli",
+		"path": "instructions.0.steps.7",
+		"old": "be ider Füllung",
+		"new": "bei der Füllung",
+		"why": "misplaced space"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "description",
+		"old": "Allemannische Weihnachstkekese bekannt durch seine",
+		"new": "Alemannische Weihnachtskekse bekannt durch ihre",
+		"why": "typos, agreement"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "instructions.0.steps.2",
+		"old": "bestaubte",
+		"new": "bestäubte",
+		"why": "umlaut"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "instructions.0.steps.3",
+		"old": "passendem Ausstecher",
+		"new": "passenden Ausstecher",
+		"why": "case ending"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "translations.en.description",
+		"old": "known for its",
+		"new": "known for their",
+		"why": "agreement"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "cornflour",
+		"new": "aniseed",
+		"why": "mistranslation (Änis)"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "between the model and",
+		"new": "between the mould and",
+		"why": "Model = mould"
+	},
+	{
+		"short_name": "anisbroetli",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "press the model",
+		"new": "press the mould",
+		"why": "Model = mould"
+	},
+	{
+		"short_name": "ragu-aus-rindsrippen",
+		"path": "description",
+		"old": "klassichen",
+		"new": "klassischen",
+		"why": "typo"
+	},
+	{
+		"short_name": "ragu-aus-rindsrippen",
+		"path": "instructions.0.steps.8",
+		"old": "Thymianstiehle",
+		"new": "Thymianstiele",
+		"why": "typo"
+	},
+	{
+		"short_name": "ragu-aus-rindsrippen",
+		"path": "instructions.0.steps.8",
+		"old": "entnehmen. unschöne",
+		"new": "entnehmen. Unschöne",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "ragu-aus-rindsrippen",
+		"path": "instructions.0.steps.11",
+		"old": "Papardelle",
+		"new": "Pappardelle",
+		"why": "spelling"
+	},
+	{
+		"short_name": "ragu-aus-rindsrippen",
+		"path": "translations.en.instructions.0.steps.11",
+		"old": "papardelle",
+		"new": "pappardelle",
+		"why": "spelling"
+	},
+	{
+		"short_name": "sauerteigbrot",
+		"path": "instructions.0.steps.2",
+		"old": "auf mittlere Stufe",
+		"new": "auf mittlerer Stufe",
+		"why": "case"
+	},
+	{
+		"short_name": "sauerteigbrot",
+		"path": "instructions.0.steps.6",
+		"old": "Raumptemparatur",
+		"new": "Raumtemperatur",
+		"why": "typo"
+	},
+	{
+		"short_name": "rhabarberkonfi",
+		"path": "translations.en.preparation",
+		"old": "Leave to stand for 15 minutes and 24 hours",
+		"new": "15 minutes, plus 24 hours to stand",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "osterkuchen",
+		"path": "ingredients.2.list.1.name",
+		"old": "auschneiden",
+		"new": "ausschneiden",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "osterkuchen",
+		"path": "instructions.2.steps.1",
+		"old": "gold-braun",
+		"new": "goldbraun",
+		"why": "spelling"
+	},
+	{
+		"short_name": "firecracker",
+		"path": "instructions.1.steps.0",
+		"old": "Reis nach anfangen",
+		"new": "Reis anfangen",
+		"why": "stray word"
+	},
+	{
+		"short_name": "brezeli",
+		"path": "instructions.0.steps.1",
+		"old": "versschlagen",
+		"new": "verschlagen",
+		"why": "doubled letter"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "description",
+		"old": "angerreicherter",
+		"new": "angereicherter",
+		"why": "doubled letter"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "instructions.0.steps.0",
+		"old": "trockenenes",
+		"new": "trockenes",
+		"why": "extra syllable"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "instructions.0.steps.1",
+		"old": "Eigelb aufbewahren zum bestreichen",
+		"new": "Eiweiss aufbewahren zum Bestreichen",
+		"why": "wrong word (white), capitalisation"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "instructions.0.steps.1",
+		"old": "nach einer ersten vermengen",
+		"new": "nach einem ersten Vermengen",
+		"why": "case, capitalisation"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "instructions.0.steps.6",
+		"old": "bestaubt",
+		"new": "bestäubt",
+		"why": "umlaut"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "instructions.0.steps.6",
+		"old": "Wieder Mit",
+		"new": "Wieder mit",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "keep the yolk for coating",
+		"new": "keep the white for coating",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "and cut into rounds",
+		"new": "and shape into rounds",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "end of the piece proofing",
+		"new": "end of the final proofing",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "burger-buns",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "When cooked, brush the patties",
+		"new": "When fully proofed, brush the dough pieces",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "vanillesauce",
+		"path": "description",
+		"old": "zu vielem Dessert",
+		"new": "zu vielen Desserts",
+		"why": "grammar"
+	},
+	{
+		"short_name": "eierschwammerlgoulasch",
+		"path": "instructions.0.steps.4",
+		"old": "Gut Salzen",
+		"new": "Gut salzen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "eierschwammerlgoulasch",
+		"path": "instructions.0.steps.5",
+		"old": "mit Semmelknödel oder",
+		"new": "mit Semmelknödeln oder",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "eierschwammerlgoulasch",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Supplement",
+		"new": "Side dish",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "instructions.0.steps.3",
+		"old": "bemehltem Brett",
+		"new": "bemehlten Brett",
+		"why": "case ending"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "instructions.0.steps.3",
+		"old": "enstpannen",
+		"new": "entspannen",
+		"why": "typo"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "instructions.0.steps.6",
+		"old": "leichteres ablösen",
+		"new": "leichteres Ablösen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "instructions.0.steps.7",
+		"old": "auf den Sieb",
+		"new": "auf das Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "and bake in the oven with the light on",
+		"new": "and place in the oven with the light on",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Grind 5 balls",
+		"new": "Shape 5 balls",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "with the bunch facing",
+		"new": "with the seam facing",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "fastenwaehe",
+		"path": "instructions.0.steps.4",
+		"old": "Für 1. Stunde",
+		"new": "Für 1 Stunde",
+		"why": "stray period"
+	},
+	{
+		"short_name": "fastenwaehe",
+		"path": "instructions.0.steps.5",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "fastenwaehe",
+		"path": "instructions.0.steps.7",
+		"old": "gold-gelb",
+		"new": "goldgelb",
+		"why": "spelling"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "description",
+		"old": "Ein japanische",
+		"new": "Ein japanisches",
+		"why": "agreement"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.0",
+		"old": "beiseite Stellen",
+		"new": "beiseite stellen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.6",
+		"old": "auf ein dreifaches",
+		"new": "auf ein Dreifaches",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.6",
+		"old": "tiefen eindrücken",
+		"new": "tiefen Eindrücken",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.6",
+		"old": "nicht mehr zurückspringen",
+		"new": "nicht mehr zurückspringt",
+		"why": "conjugation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.7",
+		"old": "in drei Teilen",
+		"new": "in drei teilen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.8",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "instructions.0.steps.12",
+		"old": "nach Innen",
+		"new": "nach innen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "preamble",
+		"old": "vorgesehen Backform",
+		"new": "vorgesehenen Backform",
+		"why": "case ending"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "with the proofing agent",
+		"new": "with the yeast mixture",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "until it has risen three times",
+		"new": "until it has tripled in size",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "shokupan",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "grind into round",
+		"new": "shape into round",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "strudelteig",
+		"path": "instructions.0.steps.3",
+		"old": "bemehltem",
+		"new": "bemehlten",
+		"why": "case ending"
+	},
+	{
+		"short_name": "strudelteig",
+		"path": "instructions.0.steps.3",
+		"old": "einzureisen",
+		"new": "einzureissen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "strudelteig",
+		"path": "instructions.0.steps.4",
+		"old": "vollkommens",
+		"new": "vollkommen",
+		"why": "stray letter"
+	},
+	{
+		"short_name": "strudelteig",
+		"path": "translations.en.description",
+		"old": "the Strudel tastes",
+		"new": "the strudel tastes",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.0",
+		"old": "Geschrirrtuch",
+		"new": "Geschirrtuch",
+		"why": "typo"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.1",
+		"old": "durch rotieren",
+		"new": "durch Rotieren",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.1",
+		"old": "ausringen",
+		"new": "auswringen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.2",
+		"old": "wird das ganze von Zeit",
+		"new": "wird das Ganze von Zeit",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.2",
+		"old": "durch drücken und quetschen",
+		"new": "durch Drücken und Quetschen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.2",
+		"old": "kann man das ganze auch",
+		"new": "kann man das Ganze auch",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "instructions.0.steps.3",
+		"old": "das ganze für typische kärntner",
+		"new": "das Ganze für typische Kärntner",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "ends of the crockery",
+		"new": "ends of the tea towel",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "broeseltopfen",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "a good starting point",
+		"new": "a good target",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "hummus",
+		"path": "instructions.0.steps.2",
+		"old": "Aqua Faber",
+		"new": "Aqua Faba",
+		"why": "typo"
+	},
+	{
+		"short_name": "hummus",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "Aqua Faber",
+		"new": "aqua faba",
+		"why": "typo"
+	},
+	{
+		"short_name": "rote-linsen-aufstrich",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "Serve well with",
+		"new": "Goes well with",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "ingredients.0.list.9.name",
+		"old": "Cayennpfeffer",
+		"new": "Cayennepfeffer",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.0",
+		"old": "Flachen Seite",
+		"new": "flachen Seite",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.0",
+		"old": "kochendens",
+		"new": "kochendes",
+		"why": "stray letter"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.2",
+		"old": "die Milch und Weisswein",
+		"new": "der Milch und dem Weisswein",
+		"why": "case"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.3",
+		"old": "Die Restlichen",
+		"new": "Die restlichen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.4",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.5",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "maronisuppe",
+		"path": "instructions.0.steps.6",
+		"old": "karamelisierten",
+		"new": "karamellisierten",
+		"why": "spelling"
+	},
+	{
+		"short_name": "brezel",
+		"path": "instructions.0.steps.4",
+		"old": "Bretzel ist bekannt durch seinen dicken Bauch und dünnen",
+		"new": "Brezel ist bekannt durch ihren dicken Bauch und ihre dünnen",
+		"why": "spelling, agreement"
+	},
+	{
+		"short_name": "brezel",
+		"path": "instructions.0.steps.7",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "brezel",
+		"path": "instructions.0.steps.8",
+		"old": "Kontinuerlich",
+		"new": "Kontinuierlich",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "brezel",
+		"path": "instructions.0.steps.10",
+		"old": "versteuen",
+		"new": "verstreuen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "brezel",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "in the baking soda",
+		"new": "in the lye",
+		"why": "mistranslation (Natronlauge)"
+	},
+	{
+		"short_name": "brezel",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "The bicarbonate of soda can",
+		"new": "The lye can",
+		"why": "mistranslation (Natronlauge)"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "instructions.0.steps.2",
+		"old": "das ganze auf mittlere Hitze",
+		"new": "das Ganze auf mittlerer Hitze",
+		"why": "capitalisation, case"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "instructions.0.steps.2",
+		"old": "nach belieben",
+		"new": "nach Belieben",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "instructions.0.steps.3",
+		"old": "Suppe Pfeffern und Salzen",
+		"new": "Suppe pfeffern und salzen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "instructions.0.steps.3",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "instructions.0.steps.4",
+		"old": "vor dem servieren durch einen Sieb",
+		"new": "vor dem Servieren durch ein Sieb",
+		"why": "capitalisation, gender"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "When sweaty,",
+		"new": "Once softened,",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "tomatensuppe",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "ChilliOil",
+		"new": "chilli oil",
+		"why": "missing space"
+	},
+	{
+		"short_name": "kuerbiscremesuppe",
+		"path": "instructions.0.steps.3",
+		"old": "feingemahlenes Pfeffer",
+		"new": "feingemahlenen Pfeffer",
+		"why": "gender"
+	},
+	{
+		"short_name": "ruchbrot",
+		"path": "instructions.0.steps.1",
+		"old": "Salz und dem restlichen Wasser",
+		"new": "Salz mit dem restlichen Wasser",
+		"why": "grammar"
+	},
+	{
+		"short_name": "ruchbrot",
+		"path": "instructions.0.steps.5",
+		"old": "bestaubten",
+		"new": "bestäubten",
+		"why": "umlaut"
+	},
+	{
+		"short_name": "ruchbrot",
+		"path": "instructions.0.steps.10",
+		"old": "min.1 h",
+		"new": "min. 1 h",
+		"why": "missing space"
+	},
+	{
+		"short_name": "ruchbrot",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "flout",
+		"new": "flour",
+		"why": "typo"
+	},
+	{
+		"short_name": "ruchbrot",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "more likely",
+		"new": "probably more",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "description",
+		"old": "Krume was besonders",
+		"new": "Krume, das besonders",
+		"why": "relative pronoun"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "preamble",
+		"old": "Krume was besonders",
+		"new": "Krume, das besonders",
+		"why": "relative pronoun"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "instructions.1.steps.9",
+		"old": "10min",
+		"new": "10 min",
+		"why": "missing space"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "instructions.1.steps.9",
+		"old": "letzen",
+		"new": "letzten",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "translations.en.description",
+		"old": "Donau-Germans",
+		"new": "Danube Germans",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "translations.en.preamble",
+		"old": "Donau-Germans",
+		"new": "Danube Germans",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "translations.en.instructions.1.steps.1",
+		"old": "up to and including the salt",
+		"new": "except the salt",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.1",
+		"old": "hinzugebn",
+		"new": "hinzugeben",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.4",
+		"old": "bemehltem",
+		"new": "bemehlten",
+		"why": "case ending"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.4",
+		"old": "bestauben",
+		"new": "bestäuben",
+		"why": "umlaut"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.5",
+		"old": "zum korrekt Falten",
+		"new": "zum korrekten Falten",
+		"why": "case ending"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.7",
+		"old": "verwenden ich",
+		"new": "verwende ich",
+		"why": "conjugation"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.7",
+		"old": "das Zwischen",
+		"new": "das zwischen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "instructions.0.steps.7",
+		"old": "balanzieren",
+		"new": "balancieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kaisersemmeln",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "grind into balls",
+		"new": "shape into balls",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "instructions.0.steps.1",
+		"old": "legendlich",
+		"new": "lediglich",
+		"why": "typo"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "instructions.0.steps.4",
+		"old": "letztes mal",
+		"new": "letztes Mal",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "instructions.0.steps.4",
+		"old": "mit bemehlten Küchentuch",
+		"new": "mit bemehltem Küchentuch",
+		"why": "case ending"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "instructions.0.steps.4",
+		"old": "als übliches",
+		"new": "als üblich",
+		"why": "grammar"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "translations.en.description",
+		"old": "long cooking time",
+		"new": "long fermentation time",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "rustikales-brot",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "piping cold",
+		"new": "cold from the tap",
+		"why": "wrong idiom"
+	},
+	{
+		"short_name": "burgenlaender-brokkolisuppe",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "burgenlaender-brokkolisuppe",
+		"path": "translations.en.description",
+		"old": "A Austrian",
+		"new": "An Austrian",
+		"why": "article"
+	},
+	{
+		"short_name": "burgenlaender-brokkolisuppe",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "individual roses",
+		"new": "individual florets",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "burgenlaender-brokkolisuppe",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "some of the soup stock",
+		"new": "some of the vegetable pieces",
+		"why": "mistranslation (Suppeneinlage)"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "ingredients.0.list.8.name",
+		"old": "Brot.,",
+		"new": "Brot,",
+		"why": "stray period"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "instructions.0.steps.2",
+		"old": "kontinuirlichem",
+		"new": "kontinuierlichem",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "instructions.0.steps.5",
+		"old": "Zum vertiefen",
+		"new": "Zum Vertiefen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "instructions.0.steps.8",
+		"old": "angebackt",
+		"new": "angebacken",
+		"why": "wrong participle"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Thymian",
+		"new": "Thyme",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "franzoesische-zwiebelsuppe",
+		"path": "translations.en.tags.3",
+		"old": "Brot",
+		"new": "Bread",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "zucchinicremesuppe",
+		"path": "instructions.0.steps.2",
+		"old": "Salzen und Pfeffern",
+		"new": "Salzen und pfeffern",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "zucchinicremesuppe",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Garnitur",
+		"new": "Garnish",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "zucchinicremesuppe",
+		"path": "translations.en.ingredients.1.list.0.name",
+		"old": "Fresh Cream",
+		"new": "Crème fraîche",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "description",
+		"old": "nussigem",
+		"new": "nussigen",
+		"why": "case ending"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.1",
+		"old": "kochendes Wasser",
+		"new": "kochendem Wasser",
+		"why": "case ending"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.3",
+		"old": "indem die Pizokel",
+		"new": "in dem die Pizokel",
+		"why": "relative clause"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.3",
+		"old": "Pfeffern und Salzen",
+		"new": "Pfeffern und salzen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.4",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.4",
+		"old": "halbiern",
+		"new": "halbieren",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "buendner-pizokel",
+		"path": "instructions.0.steps.5",
+		"old": "noch einmals",
+		"new": "noch einmal",
+		"why": "stray letter"
+	},
+	{
+		"short_name": "erdaepfelgoulasch",
+		"path": "description",
+		"old": "Däftig",
+		"new": "Deftig",
+		"why": "spelling"
+	},
+	{
+		"short_name": "erdaepfelgoulasch",
+		"path": "instructions.0.steps.8",
+		"old": "Salzen und Pfeffern",
+		"new": "Salzen und pfeffern",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "erdaepfelgoulasch",
+		"path": "translations.en.ingredients.0.list.9.name",
+		"old": "Majoran, trocken",
+		"new": "Marjoram, dried",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "chaeschueche",
+		"path": "instructions.1.steps.2",
+		"old": "Dabei achten, dass",
+		"new": "Dabei darauf achten, dass",
+		"why": "missing word"
+	},
+	{
+		"short_name": "dinette",
+		"path": "instructions.0.steps.0",
+		"old": "einen TL Zucker und etwas warmen Wasser",
+		"new": "einem TL Zucker und etwas warmem Wasser",
+		"why": "case"
+	},
+	{
+		"short_name": "dinette",
+		"path": "instructions.0.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "missing letter"
+	},
+	{
+		"short_name": "dinette",
+		"path": "instructions.0.steps.6",
+		"old": "geriebenem Käse",
+		"new": "geriebenen Käse",
+		"why": "case ending"
+	},
+	{
+		"short_name": "dinette",
+		"path": "instructions.0.steps.8",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "dinette",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "Prepare a steamer",
+		"new": "Prepare a yeast starter",
+		"why": "mistranslation (Dampferl)"
+	},
+	{
+		"short_name": "dinette",
+		"path": "translations.en.instructions.0.steps.14",
+		"old": "dinnets",
+		"new": "dinettes",
+		"why": "typo"
+	},
+	{
+		"short_name": "dinette",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Belag",
+		"new": "Topping",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "dinette",
+		"path": "translations.en.ingredients.2.list.0.name",
+		"old": "Speck",
+		"new": "Bacon",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "flammkuchen",
+		"path": "instructions.0.steps.2",
+		"old": "enstehen",
+		"new": "entstehen",
+		"why": "typo"
+	},
+	{
+		"short_name": "flammkuchen",
+		"path": "instructions.0.steps.3",
+		"old": "mit Zwiebelhalbringe und Speckwürfel bestreuen",
+		"new": "mit Zwiebelhalbringen und Speckwürfeln bestreuen",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "flammkuchen",
+		"path": "note",
+		"old": "riesiegen eingefallen Blase",
+		"new": "riesigen eingefallenen Blase",
+		"why": "typo + adjective ending"
+	},
+	{
+		"short_name": "flammkuchen",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Belag",
+		"new": "Topping",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "flammkuchen",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Garnitur",
+		"new": "Garnish",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "tags.4",
+		"old": "däftig",
+		"new": "deftig",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "instructions.1.steps.0",
+		"old": "Wärendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "instructions.1.steps.0",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "instructions.1.steps.1",
+		"old": "abwechselend",
+		"new": "abwechselnd",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "note",
+		"old": "Limberger",
+		"new": "Limburger",
+		"why": "cheese name typo"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "note",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Garnitur",
+		"new": "Garnish",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "translations.en.instructions.0.stepsBefore.0",
+		"old": "Den Ofen auf 200 Grad vorheizen.",
+		"new": "Preheat the oven to 200 degrees.",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaesspaetzle",
+		"path": "translations.en.instructions.1.name",
+		"old": "Compilation",
+		"new": "Assembly",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "kottbullar",
+		"path": "instructions.0.steps.6",
+		"old": "enstandenen",
+		"new": "entstandenen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kottbullar",
+		"path": "instructions.0.steps.9",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "kottbullar",
+		"path": "translations.en.ingredients.2.list.0.name",
+		"old": "</a>.",
+		"new": "</a>",
+		"why": "stray period"
+	},
+	{
+		"short_name": "lauchquiche",
+		"path": "instructions.1.steps.1",
+		"old": "von Oben",
+		"new": "von oben",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.0.steps.2",
+		"old": "so dunn ziehen ohne das er",
+		"new": "so dünn ziehen ohne dass er",
+		"why": "typo + dass"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.0.steps.3",
+		"old": "und und",
+		"new": "und",
+		"why": "doubled word"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.1.steps.2",
+		"old": "jezt",
+		"new": "jetzt",
+		"why": "typo"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.1.steps.3",
+		"old": "Grano Padano",
+		"new": "Grana Padano",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.1.steps.4",
+		"old": "dem Restlichen Belag",
+		"new": "dem restlichen Belag",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "pizza",
+		"path": "instructions.1.steps.5",
+		"old": "Baslikum",
+		"new": "Basilikum",
+		"why": "typo"
+	},
+	{
+		"short_name": "pizza",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Belag",
+		"new": "Toppings",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "pizza",
+		"path": "translations.en.instructions.1.steps.3",
+		"old": "(Save with the Grano Padano",
+		"new": "(Go easy on the Grana Padano",
+		"why": "mistranslation + cheese name"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "description",
+		"old": "Ein Österreich-Ungarischer",
+		"new": "Ein österreichisch-ungarischer",
+		"why": "adjective form/case"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "preamble",
+		"old": "Ein Österreich-Ungarischer",
+		"new": "Ein österreichisch-ungarischer",
+		"why": "adjective form/case"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "preamble",
+		"old": "Ungaren",
+		"new": "Ungarn",
+		"why": "typo"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "instructions.0.steps.2",
+		"old": "seperaten",
+		"new": "separaten",
+		"why": "spelling"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "instructions.0.steps.3",
+		"old": "Das Fleisch den Zwiebeln geben",
+		"new": "Das Fleisch zu den Zwiebeln geben",
+		"why": "missing preposition"
+	},
+	{
+		"short_name": "rindsgoulasch",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Majoran, trocken",
+		"new": "Marjoram, dried",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "roesti",
+		"path": "description",
+		"old": "schweizer",
+		"new": "Schweizer",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "roesti",
+		"path": "instructions.0.steps.4",
+		"old": "kontinuerlichem rühren",
+		"new": "kontinuierlichem Rühren",
+		"why": "typo + noun cap"
+	},
+	{
+		"short_name": "roesti",
+		"path": "instructions.0.steps.5",
+		"old": "Soald",
+		"new": "Sobald",
+		"why": "typo"
+	},
+	{
+		"short_name": "roesti",
+		"path": "instructions.0.steps.5",
+		"old": "Danach Eine Rösti darüber Formen",
+		"new": "Danach eine Rösti darüber formen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "roesti",
+		"path": "instructions.0.steps.9",
+		"old": "in der selben",
+		"new": "in derselben",
+		"why": "spelling"
+	},
+	{
+		"short_name": "roesti",
+		"path": "instructions.0.steps.10",
+		"old": "auf dem Rösti",
+		"new": "auf der Rösti",
+		"why": "gender (die Rösti)"
+	},
+	{
+		"short_name": "roesti",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Owner",
+		"new": "Eggs",
+		"why": "mistranslation of Eier"
+	},
+	{
+		"short_name": "rote-linsen-curry",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "rote-linsen-curry",
+		"path": "instructions.0.steps.7",
+		"old": "Lisen",
+		"new": "Linsen",
+		"why": "typo"
+	},
+	{
+		"short_name": "rote-linsen-curry",
+		"path": "translations.en.name",
+		"old": "Rote Linsen Curry",
+		"new": "Red lentil curry",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "rote-linsen-curry",
+		"path": "translations.en.portions",
+		"old": "4 Portionen",
+		"new": "4 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "rote-linsen-curry",
+		"path": "translations.en.ingredients.1.list.14.name",
+		"old": "Öl",
+		"new": "Oil",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "sauerkrautauflauf",
+		"path": "instructions.0.steps.1",
+		"old": "Pfefferkörner,",
+		"new": "Pfefferkörnern,",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "sauerkrautauflauf",
+		"path": "instructions.0.steps.3",
+		"old": "Wärendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "sauerkrautauflauf",
+		"path": "instructions.0.steps.6",
+		"old": "In einer Pfanne Sauerkraut die Hälfte",
+		"new": "In einer Pfanne die Hälfte",
+		"why": "stray word"
+	},
+	{
+		"short_name": "sauerkrautauflauf",
+		"path": "translations.en.ingredients.0.list.4.name",
+		"old": "Bay leafs",
+		"new": "Bay leaves",
+		"why": "plural"
+	},
+	{
+		"short_name": "semmelknoedel",
+		"path": "ingredients.0.list.0.name",
+		"old": "Semmeln  à",
+		"new": "Semmeln à",
+		"why": "double space"
+	},
+	{
+		"short_name": "semmelknoedel",
+		"path": "translations.en.ingredients.0.list.7.name",
+		"old": "Parsley, smooth",
+		"new": "Parsley, flat-leaf",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "schupfnudeln",
+		"path": "preparation",
+		"old": "pasiv",
+		"new": "passiv",
+		"why": "typo"
+	},
+	{
+		"short_name": "schupfnudeln",
+		"path": "instructions.0.steps.1",
+		"old": "leicht klebendem Teig",
+		"new": "leicht klebenden Teig",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "schupfnudeln",
+		"path": "instructions.0.steps.5",
+		"old": "unterteile",
+		"new": "unterteilen",
+		"why": "typo"
+	},
+	{
+		"short_name": "schupfnudeln",
+		"path": "instructions.0.steps.6",
+		"old": "geformentn",
+		"new": "geformten",
+		"why": "typo"
+	},
+	{
+		"short_name": "schupfnudeln-mit-kraut-und-speck",
+		"path": "description",
+		"old": "däftige",
+		"new": "deftige",
+		"why": "spelling"
+	},
+	{
+		"short_name": "schupfnudeln-mit-kraut-und-speck",
+		"path": "ingredients.1.list.3.name",
+		"old": "in Würfel",
+		"new": "in Würfeln",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "schupfnudeln-mit-kraut-und-speck",
+		"path": "instructions.1.steps.3",
+		"old": "Das ganze",
+		"new": "Das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "schupfnudeln-mit-kraut-und-speck",
+		"path": "translations.en.instructions.1.name",
+		"old": "compilation",
+		"new": "Assembly",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "ingredients.0.list.5.name",
+		"old": "dunke",
+		"new": "dunkle",
+		"why": "typo"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "instructions.0.steps.2",
+		"old": "zum schmelzen",
+		"new": "zum Schmelzen",
+		"why": "noun cap"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "instructions.0.steps.3",
+		"old": "geschmolzen Schokolade",
+		"new": "geschmolzenen Schokolade",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "instructions.0.steps.5",
+		"old": "Raumptemperatur",
+		"new": "Raumtemperatur",
+		"why": "typo"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "instructions.0.steps.6",
+		"old": "vorgheiztem",
+		"new": "vorgeheiztem",
+		"why": "typo"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "with shell",
+		"new": "with skin",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "translations.en.ingredients.0.list.3.name",
+		"old": "Cinnamon rolls",
+		"new": "Cinnamon sticks",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Protein",
+		"new": "Egg whites",
+		"why": "mistranslation of Eiweiss"
+	},
+	{
+		"short_name": "basler-brunsli",
+		"path": "translations.en.ingredients.0.list.7.name",
+		"old": "Straw 80 (traditional: cherry)",
+		"new": "Stroh 80 (traditional: kirsch)",
+		"why": "brand/kirsch mistranslated"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "instructions.0.steps.3",
+		"old": "Klarsichtsfolien",
+		"new": "Klarsichtfolien",
+		"why": "spelling"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "instructions.0.steps.5",
+		"old": "danch akbühlen",
+		"new": "danach abkühlen",
+		"why": "typos"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "instructions.0.steps.6",
+		"old": "Puduzuckermenge",
+		"new": "Puderzuckermenge",
+		"why": "typo"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Carnations",
+		"new": "Cloves",
+		"why": "mistranslation of Nelken"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "translations.en.ingredients.0.list.4.name",
+		"old": "Koriander",
+		"new": "Coriander",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "lettische-pfeffermaenner",
+		"path": "translations.en.ingredients.2.list.2.name",
+		"old": "misc. Hard",
+		"new": "misc. hard",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "baking.length",
+		"old": "8010 min",
+		"new": "8-10 min",
+		"why": "garbled range (steps say 8-10)"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "translations.en.baking.length",
+		"old": "8010 min",
+		"new": "8-10 min",
+		"why": "garbled range (steps say 8-10)"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "instructions.0.steps.0",
+		"old": "zu einem sandigen Masse",
+		"new": "zu einer sandigen Masse",
+		"why": "gender"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "instructions.0.steps.4",
+		"old": "einstecht",
+		"new": "einsticht",
+		"why": "conjugation"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "instructions.0.steps.4",
+		"old": "das behandeln und lösen",
+		"new": "das Behandeln und Lösen",
+		"why": "noun cap"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "instructions.0.steps.10",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "After eye baking, the biscuits should not brown.",
+		"new": "Bake by eye; the biscuits should not brown.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "spitzbuben",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "finished pointed biscuits",
+		"new": "finished biscuits",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "tirggel",
+		"path": "description",
+		"old": "Ein Rezept was",
+		"new": "Ein Rezept, das",
+		"why": "relative pronoun"
+	},
+	{
+		"short_name": "tirggel",
+		"path": "instructions.0.steps.0",
+		"old": "unter rühren",
+		"new": "unter Rühren",
+		"why": "noun cap"
+	},
+	{
+		"short_name": "tirggel",
+		"path": "instructions.0.steps.6",
+		"old": "Mödeli formen",
+		"new": "Mödeli Formen",
+		"why": "noun cap"
+	},
+	{
+		"short_name": "tirggel",
+		"path": "instructions.0.steps.6",
+		"old": "benötig ",
+		"new": "benötigt ",
+		"why": "typo"
+	},
+	{
+		"short_name": "tirggel",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "Press into moulds with floured cakes and cut out.",
+		"new": "Press shapes in with floured moulds and cut out.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "uromas-vanillekipferl",
+		"path": "instructions.0.steps.3",
+		"old": "In vier Teilen",
+		"new": "In vier teilen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "uromas-vanillekipferl",
+		"path": "instructions.0.steps.6",
+		"old": "Die Kipferl Puderzucker-Vanillezucker Mischung wälzen",
+		"new": "Die Kipferl in der Puderzucker-Vanillezucker-Mischung wälzen",
+		"why": "missing preposition/hyphen"
+	},
+	{
+		"short_name": "uromas-vanillekipferl",
+		"path": "translations.en.portions",
+		"old": "crescent",
+		"new": "crescents",
+		"why": "plural"
+	},
+	{
+		"short_name": "uromas-vanillekipferl",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "croissants",
+		"new": "crescents",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "uromas-vanillekipferl",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "croissants",
+		"new": "crescents",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "zimtsterne",
+		"path": "instructions.0.steps.4",
+		"old": "Wärendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "zimtsterne",
+		"path": "instructions.0.steps.5",
+		"old": "Auf jedem Stern",
+		"new": "Auf jeden Stern",
+		"why": "accusative"
+	},
+	{
+		"short_name": "zimtsterne",
+		"path": "translations.en.ingredients.0.list.3.name",
+		"old": "with shell",
+		"new": "with skin",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "zimtsterne",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Cherry",
+		"new": "Kirsch",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "gnocchi",
+		"path": "instructions.0.steps.0",
+		"old": "Kartoffen",
+		"new": "Kartoffeln",
+		"why": "typo"
+	},
+	{
+		"short_name": "gnocchi",
+		"path": "instructions.0.steps.3",
+		"old": "Masse Salzen",
+		"new": "Masse salzen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "gnocchi",
+		"path": "instructions.0.steps.4",
+		"old": "oder ähnlichen",
+		"new": "oder Ähnlichem",
+		"why": "case/cap"
+	},
+	{
+		"short_name": "gnocchi",
+		"path": "preamble",
+		"old": "Ein sehr minimalistische Rezept was",
+		"new": "Ein sehr minimalistisches Rezept, das",
+		"why": "adjective ending + relative pronoun"
+	},
+	{
+		"short_name": "gnocchi",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "or quench, dry",
+		"new": "or refresh in cold water, dry",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "ratatouille",
+		"path": "instructions.0.steps.3",
+		"old": "seperaten",
+		"new": "separaten",
+		"why": "spelling"
+	},
+	{
+		"short_name": "ratatouille",
+		"path": "instructions.0.steps.6",
+		"old": "genüg",
+		"new": "genug",
+		"why": "typo"
+	},
+	{
+		"short_name": "ratatouille",
+		"path": "instructions.0.steps.7",
+		"old": "Zuchhini",
+		"new": "Zucchini",
+		"why": "typo"
+	},
+	{
+		"short_name": "wintergemuesestrudel",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "wintergemuesestrudel",
+		"path": "instructions.0.steps.1",
+		"old": "ausser die Kartoffeln",
+		"new": "ausser den Kartoffeln",
+		"why": "dative"
+	},
+	{
+		"short_name": "wintergemuesestrudel",
+		"path": "translations.en.portions",
+		"old": "5 Portionen",
+		"new": "5 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "osterlamm",
+		"path": "tags.1",
+		"old": "Deuschland",
+		"new": "Deutschland",
+		"why": "typo"
+	},
+	{
+		"short_name": "osterlamm",
+		"path": "translations.en.description",
+		"old": "easter",
+		"new": "Easter",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "osterlamm",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Further information",
+		"new": "Other",
+		"why": "mistranslation of Weiteres"
+	},
+	{
+		"short_name": "mamis-kirschblechkuchen",
+		"path": "instructions.0.steps.1",
+		"old": "ensteinen",
+		"new": "entsteinen",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "ingredients.0.list.0.name",
+		"old": "altenativ",
+		"new": "alternativ",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "instructions.0.steps.0",
+		"old": "Teelöfel",
+		"new": "Teelöffel",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "instructions.0.steps.1",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "Das ganze Analog",
+		"new": "Das Ganze analog",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "etwas kastigerem Zopf",
+		"new": "etwas kastigeren Zopf",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "aneinderdrücken",
+		"new": "aneinanderdrücken",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "wieder ganz Aussen ablegen",
+		"new": "wieder ganz aussen ablegen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "Mitte links nach rechts Aussen und rechts Aussen nach Innen links",
+		"new": "Mitte links nach rechts aussen und rechts aussen nach innen links",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "den äussersten Rechten nach Innen links. Der äussere Strang ist also Oben.",
+		"new": "den äussersten rechten nach innen links. Der äussere Strang ist also oben.",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "mitteleren",
+		"new": "mittleren",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "Wieder ist der äussere Strang Oben.",
+		"new": "Wieder ist der äussere Strang oben.",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "Die letzten beide Schritte",
+		"new": "Die letzten beiden Schritte",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "immer Oben beim überkreuzen. Der Mittlere immer Unten.",
+		"new": "immer oben beim Überkreuzen. Der mittlere immer unten.",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "entsehen",
+		"new": "entstehen",
+		"why": "typo"
+	},
+	{
+		"short_name": "zopf",
+		"path": "translations.en.addendum",
+		"old": "The left string is above the right string.",
+		"new": "The left strand is above the right strand.",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "zopf",
+		"path": "translations.en.addendum",
+		"old": "strans",
+		"new": "strands",
+		"why": "typo"
+	},
+	{
+		"short_name": "frittatensuppe",
+		"path": "description",
+		"old": "Ein Österreichischer",
+		"new": "Ein österreichischer",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "instructions.0.steps.0",
+		"old": "kochenes",
+		"new": "kochendes",
+		"why": "typo"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "instructions.0.steps.0",
+		"old": "abseiehen",
+		"new": "abseihen",
+		"why": "typo"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "instructions.0.steps.3",
+		"old": "Worceistershire",
+		"new": "Worcestershire",
+		"why": "spelling"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "instructions.0.steps.4",
+		"old": "Worceistershire",
+		"new": "Worcestershire",
+		"why": "spelling"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "instructions.0.steps.4",
+		"old": "abseiehen",
+		"new": "abseihen",
+		"why": "typo"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "preamble",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "translations.en.portions",
+		"old": "Suppe",
+		"new": "soup",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Worceistershire",
+		"new": "Worcestershire",
+		"why": "spelling"
+	},
+	{
+		"short_name": "knochensuppe",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "Worceistershire",
+		"new": "Worcestershire",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kraftbruehe",
+		"path": "instructions.0.steps.1",
+		"old": "Durch abschöpfen der enstandenen",
+		"new": "Durch Abschöpfen der entstandenen",
+		"why": "noun cap + typo"
+	},
+	{
+		"short_name": "kraftbruehe",
+		"path": "instructions.0.steps.3",
+		"old": "kräftig kräftig",
+		"new": "kräftig",
+		"why": "doubled word"
+	},
+	{
+		"short_name": "kraftbruehe",
+		"path": "instructions.0.steps.5",
+		"old": "Ein sehr feiner Metallsieb",
+		"new": "Ein sehr feines Metallsieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "description",
+		"old": "besseres",
+		"new": "Besseres",
+		"why": "noun cap"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "instructions.0.steps.1",
+		"old": "dickflüssigem",
+		"new": "dickflüssigen",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "instructions.0.steps.6",
+		"old": "früher Wenden",
+		"new": "früher wenden",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "instructions.0.steps.6",
+		"old": "etwas geschickt",
+		"new": "etwas Geschick",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Protein",
+		"new": "Egg whites",
+		"why": "mistranslation of Eiweiss"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Eidotter",
+		"new": "Egg yolks",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaiserschmarrn",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Supplement",
+		"new": "Side dish",
+		"why": "mistranslation of Beilage"
+	},
+	{
+		"short_name": "apfelkompott",
+		"path": "instructions.0.steps.1",
+		"old": "Äpfelschnitze",
+		"new": "Apfelschnitze",
+		"why": "compound form"
+	},
+	{
+		"short_name": "apfelkompott",
+		"path": "translations.en.addendum",
+		"old": "puréing",
+		"new": "puréeing",
+		"why": "spelling"
+	},
+	{
+		"short_name": "apfelkompott",
+		"path": "translations.en.tags.5",
+		"old": "Carnations",
+		"new": "Cloves",
+		"why": "mistranslation of Nelken"
+	},
+	{
+		"short_name": "apfelkompott",
+		"path": "translations.en.ingredients.0.list.2.name",
+		"old": "Carnations",
+		"new": "Cloves",
+		"why": "mistranslation of Nelken"
+	},
+	{
+		"short_name": "rotkraut",
+		"path": "instructions.0.steps.1",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "rotkraut",
+		"path": "instructions.0.steps.4",
+		"old": "Boullion",
+		"new": "Bouillon",
+		"why": "spelling"
+	},
+	{
+		"short_name": "rotkraut",
+		"path": "translations.en.ingredients.0.list.9.name",
+		"old": "</a>.",
+		"new": "</a>",
+		"why": "stray period"
+	},
+	{
+		"short_name": "rotkraut",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Peel the onion and lard with cloves.",
+		"new": "Peel the onion and stud it with cloves.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "gratin-dauphinois",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "gratin-dauphinois",
+		"path": "instructions.0.steps.3",
+		"old": "schickten",
+		"new": "schichten",
+		"why": "typo"
+	},
+	{
+		"short_name": "gratin-dauphinois",
+		"path": "instructions.0.steps.5",
+		"old": "darauf achten besonders",
+		"new": "darauf achten, dass besonders",
+		"why": "missing conjunction"
+	},
+	{
+		"short_name": "gratin-dauphinois",
+		"path": "instructions.0.steps.5",
+		"old": "Feffer",
+		"new": "Pfeffer",
+		"why": "typo"
+	},
+	{
+		"short_name": "gratin-dauphinois",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Send a third of the potato slices into the dish",
+		"new": "Layer a third of the potato slices in the dish",
+		"why": "mistranslation (from schickten typo)"
+	},
+	{
+		"short_name": "knoblauchbrot",
+		"path": "instructions.0.steps.0",
+		"old": "heraustellen",
+		"new": "herausstellen",
+		"why": "typo"
+	},
+	{
+		"short_name": "knoblauchbrot",
+		"path": "instructions.0.steps.0",
+		"old": "weich werden lasen",
+		"new": "weich werden lassen",
+		"why": "typo"
+	},
+	{
+		"short_name": "knoblauchbrot",
+		"path": "instructions.0.steps.4",
+		"old": "blasen werfen",
+		"new": "Blasen werfen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "knoblauchbrot",
+		"path": "translations.en.ingredients.0.list.2.name",
+		"old": "Parsle",
+		"new": "Parsley",
+		"why": "typo"
+	},
+	{
+		"short_name": "poulet-bouillon",
+		"path": "instructions.0.steps.0",
+		"old": "Hühnknochen",
+		"new": "Hühnerknochen",
+		"why": "typo"
+	},
+	{
+		"short_name": "poulet-bouillon",
+		"path": "instructions.0.steps.2",
+		"old": "Zum kochen bringen",
+		"new": "Zum Kochen bringen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "poulet-bouillon",
+		"path": "instructions.1.steps.2",
+		"old": "zu einander",
+		"new": "zueinander",
+		"why": "one word"
+	},
+	{
+		"short_name": "poulet-bouillon",
+		"path": "preamble",
+		"old": "fast Allem",
+		"new": "fast allem",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "hoernli-mit-gehacktem",
+		"path": "instructions.0.steps.0",
+		"old": "oderntlich",
+		"new": "ordentlich",
+		"why": "typo"
+	},
+	{
+		"short_name": "hoernli-mit-gehacktem",
+		"path": "instructions.0.steps.0",
+		"old": "Salzen und Pfeffern.",
+		"new": "Salzen und pfeffern.",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "hoernli-mit-gehacktem",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "hoernli-mit-gehacktem",
+		"path": "instructions.0.steps.3",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "hoernli-mit-gehacktem",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Chicken stock</a>.",
+		"new": "Chicken stock</a>",
+		"why": "stray period"
+	},
+	{
+		"short_name": "nudeln-mit-kuerbis",
+		"path": "instructions.0.steps.4",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "nudeln-mit-kuerbis",
+		"path": "instructions.0.steps.4",
+		"old": "bei niedrigere Hitze",
+		"new": "bei niedrigerer Hitze",
+		"why": "case ending"
+	},
+	{
+		"short_name": "nudeln-mit-kuerbis",
+		"path": "instructions.0.steps.4",
+		"old": "kontinuirliches",
+		"new": "kontinuierliches",
+		"why": "typo"
+	},
+	{
+		"short_name": "nudeln-mit-kuerbis",
+		"path": "instructions.0.steps.4",
+		"old": "ersichtlich werden",
+		"new": "ersichtlich wird",
+		"why": "agreement"
+	},
+	{
+		"short_name": "nudeln-mit-kuerbis",
+		"path": "instructions.0.steps.6",
+		"old": "periodischem umrühren",
+		"new": "periodischem Umrühren",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "spaghetti-carbonara-mit-rahm",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "spaghetti-carbonara-mit-rahm",
+		"path": "instructions.0.steps.1",
+		"old": "Ordentlich Pfeffern",
+		"new": "Ordentlich pfeffern",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "spaghetti-carbonara-mit-rahm",
+		"path": "instructions.0.steps.4",
+		"old": "eindictk",
+		"new": "eindickt",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "description",
+		"old": "Mozarella",
+		"new": "Mozzarella",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen das",
+		"new": "Währenddessen das",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "instructions.0.steps.2",
+		"old": "erwärmen, währendessen",
+		"new": "erwärmen, währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "instructions.0.steps.7",
+		"old": "zerreisen",
+		"new": "zerreissen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "translations.en.portions",
+		"old": "2 Portionen",
+		"new": "2 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "pasta-alla-checca",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "to soak in water",
+		"new": "to draw out their water",
+		"why": "mistranslation (lassen Wasser)"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "description",
+		"old": "Frühsommerfrische Mit",
+		"new": "Frühsommerfrische mit",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "instructions.0.steps.7",
+		"old": "Basilikumblätter",
+		"new": "Basilikumblättern",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "preamble",
+		"old": "Frühsommerfrische Mit",
+		"new": "Frühsommerfrische mit",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "preamble",
+		"old": "wo Ich",
+		"new": "wo ich",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "translations.en.description",
+		"old": "freshness With",
+		"new": "freshness with",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "translations.en.preamble",
+		"old": "freshness With",
+		"new": "freshness with",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "spinat-zitronen-spaghetti",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "in a pan for 1-2 minutes until al dente",
+		"new": "in a pan until 1-2 minutes short of al dente",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "grittibaenz",
+		"path": "instructions.0.steps.8",
+		"old": "dabei achten die Rosinen",
+		"new": "dabei darauf achten, die Rosinen",
+		"why": "grammar"
+	},
+	{
+		"short_name": "grittibaenz",
+		"path": "instructions.0.steps.8",
+		"old": "im Teig festmachen",
+		"new": "im Teig festzumachen",
+		"why": "grammar"
+	},
+	{
+		"short_name": "grittibaenz",
+		"path": "translations.en.ingredients.2.list.0.name",
+		"old": "Hail sugar",
+		"new": "Pearl sugar",
+		"why": "wrong English term"
+	},
+	{
+		"short_name": "grittibaenz",
+		"path": "translations.en.ingredients.2.list.1.name",
+		"old": "Rosinen",
+		"new": "Raisins",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "grittibaenz",
+		"path": "translations.en.instructions.0.steps.12",
+		"old": "caster sugar",
+		"new": "pearl sugar",
+		"why": "mistranslation (Hagelzucker)"
+	},
+	{
+		"short_name": "ofen-pommes-frites",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "ofen-pommes-frites",
+		"path": "instructions.0.steps.1",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "ofen-pommes-frites",
+		"path": "instructions.0.steps.1",
+		"old": "hiflt einerer",
+		"new": "hilft zu einer",
+		"why": "typos"
+	},
+	{
+		"short_name": "ofen-pommes-frites",
+		"path": "instructions.0.steps.5",
+		"old": "durch wenden",
+		"new": "durch Wenden",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "ofen-pommes-frites",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Turn on a baking tray",
+		"new": "Toss on a baking tray",
+		"why": "mistranslation (wenden)"
+	},
+	{
+		"short_name": "mayonnaise",
+		"path": "instructions.0.steps.0",
+		"old": "zussamenbringen",
+		"new": "zusammenbringen",
+		"why": "typo"
+	},
+	{
+		"short_name": "mayonnaise",
+		"path": "translations.en.ingredients.0.list.2.name",
+		"old": "Öl",
+		"new": "Oil",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "palatschinken",
+		"path": "addendum",
+		"old": "verwedet",
+		"new": "verwendet",
+		"why": "typo"
+	},
+	{
+		"short_name": "palatschinken",
+		"path": "translations.en.addendum",
+		"old": "low heat.</p",
+		"new": "low heat.</p>",
+		"why": "unclosed tag"
+	},
+	{
+		"short_name": "pilzrahmsauce",
+		"path": "ingredients.0.list.4.name",
+		"old": "getocknet",
+		"new": "getrocknet",
+		"why": "typo"
+	},
+	{
+		"short_name": "pilzrahmsauce",
+		"path": "instructions.0.steps.1",
+		"old": "karamelisiert",
+		"new": "karamellisiert",
+		"why": "typo"
+	},
+	{
+		"short_name": "pilzrahmsauce",
+		"path": "instructions.0.steps.4",
+		"old": "vor servieren",
+		"new": "vor dem Servieren",
+		"why": "grammar"
+	},
+	{
+		"short_name": "pilzrahmsauce",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "bread dumpings",
+		"new": "bread dumplings",
+		"why": "typo"
+	},
+	{
+		"short_name": "gurkensalat",
+		"path": "instructions.0.steps.0",
+		"old": "Am Besten wäre hier eine Gemüsehobel",
+		"new": "Am besten wäre hier ein Gemüsehobel",
+		"why": "capitalisation, gender"
+	},
+	{
+		"short_name": "gurkensalat",
+		"path": "instructions.0.steps.2",
+		"old": "vor dem servieren",
+		"new": "vor dem Servieren",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "gurkensalat",
+		"path": "addendum",
+		"old": "vor dem servieren pressen um eine schwächeren",
+		"new": "vor dem Servieren pressen um einen schwächeren",
+		"why": "capitalisation, case"
+	},
+	{
+		"short_name": "gurkensalat",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Cucuber",
+		"new": "Cucumber",
+		"why": "typo"
+	},
+	{
+		"short_name": "karottensalat",
+		"path": "instructions.0.steps.0",
+		"old": "fein rebeln",
+		"new": "fein raffeln",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "karottensalat",
+		"path": "instructions.0.steps.2",
+		"old": "Salzen und Pfeffern",
+		"new": "Salzen und pfeffern",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "kartoffelsalat",
+		"path": "ingredients.0.list.3.name",
+		"old": "Essigurken",
+		"new": "Essiggurken",
+		"why": "typo"
+	},
+	{
+		"short_name": "pressgurkensalat",
+		"path": "instructions.0.steps.0",
+		"old": "mit einer Gemüsehobel",
+		"new": "mit einem Gemüsehobel",
+		"why": "gender"
+	},
+	{
+		"short_name": "pressgurkensalat",
+		"path": "instructions.0.steps.1",
+		"old": "in einen Sieb",
+		"new": "in ein Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "instructions.0.steps.1",
+		"old": "Salzen und Pfeffern.",
+		"new": "Salzen und pfeffern.",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "instructions.0.steps.1",
+		"old": "Kärnter Kasnudelfüllung",
+		"new": "Kärntner Kasnudelfüllung",
+		"why": "typo"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "instructions.0.steps.3",
+		"old": "auschneiden",
+		"new": "ausschneiden",
+		"why": "typo"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "instructions.0.steps.4",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "instructions.0.steps.6",
+		"old": "Die Nudel für",
+		"new": "Die Nudeln für",
+		"why": "plural"
+	},
+	{
+		"short_name": "zitronenkaeseravioli",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "Kärnter Kasnudelfüllung",
+		"new": "Kärntner Kasnudelfüllung",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaerntner-kasnudeln",
+		"path": "instructions.0.steps.1",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "kaerntner-kasnudeln",
+		"path": "instructions.0.steps.1",
+		"old": "gebeben",
+		"new": "gegeben",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaerntner-kasnudeln",
+		"path": "translations.en.ingredients.1.list.3.name",
+		"old": "Öl",
+		"new": "Oil",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kuerbisravioli",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kuerbisravioli",
+		"path": "instructions.0.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kuerbisravioli",
+		"path": "instructions.0.steps.3",
+		"old": "dem geriebenem",
+		"new": "dem geriebenen",
+		"why": "case ending"
+	},
+	{
+		"short_name": "kuerbisravioli",
+		"path": "instructions.0.steps.8",
+		"old": "darauf zu achten",
+		"new": "darauf achten",
+		"why": "grammar"
+	},
+	{
+		"short_name": "kuerbisravioli",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "remove the skin from the pumpkin in the oven",
+		"new": "remove the skin that formed in the oven from the pumpkin",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "aglio-e-olio",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "aglio-e-olio",
+		"path": "instructions.0.steps.5",
+		"old": "fertig ist",
+		"new": "fertig sind",
+		"why": "agreement"
+	},
+	{
+		"short_name": "pilz-balsamico-spaghetti",
+		"path": "ingredients.0.list.0.name",
+		"old": "Chamignons",
+		"new": "Champignons",
+		"why": "typo"
+	},
+	{
+		"short_name": "pilz-balsamico-spaghetti",
+		"path": "instructions.0.steps.0",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pilz-balsamico-spaghetti",
+		"path": "instructions.0.steps.2",
+		"old": "dünn scheiden",
+		"new": "dünn schneiden",
+		"why": "typo"
+	},
+	{
+		"short_name": "pilz-balsamico-spaghetti",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Chamignons",
+		"new": "Champignons",
+		"why": "typo"
+	},
+	{
+		"short_name": "al-pomodoro",
+		"path": "ingredients.0.list.0.name",
+		"old": "Orecchiette</a>",
+		"new": "Orecchiette</a>)",
+		"why": "missing bracket"
+	},
+	{
+		"short_name": "al-pomodoro",
+		"path": "instructions.0.steps.0",
+		"old": "um anbrennen",
+		"new": "um Anbrennen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "al-pomodoro",
+		"path": "instructions.0.steps.1",
+		"old": "Nudel kochen",
+		"new": "Nudeln kochen",
+		"why": "plural"
+	},
+	{
+		"short_name": "al-pomodoro",
+		"path": "instructions.0.steps.3",
+		"old": "zerdkleinert",
+		"new": "zerkleinert",
+		"why": "typo"
+	},
+	{
+		"short_name": "orecchiette",
+		"path": "instructions.0.steps.2",
+		"old": "lange Stücken",
+		"new": "lange Stücke",
+		"why": "case"
+	},
+	{
+		"short_name": "orecchiette",
+		"path": "instructions.0.steps.3",
+		"old": "Sich die Nudel",
+		"new": "sich die Nudel",
+		"why": "mid-sentence capital"
+	},
+	{
+		"short_name": "orecchiette",
+		"path": "preamble",
+		"old": "die einfachste Hartweizengriessnudeln",
+		"new": "die einfachsten Hartweizengriessnudeln",
+		"why": "agreement"
+	},
+	{
+		"short_name": "orecchiette",
+		"path": "preamble",
+		"old": "Seine Raue seite und Rundung einigt sich",
+		"new": "Ihre raue Seite und Rundung eignen sich",
+		"why": "grammar/typos"
+	},
+	{
+		"short_name": "orecchiette",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "The noodle rolls up by itself</li>.",
+		"new": "the noodle rolls up by itself.</li>",
+		"why": "capital, stray period"
+	},
+	{
+		"short_name": "gluehwein",
+		"path": "description",
+		"old": "auch Daheim",
+		"new": "auch daheim",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "masala-chai",
+		"path": "instructions.0.steps.1",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "masala-chai",
+		"path": "instructions.0.steps.2",
+		"old": "hinzugeben aufkochen",
+		"new": "hinzugeben und aufkochen",
+		"why": "missing word"
+	},
+	{
+		"short_name": "masala-chai",
+		"path": "instructions.0.steps.2",
+		"old": "Das ganze",
+		"new": "Das Ganze",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "masala-chai",
+		"path": "instructions.0.steps.3",
+		"old": "ausspühlen",
+		"new": "ausspülen",
+		"why": "typo"
+	},
+	{
+		"short_name": "heisse-schoggi",
+		"path": "instructions.0.steps.0",
+		"old": "Währendessen das Kakaopuler",
+		"new": "Währenddessen das Kakaopulver",
+		"why": "typos"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "description",
+		"old": "Winterdesertnudel",
+		"new": "Winterdessertnudel",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "instructions.0.steps.1",
+		"old": "Stiehl",
+		"new": "Stiel",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "instructions.0.steps.3",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "instructions.0.steps.5",
+		"old": "Wärendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "preamble",
+		"old": "Desertnudeln",
+		"new": "Dessertnudeln",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "translations.en.preamble",
+		"old": "desert noodles",
+		"new": "dessert noodles",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "translations.en.preamble",
+		"old": "the noddle",
+		"new": "the noodle",
+		"why": "typo"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "translations.en.ingredients.1.list.3.name",
+		"old": "Öl",
+		"new": "Oil",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kletzennudel",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "If using harder dried pears are used",
+		"new": "If harder dried pears are used",
+		"why": "grammar"
+	},
+	{
+		"short_name": "marillenknoedel",
+		"path": "portions",
+		"old": "mitelgrosse",
+		"new": "mittelgrosse",
+		"why": "typo"
+	},
+	{
+		"short_name": "marillenknoedel",
+		"path": "instructions.1.steps.2",
+		"old": "während des kochens",
+		"new": "während des Kochens",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "marillenknoedel",
+		"path": "translations.en.instructions.1.steps.0",
+		"old": "apricots carefully",
+		"new": "apricots, carefully",
+		"why": "missing comma"
+	},
+	{
+		"short_name": "mousse-au-chocolat",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "mousse-au-chocolat",
+		"path": "instructions.0.steps.4",
+		"old": "kontinuerlichem",
+		"new": "kontinuierlichem",
+		"why": "typo"
+	},
+	{
+		"short_name": "mousse-au-chocolat",
+		"path": "instructions.0.steps.5",
+		"old": "Grunmasse",
+		"new": "Grundmasse",
+		"why": "typo"
+	},
+	{
+		"short_name": "quiche-lorraine",
+		"path": "instructions.1.steps.5",
+		"old": "etwas mehl",
+		"new": "etwas Mehl",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "quiche-lorraine",
+		"path": "instructions.1.steps.6",
+		"old": "kalt geben",
+		"new": "kalt stellen",
+		"why": "wrong verb"
+	},
+	{
+		"short_name": "quiche-lorraine",
+		"path": "instructions.1.steps.7",
+		"old": "verkehrt herum einschieben",
+		"new": "verkehrt herum einzuschieben",
+		"why": "grammar (zu-infinitive)"
+	},
+	{
+		"short_name": "quiche-lorraine",
+		"path": "translations.en.description",
+		"old": "Chäschuece",
+		"new": "Chäschueche",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "ingredients.1.list.6.name",
+		"old": "Pfferkörner",
+		"new": "Pfefferkörner",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.0.steps.1",
+		"old": "vakumieren",
+		"new": "vakuumieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.1.steps.1",
+		"old": "kleinscheiden",
+		"new": "kleinschneiden",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.1.steps.4",
+		"old": "Aufkochen lasen",
+		"new": "Aufkochen lassen",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.1.steps.6",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.1.steps.6",
+		"old": "oder Draussen",
+		"new": "oder draussen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.2.steps.0",
+		"old": "Gansefond",
+		"new": "Gänsefond",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.2.steps.3",
+		"old": "das reduzieren von Selber",
+		"new": "das Reduzieren von selber",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.2.steps.5",
+		"old": "einen feinen Siebe",
+		"new": "ein feines Sieb",
+		"why": "gender/case"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.3.steps.0",
+		"old": "Mindenstens",
+		"new": "Mindestens",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.3.steps.2",
+		"old": "die Ganz",
+		"new": "die Gans",
+		"why": "typo"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "instructions.3.steps.4",
+		"old": "Semmeknödel",
+		"new": "Semmelknödeln",
+		"why": "typo, dative"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Thymian, trocken",
+		"new": "Thyme, dried",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "weihnachtsgans",
+		"path": "translations.en.instructions.3.steps.2",
+		"old": "place the whole in",
+		"new": "place the goose in",
+		"why": "mistranslation of typo 'Ganz'"
+	},
+	{
+		"short_name": "buchteln",
+		"path": "instructions.0.steps.2",
+		"old": "dem gegangenen Hefe",
+		"new": "der gegangenen Hefe",
+		"why": "gender"
+	},
+	{
+		"short_name": "buchteln",
+		"path": "instructions.0.steps.3",
+		"old": "Lich an",
+		"new": "Licht an",
+		"why": "typo"
+	},
+	{
+		"short_name": "buchteln",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Salt, smooth",
+		"new": "Salt, level",
+		"why": "mistranslation (glatt)"
+	},
+	{
+		"short_name": "reindling",
+		"path": "instructions.0.steps.0",
+		"old": "Ein Hefeansatz",
+		"new": "Einen Hefeansatz",
+		"why": "accusative"
+	},
+	{
+		"short_name": "reindling",
+		"path": "instructions.0.steps.11",
+		"old": "Dabei achten",
+		"new": "Dabei darauf achten",
+		"why": "grammar"
+	},
+	{
+		"short_name": "reindling",
+		"path": "instructions.0.steps.14",
+		"old": "die ersten halbe Stunde",
+		"new": "die erste halbe Stunde",
+		"why": "case ending"
+	},
+	{
+		"short_name": "reindling",
+		"path": "translations.en.fermentation.bulk",
+		"old": "30 min?",
+		"new": "30 min",
+		"why": "stray ?"
+	},
+	{
+		"short_name": "reindling",
+		"path": "translations.en.ingredients.1.list.4.name",
+		"old": "Hazelnuts, ground",
+		"new": "Hazelnuts, chopped",
+		"why": "mistranslation (gehackt)"
+	},
+	{
+		"short_name": "reindling",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "a mould in the flour",
+		"new": "a well in the flour",
+		"why": "mistranslation (Mulde)"
+	},
+	{
+		"short_name": "apfelwaehe",
+		"path": "instructions.1.steps.0",
+		"old": "von Hand",
+		"new": "Von Hand",
+		"why": "sentence capital"
+	},
+	{
+		"short_name": "apfelwaehe",
+		"path": "instructions.1.steps.1",
+		"old": "zu einen weichen",
+		"new": "zu einem weichen",
+		"why": "case"
+	},
+	{
+		"short_name": "apfelwaehe",
+		"path": "instructions.1.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "apfelwaehe",
+		"path": "instructions.1.steps.7",
+		"old": "Äpfelscheiben",
+		"new": "Apfelscheiben",
+		"why": "compound form"
+	},
+	{
+		"short_name": "aprikosenwaehe",
+		"path": "instructions.1.steps.0",
+		"old": "von Hand",
+		"new": "Von Hand",
+		"why": "sentence capital"
+	},
+	{
+		"short_name": "aprikosenwaehe",
+		"path": "instructions.1.steps.1",
+		"old": "zu einen weichen",
+		"new": "zu einem weichen",
+		"why": "case"
+	},
+	{
+		"short_name": "aprikosenwaehe",
+		"path": "instructions.1.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "aprikosenwaehe",
+		"path": "instructions.1.steps.3",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "aprikosenwaehe",
+		"path": "translations.en.instructions.1.steps.5",
+		"old": "buttered wafer tin",
+		"new": "buttered Wähe tin",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "annas-zwetschgenmus",
+		"path": "instructions.0.steps.5",
+		"old": "abgekochten Gläser",
+		"new": "abgekochten Gläsern",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "annas-zwetschgenmus",
+		"path": "instructions.0.steps.5",
+		"old": "Zuckerhalt",
+		"new": "Zuckergehalt",
+		"why": "typo"
+	},
+	{
+		"short_name": "annas-zwetschgenmus",
+		"path": "preamble",
+		"old": "ein besonders guten",
+		"new": "einen besonders guten",
+		"why": "accusative"
+	},
+	{
+		"short_name": "annas-zwetschgenmus",
+		"path": "translations.en.name",
+		"old": "plum mousse",
+		"new": "plum butter",
+		"why": "mistranslation (Mus)"
+	},
+	{
+		"short_name": "apfelstrudel",
+		"path": "instructions.1.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "apfelstrudel",
+		"path": "instructions.1.steps.2",
+		"old": "Zitronsensaft betreufeln",
+		"new": "Zitronensaft beträufeln",
+		"why": "typos"
+	},
+	{
+		"short_name": "apfelstrudel",
+		"path": "instructions.1.steps.7",
+		"old": "Für 180°C",
+		"new": "Bei 180°C",
+		"why": "wrong preposition"
+	},
+	{
+		"short_name": "apfelstrudel",
+		"path": "translations.en.ingredients.1.list.6.name",
+		"old": "Straw 80",
+		"new": "Stroh 80",
+		"why": "brand name translated"
+	},
+	{
+		"short_name": "apfelstrudel",
+		"path": "translations.en.instructions.1.name",
+		"old": "Compilation",
+		"new": "Assembly",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "instructions.1.steps.0",
+		"old": "verflüsigt",
+		"new": "verflüssigt",
+		"why": "typo"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "instructions.1.steps.0",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "instructions.2.steps.4",
+		"old": "Geschmack,1 EL",
+		"new": "Geschmack, 1 EL",
+		"why": "missing space"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "instructions.3.steps.1",
+		"old": "von Oben",
+		"new": "von oben",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "flour mould",
+		"new": "flour well",
+		"why": "mistranslation (Mulde)"
+	},
+	{
+		"short_name": "bienenstich",
+		"path": "translations.en.instructions.3.steps.1",
+		"old": "Reheat with almond paste if necessary, brush",
+		"new": "Reheat the almond mixture if necessary, brush",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "instructions.0.steps.2",
+		"old": "zum rollen",
+		"new": "zum Rollen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "instructions.0.steps.2",
+		"old": "poschieren",
+		"new": "pochieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "instructions.0.steps.3",
+		"old": "groben Quacamole",
+		"new": "groben Guacamole",
+		"why": "spelling"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "instructions.0.steps.3",
+		"old": "nach belieben",
+		"new": "nach Belieben",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "instructions.0.steps.5",
+		"old": "damit dass Ei",
+		"new": "damit das Ei",
+		"why": "das/dass"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "preamble",
+		"old": "der Quacamole",
+		"new": "der Guacamole",
+		"why": "spelling"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "preamble",
+		"old": "Opfer in Ehre.",
+		"new": "Opfer in Ehren.",
+		"why": "idiom \"in Ehren\""
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "translations.en.portions",
+		"old": "2 Portionen",
+		"new": "2 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "an egg of the mixture",
+		"new": "an egg to the mixture",
+		"why": "wrong preposition"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "coarse quacamole",
+		"new": "coarse guacamole",
+		"why": "spelling"
+	},
+	{
+		"short_name": "randenroesti-mit-avocado-und-ei",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "with quacamole",
+		"new": "with guacamole",
+		"why": "spelling"
+	},
+	{
+		"short_name": "coleslaw",
+		"path": "instructions.0.steps.0",
+		"old": "Mit einer Gemüsehobel",
+		"new": "Mit einem Gemüsehobel",
+		"why": "gender"
+	},
+	{
+		"short_name": "holundersirup",
+		"path": "instructions.0.steps.0",
+		"old": "Hollunderblüten",
+		"new": "Holunderblüten",
+		"why": "spelling"
+	},
+	{
+		"short_name": "holundersirup",
+		"path": "instructions.0.steps.5",
+		"old": "zum aufkochen",
+		"new": "zum Aufkochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "holundersirup",
+		"path": "instructions.0.steps.5",
+		"old": "durch einen feinen Sieb",
+		"new": "durch ein feines Sieb",
+		"why": "gender (das Sieb)"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.0.steps.6",
+		"old": "um anbrennen",
+		"new": "um Anbrennen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.1.steps.1",
+		"old": "Couvertüre",
+		"new": "Kuvertüre",
+		"why": "spelling (consistent)"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.1.steps.2",
+		"old": "Unter rühren",
+		"new": "Unter Rühren",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.1.steps.3",
+		"old": "oder ähnlichen",
+		"new": "oder Ähnlichem",
+		"why": "capitalisation/case"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "addendum",
+		"old": "Remove the heat",
+		"new": "Remove from the heat",
+		"why": "grammar"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Fullness",
+		"new": "Filling",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Glasur",
+		"new": "Glaze",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "Add the straw 80",
+		"new": "Add the Stroh 80",
+		"why": "brand name mistranslated"
+	},
+	{
+		"short_name": "tamago-sando",
+		"path": "instructions.0.steps.0",
+		"old": "im voraus",
+		"new": "im Voraus",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tamago-sando",
+		"path": "translations.en.name",
+		"old": "Eggsalad",
+		"new": "Egg salad",
+		"why": "spelling"
+	},
+	{
+		"short_name": "tamago-sando",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "shokupa slices",
+		"new": "shokupan slices",
+		"why": "typo"
+	},
+	{
+		"short_name": "rucola-pesto",
+		"path": "instructions.0.steps.0",
+		"old": "Wärendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "rucola-pesto",
+		"path": "translations.en.portions",
+		"old": "3-4 Portionen",
+		"new": "3-4 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "rucola-pesto",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "Den Grana Padano/Parmesan reiben.",
+		"new": "Grate the Grana Padano/Parmesan.",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "maissuppe",
+		"path": "instructions.0.steps.4",
+		"old": "Knlobauchzehen",
+		"new": "Knoblauchzehen",
+		"why": "typo"
+	},
+	{
+		"short_name": "geriebener-kuchenteig",
+		"path": "instructions.0.steps.1",
+		"old": "zerreieben",
+		"new": "zerreiben",
+		"why": "typo"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "instructions.0.steps.0",
+		"old": "Demenstprechend",
+		"new": "Dementsprechend",
+		"why": "typo"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "instructions.0.steps.4",
+		"old": "zum köcheln",
+		"new": "zum Köcheln",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "instructions.0.steps.5",
+		"old": "Portioen",
+		"new": "Portionen",
+		"why": "typo"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "instructions.0.steps.6",
+		"old": "leichtem köcheln",
+		"new": "leichtem Köcheln",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "translations.en.ingredients.1.list.0.name",
+		"old": "Power broth</a>",
+		"new": "Consommé</a>",
+		"why": "mistranslation of Kraftbrühe (link text only)"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "portions",
+		"old": "Glässer",
+		"new": "Gläser",
+		"why": "spelling"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "instructions.0.steps.0",
+		"old": "in einem Topf geben",
+		"new": "in einen Topf geben",
+		"why": "case"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "instructions.0.steps.0",
+		"old": "einen Spritzer",
+		"new": "einem Spritzer",
+		"why": "case"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "instructions.0.steps.0",
+		"old": "ein bräunen",
+		"new": "ein Bräunen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "instructions.0.steps.2",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "quittenapfelkompott",
+		"path": "translations.en.portions",
+		"old": "5 vjars",
+		"new": "5 jars",
+		"why": "typo"
+	},
+	{
+		"short_name": "dashi",
+		"path": "instructions.0.steps.1",
+		"old": "zum köcheln",
+		"new": "zum Köcheln",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "dashi",
+		"path": "instructions.0.steps.1",
+		"old": "Enstandenen",
+		"new": "Entstandenen",
+		"why": "typo"
+	},
+	{
+		"short_name": "dashi",
+		"path": "instructions.0.steps.3",
+		"old": "Das ganze durch einen Sieb",
+		"new": "Das Ganze durch ein Sieb",
+		"why": "capitalisation, gender"
+	},
+	{
+		"short_name": "dashi",
+		"path": "instructions.0.steps.3",
+		"old": "K:uchentuch",
+		"new": "Küchentuch",
+		"why": "stray character"
+	},
+	{
+		"short_name": "bagels",
+		"path": "description",
+		"old": "auch Daheim",
+		"new": "auch daheim",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.0",
+		"old": "Raumptemperatur",
+		"new": "Raumtemperatur",
+		"why": "typo"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.3",
+		"old": "enstpannen",
+		"new": "entspannen",
+		"why": "typo"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.5",
+		"old": "zu einer Kreis",
+		"new": "zu einem Kreis",
+		"why": "gender"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.7",
+		"old": "Holzbrett and dem",
+		"new": "Holzbrett an dem",
+		"why": "typo"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.7",
+		"old": "der längere Seite",
+		"new": "der längeren Seite",
+		"why": "case"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.9",
+		"old": "erwünschten Stil",
+		"new": "erwünschtem Stil",
+		"why": "case"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.9",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.10",
+		"old": "vollkommenen ausbacken",
+		"new": "vollkommenen Ausbacken",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "bagels",
+		"path": "translations.en.description",
+		"old": "of  Jewish",
+		"new": "of Jewish",
+		"why": "double space"
+	},
+	{
+		"short_name": "biryani-masala",
+		"path": "instructions.0.steps.1",
+		"old": "zermühlen",
+		"new": "zermahlen",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "biryani-masala",
+		"path": "instructions.0.steps.2",
+		"old": "in den nächsten 3 Monaten verwenden.",
+		"new": "in den nächsten 3 Monaten verwendet werden.",
+		"why": "grammar"
+	},
+	{
+		"short_name": "biryani-masala",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Cinnamon roll",
+		"new": "Cinnamon stick",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "instructions.1.steps.0",
+		"old": "Währendessen Die",
+		"new": "Währenddessen die",
+		"why": "spelling, capitalisation"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "instructions.1.steps.1",
+		"old": "Zimtangen",
+		"new": "Zimtstangen",
+		"why": "typo"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "instructions.1.steps.5",
+		"old": "unter gute Aufsicht",
+		"new": "unter guter Aufsicht",
+		"why": "case"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "instructions.3.steps.0",
+		"old": "unten Im Topf",
+		"new": "unten im Topf",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "preamble",
+		"old": "diese Analog",
+		"new": "diese analog",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "translations.en.ingredients.2.list.2.name",
+		"old": "Safran",
+		"new": "Saffron",
+		"why": "spelling"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "translations.en.ingredients.3.name",
+		"old": "Garnitur",
+		"new": "Garnish",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "translations.en.instructions.1.steps.6",
+		"old": "with a grill on the lowest setting",
+		"new": "with a rack on the lowest shelf",
+		"why": "mistranslation (Gitter = rack)"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "translations.en.instructions.3.name",
+		"old": "Compilation",
+		"new": "Assembly",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "gurkenraita",
+		"path": "instructions.0.steps.0",
+		"old": "Löffel Die",
+		"new": "Löffel die",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "gurkenraita",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "Serve in the fridge, preferably",
+		"new": "Keep in the fridge; serve preferably",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "baguette",
+		"path": "description",
+		"old": "französche",
+		"new": "französische",
+		"why": "typo"
+	},
+	{
+		"short_name": "baguette",
+		"path": "instructions.1.steps.4",
+		"old": "Den Teig Dehnen",
+		"new": "Den Teig dehnen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "baguette",
+		"path": "instructions.1.steps.7",
+		"old": "Die Teigling vom",
+		"new": "Die Teiglinge vom",
+		"why": "plural"
+	},
+	{
+		"short_name": "baguette",
+		"path": "instructions.1.steps.11",
+		"old": "auslgegen",
+		"new": "auslegen",
+		"why": "typo"
+	},
+	{
+		"short_name": "baguette",
+		"path": "translations.en.ingredients.1.list.6.name",
+		"old": "basinage",
+		"new": "bassinage",
+		"why": "spelling"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "ingredients.0.list.7.name",
+		"old": "Meerretich",
+		"new": "Meerrettich",
+		"why": "spelling"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "instructions.0.steps.2",
+		"old": "verstossen",
+		"new": "zerstossen",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "instructions.0.steps.4",
+		"old": "Merretich",
+		"new": "Meerrettich",
+		"why": "spelling"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "instructions.0.steps.5",
+		"old": "Merreitch",
+		"new": "Meerrettich",
+		"why": "spelling"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "instructions.0.steps.7",
+		"old": "verzeheren",
+		"new": "verzehren",
+		"why": "typo"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "translations.en.ingredients.0.list.7.name",
+		"old": "grate",
+		"new": "grated",
+		"why": "grammar"
+	},
+	{
+		"short_name": "aloo-gobi",
+		"path": "instructions.0.steps.12",
+		"old": "Bockshornkleeblat",
+		"new": "Bockshornkleeblatt",
+		"why": "typo"
+	},
+	{
+		"short_name": "aloo-gobi",
+		"path": "instructions.0.steps.13",
+		"old": "Servieren frischem",
+		"new": "Servieren mit frischem",
+		"why": "missing word"
+	},
+	{
+		"short_name": "gyoza-teiglinge",
+		"path": "instructions.0.steps.4",
+		"old": "bestauben um kleben",
+		"new": "bestäuben um Kleben",
+		"why": "umlaut, capitalisation"
+	},
+	{
+		"short_name": "gyoza",
+		"path": "instructions.1.steps.4",
+		"old": "etws",
+		"new": "etwas",
+		"why": "typo"
+	},
+	{
+		"short_name": "gyoza",
+		"path": "translations.en.ingredients.2.list.2.name",
+		"old": "Travel vinegar",
+		"new": "Rice wine vinegar",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "scones",
+		"path": "instructions.0.steps.1",
+		"old": "einer sandige Masse",
+		"new": "einer sandigen Masse",
+		"why": "case"
+	},
+	{
+		"short_name": "scones",
+		"path": "instructions.0.steps.2",
+		"old": "hizugeben",
+		"new": "hinzugeben",
+		"why": "typo"
+	},
+	{
+		"short_name": "scones",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Glasur",
+		"new": "Glaze",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "caramels",
+		"path": "instructions.0.steps.1",
+		"old": "under ständigem rühren",
+		"new": "unter ständigem Rühren",
+		"why": "typo, capitalisation"
+	},
+	{
+		"short_name": "caramels",
+		"path": "instructions.0.steps.1",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "caramels",
+		"path": "instructions.0.steps.1",
+		"old": "Das ganze",
+		"new": "Das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "caramels",
+		"path": "instructions.0.steps.3",
+		"old": "Backlechs",
+		"new": "Backblechs",
+		"why": "typo"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.3",
+		"old": "enstehen",
+		"new": "entstehen",
+		"why": "typo"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.5",
+		"old": "Buttter",
+		"new": "Butter",
+		"why": "typo"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.5",
+		"old": "hineigeben",
+		"new": "hineingeben",
+		"why": "typo"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.6",
+		"old": "ein anbrennen",
+		"new": "ein Anbrennen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.8",
+		"old": "Knobluach",
+		"new": "Knoblauch",
+		"why": "typo"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "instructions.0.steps.12",
+		"old": "am Besten (auch saftigstens)",
+		"new": "am besten (auch am saftigsten)",
+		"why": "capitalisation, wrong form"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "translations.en.portions",
+		"old": "1 Cakes",
+		"new": "1 cake",
+		"why": "grammar"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "Cherry",
+		"new": "Kirsch",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "translations.en.instructions.0.steps.11",
+		"old": "Pour the marzipan carrots",
+		"new": "Place the marzipan carrots",
+		"why": "wrong verb"
+	},
+	{
+		"short_name": "morchelsauce",
+		"path": "note",
+		"old": "weniger stark reduzierte Sauce",
+		"new": "weniger stark reduzierter Sauce",
+		"why": "case"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "instructions.0.steps.0",
+		"old": "am besten Dampfgären",
+		"new": "am besten dampfgaren",
+		"why": "capitalisation, verb form"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "instructions.0.steps.1",
+		"old": "zusammengrabcht",
+		"new": "zusammengebracht",
+		"why": "typo"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "instructions.0.steps.2",
+		"old": "empfehlen Ziehen",
+		"new": "empfehlen. Ziehen",
+		"why": "missing period"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "preamble",
+		"old": "macht das ganze",
+		"new": "macht das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "recommended Leave",
+		"new": "recommended. Leave",
+		"why": "missing period"
+	},
+	{
+		"short_name": "schnelle-rotweinsauce",
+		"path": "instructions.0.steps.0",
+		"old": "Butte glasig",
+		"new": "Butter glasig",
+		"why": "typo"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.3",
+		"old": "Zum kochen",
+		"new": "Zum Kochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.6",
+		"old": "Falls die Bouilon eingefriert werden sollen am Beten",
+		"new": "Falls die Bouillon eingefroren werden soll, am besten",
+		"why": "typos, grammar"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.6",
+		"old": "Kühschrank",
+		"new": "Kühlschrank",
+		"why": "typo"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.8",
+		"old": "aufebewaren",
+		"new": "aufbewahren",
+		"why": "typo"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "freeze the bouilon, reduce the beetroot",
+		"new": "freeze the bouillon, reduce it",
+		"why": "typo, mistranslation"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "description",
+		"old": "indischesn Gewürzmischung",
+		"new": "indischen Gewürzmischungen",
+		"why": "typo, plural"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "preamble",
+		"old": "indischesn Gewürzmischung",
+		"new": "indischen Gewürzmischungen",
+		"why": "typo, plural"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "preamble",
+		"old": "abgebildte",
+		"new": "abgebildete",
+		"why": "typo"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "preamble",
+		"old": "representativ",
+		"new": "repräsentativ",
+		"why": "spelling"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "preamble",
+		"old": "Zimstange",
+		"new": "Zimtstange",
+		"why": "typo"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "instructions.0.steps.2",
+		"old": "Die schwarze Kardamomkapseln",
+		"new": "Die schwarzen Kardamomkapseln",
+		"why": "case"
+	},
+	{
+		"short_name": "mailaenderli",
+		"path": "instructions.0.steps.5",
+		"old": "Backlech",
+		"new": "Backblech",
+		"why": "typo"
+	},
+	{
+		"short_name": "lebkuchengewuerz",
+		"path": "instructions.0.steps.1",
+		"old": "zemahlen",
+		"new": "zermahlen",
+		"why": "typo"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.0.steps.0",
+		"old": "augelöst",
+		"new": "aufgelöst",
+		"why": "typo"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.0.steps.4",
+		"old": "vor Allem",
+		"new": "vor allem",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.0.steps.4",
+		"old": "eines stärken Triebs",
+		"new": "eines stärkeren Triebs",
+		"why": "typo"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.0.steps.4",
+		"old": "Kein Sorge",
+		"new": "Keine Sorge",
+		"why": "grammar"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.1.steps.2",
+		"old": "Zum ausstechen",
+		"new": "Zum Ausstechen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.1.steps.2",
+		"old": "ausgestechenen",
+		"new": "ausgestochenen",
+		"why": "wrong participle"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.1.steps.8",
+		"old": "weiteraustzustechen",
+		"new": "weiterauszustechen",
+		"why": "typo"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.2.steps.2",
+		"old": "Kuchenmaschine",
+		"new": "Küchenmaschine",
+		"why": "umlaut"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "stronger sprout",
+		"new": "stronger rise",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "translations.en.instructions.2.steps.2",
+		"old": "cake mixer",
+		"new": "food processor",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "holundersirup",
+		"path": "instructions.0.steps.4",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "holundersirup",
+		"path": "instructions.0.steps.6",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.0.steps.8",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "sachertorte",
+		"path": "instructions.1.steps.3",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "lachsravioli",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "lachsravioli",
+		"path": "instructions.1.steps.0",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "geriebener-kuchenteig",
+		"path": "instructions.0.steps.1",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "griessnockerlsuppe",
+		"path": "instructions.0.steps.8",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.9",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "bagels",
+		"path": "instructions.0.steps.10",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "biryani-masala",
+		"path": "instructions.0.steps.1",
+		"old": "Kaffemühle",
+		"new": "Kaffeemühle",
+		"why": "spelling"
+	},
+	{
+		"short_name": "poulet-biryani",
+		"path": "instructions.1.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "baguette",
+		"path": "instructions.1.steps.9",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "eingemachter-randensalat",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "aloo-gobi",
+		"path": "instructions.0.steps.6",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "scones",
+		"path": "instructions.0.steps.7",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "aargauer-rueblitorte",
+		"path": "total_time",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "morchelsauce",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kartoffelstock",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "schnelle-rotweinsauce",
+		"path": "instructions.0.steps.3",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender (das Sieb)"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "schweinsbouillon",
+		"path": "instructions.0.steps.5",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender (das Sieb)"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "instructions.0.steps.2",
+		"old": "Kaffemühle",
+		"new": "Kaffeemühle",
+		"why": "spelling"
+	},
+	{
+		"short_name": "garam-masala",
+		"path": "instructions.0.steps.3",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender (das Sieb)"
+	},
+	{
+		"short_name": "mailaenderli",
+		"path": "instructions.0.steps.4",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "ingredients.0.list.3.name",
+		"old": "Amoniumcarbonat",
+		"new": "Ammoniumcarbonat",
+		"why": "spelling"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.0.steps.4",
+		"old": "Amoniumcarbonat",
+		"new": "Ammoniumcarbonat",
+		"why": "spelling"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.1.steps.6",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "lebkuchen",
+		"path": "instructions.1.steps.8",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "birnen-mit-preiselbeeren",
+		"path": "instructions.0.steps.0",
+		"old": "halbierne",
+		"new": "halbieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "birnen-mit-preiselbeeren",
+		"path": "instructions.0.steps.4",
+		"old": "Aushölung",
+		"new": "Aushöhlung",
+		"why": "typo"
+	},
+	{
+		"short_name": "bechamel",
+		"path": "instructions.0.steps.0",
+		"old": "zum schmelzen",
+		"new": "zum Schmelzen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "bechamel",
+		"path": "instructions.0.steps.1",
+		"old": "und und kontinuirlichem",
+		"new": "unter kontinuierlichem",
+		"why": "doubled word, typo"
+	},
+	{
+		"short_name": "ragu-alla-bolognese",
+		"path": "instructions.0.steps.1",
+		"old": "Altenativ",
+		"new": "Alternativ",
+		"why": "typo"
+	},
+	{
+		"short_name": "ragu-alla-bolognese",
+		"path": "instructions.0.steps.4",
+		"old": "Wenn Das",
+		"new": "Wenn das",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "ragu-alla-bolognese",
+		"path": "instructions.0.steps.9",
+		"old": "niederiger",
+		"new": "niedriger",
+		"why": "typo"
+	},
+	{
+		"short_name": "ragu-alla-bolognese",
+		"path": "translations.en.ingredients.0.list.12.name",
+		"old": "Oregano, frisch",
+		"new": "Oregano, fresh",
+		"why": "untranslated word"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.0",
+		"old": "Die Lebkuchenteig",
+		"new": "Den Lebkuchenteig",
+		"why": "article case"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.2",
+		"old": "das oberen und untere",
+		"new": "das obere und untere",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.2",
+		"old": "auswallen. und",
+		"new": "auswallen und",
+		"why": "stray period"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.3",
+		"old": "auf mittlere Schiene",
+		"new": "auf mittlerer Schiene",
+		"why": "case"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.6",
+		"old": "des Wasser hinzugeben",
+		"new": "des Wassers hinzugeben",
+		"why": "genitive"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.7",
+		"old": "bei Seite legen",
+		"new": "beiseitelegen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "magenbrot",
+		"path": "instructions.0.steps.10",
+		"old": "pulversierte",
+		"new": "pulverisierte",
+		"why": "typo"
+	},
+	{
+		"short_name": "dreikoenigskuchen",
+		"path": "description",
+		"old": "schweizer Klassiker",
+		"new": "Schweizer Klassiker",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "dreikoenigskuchen",
+		"path": "preamble",
+		"old": "schweizer Klassiker",
+		"new": "Schweizer Klassiker",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "dreikoenigskuchen",
+		"path": "instructions.0.steps.1",
+		"old": "Zu dem restlichen",
+		"new": "Zu den restlichen",
+		"why": "article case"
+	},
+	{
+		"short_name": "dreikoenigskuchen",
+		"path": "instructions.0.steps.6",
+		"old": "bestreichen, Ein paar",
+		"new": "bestreichen, ein paar",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "dreikoenigskuchen",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "caster sugar",
+		"new": "coarse sugar",
+		"why": "mistranslation (Hagelzucker)"
+	},
+	{
+		"short_name": "pasta-alla-norma",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-norma",
+		"path": "instructions.0.steps.5",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pasta-alla-norma",
+		"path": "instructions.0.steps.12",
+		"old": "Ricotta Insalata",
+		"new": "Ricotta Salata",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "pasta-alla-norma",
+		"path": "translations.en.instructions.0.steps.12",
+		"old": "ricotta insalata",
+		"new": "ricotta salata",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "pasta-alla-norma",
+		"path": "translations.en.portions",
+		"old": "2 Portionen",
+		"new": "2 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "spaghettie-alla-nerona",
+		"path": "ingredients.0.list.4.name",
+		"old": "Ölivenöl",
+		"new": "Olivenöl",
+		"why": "typo"
+	},
+	{
+		"short_name": "spaghettie-alla-nerona",
+		"path": "ingredients.0.list.7.name",
+		"old": "Grano Padano",
+		"new": "Grana Padano",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "spaghettie-alla-nerona",
+		"path": "translations.en.ingredients.0.list.7.name",
+		"old": "Grano Padano",
+		"new": "Grana Padano",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "spaghettie-alla-nerona",
+		"path": "instructions.0.steps.2",
+		"old": "Ein Topf kochendes",
+		"new": "Einen Topf kochendes",
+		"why": "accusative"
+	},
+	{
+		"short_name": "spaghettie-alla-nerona",
+		"path": "instructions.0.steps.3",
+		"old": "Olivenöl Die",
+		"new": "Olivenöl die",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "coq-au-vin",
+		"path": "instructions.0.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "coq-au-vin",
+		"path": "instructions.0.steps.4",
+		"old": "bei Seite legen",
+		"new": "beiseitelegen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "coq-au-vin",
+		"path": "instructions.0.steps.8",
+		"old": "indem wir",
+		"new": "in dem wir",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "coq-au-vin",
+		"path": "instructions.0.steps.8",
+		"old": "zum köcheln",
+		"new": "zum Köcheln",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "milchreis",
+		"path": "instructions.0.steps.0",
+		"old": "Topf Die Butter",
+		"new": "Topf die Butter",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "milchreis",
+		"path": "instructions.0.steps.2",
+		"old": "zum aufkochen",
+		"new": "zum Aufkochen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "krautstielquiche",
+		"path": "instructions.1.steps.0",
+		"old": "von Oben",
+		"new": "von oben",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "ingredients.0.list.4.name",
+		"old": "Kardamamkapseln",
+		"new": "Kardamomkapseln",
+		"why": "typo"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "ingredients.0.list.5.name",
+		"old": "Kardamamkapsel",
+		"new": "Kardamomkapsel",
+		"why": "typo"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "instructions.0.steps.1",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "instructions.0.steps.2",
+		"old": "hinzugeben. und",
+		"new": "hinzugeben und",
+		"why": "stray period"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Koriander",
+		"new": "Coriander",
+		"why": "English spelling"
+	},
+	{
+		"short_name": "tandoori-masala",
+		"path": "translations.en.ingredients.0.list.8.name",
+		"old": "Cashmiri",
+		"new": "Kashmiri",
+		"why": "spelling"
+	},
+	{
+		"short_name": "naan",
+		"path": "instructions.0.steps.3",
+		"old": "enstpannen",
+		"new": "entspannen",
+		"why": "typo"
+	},
+	{
+		"short_name": "naan",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "grind into round balls",
+		"new": "shape into round balls",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "tikka-panir",
+		"path": "instructions.0.steps.1",
+		"old": "presssen",
+		"new": "pressen",
+		"why": "tripled letter"
+	},
+	{
+		"short_name": "tikka-panir",
+		"path": "instructions.0.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tikka-panir",
+		"path": "instructions.0.steps.4",
+		"old": "zu einander",
+		"new": "zueinander",
+		"why": "spelling"
+	},
+	{
+		"short_name": "tikka-panir",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "the panir",
+		"new": "the paneer",
+		"why": "consistency/spelling"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "baking.mode",
+		"old": "Unterhtize",
+		"new": "Unterhitze",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "ingredients.1.list.0.name",
+		"old": "Casesarecce",
+		"new": "Caserecce",
+		"why": "pasta name"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "ingredients.1.list.9.name",
+		"old": "Mozarella",
+		"new": "Mozzarella",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "instructions.1.name",
+		"old": "The rest",
+		"new": "Rest",
+		"why": "English in German field"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "instructions.1.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "instructions.1.steps.8",
+		"old": "Mozarella",
+		"new": "Mozzarella",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "note",
+		"old": "Mozarella zerreisen",
+		"new": "Mozzarella zerreissen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "translations.en.portions",
+		"old": "2 Portionen",
+		"new": "2 portions",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "translations.en.baking.mode",
+		"old": "Top/bottom size",
+		"new": "Top/bottom heat",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "translations.en.ingredients.1.list.0.name",
+		"old": "(alternativ: Penne, Casesarecce)",
+		"new": "(alternatively: Penne, Caserecce)",
+		"why": "untranslated, pasta name"
+	},
+	{
+		"short_name": "pasta-alla-siciliana",
+		"path": "translations.en.ingredients.1.list.9.name",
+		"old": "mozarella",
+		"new": "mozzarella",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "ingredients.0.list.10.name",
+		"old": "Buter",
+		"new": "Butter",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "translations.en.ingredients.0.list.10.name",
+		"old": "Buter",
+		"new": "Butter",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "instructions.0.steps.0",
+		"old": "Scheiben schneiden.",
+		"new": "Scheiben geschnitten werden.",
+		"why": "grammar (sollte ... werden)"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "instructions.0.steps.4",
+		"old": "Salzen und Pfeffern",
+		"new": "Salzen und pfeffern",
+		"why": "verb capitalisation"
+	},
+	{
+		"short_name": "kaspressknoedel",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Add to the cheese.",
+		"new": "Add to the rolls.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "description",
+		"old": "Pankakes",
+		"new": "Pancakes",
+		"why": "typo"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "preamble",
+		"old": "Pankakes",
+		"new": "Pancakes",
+		"why": "typo"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "instructions.0.steps.8",
+		"old": "zu Ende Kochen",
+		"new": "zu Ende kochen",
+		"why": "verb capitalisation"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "addendum",
+		"old": "zwei möglich Probleme",
+		"new": "zwei mögliche Probleme",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "translations.en.ingredients.0.list.7.name",
+		"old": "Öl",
+		"new": "Oil",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "souffle-pfannkuchen",
+		"path": "translations.en.addendum",
+		"old": "overcooked or undercooked",
+		"new": "overbeaten or underbeaten",
+		"why": "mistranslation (über-/unterschlagen)"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "instructions.0.steps.2",
+		"old": "Rühren Die Butter",
+		"new": "Rühren die Butter",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "instructions.0.steps.3",
+		"old": "nhemen",
+		"new": "nehmen",
+		"why": "typo"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "instructions.0.steps.3",
+		"old": "Créme ensteht",
+		"new": "Crème entsteht",
+		"why": "typos"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "instructions.0.steps.3",
+		"old": "Wiederholten",
+		"new": "Wiederholen",
+		"why": "typo"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "instructions.0.steps.3",
+		"old": "emulsifizert",
+		"new": "emulsifiziert",
+		"why": "typo"
+	},
+	{
+		"short_name": "cacio-e-pepe",
+		"path": "note",
+		"old": "Pastwasser",
+		"new": "Pastawasser",
+		"why": "typo"
+	},
+	{
+		"short_name": "hashbrowns",
+		"path": "ingredients.0.list.4.name",
+		"old": "zum frittieren",
+		"new": "zum Frittieren",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "hashbrowns",
+		"path": "instructions.0.steps.3",
+		"old": "späteren frittieren",
+		"new": "späteren Frittieren",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "hashbrowns",
+		"path": "preamble",
+		"old": "ensteht,",
+		"new": "entsteht.",
+		"why": "typo, stray comma"
+	},
+	{
+		"short_name": "hashbrowns",
+		"path": "translations.en.preamble",
+		"old": "Crispy breakfast roast.",
+		"new": "Crispy breakfast röstis.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "haferschleim",
+		"path": "instructions.0.steps.0",
+		"old": "Haferlocken",
+		"new": "Haferflocken",
+		"why": "typo"
+	},
+	{
+		"short_name": "haferschleim",
+		"path": "instructions.0.steps.1",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "haferschleim",
+		"path": "instructions.0.steps.2",
+		"old": "mit Etwas",
+		"new": "mit etwas",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "haferschleim",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Garnitur",
+		"new": "Garnish",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaeseravioli",
+		"path": "instructions.0.steps.1",
+		"old": "eingpepackt",
+		"new": "eingepackt",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaeseravioli",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaeseravioli",
+		"path": "instructions.0.steps.3",
+		"old": "entspann ist",
+		"new": "entspannt ist",
+		"why": "typo"
+	},
+	{
+		"short_name": "kaeseravioli",
+		"path": "instructions.0.steps.7",
+		"old": "etwas weiterer geriebener Käse",
+		"new": "etwas weiterem geriebenem Käse",
+		"why": "dative after mit"
+	},
+	{
+		"short_name": "kaeseravioli",
+		"path": "translations.en.note",
+		"old": "Grano Padano",
+		"new": "Grana Padano",
+		"why": "cheese name"
+	},
+	{
+		"short_name": "daddys-spaghetti",
+		"path": "description",
+		"old": "eines jeden Italiener",
+		"new": "eines jeden Italieners",
+		"why": "genitive"
+	},
+	{
+		"short_name": "daddys-spaghetti",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "Melt the pasta in the pan with the butter, removed from the heat, stirring constantly.",
+		"new": "Off the heat, melt the butter into the pasta in the pan, stirring constantly.",
+		"why": "mistranslation (melting pasta)"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "instructions.0.steps.0",
+		"old": "Enstpannung",
+		"new": "Entspannung",
+		"why": "typo"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "instructions.0.steps.1",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "instructions.1.steps.1",
+		"old": "Enstpannung",
+		"new": "Entspannung",
+		"why": "typo"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "instructions.2.steps.1",
+		"old": "zum enstpannen",
+		"new": "zum Entspannen",
+		"why": "typo, capitalisation"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "instructions.3.steps.2",
+		"old": "am am Besten",
+		"new": "am besten",
+		"why": "doubled word, capitalisation"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "addendum",
+		"old": "enstandene",
+		"new": "entstandene",
+		"why": "typo"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "translations.en.addendum",
+		"old": "a single rise followed by a double rise",
+		"new": "a single tour followed by a double tour",
+		"why": "mistranslation (Tour)"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "used for the topping",
+		"new": "used for laminating",
+		"why": "mistranslation (Eintourieren)"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "When the butter plate has doubled in size, place it on the dough.",
+		"new": "When the dough is about twice the size of the butter plate, place the butter on the dough.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.1.steps.1",
+		"old": "Dopelte aufgegegange ist",
+		"new": "Doppelte aufgegangen ist",
+		"why": "typos"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.1.steps.2",
+		"old": "abgwiegen",
+		"new": "abgewogen",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.1.steps.3",
+		"old": "Arbteitsfläche",
+		"new": "Arbeitsfläche",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.1.steps.5",
+		"old": "bdeckt",
+		"new": "bedeckt",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.1.steps.5",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessinerbrot",
+		"path": "instructions.2.steps.1",
+		"old": "schieben,1-2",
+		"new": "schieben, 1-2",
+		"why": "missing space"
+	},
+	{
+		"short_name": "croissant",
+		"path": "instructions.0.steps.0",
+		"old": "Grunderzept",
+		"new": "Grundrezept",
+		"why": "typo"
+	},
+	{
+		"short_name": "croissant",
+		"path": "instructions.0.steps.5",
+		"old": "ein ein bisschen",
+		"new": "ein bisschen",
+		"why": "doubled word"
+	},
+	{
+		"short_name": "croissant",
+		"path": "instructions.0.steps.7",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "croissant",
+		"path": "instructions.0.steps.9",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "croissant",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "danish-pastry dough",
+		"new": "Danish pastry dough",
+		"why": "slug leaked into text"
+	},
+	{
+		"short_name": "buerli",
+		"path": "description",
+		"old": "schweizer Klassiker",
+		"new": "Schweizer Klassiker",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buerli",
+		"path": "preamble",
+		"old": "schweizer Klassiker",
+		"new": "Schweizer Klassiker",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.2.steps.3",
+		"old": "weiteren Stunden",
+		"new": "weiteren Stunde",
+		"why": "singular"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.2.steps.3",
+		"old": "letztes mal",
+		"new": "letztes Mal",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.3.steps.3",
+		"old": "enstandene Luftblasen",
+		"new": "entstandenen Luftblasen",
+		"why": "typo, ending"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.3.steps.5",
+		"old": "vorbereitetem",
+		"new": "vorbereiteten",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.3.steps.5",
+		"old": "zusammesetzen",
+		"new": "zusammensetzen",
+		"why": "typo"
+	},
+	{
+		"short_name": "buerli",
+		"path": "instructions.3.steps.6",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buerli",
+		"path": "translations.en.ingredients.2.list.1.name",
+		"old": "Autoysis",
+		"new": "Autolysis",
+		"why": "typo"
+	},
+	{
+		"short_name": "buerli",
+		"path": "translations.en.ingredients.2.list.4.name",
+		"old": "basinage",
+		"new": "bassinage",
+		"why": "spelling"
+	},
+	{
+		"short_name": "buerli",
+		"path": "translations.en.instructions.3.steps.5",
+		"old": "carefully grind into",
+		"new": "carefully shape into",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "buerli",
+		"path": "translations.en.preamble",
+		"old": "doughs that separate quickly",
+		"new": "doughs that spread quickly",
+		"why": "mistranslation (auseinanderlaufen)"
+	},
+	{
+		"short_name": "sushi",
+		"path": "instructions.0.steps.1",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "sushi",
+		"path": "instructions.2.steps.4",
+		"old": "und und",
+		"new": "und",
+		"why": "doubled word"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.1.steps.3",
+		"old": "abdecke",
+		"new": "abdecken",
+		"why": "typo"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.2.steps.1",
+		"old": "Schheiben",
+		"new": "Scheiben",
+		"why": "typo"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.2.steps.6",
+		"old": "verteileun",
+		"new": "verteilen",
+		"why": "typo"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.3.steps.0",
+		"old": "gewünschte grünen Farbe",
+		"new": "gewünschte grüne Farbe",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.3.steps.1",
+		"old": "ohne das Falten",
+		"new": "ohne dass Falten",
+		"why": "das/dass"
+	},
+	{
+		"short_name": "schwedentorte",
+		"path": "instructions.3.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "biskuit",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "dissolved butter",
+		"new": "melted butter",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "laugenbroetchen",
+		"path": "instructions.0.steps.2",
+		"old": "mit emit Frischhaltefolie",
+		"new": "mit Frischhaltefolie",
+		"why": "stray word"
+	},
+	{
+		"short_name": "laugenbroetchen",
+		"path": "translations.en.total_time",
+		"old": "8 pm",
+		"new": "20 h",
+		"why": "time mistranslated as clock"
+	},
+	{
+		"short_name": "laugenbroetchen",
+		"path": "translations.en.fermentation.final",
+		"old": "6 p.m.",
+		"new": "18 h",
+		"why": "time mistranslated as clock"
+	},
+	{
+		"short_name": "laugenbroetchen",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "make a cross-shaped cut in the proofed dough pieces",
+		"new": "make a cut across the lye-dipped dough pieces",
+		"why": "'quer' = across; 'gelaugt'"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.0.steps.1",
+		"old": "Masse zerrieben",
+		"new": "Masse zerreiben",
+		"why": "infinitive"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.1.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.0",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.4",
+		"old": "Einer der beiden",
+		"new": "Einen der beiden",
+		"why": "accusative"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.6",
+		"old": "auschneiden",
+		"new": "ausschneiden",
+		"why": "missing s"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.6",
+		"old": "bei Seite",
+		"new": "beiseite",
+		"why": "spelling"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.7",
+		"old": "den den inneren",
+		"new": "den inneren",
+		"why": "doubled word"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.8",
+		"old": "das schlussendlichen",
+		"new": "das schlussendliche",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.8",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "instructions.2.steps.11",
+		"old": "eines Messer ",
+		"new": "eines Messers ",
+		"why": "genitive"
+	},
+	{
+		"short_name": "buendner-nusstorte",
+		"path": "translations.en.instructions.2.steps.6",
+		"old": "Put a little more flour to one side.",
+		"new": "Set aside on a little more flour.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "eingelegter-sushiingwer",
+		"path": "instructions.0.steps.1",
+		"old": "Mit einer Gemüsehobel",
+		"new": "Mit einem Gemüsehobel",
+		"why": "gender"
+	},
+	{
+		"short_name": "eingelegter-sushiingwer",
+		"path": "instructions.0.steps.3",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "eingelegter-sushiingwer",
+		"path": "instructions.0.steps.6",
+		"old": "ein letztes mal",
+		"new": "ein letztes Mal",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "eingelegter-sushiingwer",
+		"path": "instructions.1.steps.0",
+		"old": "und  unter Rühren zum aufkochen lassen",
+		"new": "und unter Rühren aufkochen lassen",
+		"why": "stray 'zum', double space"
+	},
+	{
+		"short_name": "eingelegte-zwiebel",
+		"path": "description",
+		"old": "und vielem mehr",
+		"new": "und vieles mehr",
+		"why": "case"
+	},
+	{
+		"short_name": "eingelegte-zwiebel",
+		"path": "instructions.0.steps.2",
+		"old": "Die Zwiebel werden",
+		"new": "Die Zwiebeln werden",
+		"why": "plural"
+	},
+	{
+		"short_name": "eingelegte-zwiebel",
+		"path": "instructions.0.steps.2",
+		"old": "werden die Zwiebel nach",
+		"new": "werden die Zwiebeln nach",
+		"why": "plural"
+	},
+	{
+		"short_name": "baerlauchpesto",
+		"path": "description",
+		"old": "Unwiederstehlich",
+		"new": "Unwiderstehlich",
+		"why": "spelling"
+	},
+	{
+		"short_name": "baerlauchpesto",
+		"path": "instructions.0.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "baerlauchpesto",
+		"path": "instructions.0.steps.2",
+		"old": "Salatschleude",
+		"new": "Salatschleuder",
+		"why": "missing r"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "instructions.2.steps.1",
+		"old": "zu gleichmässige Kugeln",
+		"new": "zu gleichmässigen Kugeln",
+		"why": "dative ending"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "instructions.3.steps.0",
+		"old": "umbedingt",
+		"new": "unbedingt",
+		"why": "spelling"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "instructions.3.steps.1",
+		"old": "In einer mittelgrossen Schüssel die Lauge geben",
+		"new": "In eine mittelgrosse Schüssel die Lauge geben",
+		"why": "accusative"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "translations.en.portions",
+		"old": "9 pretzel of",
+		"new": "9 pretzels of",
+		"why": "plural"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "translations.en.instructions.3.steps.1",
+		"old": "baking soda pearls",
+		"new": "sodium hydroxide pearls",
+		"why": "Natronperlen = NaOH, not baking soda"
+	},
+	{
+		"short_name": "helgas-zucchinikuchen",
+		"path": "instructions.0.steps.3",
+		"old": "gefetette",
+		"new": "gefettete",
+		"why": "spelling"
+	},
+	{
+		"short_name": "helgas-zucchinikuchen",
+		"path": "instructions.0.steps.3",
+		"old": "geben um im Ofen",
+		"new": "geben und im Ofen",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "sauerteigansatz",
+		"path": "instructions.0.steps.0",
+		"old": "Zum auffrischen",
+		"new": "Zum Auffrischen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "levito-madre",
+		"path": "description",
+		"old": "sanfter wie das",
+		"new": "sanfter als das",
+		"why": "comparative"
+	},
+	{
+		"short_name": "lindas-blechkuchen",
+		"path": "instructions.1.steps.0",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "lindas-blechkuchen",
+		"path": "instructions.1.steps.0",
+		"old": "gestürzen",
+		"new": "gestürzten",
+		"why": "missing t"
+	},
+	{
+		"short_name": "lindas-blechkuchen",
+		"path": "instructions.1.steps.1",
+		"old": "Kokorapseln",
+		"new": "Kokosraspeln",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pagnotta",
+		"path": "baking.mode",
+		"old": "feuchter Ober",
+		"new": "feuchte Ober",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "pagnotta",
+		"path": "instructions.0.steps.6",
+		"old": "aklimatisieren",
+		"new": "akklimatisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "pagnotta",
+		"path": "instructions.0.steps.7",
+		"old": "schliefen",
+		"new": "schleifen",
+		"why": "letter swap"
+	},
+	{
+		"short_name": "pagnotta",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "with the lid facing upwards",
+		"new": "with the seam facing upwards",
+		"why": "Verschluss = seam"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "instructions.0.steps.3",
+		"old": "ausgestaub-\nten",
+		"new": "ausgestaubten",
+		"why": "broken hyphenation"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.ingredients.1.list.2.name",
+		"old": "wholgrain",
+		"new": "wholegrain",
+		"why": "missing e"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "12-16 hours.\nat room temperature.",
+		"new": "12-16 hours.",
+		"why": "duplicated fragment"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Place the dough on a floured surface and shape into a large loaf.\nwork into a large loaf. Then place in a proofing basket dusted with rye flour\nbasket dusted with rye flour, cover and leave to proof for 60-90 minutes.\nfor 60-90 minutes.",
+		"new": "Place the dough on a floured surface and shape into a large loaf. Then place in a proofing basket dusted with rye flour, cover and leave to proof for 60-90 minutes.",
+		"why": "duplicated fragments"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "In the meantime, preheat the oven with a baking stone, baking steel or\nbaking tray at 240°C. Place the loaf with the end facing\ndown on a baking shovel dusted with flour and then place in the hot oven.\ninto the hot oven, then steam immediately.\nBake the bread for ten minutes at 240°C and a further 55-65 minutes at\n190-200°C for a further 55-65 minutes.",
+		"new": "In the meantime, preheat the oven with a baking stone, baking steel or baking tray at 240°C. Place the loaf seam side down on a baking shovel dusted with flour, then place in the hot oven and steam immediately.\nBake the bread for ten minutes at 240°C and a further 55-65 minutes at 190-200°C.",
+		"why": "duplicated fragments"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "instructions.0.steps.0",
+		"old": "Wasser ein einer",
+		"new": "Wasser in einer",
+		"why": "typo"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "instructions.0.steps.0",
+		"old": "vom oxidieren zu behalten",
+		"new": "vor dem Oxidieren zu bewahren",
+		"why": "wrong words"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "instructions.0.steps.1",
+		"old": "nach dem schälen",
+		"new": "nach dem Schälen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "instructions.0.steps.5",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "instructions.0.steps.5",
+		"old": "auf mittlere Stufe",
+		"new": "auf mittlerer Stufe",
+		"why": "dative"
+	},
+	{
+		"short_name": "schwarzwurzelsuppe",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "When steamed,",
+		"new": "When softened,",
+		"why": "angedünstet mistranslated"
+	},
+	{
+		"short_name": "baerlauchkaesspaetzle",
+		"path": "instructions.0.steps.0",
+		"old": "weiter vorfahren",
+		"new": "weiter verfahren",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "description",
+		"old": "Der Angelsächsische",
+		"new": "Der angelsächsische",
+		"why": "adjective lowercase"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "baking.length",
+		"old": "20-25kin",
+		"new": "20-25 min",
+		"why": "typo"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "translations.en.baking.length",
+		"old": "20-25kin",
+		"new": "20-25 min",
+		"why": "typo"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "translations.en.ingredients.3.name",
+		"old": "Glasur",
+		"new": "Glaze",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "translations.en.instructions.1.steps.2",
+		"old": "into the batter",
+		"new": "into the dough",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "hot-cross-buns",
+		"path": "translations.en.instructions.2.steps.1",
+		"old": "Grind the dough pieces",
+		"new": "Drag the dough pieces",
+		"why": "schleifen mistranslated"
+	},
+	{
+		"short_name": "mohnbutter",
+		"path": "instructions.0.steps.3",
+		"old": "auf einen Backpapier",
+		"new": "auf ein Backpapier",
+		"why": "article"
+	},
+	{
+		"short_name": "mohnbutter",
+		"path": "instructions.0.steps.6",
+		"old": "unter die Menge",
+		"new": "unter die Masse",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "mohnbutter",
+		"path": "instructions.0.steps.8",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "mohnbutter",
+		"path": "instructions.0.steps.9",
+		"old": "2 Studen kühl stelllen",
+		"new": "2 Stunden kühl stellen",
+		"why": "typos"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "ingredients.1.list.0.name",
+		"old": "leichtes gelb",
+		"new": "leichtes Gelb",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "instructions.0.steps.2",
+		"old": "Die Strümpfe aufschneiden in",
+		"new": "Die Strümpfe in",
+		"why": "stray verb"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "instructions.0.steps.3",
+		"old": "präperieren",
+		"new": "präparieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "instructions.0.steps.4",
+		"old": "zum köcheln",
+		"new": "zum Köcheln",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "preamble",
+		"old": "schwaches pink",
+		"new": "schwaches Pink",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "translations.en.portions",
+		"old": "20 Owners",
+		"new": "20 eggs",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "naturgefaerbte-ostereier",
+		"path": "translations.en.ingredients.1.list.4.name",
+		"old": "Parsley (fresh)",
+		"new": "Parsley (green)",
+		"why": "grün = green"
+	},
+	{
+		"short_name": "spaghetti-carbonara",
+		"path": "instructions.0.steps.0",
+		"old": "stark gesalzten Wasser",
+		"new": "stark gesalzenem Wasser",
+		"why": "participle/case"
+	},
+	{
+		"short_name": "spaghetti-carbonara",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "falafel",
+		"path": "ingredients.0.list.4.name",
+		"old": "Chillischote",
+		"new": "Chilischote",
+		"why": "spelling"
+	},
+	{
+		"short_name": "falafel",
+		"path": "instructions.0.steps.3",
+		"old": "von der Wan herunterschaben",
+		"new": "von der Wand herunterschaben",
+		"why": "missing d"
+	},
+	{
+		"short_name": "falafel",
+		"path": "instructions.0.steps.3",
+		"old": "Zerklerinerung",
+		"new": "Zerkleinerung",
+		"why": "typo"
+	},
+	{
+		"short_name": "falafel",
+		"path": "instructions.0.steps.4",
+		"old": "ein bisschen zusammendrücken",
+		"new": "ein bisschen Zusammendrücken",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "falafel",
+		"path": "instructions.1.steps.1",
+		"old": "in einm Topf",
+		"new": "in einem Topf",
+		"why": "missing e"
+	},
+	{
+		"short_name": "falafel",
+		"path": "instructions.1.steps.4",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "falafel",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "scrape down from the pan",
+		"new": "scrape down the sides",
+		"why": "Wand = side"
+	},
+	{
+		"short_name": "falafel",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "onto a wooden board ~20 cm long",
+		"new": "onto a wooden board from ~20 cm",
+		"why": "mistranslation (drop height)"
+	},
+	{
+		"short_name": "semlor",
+		"path": "instructions.0.steps.1",
+		"old": "bis ein Fensterprobe",
+		"new": "bis eine Fensterprobe",
+		"why": "article"
+	},
+	{
+		"short_name": "semlor",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "and add to the proofing mixture.",
+		"new": "and leave to stand to test the yeast.",
+		"why": "Gärprobe mistranslated"
+	},
+	{
+		"short_name": "aioli",
+		"path": "instructions.0.steps.2",
+		"old": "emulsiziferen",
+		"new": "emulsifizieren",
+		"why": "garbled word"
+	},
+	{
+		"short_name": "marillenmarmelade",
+		"path": "description",
+		"old": "Österreichischem Haushalt",
+		"new": "österreichischen Haushalt",
+		"why": "adjective case/caps"
+	},
+	{
+		"short_name": "marillenmarmelade",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "marillenmarmelade",
+		"path": "instructions.0.steps.3",
+		"old": "zum köcheln",
+		"new": "zum Köcheln",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "marillenmarmelade",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "now fill the jam.",
+		"new": "now fill them with the jam.",
+		"why": "grammar"
+	},
+	{
+		"short_name": "amaretto",
+		"path": "instructions.0.steps.1",
+		"old": "Oferfläche",
+		"new": "Oberfläche",
+		"why": "typo"
+	},
+	{
+		"short_name": "solothurnerbrot",
+		"path": "instructions.2.steps.1",
+		"old": "auf beiden Seite ",
+		"new": "auf beiden Seiten ",
+		"why": "plural"
+	},
+	{
+		"short_name": "solothurnerbrot",
+		"path": "translations.en.instructions.0.name",
+		"old": "Pre-ferment=",
+		"new": "Pre-ferment",
+		"why": "stray character"
+	},
+	{
+		"short_name": "solothurnerbrot",
+		"path": "translations.en.instructions.3.steps.0",
+		"old": "with the lid facing downwards",
+		"new": "with the seam facing downwards",
+		"why": "Verschluss = seam"
+	},
+	{
+		"short_name": "fueddliweggli",
+		"path": "translations.en.instructions.2.steps.1",
+		"old": "1-2 litres of water",
+		"new": "1-2 dl of water",
+		"why": "dl is decilitres"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "instructions.0.steps.0",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "instructions.0.steps.4",
+		"old": "Aus dem aufgegangenen Teig in einen ovalen Brotlaib formen.",
+		"new": "Den aufgegangenen Teig zu einem ovalen Brotlaib formen.",
+		"why": "grammar"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "instructions.0.steps.6",
+		"old": "Das ganze",
+		"new": "Das Ganze",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "instructions.0.steps.6",
+		"old": "beim ausbacken",
+		"new": "beim Ausbacken",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "translations.en.description",
+		"old": "curst",
+		"new": "crust",
+		"why": "typo"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "rye flour",
+		"new": "\"Ruch\" flour",
+		"why": "Ruchmehl is not rye"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "smoked flour",
+		"new": "\"Ruch\" flour",
+		"why": "Ruchmehl mistranslated (Rauch)"
+	},
+	{
+		"short_name": "luzernerbrot",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "middle of the rye",
+		"new": "middle of the loaf",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "reis",
+		"path": "description",
+		"old": "Für Alle",
+		"new": "Für alle",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "reis",
+		"path": "ingredients.0.list.1.name",
+		"old": "zum waschen",
+		"new": "zum Waschen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "reis",
+		"path": "instructions.0.steps.0",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "reis",
+		"path": "instructions.0.steps.0",
+		"old": "aufquellen aus die Zeit",
+		"new": "aufquellen, also die Zeit",
+		"why": "typo aus->also"
+	},
+	{
+		"short_name": "erdbeerroulade",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "erdbeerroulade",
+		"path": "instructions.0.steps.1",
+		"old": "kontinuirlichem",
+		"new": "kontinuierlichem",
+		"why": "spelling"
+	},
+	{
+		"short_name": "erdbeerroulade",
+		"path": "instructions.1.steps.2",
+		"old": "ständigem rühren",
+		"new": "ständigem Rühren",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "erdbeerroulade",
+		"path": "instructions.1.steps.3",
+		"old": "Volument",
+		"new": "Volumen",
+		"why": "typo"
+	},
+	{
+		"short_name": "erdbeerroulade",
+		"path": "translations.en.instructions.1.steps.3",
+		"old": "no longer has any volume",
+		"new": "no longer gains volume",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "griechischer-salat",
+		"path": "instructions.0.steps.7",
+		"old": "vorbereiten Zutaten",
+		"new": "vorbereiteten Zutaten",
+		"why": "participle"
+	},
+	{
+		"short_name": "griechischer-salat",
+		"path": "instructions.0.steps.8",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "griechischer-salat",
+		"path": "translations.en.ingredients.0.name",
+		"old": "Prayer",
+		"new": "Salad",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "instructions.0.steps.0",
+		"old": "Alle Vorbereitung treffen",
+		"new": "Alle Vorbereitungen treffen",
+		"why": "plural"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "instructions.0.steps.1",
+		"old": "zum kochen",
+		"new": "zum Kochen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "ingredients.2.name",
+		"old": "Zum formen",
+		"new": "Zum Formen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "instructions.0.steps.1",
+		"old": "2-3 dehnen",
+		"new": "2-3 Mal dehnen",
+		"why": "missing word"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "instructions.0.steps.3",
+		"old": "ca. 1.5 in",
+		"new": "ca. 1.5 h in",
+		"why": "missing unit"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "instructions.0.steps.7",
+		"old": "als übliche",
+		"new": "als üblich",
+		"why": "wrong ending"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "instructions.0.steps.8",
+		"old": "Mozarellakugel",
+		"new": "Mozzarellakugel",
+		"why": "spelling"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "stretch and fold 2-3.",
+		"new": "stretch and fold 2-3 times.",
+		"why": "missing word"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "1.5 minutes",
+		"new": "1.5 hours",
+		"why": "wrong unit"
+	},
+	{
+		"short_name": "neapolitanische-pizza",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "Now press the dough into the dough piece about 1 cm inside the edge of the dough.",
+		"new": "Now press down the dough piece about 1 cm inside the edge.",
+		"why": "garbled sentence"
+	},
+	{
+		"short_name": "erster-augustweggen",
+		"path": "instructions.0.steps.6",
+		"old": "geriffeltem Messer",
+		"new": "geriffelten Messer",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "erster-augustweggen",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "august doughnuts",
+		"new": "August rolls",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "erster-augustweggen",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "August rugrats",
+		"new": "August rolls",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "milchbroetchen",
+		"path": "instructions.0.steps.3",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "milchbroetchen",
+		"path": "instructions.0.steps.7",
+		"old": "Die teiglinge noch einmals",
+		"new": "Die Teiglinge noch einmal",
+		"why": "capitalisation, einmal"
+	},
+	{
+		"short_name": "milchbroetchen",
+		"path": "translations.en.ingredients.0.list.6.name",
+		"old": "egg",
+		"new": "Egg",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "blaubeermuffins",
+		"path": "instructions.0.steps.7",
+		"old": "Löffelweise",
+		"new": "löffelweise",
+		"why": "adverb lowercase"
+	},
+	{
+		"short_name": "blaubeermuffins",
+		"path": "instructions.0.steps.9",
+		"old": "auf mittlere Schiene",
+		"new": "auf mittlerer Schiene",
+		"why": "dative"
+	},
+	{
+		"short_name": "bohnenchili",
+		"path": "ingredients.1.list.1.name",
+		"old": "Krezukümmel",
+		"new": "Kreuzkümmel",
+		"why": "typo"
+	},
+	{
+		"short_name": "bohnenchili",
+		"path": "instructions.0.steps.1",
+		"old": "und eine Prise Salz",
+		"new": "und einer Prise Salz",
+		"why": "dative after mit"
+	},
+	{
+		"short_name": "bohnenchili",
+		"path": "instructions.0.steps.3",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "limettentarte",
+		"path": "instructions.0.steps.5",
+		"old": "bestaubt",
+		"new": "bestäubt",
+		"why": "typo"
+	},
+	{
+		"short_name": "limettentarte",
+		"path": "translations.en.name",
+		"old": "Limettentarte",
+		"new": "Lime tart",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "limettentarte",
+		"path": "translations.en.tags.1",
+		"old": "Limetten",
+		"new": "Lime",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "baslerbrot",
+		"path": "baking.mode",
+		"old": "feuchter Ober-/Unterhitze",
+		"new": "feuchte Ober-/Unterhitze",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "baslerbrot",
+		"path": "instructions.1.steps.6",
+		"old": "aklimatisieren",
+		"new": "akklimatisieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "baslerbrot",
+		"path": "instructions.2.steps.5",
+		"old": "Ober- /Unterhitze",
+		"new": "Ober-/Unterhitze",
+		"why": "stray space"
+	},
+	{
+		"short_name": "baslerbrot",
+		"path": "instructions.3.steps.0",
+		"old": "dann auf vorsichtig auf",
+		"new": "dann vorsichtig auf",
+		"why": "stray word"
+	},
+	{
+		"short_name": "baslerbrot",
+		"path": "translations.en.ingredients.1.list.6.name",
+		"old": "basinage",
+		"new": "bassinage",
+		"why": "typo"
+	},
+	{
+		"short_name": "butternusscurrysuppe",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "butternusscurrysuppe",
+		"path": "instructions.0.steps.2",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "butternusscurrysuppe",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Sellery",
+		"new": "Celery",
+		"why": "typo"
+	},
+	{
+		"short_name": "butternusscurrysuppe",
+		"path": "translations.en.ingredients.1.list.0.name",
+		"old": "Cayennepfeffer",
+		"new": "Cayenne pepper",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "name",
+		"old": "Cheese&shycake",
+		"new": "Cheese&shy;cake",
+		"why": "broken entity"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "translations.en.name",
+		"old": "Cheese&shycake",
+		"new": "Cheese&shy;cake",
+		"why": "broken entity"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.0.steps.0",
+		"old": "für einen <a",
+		"new": "für eine <a",
+		"why": "gender (die Tarte)"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.0.steps.5",
+		"old": "transferrieren",
+		"new": "transferieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.1.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.2.steps.2",
+		"old": "auf den Tischplatte",
+		"new": "auf der Tischplatte",
+		"why": "case"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.2.steps.6",
+		"old": "austellen",
+		"new": "ausstellen",
+		"why": "typo"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.2.steps.7",
+		"old": "zum auskühlen",
+		"new": "zum Auskühlen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.2.steps.7",
+		"old": "mindestens 6 kühl",
+		"new": "mindestens 6 Stunden kühl",
+		"why": "missing word"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.3.steps.1",
+		"old": "durch einen Sieb",
+		"new": "durch ein Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "cheesecake",
+		"path": "instructions.3.steps.2",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "tessiner-minestrone",
+		"path": "instructions.0.steps.1",
+		"old": "abspühlen",
+		"new": "abspülen",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessiner-minestrone",
+		"path": "instructions.0.steps.2",
+		"old": "beiseite Stellen",
+		"new": "beiseite stellen",
+		"why": "verb lowercase"
+	},
+	{
+		"short_name": "tessiner-minestrone",
+		"path": "instructions.1.steps.3",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "tessiner-minestrone",
+		"path": "translations.en.instructions.1.steps.7",
+		"old": "remove the stock",
+		"new": "loosen the bits from the bottom",
+		"why": "mistranslation (Fond ablösen)"
+	},
+	{
+		"short_name": "zitronensorbet",
+		"path": "instructions.0.steps.0",
+		"old": "Leuterzucker",
+		"new": "Läuterzucker",
+		"why": "typo"
+	},
+	{
+		"short_name": "zitronensorbet",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "zitronensorbet",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "to make icing sugar",
+		"new": "to make a sugar syrup",
+		"why": "mistranslation (Läuterzucker)"
+	},
+	{
+		"short_name": "rumkugeln",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "Cut into walnut-sized balls",
+		"new": "Shape into walnut-sized balls",
+		"why": "mistranslation (schleifen)"
+	},
+	{
+		"short_name": "endiviensalat",
+		"path": "instructions.0.steps.2",
+		"old": "Schwinbesen",
+		"new": "Schwingbesen",
+		"why": "typo"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "name",
+		"old": "Arrabiata",
+		"new": "Arrabbiata",
+		"why": "dish name misspelled"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "translations.en.name",
+		"old": "Arrabiata",
+		"new": "Arrabbiata",
+		"why": "dish name misspelled"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "instructions.0.steps.0",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "instructions.0.steps.0",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "instructions.0.steps.5",
+		"old": "weich werden und.",
+		"new": "weich werden.",
+		"why": "dangling und"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "soften slightly and.",
+		"new": "soften slightly.",
+		"why": "dangling and"
+	},
+	{
+		"short_name": "spaghetti-arrabiata",
+		"path": "translations.en.ingredients.0.list.3.name",
+		"old": "alternativ:",
+		"new": "alternatively:",
+		"why": "German word"
+	},
+	{
+		"short_name": "brownies",
+		"path": "instructions.0.steps.5",
+		"old": "trockener masse",
+		"new": "trockener Masse",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "description",
+		"old": "mittleren Osten",
+		"new": "Mittleren Osten",
+		"why": "proper name"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "instructions.0.steps.1",
+		"old": "alles vermengen ist",
+		"new": "alles vermengt ist",
+		"why": "participle"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "instructions.0.steps.2",
+		"old": "bestehet",
+		"new": "besteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "instructions.0.steps.3",
+		"old": "In eine ausgefetteten Schüssel",
+		"new": "In eine ausgefettete Schüssel",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "instructions.0.steps.5",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "pitabrot",
+		"path": "instructions.0.steps.6",
+		"old": "die Teigling mit",
+		"new": "die Teiglinge mit",
+		"why": "plural"
+	},
+	{
+		"short_name": "zitronentee",
+		"path": "instructions.0.steps.0",
+		"old": "schälen in dünne",
+		"new": "schälen und in dünne",
+		"why": "missing und"
+	},
+	{
+		"short_name": "ingwer-shot",
+		"path": "name",
+		"old": "Ingwer-shot",
+		"new": "Ingwer-Shot",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "ingwer-shot",
+		"path": "translations.en.name",
+		"old": "Ingwer-shot",
+		"new": "Ginger shot",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "7-minuten-ei",
+		"path": "description",
+		"old": "aber festes Eiweiss",
+		"new": "aber festem Eiweiss",
+		"why": "dative"
+	},
+	{
+		"short_name": "7-minuten-ei",
+		"path": "instructions.0.steps.0",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "7-minuten-ei",
+		"path": "instructions.0.steps.1",
+		"old": "hinzugeben Hitze",
+		"new": "hinzugeben, Hitze",
+		"why": "missing comma"
+	},
+	{
+		"short_name": "7-minuten-ei",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "boiling water Reduce",
+		"new": "boiling water. Reduce",
+		"why": "missing full stop"
+	},
+	{
+		"short_name": "7-minuten-ei",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "Pour into an egg cup, decant",
+		"new": "Place in an egg cup, top",
+		"why": "mistranslation (köpfen)"
+	},
+	{
+		"short_name": "gekochte-kartoffeln",
+		"path": "ingredients.0.list.1.name",
+		"old": "zum bedecken",
+		"new": "zum Bedecken",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "gekochte-kartoffeln",
+		"path": "instructions.0.steps.0",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "gekochte-kartoffeln",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "gekochte-kartoffeln",
+		"path": "instructions.0.steps.2",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "karamelpopcorn",
+		"path": "portions",
+		"old": "(Siehe Bild)",
+		"new": "(siehe Bild)",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "karamelpopcorn",
+		"path": "instructions.0.steps.0",
+		"old": "In einem grösseren Topf alle",
+		"new": "In einen grösseren Topf alle",
+		"why": "accusative"
+	},
+	{
+		"short_name": "karamelpopcorn",
+		"path": "instructions.0.steps.1",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "karamelpopcorn",
+		"path": "instructions.0.steps.2",
+		"old": "das poppen",
+		"new": "das Poppen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "petersilwurzelpueree",
+		"path": "instructions.0.steps.5",
+		"old": "Salzen un pfeffern",
+		"new": "Salzen und pfeffern",
+		"why": "typo"
+	},
+	{
+		"short_name": "spinatravioli",
+		"path": "instructions.0.steps.7",
+		"old": "zwei Teelöffel eine Aprikosensteingrosse",
+		"new": "zwei Teelöffeln eine aprikosensteingrosse",
+		"why": "dative plural, adjective lowercase"
+	},
+	{
+		"short_name": "spinatravioli",
+		"path": "instructions.0.steps.9",
+		"old": "nicht festklebt bis zum kochen",
+		"new": "nicht festkleben bis zum Kochen",
+		"why": "agreement, nominalised verb"
+	},
+	{
+		"short_name": "spinatravioli",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "grind an apricot stone-sized amount of filling",
+		"new": "shape an apricot stone-sized amount of filling into a ball",
+		"why": "mistranslation (rundschleifen)"
+	},
+	{
+		"short_name": "spinatravioli",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "edge of the pastry case",
+		"new": "edge of the dough circle",
+		"why": "mistranslation (Teigling)"
+	},
+	{
+		"short_name": "spinatravioli",
+		"path": "translations.en.instructions.0.steps.8",
+		"old": "second pastry case",
+		"new": "second dough circle",
+		"why": "mistranslation (Teigling)"
+	},
+	{
+		"short_name": "poulet-momo",
+		"path": "instructions.0.steps.1",
+		"old": "z.b.",
+		"new": "z.B.",
+		"why": "abbreviation"
+	},
+	{
+		"short_name": "gemuese-momo",
+		"path": "instructions.0.steps.5",
+		"old": "Nach  5-6",
+		"new": "Nach 5-6",
+		"why": "double space"
+	},
+	{
+		"short_name": "gemuese-momo",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "gyoza patties",
+		"new": "gyoza wrappers",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "gemuese-momo",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "filling is room temperature",
+		"new": "filling is at room temperature",
+		"why": "missing preposition"
+	},
+	{
+		"short_name": "tomaten-chutney",
+		"path": "description",
+		"old": "Südasiatischen",
+		"new": "südasiatischen",
+		"why": "adjective lowercase"
+	},
+	{
+		"short_name": "tomaten-chutney",
+		"path": "instructions.0.steps.6",
+		"old": "das ganze",
+		"new": "das Ganze",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "tomaten-chutney",
+		"path": "translations.en.preamble",
+		"old": ">pchicken momo<",
+		"new": ">chicken momo<",
+		"why": "stray letter"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "name",
+		"old": "Hollondaise",
+		"new": "Hollandaise",
+		"why": "misspelled dish name"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "translations.en.name",
+		"old": "Hollondaise",
+		"new": "Hollandaise",
+		"why": "misspelled dish name"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "instructions.0.steps.3",
+		"old": "in Würfel stückweise",
+		"new": "in Würfeln stückweise",
+		"why": "dative"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "instructions.0.steps.3",
+		"old": "kontinuierlich rühren",
+		"new": "Kontinuierlich rühren",
+		"why": "sentence start"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "instructions.0.steps.3",
+		"old": "einem Löffel durch",
+		"new": "einen Löffel durch",
+		"why": "accusative"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "instructions.0.steps.5",
+		"old": "Wenn  Butter",
+		"new": "Wenn Butter",
+		"why": "double space"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "butter.  Some",
+		"new": "butter. Some",
+		"why": "double space"
+	},
+	{
+		"short_name": "hollondaise",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "prevent the yolks from sticking",
+		"new": "prevent the yolks from curdling",
+		"why": "mistranslation (stocken)"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "instructions.0.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "instructions.0.steps.5",
+		"old": "dem abfüllen",
+		"new": "dem Abfüllen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "instructions.0.steps.6",
+		"old": "vor dem abfüllen",
+		"new": "vor dem Abfüllen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "note",
+		"old": "Ingwer geschmack",
+		"new": "Ingwergeschmack",
+		"why": "compound noun"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "translations.en.ingredients.0.name",
+		"old": "Brows",
+		"new": "Brewing",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "ingwer-bier",
+		"path": "translations.en.ingredients.1.name",
+		"old": "Filling",
+		"new": "Bottling",
+		"why": "mistranslation (Abfüllen)"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "name",
+		"old": "Pankcakes",
+		"new": "Pancakes",
+		"why": "typo"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "translations.en.name",
+		"old": "Pankcakes",
+		"new": "Pancakes",
+		"why": "typo"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "portions",
+		"old": "8 pancakes",
+		"new": "8 Pancakes",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "instructions.0.steps.4",
+		"old": "mit Wenig Öl",
+		"new": "mit wenig Öl",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "instructions.0.steps.5",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "pancakes",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "keep the oven at 50 °C until all the pancakes are baked",
+		"new": "keep them warm in the oven at 50 °C until all the pancakes are cooked",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "instructions.0.steps.1",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "instructions.0.steps.4",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "instructions.0.steps.5",
+		"old": "enstpannen",
+		"new": "entspannen",
+		"why": "typo"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "instructions.2.steps.1",
+		"old": "nach belieben",
+		"new": "nach Belieben",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "translations.en.ingredients.0.list.4.name",
+		"old": "OlivenOil",
+		"new": "Olive oil",
+		"why": "typo"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Belag",
+		"new": "Toppings",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "schnelle-pizza",
+		"path": "translations.en.instructions.2.steps.1",
+		"old": "floured oven tray",
+		"new": "floured pizza peel",
+		"why": "mistranslation (Ofenschieber)"
+	},
+	{
+		"short_name": "kraeuterquiche",
+		"path": "description",
+		"old": "Nette quiche",
+		"new": "Nette Quiche",
+		"why": "noun capitalisation"
+	},
+	{
+		"short_name": "kraeuterquiche",
+		"path": "ingredients.0.list.0.name",
+		"old": "Wei\u00dfmehl",
+		"new": "Weissmehl",
+		"why": "Swiss ss"
+	},
+	{
+		"short_name": "eistee",
+		"path": "translations.en.instructions.0.steps.2",
+		"old": "When room temperature",
+		"new": "When at room temperature",
+		"why": "missing preposition"
+	},
+	{
+		"short_name": "pesto-alla-genovese",
+		"path": "instructions.0.steps.4",
+		"old": "vermengen.  Das",
+		"new": "vermengen. Das",
+		"why": "double space"
+	},
+	{
+		"short_name": "pesto-alla-genovese",
+		"path": "translations.en.instructions.0.steps.4",
+		"old": "pan.  Do",
+		"new": "pan. Do",
+		"why": "double space"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "description",
+		"old": "Kortoffelstock",
+		"new": "Kartoffelstock",
+		"why": "typo"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.0",
+		"old": "Vakummieren",
+		"new": "Vakuumieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.0",
+		"old": "65 °C  warmes",
+		"new": "65 °C warmes",
+		"why": "double space"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.1",
+		"old": "um Sinn",
+		"new": "um sind",
+		"why": "typo"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.1",
+		"old": "für das Kartoffelstock",
+		"new": "für den Kartoffelstock",
+		"why": "gender"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.1",
+		"old": "geschnittenen Schnittlauch",
+		"new": "geschnittenem Schnittlauch",
+		"why": "dative"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.2",
+		"old": "beim kochen",
+		"new": "beim Kochen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.3",
+		"old": "damfgaren",
+		"new": "dampfgaren",
+		"why": "typo"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "instructions.0.steps.4",
+		"old": "Durch einen feinen Sieb",
+		"new": "Durch ein feines Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "translations.en.tags.1",
+		"old": "Pig",
+		"new": "Pork",
+		"why": "wrong word"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "translations.en.instructions.0.steps.3",
+		"old": "Warm the shallots as soon",
+		"new": "Keep the shallots warm as soon",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "sous-vide-schweinehals",
+		"path": "translations.en.instructions.0.steps.6",
+		"old": "Pour the melted butter over the herbs and roast with a spoon.",
+		"new": "Spoon the melted butter over the herbs and the roast.",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "zwetschgenstrudel",
+		"path": "instructions.0.steps.5",
+		"old": "Jetzt den auf die Füllung",
+		"new": "Jetzt auf die Füllung",
+		"why": "stray word"
+	},
+	{
+		"short_name": "zwetschgenstrudel",
+		"path": "instructions.0.steps.8",
+		"old": "Für 180°C",
+		"new": "Bei 180°C",
+		"why": "wrong preposition"
+	},
+	{
+		"short_name": "zwetschgenstrudel",
+		"path": "translations.en.instructions.0.steps.5",
+		"old": "straw 80",
+		"new": "Stroh 80",
+		"why": "brand name translated"
+	},
+	{
+		"short_name": "spekulatiusgewuerz",
+		"path": "instructions.0.steps.2",
+		"old": "Innerhalb 3 Monate",
+		"new": "Innerhalb von 3 Monaten",
+		"why": "case"
+	},
+	{
+		"short_name": "walnuss-guetzli",
+		"path": "translations.en.ingredients.0.list.1.name",
+		"old": "Protein",
+		"new": "Egg white",
+		"why": "mistranslation (Eiweiss)"
+	},
+	{
+		"short_name": "walnuss-guetzli",
+		"path": "translations.en.instructions.0.name",
+		"old": "Zum Baking",
+		"new": "For baking",
+		"why": "half-translated"
+	},
+	{
+		"short_name": "spaetzle",
+		"path": "instructions.0.steps.1",
+		"old": "zum kochen bringen",
+		"new": "zum Kochen bringen",
+		"why": "nominalised verb"
+	},
+	{
+		"short_name": "spaetzle",
+		"path": "instructions.0.steps.2",
+		"old": "einem nassem",
+		"new": "einem nassen",
+		"why": "adjective ending"
+	},
+	{
+		"short_name": "kuemmel-bretzeli",
+		"path": "instructions.0.steps.5",
+		"old": "gold-braun",
+		"new": "goldbraun",
+		"why": "spelling"
+	},
+	{
+		"short_name": "berner-zwiebelkuchen",
+		"path": "instructions.1.steps.0",
+		"old": "die geschnittenen Zwiebel,",
+		"new": "die geschnittenen Zwiebeln,",
+		"why": "plural"
+	},
+	{
+		"short_name": "berner-zwiebelkuchen",
+		"path": "instructions.1.steps.1",
+		"old": "stetigem umrühren karamelisieren",
+		"new": "stetigem Umrühren karamellisieren",
+		"why": "noun caps, spelling"
+	},
+	{
+		"short_name": "baozi",
+		"path": "description",
+		"old": "auf eine deftigen",
+		"new": "auf einen deftigen",
+		"why": "case"
+	},
+	{
+		"short_name": "baozi",
+		"path": "portions",
+		"old": "10 Boazi",
+		"new": "10 Baozi",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "ingredients.1.list.4.name",
+		"old": "Shoaxing",
+		"new": "Shaoxing",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.1.steps.0",
+		"old": "mit eine Microplane",
+		"new": "mit einer Microplane",
+		"why": "case"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.1.steps.1",
+		"old": "Shoaxingwein",
+		"new": "Shaoxingwein",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.1.steps.2",
+		"old": "karamelisieren",
+		"new": "karamellisieren",
+		"why": "spelling"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.2.steps.1",
+		"old": "wie Aussen",
+		"new": "wie aussen",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "baozi",
+		"path": "instructions.2.steps.4",
+		"old": "In einem Gärkorb",
+		"new": "In einem Dämpfkorb",
+		"why": "wrong word (proofing basket)"
+	},
+	{
+		"short_name": "baozi",
+		"path": "translations.en.portions",
+		"old": "10 boazi",
+		"new": "10 baozi",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "translations.en.ingredients.1.list.4.name",
+		"old": "Shoaxing",
+		"new": "Shaoxing",
+		"why": "typo"
+	},
+	{
+		"short_name": "baozi",
+		"path": "translations.en.instructions.2.name",
+		"old": "Comletion",
+		"new": "Completion",
+		"why": "typo"
+	},
+	{
+		"short_name": "brioche-teig",
+		"path": "description",
+		"old": "Universaltag",
+		"new": "Universalteig",
+		"why": "typo"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "instructions.1.steps.0",
+		"old": "bereitsstellen",
+		"new": "bereitstellen",
+		"why": "typo"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "instructions.1.steps.2",
+		"old": "am Besten",
+		"new": "am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "instructions.1.steps.7",
+		"old": "kontinuirlich",
+		"new": "kontinuierlich",
+		"why": "typo"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "instructions.1.steps.8",
+		"old": "belegtem Blech",
+		"new": "belegten Blech",
+		"why": "declension"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "instructions.1.steps.10",
+		"old": "gold-braun",
+		"new": "goldbraun",
+		"why": "spelling"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "addendum",
+		"old": "Das ganze ist",
+		"new": "Das Ganze ist",
+		"why": "noun caps"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "translations.en.addendum",
+		"old": "the lower half analogue",
+		"new": "the lower half analogously",
+		"why": "wrong word form"
+	},
+	{
+		"short_name": "kardmom-knoten",
+		"path": "translations.en.instructions.0.stepsBefore.0",
+		"old": "Es könnte sich lohnen die doppelte Menge an Brioche-Teig herzustellen und die andere Hälfte für ein anderes Rezept zu verwenden.",
+		"new": "It might be worth making double the amount of brioche dough and using the other half for another recipe.",
+		"why": "untranslated German"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "addendum",
+		"old": "Das ganze ist",
+		"new": "Das Ganze ist",
+		"why": "noun caps"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "translations.en.tags.0",
+		"old": "Croissant",
+		"new": "Brioche",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "translations.en.tags.1",
+		"old": "Brot",
+		"new": "Bread",
+		"why": "untranslated"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Blue",
+		"new": "Glaze",
+		"why": "mistranslation (Glasur)"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "translations.en.ingredients.2.list.0.name",
+		"old": "Daughter",
+		"new": "Egg yolk",
+		"why": "mistranslation (Dotter)"
+	},
+	{
+		"short_name": "kaffeeknoten",
+		"path": "translations.en.ingredients.2.list.1.name",
+		"old": "Mercy",
+		"new": "Cream",
+		"why": "mistranslation (Rahm)"
+	},
+	{
+		"short_name": "ritschert",
+		"path": "description",
+		"old": "Kärtner",
+		"new": "Kärntner",
+		"why": "typo"
+	},
+	{
+		"short_name": "ritschert",
+		"path": "portions",
+		"old": "6 Portions",
+		"new": "6 Portionen",
+		"why": "English word in German"
+	},
+	{
+		"short_name": "ritschert",
+		"path": "ingredients.0.list.0.name",
+		"old": "alternatv",
+		"new": "alternativ",
+		"why": "typo"
+	},
+	{
+		"short_name": "ritschert",
+		"path": "instructions.0.steps.2",
+		"old": "Währendessen Die",
+		"new": "Währenddessen die",
+		"why": "typo, caps"
+	},
+	{
+		"short_name": "ritschert",
+		"path": "instructions.0.steps.5",
+		"old": "in einen Sieb",
+		"new": "in ein Sieb",
+		"why": "gender"
+	},
+	{
+		"short_name": "seele",
+		"path": "instructions.0.steps.0",
+		"old": "ensteht",
+		"new": "entsteht",
+		"why": "typo"
+	},
+	{
+		"short_name": "seele",
+		"path": "instructions.0.steps.1",
+		"old": "befette",
+		"new": "befettete",
+		"why": "typo"
+	},
+	{
+		"short_name": "seele",
+		"path": "instructions.0.steps.4",
+		"old": "Dem Teig",
+		"new": "Den Teig",
+		"why": "case"
+	},
+	{
+		"short_name": "seele",
+		"path": "instructions.0.steps.9",
+		"old": "Danach Die",
+		"new": "Danach die",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "seele",
+		"path": "instructions.0.steps.10",
+		"old": "Aus den Ofen nehmen und auf ein Blech",
+		"new": "Aus dem Ofen nehmen und auf einem Blech",
+		"why": "case"
+	},
+	{
+		"short_name": "seele",
+		"path": "translations.en.portions",
+		"old": "swabian",
+		"new": "Swabian",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "seele",
+		"path": "translations.en.ingredients.1.name",
+		"old": "On that",
+		"new": "Topping",
+		"why": "mistranslation (Darauf)"
+	},
+	{
+		"short_name": "waadtlaender-kreuzbrot",
+		"path": "instructions.1.steps.6",
+		"old": "Das Brote",
+		"new": "Das Brot",
+		"why": "typo"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "description",
+		"old": "Haagener",
+		"new": "Haager",
+		"why": "wrong adjective form"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "ingredients.1.list.0.name",
+		"old": "Fritieröl",
+		"new": "Frittieröl",
+		"why": "spelling"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.0",
+		"old": "zu einen glatten",
+		"new": "zu einem glatten",
+		"why": "case"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.2",
+		"old": "Friteröl",
+		"new": "Frittieröl",
+		"why": "typo"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.3",
+		"old": "direkt blasen",
+		"new": "direkt Blasen",
+		"why": "noun caps"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.4",
+		"old": "Friteröl",
+		"new": "Frittieröl",
+		"why": "typo"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.6",
+		"old": "gute gebräunt",
+		"new": "gut gebräunt",
+		"why": "typo"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "instructions.0.steps.6",
+		"old": "die Häuberlinge",
+		"new": "die Hauberlinge",
+		"why": "typo (name)"
+	},
+	{
+		"short_name": "haager-hauberlinge",
+		"path": "translations.en.tags.3",
+		"old": "shortbread",
+		"new": "fried pastry",
+		"why": "mistranslation (Schmalzgebäck)"
+	},
+	{
+		"short_name": "digestive",
+		"path": "instructions.0.steps.1",
+		"old": "inkorporiren",
+		"new": "inkorporieren",
+		"why": "typo"
+	},
+	{
+		"short_name": "digestive",
+		"path": "instructions.0.steps.3",
+		"old": "lasen",
+		"new": "lassen",
+		"why": "typo"
+	},
+	{
+		"short_name": "digestive",
+		"path": "instructions.0.steps.5",
+		"old": "oder ähnlichen einstechen um ein zu starkes wölben",
+		"new": "oder Ähnlichem einstechen um ein zu starkes Wölben",
+		"why": "case, noun caps"
+	},
+	{
+		"short_name": "digestive",
+		"path": "translations.en.description",
+		"old": "or to tea or coffee",
+		"new": "or with tea or coffee",
+		"why": "preposition"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "instructions.0.steps.1",
+		"old": "(nur der Boden.",
+		"new": "(nur der Boden).",
+		"why": "missing paren"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "instructions.1.steps.0",
+		"old": "ständigem umrühren",
+		"new": "ständigem Umrühren",
+		"why": "noun caps"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "translations.en.portions",
+		"old": "1 Cakes",
+		"new": "1 cake",
+		"why": "plural"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "translations.en.total_time",
+		"old": "Eight o'clock",
+		"new": "8 h",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "translations.en.tags.0",
+		"old": "Earthquake",
+		"new": "Gempen",
+		"why": "mistranslated place name"
+	},
+	{
+		"short_name": "zitronenmoussetorte",
+		"path": "translations.en.ingredients.2.name",
+		"old": "Foam",
+		"new": "Mousse",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "baerlauchbutter",
+		"path": "instructions.0.steps.3",
+		"old": "mit de entsprechender Tülle",
+		"new": "mit entsprechender Tülle",
+		"why": "stray word"
+	},
+	{
+		"short_name": "baerlauchbutter",
+		"path": "instructions.0.steps.3",
+		"old": "auspritzen",
+		"new": "ausspritzen",
+		"why": "typo"
+	},
+	{
+		"short_name": "rhabarberwaehe",
+		"path": "instructions.1.steps.0",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "rhabarberwaehe",
+		"path": "instructions.1.steps.0",
+		"old": "überlappende Hexagon ",
+		"new": "überlappende Hexagone ",
+		"why": "plural"
+	},
+	{
+		"short_name": "rhabarberwaehe",
+		"path": "instructions.1.steps.0",
+		"old": "Rharbarberstreifen etwas höhe zu Stellen",
+		"new": "Rhabarberstreifen etwas höher zu stellen",
+		"why": "typos"
+	},
+	{
+		"short_name": "rhabarberwaehe",
+		"path": "instructions.1.steps.3",
+		"old": "auslgenen",
+		"new": "auslegen",
+		"why": "typo"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "instructions.0.steps.0",
+		"old": "Pasta Kochen.",
+		"new": "Pasta kochen.",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "instructions.0.steps.6",
+		"old": "kremigen",
+		"new": "cremigen",
+		"why": "spelling"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "instructions.0.steps.6",
+		"old": "ausgeschaltenen",
+		"new": "ausgeschalteten",
+		"why": "participle"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "instructions.0.steps.7",
+		"old": "groben Pfeffer",
+		"new": "grobem Pfeffer",
+		"why": "case"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "translations.en.tags.1",
+		"old": "Post",
+		"new": "Pasta",
+		"why": "mistranslation"
+	},
+	{
+		"short_name": "salbeinudeln",
+		"path": "translations.en.tags.5",
+		"old": "simply",
+		"new": "simple",
+		"why": "wrong word form"
+	},
+	{
+		"short_name": "johannisbeergelee",
+		"path": "instructions.0.steps.1",
+		"old": "gewonnen Saft",
+		"new": "gewonnenen Saft",
+		"why": "declension"
+	},
+	{
+		"short_name": "zwetschgen-roester",
+		"path": "translations.en.instructions.0.steps.0",
+		"old": "pitt the",
+		"new": "pit the",
+		"why": "typo"
+	},
+	{
+		"short_name": "zwetschgen-roester",
+		"path": "translations.en.name",
+		"old": "Plum Roaster",
+		"new": "Plum compote",
+		"why": "mistranslation (Röster is a compote)"
+	},
+	{
+		"short_name": "quarkknoedelteig",
+		"path": "instructions.0.steps.0",
+		"old": "Am Besten",
+		"new": "Am besten",
+		"why": "capitalisation"
+	},
+	{
+		"short_name": "zwetschgenknoedel",
+		"path": "description",
+		"old": "bekannteren Marillenknödel",
+		"new": "bekannteren Marillenknödeln",
+		"why": "dative plural"
+	},
+	{
+		"short_name": "zwetschgenknoedel",
+		"path": "instructions.1.steps.0",
+		"old": "Die Zwetschgen, waschen",
+		"new": "Die Zwetschgen waschen",
+		"why": "stray comma"
+	},
+	{
+		"short_name": "zwetschgenknoedel",
+		"path": "instructions.1.steps.2",
+		"old": "ca 15",
+		"new": "ca. 15",
+		"why": "missing period"
+	},
+	{
+		"short_name": "zwetschgenknoedel",
+		"path": "instructions.1.steps.2",
+		"old": "während des kochens",
+		"new": "während des Kochens",
+		"why": "noun caps"
+	},
+	{
+		"short_name": "spaghetti-al-tonno",
+		"path": "ingredients.0.list.4.name",
+		"old": "Chilliflocken",
+		"new": "Chiliflocken",
+		"why": "spelling"
+	},
+	{
+		"short_name": "spaghetti-al-tonno",
+		"path": "instructions.0.steps.0",
+		"old": "reichlich gesalzten Wasser",
+		"new": "reichlich gesalzenem Wasser",
+		"why": "participle/case"
+	},
+	{
+		"short_name": "spaghetti-al-tonno",
+		"path": "instructions.0.steps.1",
+		"old": "Währendessen",
+		"new": "Währenddessen",
+		"why": "typo"
+	},
+	{
+		"short_name": "spaghetti-al-tonno",
+		"path": "instructions.0.steps.1",
+		"old": "Chilliflocken",
+		"new": "Chiliflocken",
+		"why": "spelling"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "ingredients.0.list.0.name",
+		"old": "?mutliplier=",
+		"new": "?multiplier=",
+		"why": "href param typo: scaling link ignored the multiplier"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "?mutliplier=",
+		"new": "?multiplier=",
+		"why": "href param typo: scaling link ignored the multiplier"
+	},
+	{
+		"short_name": "gnocchi-al-gorgonzola",
+		"path": "nutritionMappings.0.ingredientNameDe",
+		"old": "?mutliplier=",
+		"new": "?multiplier=",
+		"why": "href param typo: scaling link ignored the multiplier"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "ingredients.0.list.0.name",
+		"old": "Sauerteigansatz</>",
+		"new": "Sauerteigansatz</a>",
+		"why": "broken closing tag"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "translations.en.ingredients.0.list.0.name",
+		"old": "Sourdough starter</>",
+		"new": "Sourdough starter</a>",
+		"why": "broken closing tag"
+	},
+	{
+		"short_name": "siebenbuergisches-brot",
+		"path": "nutritionMappings.0.ingredientNameDe",
+		"old": "Sauerteigansatz</>",
+		"new": "Sauerteigansatz</a>",
+		"why": "broken closing tag"
+	},
+	{
+		"short_name": "germknoedel",
+		"path": "translations.en.instructions.0.steps.9",
+		"old": "<a href=vanilla sauce>",
+		"new": "<a href=vanilla-sauce>",
+		"why": "broken link (space in slug)"
+	},
+	{
+		"short_name": "buchteln",
+		"path": "translations.en.instructions.0.steps.7",
+		"old": "<a href=vanilla sauce>",
+		"new": "<a href=vanilla-sauce>",
+		"why": "broken link (space in slug)"
+	},
+	{
+		"short_name": "bairische-brezel",
+		"path": "translations.en.ingredients.0.list.2.name",
+		"old": "<a href=sourdough starter>",
+		"new": "<a href=sourdough-starter>",
+		"why": "broken link (space in slug)"
+	},
+	{
+		"short_name": "zopf",
+		"path": "addendum",
+		"old": "<h2>Zwei-Strang-Zopf</h3>",
+		"new": "<h2>Zwei-Strang-Zopf</h2>",
+		"why": "mismatched heading tag"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "translations.en.addendum",
+		"old": "fast enough.</p> <p\n\n<p>",
+		"new": "fast enough.</p>\n\n<p>",
+		"why": "stray <p fragment"
+	},
+	{
+		"short_name": "plunderteig",
+		"path": "translations.en.addendum",
+		"old": "active baking malt.</p> <p\n\n<p>",
+		"new": "active baking malt.</p>\n\n<p>",
+		"why": "stray <p fragment"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.ingredients.1.list.5.name",
+		"old": "<a href=brotgewuerz>Bread spice mix (optional)",
+		"new": "<a href=bread-spice>Bread spice mix</a> (optional)",
+		"why": "unclosed link, EN slug"
+	},
+	{
+		"short_name": "roggensauerteigbrot",
+		"path": "translations.en.instructions.0.steps.1",
+		"old": "<a href=brotgewuerz>bread spice for",
+		"new": "<a href=bread-spice>bread spice</a> for",
+		"why": "unclosed link, EN slug"
+	},
+	{
+		"short_name": "kraftbruehe",
+		"path": "translations.en.addendum",
+		"old": "similar dishes.",
+		"new": "similar dishes.</p>",
+		"why": "missing </p>"
+	}
+]
