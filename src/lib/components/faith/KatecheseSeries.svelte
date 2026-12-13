@@ -8,8 +8,10 @@
 	export const ZWEITES_GEBOT = [
 		{ n: 1, label: 'Der Name Gottes', slug: 'zweites-gebot' },
 		{ n: 2, label: 'Verstösse gegen den Namen', slug: 'verstoesse-gegen-den-namen' },
-		{ n: 3, label: 'Der Eid', slug: 'eid-und-schwur' }
+		{ n: 3, label: 'Der Eid', slug: 'eid-und-schwur' },
+		{ n: 4, label: 'Exkurs: Ehrfurcht', slug: 'ehrfurcht' }
 	];
+	export const DRITTES_GEBOT = [{ n: 1, label: 'Vom Sabbat zum Sonntag', slug: 'drittes-gebot' }];
 </script>
 
 <script lang="ts">
@@ -42,6 +44,7 @@
 		<ArrowUp size={13} /> Die Zehn Gebote · <strong>{gebot}</strong>
 	</a>
 
+	{#if parts.length > 1}
 	<ol class="series-steps">
 		{#each parts as p (p.n)}
 			<li>
@@ -56,6 +59,7 @@
 			</li>
 		{/each}
 	</ol>
+	{/if}
 
 	<div class="series-prevnext">
 		{#if prev}

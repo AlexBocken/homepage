@@ -62,6 +62,28 @@ test('the second commandment runs from the name through the offences to the oath
 	await expect(page).toHaveURL(/\/katechese\/verstoesse-gegen-den-namen$/);
 });
 
+test('the reverence excursus closes the second commandment', async ({ page }) => {
+	await gotoHydrated(page, '/glaube/katechese/eid-und-schwur');
+	await page.locator('nav.series a.pn.next').click();
+	await expect(page).toHaveURL(/\/katechese\/ehrfurcht$/);
+	await expect(page.locator('nav.series .series-steps a')).toHaveCount(4);
+	await expect(page.locator('nav.series .series-steps a.active')).toContainText('Ehrfurcht');
+	await expect(page.locator('nav.series a.pn.next')).toHaveCount(0);
+});
+
+test('the third commandment has its block on the hub and a page of its own', async ({ page }) => {
+	await gotoHydrated(page, '/glaube/katechese');
+	await page.locator('a.cmd.active').nth(2).click();
+	await expect(page).toHaveURL(/#drittes$/);
+
+	await page.locator('#drittes a.path-step').click();
+	await expect(page).toHaveURL(/\/katechese\/drittes-gebot$/);
+	await expect(page.locator('h1')).toBeVisible();
+	// A single part: no step list, no next.
+	await expect(page.locator('nav.series .series-steps')).toHaveCount(0);
+	await expect(page.locator('nav.series a.pn')).toHaveCount(0);
+});
+
 test('every part of a series is reachable from its navigation', async ({ page }) => {
 	await gotoHydrated(page, '/glaube/katechese/erstes-gebot');
 	const steps = page.locator('nav.series .series-steps a');

@@ -67,6 +67,8 @@ export const GET: RequestHandler = async ({ fetch, setHeaders }) => {
 		['/glaube/katechese/zweites-gebot', '/faith/catechesis/zweites-gebot'],
 		['/glaube/katechese/verstoesse-gegen-den-namen', '/faith/catechesis/verstoesse-gegen-den-namen'],
 		['/glaube/katechese/eid-und-schwur', '/faith/catechesis/eid-und-schwur'],
+		['/glaube/katechese/ehrfurcht', '/faith/catechesis/ehrfurcht'],
+		['/glaube/katechese/drittes-gebot', '/faith/catechesis/drittes-gebot'],
 		['/glaube/angelus', '/faith/angelus'],
 		['/glaube/rosenkranz', '/faith/rosary'],
 	]) {

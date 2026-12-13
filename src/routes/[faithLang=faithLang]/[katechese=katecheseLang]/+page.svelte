@@ -10,6 +10,8 @@
 	import Flame from '@lucide/svelte/icons/flame';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Scale from '@lucide/svelte/icons/scale';
+	import Crown from '@lucide/svelte/icons/crown';
+	import Sunrise from '@lucide/svelte/icons/sunrise';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { catechismSlug, m } from '#lib/js/faithI18n.ts';
 
@@ -30,7 +32,7 @@
 	const gebote = [
 		{ nr: 1, roman: 'I', text: 'Du sollst keine anderen Götter neben mir haben.', tablet: 'god', active: true, anchor: 'vertiefungen' },
 		{ nr: 2, roman: 'II', text: 'Du sollst den Namen Gottes nicht verunehren.', tablet: 'god', active: true, anchor: 'zweites' },
-		{ nr: 3, roman: 'III', text: 'Du sollst den Sonntag heiligen.', tablet: 'god', active: false, anchor: '' },
+		{ nr: 3, roman: 'III', text: 'Du sollst den Sonntag heiligen.', tablet: 'god', active: true, anchor: 'drittes' },
 		{ nr: 4, roman: 'IV', text: 'Du sollst Vater und Mutter ehren.', tablet: 'neighbor', active: false, anchor: '' },
 		{ nr: 5, roman: 'V', text: 'Du sollst nicht töten.', tablet: 'neighbor', active: false, anchor: '' },
 		{ nr: 6, roman: 'VI', text: 'Du sollst nicht Unkeuschheit treiben.', tablet: 'neighbor', active: false, anchor: '' },
@@ -220,7 +222,7 @@
 			<span class="vert-nr">II</span>
 			<div>
 				<h3>Das zweite Gebot</h3>
-				<p class="vert-sub">In drei Schritten &mdash; vom heiligen Namen über die Verstösse bis zum Eid.</p>
+				<p class="vert-sub">In drei Schritten &mdash; vom heiligen Namen über die Verstösse bis zum Eid &mdash; und ein Exkurs über die Ehrfurcht.</p>
 			</div>
 		</div>
 
@@ -251,6 +253,39 @@
 				<span class="step-body">
 					<span class="step-title">Der Eid</span>
 					<span class="step-desc">Wesen und Bedingungen des Schwurs &mdash; und der Meineid.</span>
+				</span>
+				<ArrowRight class="step-go" size={18} />
+			</a>
+
+			<a class="path-step c-purple" href={resolve('/[faithLang=faithLang]/[katechese=katecheseLang]/ehrfurcht', { faithLang: data.faithLang, katechese: data.katechese })}>
+				<span class="step-badge">4</span>
+				<span class="step-icon"><Crown size={26} strokeWidth={1.7} /></span>
+				<span class="step-body">
+					<span class="step-title">Exkurs: Ehrfurcht</span>
+					<span class="step-desc">Die drei Stufen der Gottesfurcht &mdash; Gerechtigkeit, Majestät, Liebe.</span>
+				</span>
+				<ArrowRight class="step-go" size={18} />
+			</a>
+		</div>
+	</section>
+
+	<!-- Das dritte Gebot -->
+	<section id="drittes">
+		<div class="vert-head">
+			<span class="vert-nr">III</span>
+			<div>
+				<h3>Das dritte Gebot</h3>
+				<p class="vert-sub">Vom Sabbat des Alten Bundes über Jesus, den Herrn des Sabbats, zum christlichen Sonntag.</p>
+			</div>
+		</div>
+
+		<div class="path">
+			<a class="path-step c-orange" href={resolve('/[faithLang=faithLang]/[katechese=katecheseLang]/drittes-gebot', { faithLang: data.faithLang, katechese: data.katechese })}>
+				<span class="step-badge">1</span>
+				<span class="step-icon"><Sunrise size={26} strokeWidth={1.7} /></span>
+				<span class="step-body">
+					<span class="step-title">Vom Sabbat zum Sonntag</span>
+					<span class="step-desc">Der Sabbat im Alten Bund, die Streitfälle um den Sabbat und der Sinn des Tages des Herrn.</span>
 				</span>
 				<ArrowRight class="step-go" size={18} />
 			</a>
