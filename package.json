@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.167.1",
+  "version": "2.167.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -89,17 +89,17 @@
     "date-fns": "^4.4.0",
     "exifr": "^7.1.3",
     "file-type": "^21.3.4",
+    "jsdom": "^27.4.0",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.15.0",
     "mongoose": "^9.13.4",
     "node-cron": "^4.6.0",
-    "jsdom": "^27.4.0",
     "nodemailer": "^10.2.1",
     "romcal": "git+https://git.bocken.org/Alexander/romcal1962.git#dev",
     "sharp": "^0.35.5",
     "socks": "^2.8.10",
+    "unpdf": "^1.9.1",
     "web-haptics": "^0.0.6",
     "web-push": "^4.0.0"
   }
 }
-    "unpdf": "^1.9.1",
