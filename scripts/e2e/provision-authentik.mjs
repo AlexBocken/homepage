@@ -68,6 +68,31 @@ async function waitReady() {
 	throw new Error('Authentik did not become ready in time');
 }
 
+/** "Ready" only means the server answers. The API token from
+ *  AUTHENTIK_BOOTSTRAP_TOKEN exists once Authentik's bootstrap blueprint has run
+ *  on the fresh database, which can be well after that — on a slow first start
+ *  the API answered 403 "Token invalid/expired" and provisioning gave up. Wait
+ *  for the token itself; any other failure is real and surfaces at once. */
+async function waitTokenAccepted() {
+	const deadline = Date.now() + 5 * 60_000;
+	let said = false;
+	for (;;) {
+		const res = await fetch(`${API}/core/users/me/`, { headers: H });
+		if (res.ok) return;
+		if (res.status !== 403 && res.status !== 401) {
+			throw new Error(`GET /core/users/me/ -> ${res.status}\n${await res.text()}`);
+		}
+		if (Date.now() > deadline) {
+			throw new Error('Authentik never accepted the bootstrap API token (5 min). Check AUTHENTIK_API_TOKEN in .env.test against AUTHENTIK_BOOTSTRAP_TOKEN in docker-compose.test.yml.');
+		}
+		if (!said) {
+			console.log('⏳ Waiting for Authentik to apply the bootstrap API token ...');
+			said = true;
+		}
+		await new Promise((r) => setTimeout(r, 3000));
+	}
+}
+
 async function ensureGroup(name) {
 	const existing = await findOne(`/core/groups/?name=${encodeURIComponent(name)}`);
 	if (existing && existing.name === name) return existing;
@@ -184,6 +209,7 @@ async function ensureApplication(providerPk) {
 async function main() {
 	console.log(`⏳ Waiting for Authentik at ${BASE} ...`);
 	await waitReady();
+	await waitTokenAccepted();
 
 	console.log('👥 Ensuring groups:', ALL_GROUPS.join(', '));
 	const groupPkByName = {};
