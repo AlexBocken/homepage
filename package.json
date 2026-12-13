@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.171.0",
+  "version": "2.171.1",
   "private": true,
   "type": "module",
   "imports": {
@@ -54,7 +54,11 @@
     "photos:push": "bash scripts/hike-photos.sh push",
     "photos:pull": "bash scripts/hike-photos.sh pull",
     "trace:stickers": "node scripts/trace-sticker-silhouettes.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "android:build": "bash scripts/android-build-deploy.sh build",
+    "android:deploy": "bash scripts/android-build-deploy.sh deploy",
+    "android:run": "bash scripts/android-build-deploy.sh run",
+    "android:debug": "bash scripts/android-build-deploy.sh debug"
   },
   "packageManager": "pnpm@11.3.0",
   "devDependencies": {
