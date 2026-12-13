@@ -26,9 +26,33 @@
 	const openFollowUps = $derived(data.followUps.filter((f) => !f.done).length);
 	let addingFollowUp = $state(false);
 	const companyById = $derived(new Map(data.companies.map((c) => [c._id, c])));
-	const digest = $derived(worthMentioning(data.news));
+	// News: "worth mentioning" (about people I know), everything new, pinned, or all recent.
+	type NewsView = 'mentions' | 'new' | 'pinned' | 'all';
+	const NEWS_PAGE = 8;
+	const newsViews = $derived({
+		mentions: worthMentioning(data.news, Infinity),
+		new: data.news.filter((n) => n.status === 'new'),
+		pinned: data.news.filter((n) => n.status === 'pinned'),
+		all: data.news
+	} satisfies Record<NewsView, typeof data.news>);
+	const newsTabs = $derived<{ v: NewsView; label: string }[]>([
+		{ v: 'mentions', label: t.worth_mentioning },
+		{ v: 'new', label: t.news_tab_new },
+		{ v: 'pinned', label: t.news_tab_pinned },
+		{ v: 'all', label: t.news_tab_all }
+	]);
+	let pickedView = $state<NewsView | null>(null);
+	// Until I pick one: the most useful non-empty view.
+	const newsView = $derived<NewsView>(pickedView ?? (newsViews.mentions.length ? 'mentions' : newsViews.new.length ? 'new' : 'all'));
+	let newsShown = $state(NEWS_PAGE);
+	const newsItems = $derived(newsViews[newsView]);
+	const unseen = $derived(newsItems.filter((n) => n.status === 'new'));
+	function pickView(v: NewsView) {
+		pickedView = v;
+		newsShown = NEWS_PAGE;
+	}
 	async function allSeen() {
-		await api('/news/seen', 'POST', { ids: digest.map((n) => n._id) }).catch(() => {});
+		await api('/news/seen', 'POST', { ids: unseen.map((n) => n._id) }).catch(() => {});
 		await refreshAll();
 	}
 	const dates = $derived(upcomingDates(data.contacts, now, 30));
@@ -101,15 +125,27 @@
 	{/if}
 </section>
 
-{#if digest.length}
-	<section class="segment" aria-labelledby="news-h">
-		<div class="segment-head">
-			<h2 id="news-h">{t.worth_mentioning} <span class="n">{digest.length}</span></h2>
-			<button type="button" class="m-btn" onclick={allSeen}>{t.news_all_seen}</button>
-		</div>
-		<NewsList items={digest} {people} companies={data.companies} {lang} showCompany />
-	</section>
-{/if}
+<section class="segment" aria-labelledby="news-h">
+	<div class="segment-head">
+		<h2 id="news-h">{t.news} {#if newsViews.new.length}<span class="n">{newsViews.new.length}</span>{/if}</h2>
+		{#if unseen.length}<button type="button" class="m-btn" onclick={allSeen}>{t.news_all_seen}</button>{/if}
+	</div>
+	<div class="segmented news-tabs" role="group" aria-label={t.news_view}>
+		{#each newsTabs as tab (tab.v)}
+			<button type="button" aria-pressed={newsView === tab.v} onclick={() => pickView(tab.v)}>
+				{tab.label}{#if tab.v !== 'all' && newsViews[tab.v].length}<span class="count">{newsViews[tab.v].length}</span>{/if}
+			</button>
+		{/each}
+	</div>
+	{#if newsItems.length}
+		<NewsList items={newsItems.slice(0, newsShown)} {people} companies={data.companies} {lang} showCompany />
+		{#if newsItems.length > newsShown}
+			<button type="button" class="m-btn more" onclick={() => (newsShown += NEWS_PAGE * 2)}>{fill(t.news_more, newsItems.length - newsShown)}</button>
+		{/if}
+	{:else}
+		<p class="empty">{enumLabel(t, 'news_none_', newsView)}</p>
+	{/if}
+</section>
 
 <section class="segment" aria-labelledby="due-h">
 	<h2 id="due-h">{t.upcoming_reconnect} {#if due.length}<span class="n">{due.length}</span>{/if}</h2>
@@ -173,6 +209,43 @@
 		max-width: 38rem;
 		line-height: 1.5;
 		margin: 0;
+	}
+
+	/* News views: a segmented control, like the company page's watch setting. */
+	.segmented {
+		display: inline-flex;
+		flex-wrap: wrap;
+		background: var(--color-bg-tertiary);
+		border-radius: var(--radius-md);
+		padding: 2px;
+		gap: 2px;
+		margin-bottom: 0.5rem;
+	}
+	.segmented button {
+		border: none;
+		background: none;
+		color: var(--color-text-secondary);
+		border-radius: calc(var(--radius-md) - 2px);
+		padding: 0.25rem 0.65rem;
+		font: inherit;
+		font-size: 0.82rem;
+		cursor: pointer;
+	}
+	.segmented button:hover {
+		color: var(--color-text-primary);
+	}
+	.segmented button[aria-pressed='true'] {
+		background: var(--color-surface);
+		color: var(--color-text-primary);
+		box-shadow: var(--shadow-sm);
+	}
+	.count {
+		margin-left: 0.35rem;
+		color: var(--color-text-tertiary);
+		font-variant-numeric: tabular-nums;
+	}
+	.more {
+		margin-top: 0.75rem;
 	}
 
 	/* Birthdays and anniversaries as tear-off calendar leaves. */

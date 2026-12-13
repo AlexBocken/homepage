@@ -1354,7 +1354,8 @@ export async function listNews(user: string, by: { companyId?: string; contactId
 		q.$or = [{ mentionedContactIds: by.contactId }, { companyId: { $in: at } }];
 		q.createdAt = { $gte: new Date(Date.now() - NEWS_RECENT_DAYS * 86_400_000) };
 	} else {
-		q.createdAt = { $gte: new Date(Date.now() - NEWS_RECENT_DAYS * 86_400_000) };
+		// Recent, plus anything pinned however old — pinning is how you keep it.
+		q.$or = [{ createdAt: { $gte: new Date(Date.now() - NEWS_RECENT_DAYS * 86_400_000) } }, { status: 'pinned' }];
 	}
 	const docs = await MementoNewsItem.find(q).sort({ publishedAt: -1, createdAt: -1 }).limit(200).lean();
 	return docs.map(toNews);
