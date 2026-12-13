@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { pathLang } from '$lib/js/slugs';
-import { errorLang } from '$lib/server/errorQuote';
+import { pathLang } from '#lib/js/slugs.ts';
+import { errorLang } from '#lib/server/errorQuote.ts';
 
 describe('pathLang', () => {
 	it.each([

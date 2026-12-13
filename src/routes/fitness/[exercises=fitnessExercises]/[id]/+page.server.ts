@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
 
 export const load: PageServerLoad = async ({ params, fetch, url }) => {
 	const lang = url.pathname.includes('/uebungen') ? 'de' : 'en';

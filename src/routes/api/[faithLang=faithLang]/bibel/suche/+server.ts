@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { searchBible, searchBook } from '$lib/server/bibleBooks';
-import { langFromFaithSlug } from '$lib/js/faithI18n';
+import { searchBible, searchBook } from '#lib/server/bibleBooks.ts';
+import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/bibel/suche?book=joh&q=Licht — verses of one book whose
 // text contains the words: Allioli's German, the Douay-Rheims on /api/faith,

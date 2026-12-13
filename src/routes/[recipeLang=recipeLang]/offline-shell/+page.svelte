@@ -2,7 +2,7 @@
 import { onMount, tick } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { m, type RecipesLang } from '$lib/js/recipesI18n';
+import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 
 let { data } = $props();
 const t = $derived(m[data.lang as RecipesLang]);
@@ -19,7 +19,7 @@ onMount(() => {
 
 	if (!targetUrl) {
 		// No redirect target - just go to main recipe list
-		goto(`/${data.recipeLang}`, { replaceState: true });
+		goto(`/${data.recipeLang}`, { replace: true });
 		return;
 	}
 
@@ -31,7 +31,7 @@ onMount(() => {
 
 		// Navigate to the actual requested page using client-side routing
 		// This will trigger the +page.ts which loads data from IndexedDB
-		goto(urlWithMarker.pathname + urlWithMarker.search, { replaceState: true });
+		goto(urlWithMarker.pathname + urlWithMarker.search, { replace: true });
 	});
 });
 </script>

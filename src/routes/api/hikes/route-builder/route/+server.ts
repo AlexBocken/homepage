@@ -5,8 +5,8 @@ import {
 	routeWaypoints,
 	type LatLng,
 	type RoutingProfile
-} from '$lib/server/hikesRouting';
-import { requireAuth } from '$lib/server/middleware/auth';
+} from '#lib/server/hikesRouting.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 const MAX_WAYPOINTS = 200;
 

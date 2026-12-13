@@ -1,4 +1,4 @@
-import { SLUGS } from '$lib/js/slugs';
+import { SLUGS } from '#lib/js/slugs.ts';
 
 // Canonical list of fitness-section shells to pre-cache for offline use.
 // Both German and English slug variants are included so either language works

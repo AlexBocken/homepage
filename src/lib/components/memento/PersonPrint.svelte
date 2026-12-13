@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Avatar from './Avatar.svelte';
 	import CompanyMark from './CompanyMark.svelte';
-	import type { CompanyDTO } from '$lib/memento/types';
+	import type { CompanyDTO } from '#lib/memento/types.ts';
 
 	/**
 	 * An instant-photo print of a person: the face, then the name written in the

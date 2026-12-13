@@ -4,7 +4,7 @@
 	 * it, with a link into the reader. Needs a `ReferencePeeks` on the page.
 	 * The reference is shown as written; `label` overrides the text.
 	 */
-	import { openReference } from '$lib/faith/peeks.svelte';
+	import { openReference } from '#lib/faith/peeks.svelte.ts';
 	import type { Snippet } from 'svelte';
 
 	interface Props {

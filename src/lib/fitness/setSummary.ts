@@ -7,9 +7,9 @@
  * re-deriving which metric matters for which exercise.
  */
 
-import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '$lib/data/exercises';
-import { formatSetDuration } from '$lib/fitness/segmentFormat';
-import { m } from '$lib/js/fitnessI18n';
+import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '#lib/data/exercises.ts';
+import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+import { m } from '#lib/js/fitnessI18n.ts';
 
 export type LoggedSet = {
 	reps?: number;

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { calculateNextExecutionDate } from '$lib/utils/recurring';
-import { RECURRING_FREQUENCIES } from '$lib/js/cospendI18n';
-import type { IRecurringPayment } from '$models/RecurringPayment';
+import { calculateNextExecutionDate } from '#lib/utils/recurring.ts';
+import { RECURRING_FREQUENCIES } from '#lib/js/cospendI18n.ts';
+import type { IRecurringPayment } from '#models/RecurringPayment.ts';
 
 const every = (frequency: IRecurringPayment['frequency'], cronExpression?: string) =>
 	({ frequency, cronExpression }) as IRecurringPayment;

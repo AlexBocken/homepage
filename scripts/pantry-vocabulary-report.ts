@@ -1,8 +1,8 @@
 /**
- * Review report for the pantry search ($lib/server/pantryVocabulary): the
+ * Review report for the pantry search (#lib/server/pantryVocabulary): the
  * ingredient vocabulary it builds from the recipes, every "covers" link it
  * inferred, and the lines it dropped. Read the links once after adding recipes;
- * a wrong one goes into NOT_COVERS in $lib/data/pantryOverrides.
+ * a wrong one goes into NOT_COVERS in #lib/data/pantryOverrides.
  *
  * Read-only.
  *

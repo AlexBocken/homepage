@@ -1,9 +1,9 @@
 <script lang="ts">
-	import DatePicker from '$lib/components/DatePicker.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
-	import { m, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import type { FollowUpDTO } from '$lib/memento/types';
+	import { m, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import type { FollowUpDTO } from '#lib/memento/types.ts';
 
 	/** Add or edit a follow-up: what, about whom, by when (optional). */
 	let {

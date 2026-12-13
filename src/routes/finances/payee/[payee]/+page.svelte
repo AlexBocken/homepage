@@ -2,12 +2,12 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import AccountChart from '$lib/components/finance/AccountChart.svelte';
-	import TransactionDetail from '$lib/components/finance/TransactionDetail.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { AccountJournalTxn, PayeeView } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import AccountChart from '#lib/components/finance/AccountChart.svelte';
+	import TransactionDetail from '#lib/components/finance/TransactionDetail.svelte';
+	import { money } from '#lib/utils/finance.ts';
+	import type { AccountJournalTxn, PayeeView } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

@@ -9,10 +9,10 @@
  * by `scripts/transform-challoner.ts`). A chapter is the union of both by
  * verse number; cross-references resolve against the same files.
  */
-import { parseReference, stripMarkers } from '$lib/faith/bibleText';
-import { canonEntry, canonSlug, foldUmlauts, type CanonEntry } from '$lib/faith/bibleCanon';
-import { building } from '$app/environment';
-import { chapterCount } from '$lib/faith/readingPlan';
+import { parseReference, stripMarkers } from '#lib/faith/bibleText.ts';
+import { canonEntry, canonSlug, foldUmlauts, type CanonEntry } from '#lib/faith/bibleCanon.ts';
+import { building } from '$app/env';
+import { chapterCount } from '#lib/faith/readingPlan.ts';
 
 // The books are bundled into the server build as lazy JSON chunks, one per
 // book, so production needs no `src/content` on disk (deploy ships `build/`

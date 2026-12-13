@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { DaySummary } from '$lib/server/caseMath';
-	import { shiftDay } from '$lib/js/localDate';
-	import { weekOf } from '$lib/js/caseMath/adaptive';
+	import type { DaySummary } from '#lib/server/caseMath.ts';
+	import { shiftDay } from '#lib/js/localDate.ts';
+	import { weekOf } from '#lib/js/caseMath/adaptive.ts';
 
 	let { days, today, weeks = 18 }: { days: DaySummary[]; today: string; weeks?: number } = $props();
 

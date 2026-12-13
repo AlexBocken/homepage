@@ -2,7 +2,7 @@
   import Camera from '@lucide/svelte/icons/camera';
   import X from '@lucide/svelte/icons/x';
   import { onDestroy } from 'svelte';
-  import { m, type CospendLang } from '$lib/js/cospendI18n';
+  import { m, type CospendLang } from '#lib/js/cospendI18n.ts';
 
   let cameraInput = $state<HTMLInputElement | null>(null);
   let videoEl = $state<HTMLVideoElement | null>(null);

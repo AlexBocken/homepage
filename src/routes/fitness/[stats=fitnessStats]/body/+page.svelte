@@ -1,14 +1,14 @@
 <script>
 	import { page } from '$app/state';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
 	import { onMount } from 'svelte';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import { createZoomRange } from '$lib/fitness/chartRange.svelte';
-	import GoalForecastCard from '$lib/components/fitness/GoalForecastCard.svelte';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import { createZoomRange } from '#lib/fitness/chartRange.svelte.ts';
+	import GoalForecastCard from '#lib/components/fitness/GoalForecastCard.svelte';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { invalidateAll } from '$app/navigation';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { refreshAll } from '$app/navigation';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	let { data } = $props();
 
@@ -209,7 +209,7 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ [key]: goal, ...(dateChanged ? { targetDate: date } : {}) })
 			});
-			if (res.ok) await invalidateAll();
+			if (res.ok) await refreshAll();
 		} catch (err) {
 			console.error('[body] saving goal failed:', err);
 		}

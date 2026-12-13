@@ -4,8 +4,8 @@
 	 * tinted disc when there is no painting of him. The crops come from
 	 * `pnpm bible:fathers`; `size` picks the nearest of 48, 96 and 192 px.
 	 */
-	import { fatherInitials, portraitUrl, PORTRAIT_SIZES } from '$lib/faith/fathers';
-	import { FATHERS_BLUR } from '$lib/data/fathersBlur.generated';
+	import { fatherInitials, portraitUrl, PORTRAIT_SIZES } from '#lib/faith/fathers.ts';
+	import { FATHERS_BLUR } from '#lib/data/fathersBlur.generated.ts';
 
 	interface Props {
 		id: string;

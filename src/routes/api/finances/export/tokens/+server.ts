@@ -1,6 +1,6 @@
-import { requireFinanceOwner } from '$lib/server/middleware/auth';
-import { createApiTokenRoutes } from '$lib/server/apiTokenRoutes';
-import { FinanceApiToken } from '$models/FinanceApiToken';
+import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
+import { createApiTokenRoutes } from '#lib/server/apiTokenRoutes.ts';
+import { FinanceApiToken } from '#models/FinanceApiToken.ts';
 
 // Manage the owner's finance export tokens. Owner session only (the whole
 // /api/finances tree is gated on the owner's nickname in hooks.server.ts; the check

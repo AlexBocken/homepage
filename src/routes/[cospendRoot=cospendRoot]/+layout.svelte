@@ -3,19 +3,19 @@
   import { page } from '$app/state';
   import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
-  import { precacheShells } from '$lib/offline/precacheShells';
+  import { precacheShells } from '#lib/offline/precacheShells.ts';
   import { fly } from 'svelte/transition';
   import { quintOut } from 'svelte/easing';
-  import PaymentModal from '$lib/components/cospend/PaymentModal.svelte';
-  import Header from '$lib/components/Header.svelte';
-  import UserHeader from '$lib/components/UserHeader.svelte';
-  import LanguageSelector from '$lib/components/LanguageSelector.svelte';
+  import PaymentModal from '#lib/components/cospend/PaymentModal.svelte';
+  import Header from '#lib/components/Header.svelte';
+  import UserHeader from '#lib/components/UserHeader.svelte';
+  import LanguageSelector from '#lib/components/LanguageSelector.svelte';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Wallet from '@lucide/svelte/icons/wallet';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Settings from '@lucide/svelte/icons/settings';
-  import { detectCospendLang, cospendRoot, cospendLabels } from '$lib/js/cospendI18n';
+  import { detectCospendLang, cospendRoot, cospendLabels } from '#lib/js/cospendI18n.ts';
 
   let { data, children } = $props();
 

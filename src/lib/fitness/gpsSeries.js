@@ -6,11 +6,11 @@
  * graph (and on the map pin).
  */
 
-import { computeElevationStats } from '$lib/hikes/elevation';
-import { haversineKm as haversine, trackDistance } from '$lib/gpx';
-import { formatMinSec } from '$lib/fitness/segmentFormat';
+import { computeElevationStats } from '#lib/hikes/elevation.ts';
+import { haversineKm as haversine, trackDistance } from '#lib/gpx.ts';
+import { formatMinSec } from '#lib/fitness/segmentFormat.ts';
 
-// One haversine for the whole app lives in `$lib/gpx`; re-exported under the
+// One haversine for the whole app lives in `#lib/gpx.ts`; re-exported under the
 // names segment matching / the segment grid / SegmentCreator already import.
 export { haversine, trackDistance };
 

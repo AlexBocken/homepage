@@ -7,7 +7,7 @@
  * - Boot: `warmRecipeSimilarity()` from `init` builds the first snapshot in the
  *   background. A request that beats it waits at most `COLD_WAIT_MS`, then
  *   gets the hand-picked recipes only.
- * - Edits: write paths call `markRecipesChanged()` ($lib/server/recipeChanges),
+ * - Edits: write paths call `markRecipesChanged()` (#lib/server/recipeChanges),
  *   which calls back here once the writes settle. Single-flight, so a change
  *   during a build queues exactly one more.
  * - Safety net: at most every `FINGERPRINT_EVERY_MS`, a request compares the
@@ -21,10 +21,10 @@
  * the BLS and USDA tables. Those are imported on the first build only — the
  * food search index has them in memory by then anyway.
  */
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { findBriefs } from '$lib/server/recipeBriefs';
-import { onRecipesChanged } from '$lib/server/recipeChanges';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { findBriefs } from '#lib/server/recipeBriefs.ts';
+import { onRecipesChanged } from '#lib/server/recipeChanges.ts';
 import {
 	RELATED_MAX,
 	buildNeighbours,
@@ -34,8 +34,8 @@ import {
 	pickRelated,
 	scoreMatrix,
 	type SimilaritySource,
-} from '$lib/server/recipeSimilarity';
-import type { BriefRecipeType } from '$types/types';
+} from '#lib/server/recipeSimilarity.ts';
+import type { BriefRecipeType } from '#types/types.ts';
 
 const PROJECTION =
 	'short_name category tags isBaseRecipe ingredients nutritionMappings cachedPer100g relatedRecipes ' +
@@ -139,8 +139,8 @@ function createSlicer() {
 async function loadProfiles(): Promise<(key: string) => Float64Array | null> {
 	if (profileOf) return profileOf;
 	const [{ BLS_DB }, { NUTRITION_DB }] = await Promise.all([
-		import('$lib/data/blsDb'),
-		import('$lib/data/nutritionDb'),
+		import('#lib/data/blsDb.ts'),
+		import('#lib/data/nutritionDb.ts'),
 	]);
 	const bls = new Map(BLS_DB.map((e) => [e.blsCode, e.per100g as unknown as Record<string, unknown>]));
 	const usda = new Map(NUTRITION_DB.map((e) => [e.fdcId, e.per100g as unknown as Record<string, unknown>]));

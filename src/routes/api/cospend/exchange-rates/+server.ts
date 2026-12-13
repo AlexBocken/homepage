@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { getExchangeRate, isValidCurrencyCode } from '$lib/utils/currency';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { getExchangeRate, isValidCurrencyCode } from '#lib/utils/currency.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
   await requireAuth(locals);

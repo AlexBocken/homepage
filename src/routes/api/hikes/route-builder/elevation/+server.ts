@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { rateLimit, enrichElevations } from '$lib/server/hikesRouting';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { rateLimit, enrichElevations } from '#lib/server/hikesRouting.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 const MAX_COORDS = 4000;
 

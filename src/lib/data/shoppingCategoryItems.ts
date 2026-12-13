@@ -386,7 +386,7 @@ export const CATEGORY_ITEMS: CategoryItem[] = [
   { name: 'pet food', category: 'Sonstiges' },
 
   // ── Swiss High German ──
-  // The food tables display these forms (see $lib/data/helvetisms), so a shopping
+  // The food tables display these forms (see #lib/data/helvetisms), so a shopping
   // list written the way the app names things categorises too. The German entries
   // above stay: this list is what users type, and both are typed here.
   { name: 'Zucchetti', category: 'Obst & Gemüse' },

@@ -2,8 +2,8 @@
   import { untrack } from 'svelte';
   import ProfilePicture from './ProfilePicture.svelte';
   import { page } from '$app/state';
-  import { detectCospendLang, m } from '$lib/js/cospendI18n';
-  import { computeShares } from '$lib/utils/cospendSplits';
+  import { detectCospendLang, m } from '#lib/js/cospendI18n.ts';
+  import { computeShares } from '#lib/utils/cospendSplits.ts';
 
   const lang = $derived(detectCospendLang(page.url.pathname));
   const t = $derived(m[lang]);

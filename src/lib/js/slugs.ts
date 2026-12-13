@@ -2,7 +2,7 @@
  * Every language slug the routes use, in one place.
  *
  * Each entry is one URL segment spelled per locale. The param matchers in
- * `src/params/` accept exactly an entry's values, and the i18n helpers
+ * `src/params.ts` accept exactly an entry's values, and the i18n helpers
  * (`faithI18n`, `fitnessI18n`, `recipesI18n`, `hikesI18n`), the offline shell
  * lists and the service worker read their slugs from here, so a slug added or
  * renamed in this table reaches all of them at once.

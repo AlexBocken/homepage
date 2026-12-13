@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import { invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
 	import FollowUpForm from './FollowUpForm.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Check from '@lucide/svelte/icons/check';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { m, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { formatFuzzy, todayIso } from '$lib/memento/fuzzyDate';
-	import type { FollowUpDTO } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { m, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { formatFuzzy, todayIso } from '#lib/memento/fuzzyDate.ts';
+	import type { FollowUpDTO } from '#lib/memento/types.ts';
 
 	/**
 	 * Follow-ups with a round tick box. Ticking one off offers to log it as an
@@ -62,7 +62,7 @@
 		errorMsg = '';
 		try {
 			await fn();
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}
@@ -97,7 +97,7 @@
 	{@const d = dueLabel(f)}
 	<li class={{ done: f.done }}>
 		{#if editing === f._id}
-			<FollowUpForm followUp={f} {people} {lang} onsaved={() => ((editing = null), invalidateAll())} oncancel={() => (editing = null)} />
+			<FollowUpForm followUp={f} {people} {lang} onsaved={() => ((editing = null), refreshAll())} oncancel={() => (editing = null)} />
 		{:else}
 			<button type="button" class="tick" aria-pressed={f.done} aria-label={f.done ? t.followup_reopen : t.followup_done} onclick={() => toggle(f)}>
 				{#if f.done}<Check size={14} strokeWidth={3} />{/if}

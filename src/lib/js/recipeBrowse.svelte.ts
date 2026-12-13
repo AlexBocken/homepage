@@ -10,7 +10,7 @@
  * with six days left outranks a squash that will still be there in November.
  *
  * Import without the .ts extension:
- *   import { createRecipeBrowse } from '$lib/js/recipeBrowse.svelte'
+ *   import { createRecipeBrowse } from '#lib/js/recipeBrowse.svelte.ts'
  */
 import { SvelteSet } from 'svelte/reactivity';
 import { untrack } from 'svelte';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Seed the throwaway test Mongo with deterministic fixtures. Inserts raw
 // documents through the mongoose connection (no app-model import, so no
-// $lib/$types alias or vite-node dependency) — the app reads them through its
+// #lib/$types alias or vite-node dependency) — the app reads them through its
 // own models. Idempotent: each seeded collection is cleared then refilled.
 //
 // Usage: MONGO_URL=... node scripts/e2e/seed.mjs

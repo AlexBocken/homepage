@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { inferActivityType } from '$lib/server/bestEffortsBackfill';
+import { inferActivityType } from '#lib/server/bestEffortsBackfill.ts';
 
 const PT = { lat: 47, lng: 8, timestamp: 0 };
 

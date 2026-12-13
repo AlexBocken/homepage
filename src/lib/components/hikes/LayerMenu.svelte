@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
-	import type { BaseLayer } from '$lib/hikes/mapLayers';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import type { BaseLayer } from '#lib/hikes/mapLayers.ts';
 	import MapIcon from '@lucide/svelte/icons/map';
 	import Satellite from '@lucide/svelte/icons/satellite';
 	import Landmark from '@lucide/svelte/icons/landmark';

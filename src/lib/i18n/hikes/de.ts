@@ -1,6 +1,6 @@
 /** DE hikes UI strings — source of truth for the key set.
  *
- * Placeholders in `{braces}` are filled by `fmt()` from `$lib/js/hikesI18n`.
+ * Placeholders in `{braces}` are filled by `fmt()` from `#lib/js/hikesI18n.ts`.
  */
 export const de = {
 	// Section / navigation

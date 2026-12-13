@@ -1,9 +1,9 @@
 import path from 'path';
 import { writeFile, mkdir } from 'fs/promises';
 import sharp from 'sharp';
-import { generateImageHashFromBuffer, getHashedFilename } from '$utils/imageHash';
-import { validateImageFile } from '$utils/imageValidation';
-import { blurPlaceholder } from '$lib/server/lqip';
+import { generateImageHashFromBuffer, getHashedFilename } from '#utils/imageHash.ts';
+import { validateImageFile } from '#utils/imageValidation.ts';
+import { blurPlaceholder } from '#lib/server/lqip.ts';
 
 /**
  * Process and save recipe image with multiple versions (full, thumb)

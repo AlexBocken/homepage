@@ -1,11 +1,11 @@
 <script>
   /** Category picker for the payment forms: one radio pill per category. */
-  import { getCategoryOptionsI18n } from '$lib/js/cospendI18n';
+  import { getCategoryOptionsI18n } from '#lib/js/cospendI18n.ts';
 
   /**
    * @typedef {Object} Props
    * @property {string} value selected category
-   * @property {import('$lib/js/cospendI18n').CospendLang} lang
+   * @property {import('#lib/js/cospendI18n.ts').CospendLang} lang
    * @property {string} label accessible name of the group
    */
 

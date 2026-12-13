@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { CompanyDTO } from '$lib/memento/types';
+	import type { CompanyDTO } from '#lib/memento/types.ts';
 
 	/** Something to pick: a person (photo), a company (logo) or a project (its client's logo). */
 	export interface PickItem {
@@ -17,7 +17,7 @@
 <script lang="ts">
 	import Avatar from './Avatar.svelte';
 	import CompanyMark from './CompanyMark.svelte';
-	import { fold } from '$lib/memento/text';
+	import { fold } from '#lib/memento/text.ts';
 
 	/**
 	 * Type-to-pick for people, companies and projects. What's picked shows as

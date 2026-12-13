@@ -1,7 +1,7 @@
 // Utility functions for identifying and handling settlement payments
 
-import type { IPayment } from '$models/Payment';
-import type { IPaymentSplit } from '$models/PaymentSplit';
+import type { IPayment } from '#models/Payment.ts';
+import type { IPaymentSplit } from '#models/PaymentSplit.ts';
 
 type PaymentWithSplits = IPayment & { splits?: IPaymentSplit[] };
 

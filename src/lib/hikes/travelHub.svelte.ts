@@ -13,13 +13,13 @@
  * where this one ended up.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { page } from '$app/state';
 import { DEFAULT_HUB_ID, isHubId } from './hubs';
-import type { HubId } from '$types/hikes';
+import type { HubId } from '#types/hikes.ts';
 
 // Underscore, not a colon: RFC 6265 forbids `:` in a cookie name, and the
-// server half (`$lib/server/geoip`) throws outright when asked to set one.
+// server half (`#lib/server/geoip.ts`) throws outright when asked to set one.
 const COOKIE = 'hikes_hub';
 const ONE_YEAR = 60 * 60 * 24 * 365;
 

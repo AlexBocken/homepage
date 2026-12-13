@@ -1,5 +1,5 @@
-import type { BriefRecipeType, RecipeModelType } from '$types/types';
-import { isRecipeInSeason, recipeOverlapsMonth } from '$lib/js/seasonRange';
+import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { isRecipeInSeason, recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
 
 const DB_NAME = 'bocken-recipes';
 const DB_VERSION = 3; // v3: dropped multi-entry season index after migration to seasonRanges

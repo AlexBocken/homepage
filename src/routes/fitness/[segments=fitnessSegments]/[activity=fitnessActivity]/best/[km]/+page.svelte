@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import Trophy from '@lucide/svelte/icons/trophy';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import EffortHistoryTable from '$lib/components/fitness/EffortHistoryTable.svelte';
-	import TrendChartSection from '$lib/components/fitness/TrendChartSection.svelte';
-	import { buildTrendChart } from '$lib/fitness/progressChart';
-	import { formatElapsed, formatPaceKm, formatEffortRate, formatDelta, formatSegmentDate, segmentLocale } from '$lib/fitness/segmentFormat';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import EffortHistoryTable from '#lib/components/fitness/EffortHistoryTable.svelte';
+	import TrendChartSection from '#lib/components/fitness/TrendChartSection.svelte';
+	import { buildTrendChart } from '#lib/fitness/progressChart.ts';
+	import { formatElapsed, formatPaceKm, formatEffortRate, formatDelta, formatSegmentDate, segmentLocale } from '#lib/fitness/segmentFormat.ts';
 
 	let { data } = $props();
 

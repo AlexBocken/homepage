@@ -1,15 +1,15 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import type { PageData } from './$types';
-    import SeasonLayout from '$lib/components/recipes/SeasonLayout.svelte'
-    import RecipeBrowse from '$lib/components/recipes/RecipeBrowse.svelte';
-    import RecipeSearchField from '$lib/components/recipes/RecipeSearchField.svelte';
-    import Seo from '$lib/components/Seo.svelte';
-    import { createRecipeBrowse } from '$lib/js/recipeBrowse.svelte';
+    import SeasonLayout from '#lib/components/recipes/SeasonLayout.svelte'
+    import RecipeBrowse from '#lib/components/recipes/RecipeBrowse.svelte';
+    import RecipeSearchField from '#lib/components/recipes/RecipeSearchField.svelte';
+    import Seo from '#lib/components/Seo.svelte';
+    import { createRecipeBrowse } from '#lib/js/recipeBrowse.svelte.ts';
     let { data }: { data: PageData } = $props();
     let current_month = new Date().getMonth() + 1
 
-    import { m, type RecipesLang } from '$lib/js/recipesI18n';
+    import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
     const lang = $derived(data.lang as RecipesLang);
     const t = $derived(m[lang]);
     const isEnglish = $derived(lang === 'en');

@@ -4,10 +4,10 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import PaymentDetails from './PaymentDetails.svelte';
-  import EditButton from '$lib/components/EditButton.svelte';
-  import { receiptUrl } from '$lib/utils/cospendImage';
-  import { detectCospendLang, cospendRoot, m } from '$lib/js/cospendI18n';
-  import { confirm } from '$lib/js/confirmDialog.svelte';
+  import EditButton from '#lib/components/EditButton.svelte';
+  import { receiptUrl } from '#lib/utils/cospendImage.ts';
+  import { detectCospendLang, cospendRoot, m } from '#lib/js/cospendI18n.ts';
+  import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 
   let { paymentId, onclose, onpaymentDeleted } = $props();
 
@@ -30,7 +30,7 @@
    *   paidBy: string,
    *   date: string,
    *   image?: string,
-   *   category: import('$lib/utils/categories').PaymentCategory,
+   *   category: import('#lib/utils/categories.ts').PaymentCategory,
    *   splitMethod: string,
    *   createdBy: string,
    *   receiptScan?: { totalBox?: unknown, items?: Array<{ box: unknown, user: string, amount: number }> },
@@ -86,7 +86,7 @@
 
   function closeModal() {
     // Use shallow routing to go back to dashboard without full navigation
-    goto(`/${root}/dash`, { replaceState: true, noScroll: true, keepFocus: true });
+    goto(`/${root}/dash`, { replace: true, reset: false });
     onclose?.();
   }
 

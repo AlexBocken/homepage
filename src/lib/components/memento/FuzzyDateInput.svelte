@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { fuzzyFromInput, fuzzyToInput, PRECISIONS, type DatePrecision, type FuzzyDate } from '$lib/memento/fuzzyDate';
-	import { m, type MementoLang } from '$lib/js/mementoI18n';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { fuzzyFromInput, fuzzyToInput, PRECISIONS, type DatePrecision, type FuzzyDate } from '#lib/memento/fuzzyDate.ts';
+	import { m, type MementoLang } from '#lib/js/mementoI18n.ts';
 
 	let {
 		value = $bindable(null),

@@ -6,15 +6,15 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import UtensilsCrossed from '@lucide/svelte/icons/utensils-crossed';
 	import X from '@lucide/svelte/icons/x';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { entriesCalories, formatGrams as fmt } from '$lib/fitness/nutritionMath';
-	import { ingredientsTotalNutrition } from '$lib/fitness/customMeal';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import FoodSearch from '$lib/components/fitness/FoodSearch.svelte';
-	import MacroBreakdown from '$lib/components/fitness/MacroBreakdown.svelte';
-	/** @typedef {import('$models/CustomMeal').ICustomMeal & { _id?: string }} Meal */
-	/** @typedef {import('$models/CustomMeal').ICustomMealIngredient} MealIngredient */
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { entriesCalories, formatGrams as fmt } from '#lib/fitness/nutritionMath.ts';
+	import { ingredientsTotalNutrition } from '#lib/fitness/customMeal.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import FoodSearch from '#lib/components/fitness/FoodSearch.svelte';
+	import MacroBreakdown from '#lib/components/fitness/MacroBreakdown.svelte';
+	/** @typedef {import('#models/CustomMeal.ts').ICustomMeal & { _id?: string }} Meal */
+	/** @typedef {import('#models/CustomMeal.ts').ICustomMealIngredient} MealIngredient */
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);

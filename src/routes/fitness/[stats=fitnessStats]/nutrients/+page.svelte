@@ -4,17 +4,17 @@
 	import Beef from '@lucide/svelte/icons/beef';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import Wheat from '@lucide/svelte/icons/wheat';
-	import StatsRingGraph from '$lib/components/fitness/StatsRingGraph.svelte';
-	import DriSourceInfo from '$lib/components/fitness/DriSourceInfo.svelte';
-	import CompositionBar from '$lib/components/fitness/CompositionBar.svelte';
-	import { fatCompositionRows, fatCompositionNote } from '$lib/fitness/fatComposition';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { formatGrams as fmt } from '$lib/fitness/nutritionMath';
+	import StatsRingGraph from '#lib/components/fitness/StatsRingGraph.svelte';
+	import DriSourceInfo from '#lib/components/fitness/DriSourceInfo.svelte';
+	import CompositionBar from '#lib/components/fitness/CompositionBar.svelte';
+	import { fatCompositionRows, fatCompositionNote } from '#lib/fitness/fatComposition.ts';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { formatGrams as fmt } from '#lib/fitness/nutritionMath.ts';
 	import {
 		getDRI, NUTRIENT_META, RELATIVE_TO, aminoDri, AMINO_DRI_REFERENCE_WEIGHT, UPPER_LIMITS, REFERENCE_ENERGY
-	} from '$lib/data/dailyReferenceIntake';
-	import { TRACE_MINERAL_KEYS, traceCoverageNote } from '$lib/fitness/traceMinerals';
-	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, CARB_DETAIL_ORDER } from '$lib/fitness/nutrientOrder';
+	} from '#lib/data/dailyReferenceIntake.ts';
+	import { TRACE_MINERAL_KEYS, traceCoverageNote } from '#lib/fitness/traceMinerals.ts';
+	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, CARB_DETAIL_ORDER } from '#lib/fitness/nutrientOrder.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
 	let { data } = $props();
@@ -255,7 +255,7 @@
 
 		// The rest have no reference value — shown as the shape of the fat eaten, with
 		// each omega total heading the acids it is the sum of. Same rows, same order and
-		// same rules as the diary's day panel; see $lib/fitness/fatComposition.
+		// same rules as the diary's day panel; see #lib/fitness/fatComposition.
 		const compositionRows = fatCompositionRows(mn.fats, {
 			totalFat: mn.composition?.fat ?? 0,
 			isEn,
@@ -355,10 +355,10 @@
 			<div class="range-picker">
 				<span class="range-caption">{isEn ? 'Averaged over' : 'Gemittelt über'}</span>
 				<div class="range-switch">
-					<a class="range-btn" class:is-active={data.days === 7} href={rangeHref(7)} data-sveltekit-noscroll>
+					<a class="range-btn" class:is-active={data.days === 7} href={rangeHref(7)} data-sveltekit-reset="false">
 						7 {isEn ? 'days' : 'Tage'}
 					</a>
-					<a class="range-btn" class:is-active={data.days === 30} href={rangeHref(30)} data-sveltekit-noscroll>
+					<a class="range-btn" class:is-active={data.days === 30} href={rangeHref(30)} data-sveltekit-reset="false">
 						30 {isEn ? 'days' : 'Tage'}
 					</a>
 				</div>
@@ -500,7 +500,7 @@
 								class:is-child={row.child}
 								class:is-group={row.header}
 								href={nutrientHref(row.key)}
-								data-sveltekit-noscroll
+								data-sveltekit-reset="false"
 							>
 								<span class="micro-label">
 									{row.label}

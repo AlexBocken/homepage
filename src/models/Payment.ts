@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { PAYMENT_CATEGORIES, SPLIT_METHODS, type SplitMethod } from '$lib/js/cospendI18n';
+import { PAYMENT_CATEGORIES, SPLIT_METHODS, type SplitMethod } from '#lib/js/cospendI18n.ts';
 
 export interface IPayment {
   _id?: string;

@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { frieze, sectionOf, toc } from '$lib/server/ccc';
-import { parseCccRange, type CccLang } from '$lib/faith/cccTypes';
+import { frieze, sectionOf, toc } from '#lib/server/ccc.ts';
+import { parseCccRange, type CccLang } from '#lib/faith/cccTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const { lang } = await parent();

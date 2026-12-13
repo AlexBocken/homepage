@@ -7,7 +7,7 @@ import {
 	trailingDaysRange,
 	createZoomRange,
 	type XRange
-} from '$lib/fitness/chartRange.svelte';
+} from '#lib/fitness/chartRange.svelte.ts';
 
 describe('enumerateDays', () => {
 	it('is inclusive of both ends', () => {

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('$utils/db', () => ({ dbConnect: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('#utils/db.ts', () => ({ dbConnect: vi.fn().mockResolvedValue(undefined) }));
 
-import { extractApiToken, createApiTokenAuth } from '$lib/server/apiTokenAuth';
+import { extractApiToken, createApiTokenAuth } from '#lib/server/apiTokenAuth.ts';
 
 const URL_BASE = 'https://bocken.org/api/cospend/export';
 

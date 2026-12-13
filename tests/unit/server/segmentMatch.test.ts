@@ -5,7 +5,7 @@ import {
   bboxIntersects,
   type TrackPoint,
   type SegmentGeometry
-} from '$lib/server/segmentMatch';
+} from '#lib/server/segmentMatch.ts';
 
 const DT = 1000; // 1s between fixes
 
@@ -48,7 +48,7 @@ const segment: SegmentGeometry = {
   distance: 0 // filled below
 };
 // real distance of the slice
-import { trackDistance } from '$lib/fitness/gpsSeries.js';
+import { trackDistance } from '#lib/fitness/gpsSeries.js';
 segment.distance = trackDistance(run.slice(30, 71));
 
 describe('detectEfforts', () => {

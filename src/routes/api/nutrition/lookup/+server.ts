@@ -1,19 +1,19 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { BLS_DB } from '$lib/data/blsDb';
-import { Recipe } from '$models/Recipe';
-import { OpenFoodFact } from '$models/OpenFoodFact';
-import { CustomMeal } from '$models/CustomMeal';
-import { dbConnect } from '$utils/db';
-import { computePer100g } from '$lib/server/recipePer100g';
-import { resolveReferences } from '$lib/server/recipeReferences';
-import { offPortions } from '$lib/server/offPortions';
-import { fetchFromOffApi, cacheOffProduct } from '$lib/server/offLookup';
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import { resolveMeal } from '$lib/server/foodLogComponents';
-import { customMealPortions } from '$lib/fitness/portions';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { isObjectIdString } from '$lib/server/foodLogComponents';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { OpenFoodFact } from '#models/OpenFoodFact.ts';
+import { CustomMeal } from '#models/CustomMeal.ts';
+import { dbConnect } from '#utils/db.ts';
+import { computePer100g } from '#lib/server/recipePer100g.ts';
+import { resolveReferences } from '#lib/server/recipeReferences.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
+import { fetchFromOffApi, cacheOffProduct } from '#lib/server/offLookup.ts';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import { resolveMeal } from '#lib/server/foodLogComponents.ts';
+import { customMealPortions } from '#lib/fitness/portions.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { isObjectIdString } from '#lib/server/foodLogComponents.ts';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const source = url.searchParams.get('source');

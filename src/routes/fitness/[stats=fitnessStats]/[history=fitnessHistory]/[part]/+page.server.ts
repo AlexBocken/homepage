@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { findBodyPart } from '$lib/js/fitnessBodyParts';
+import { findBodyPart } from '#lib/js/fitnessBodyParts.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, params }) => {

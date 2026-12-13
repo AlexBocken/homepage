@@ -13,12 +13,12 @@
 // be mirrored in `POST /api/fitness/sessions` by hand.
 
 import type { HydratedDocument } from 'mongoose';
-import type { IWorkoutSession } from '$models/WorkoutSession';
-import { computeBestEfforts, gatherSessionTrack, type BestEffort } from '$lib/fitness/bestEfforts';
-import { activityKind, inferActivityType } from '$lib/server/bestEffortsBackfill';
-import { detectBestEffortPrs } from '$lib/server/bestEffortPrs';
-import { matchSessionAgainstAllSegments, sessionBbox, type SegmentAchievement } from '$lib/server/segments';
-import { addRunToGrid, removeRunFromGrid } from '$lib/server/segmentGrid';
+import type { IWorkoutSession } from '#models/WorkoutSession.ts';
+import { computeBestEfforts, gatherSessionTrack, type BestEffort } from '#lib/fitness/bestEfforts.ts';
+import { activityKind, inferActivityType } from '#lib/server/bestEffortsBackfill.ts';
+import { detectBestEffortPrs } from '#lib/server/bestEffortPrs.ts';
+import { matchSessionAgainstAllSegments, sessionBbox, type SegmentAchievement } from '#lib/server/segments.ts';
+import { addRunToGrid, removeRunFromGrid } from '#lib/server/segmentGrid.ts';
 
 export type SessionDoc = HydratedDocument<IWorkoutSession>;
 

@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { assertObjectId, findOwnedOr404 } from '$lib/server/ownedResource';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { assertObjectId, findOwnedOr404 } from '#lib/server/ownedResource.ts';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
 	const user = await requireAuth(locals);

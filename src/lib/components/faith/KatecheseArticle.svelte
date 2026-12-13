@@ -6,12 +6,12 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import ReferencePeeks from '$lib/components/faith/bible/ReferencePeeks.svelte';
-	import ApologetikToc from '$lib/components/faith/ApologetikToc.svelte';
-	import KatecheseSeries from '$lib/components/faith/KatecheseSeries.svelte';
-	import { createScrollSpy } from '$lib/js/scrollSpy.svelte';
-	import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-	import { m, langFromFaithSlug, bibleSlug } from '$lib/js/faithI18n';
+	import ReferencePeeks from '#lib/components/faith/bible/ReferencePeeks.svelte';
+	import ApologetikToc from '#lib/components/faith/ApologetikToc.svelte';
+	import KatecheseSeries from '#lib/components/faith/KatecheseSeries.svelte';
+	import { createScrollSpy } from '#lib/js/scrollSpy.svelte.ts';
+	import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+	import { m, langFromFaithSlug, bibleSlug } from '#lib/js/faithI18n.ts';
 
 	type TocItem = { id: string; short: string; href: string; group?: string };
 	type Part = { n: number; label: string; slug: string };
@@ -111,7 +111,7 @@
 	</header>
 
 	{#if !isGerman}
-		<p class="lang-notice">{t.only_german_pre}<a href={resolve(`/glaube/katechese/${slug}`)}>{t.only_german_link}</a>{t.only_german_post}</p>
+		<p class="lang-notice">{t.only_german_pre}<a href={resolve(`glaube/katechese/${slug}`)}>{t.only_german_link}</a>{t.only_german_post}</p>
 	{/if}
 
 	{@render children()}

@@ -1,13 +1,13 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { redirect } from "@sveltejs/kit";
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { stripHtmlTags } from '$lib/js/stripHtmlTags';
-import { relatedRecipeBriefs } from '$lib/server/recipeSimilarityIndex';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import { syncGlobalOverwrites } from '$lib/server/nutritionOverwriteSync';
-import { deleteRecipeImage } from '$lib/server/recipeImages';
-import { IMAGE_DIR } from '$env/static/private';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
+import { relatedRecipeBriefs } from '#lib/server/recipeSimilarityIndex.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { syncGlobalOverwrites } from '#lib/server/nutritionOverwriteSync.ts';
+import { deleteRecipeImage } from '#lib/server/recipeImages.ts';
+import { IMAGE_DIR } from '$app/env/private';
 import { rename, access } from 'fs/promises';
 import { join } from 'path';
 import { constants } from 'fs';
@@ -15,7 +15,7 @@ import {
 	extractRecipeFromFormData,
 	serializeRecipeForDatabase,
 	splitClearedFields
-} from '$utils/recipeFormHelpers';
+} from '#utils/recipeFormHelpers.ts';
 import {
 	requireRecipeEditor,
 	formFailure,
@@ -23,7 +23,7 @@ import {
 	saveUploadedImage,
 	dbFailure,
 	unexpectedFailure
-} from '$lib/server/recipeFormAction';
+} from '#lib/server/recipeFormAction.ts';
 
 export const load: PageServerLoad = async ({ fetch, params, locals}) => {
     // Edit is German-only - redirect to German version

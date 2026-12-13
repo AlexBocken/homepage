@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { CATEGORIES, MAX_LEVEL, SKILLS, SKILL_BY_ID } from '$lib/js/caseMath/skills';
-	import { DAILY_SIZE, streak } from '$lib/js/caseMath/adaptive';
-	import { percent } from '$lib/js/caseMath/display';
-	import { localDateStr } from '$lib/js/localDate';
-	import Heatmap from '$lib/components/caseMath/Heatmap.svelte';
-	import FitnessStreakAura from '$lib/components/fitness/FitnessStreakAura.svelte';
+	import { CATEGORIES, MAX_LEVEL, SKILLS, SKILL_BY_ID } from '#lib/js/caseMath/skills.ts';
+	import { DAILY_SIZE, streak } from '#lib/js/caseMath/adaptive.ts';
+	import { percent } from '#lib/js/caseMath/display.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import Heatmap from '#lib/components/caseMath/Heatmap.svelte';
+	import FitnessStreakAura from '#lib/components/fitness/FitnessStreakAura.svelte';
 
 	let { data } = $props();
 	const overview = $derived(data.overview);

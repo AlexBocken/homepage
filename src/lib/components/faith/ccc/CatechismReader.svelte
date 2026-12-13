@@ -10,10 +10,10 @@
 	 * addressable by `#n1322`. `ReferencePeeks` turns the citations into hover
 	 * windows when script is available.
 	 */
-	import ReferencePeeks from '$lib/components/faith/bible/ReferencePeeks.svelte';
-	import { bibleSlug, m, type FaithLang } from '$lib/js/faithI18n';
-	import { addressed } from '$lib/faith/cccText';
-	import type { CccNote, CccSection } from '$lib/faith/cccTypes';
+	import ReferencePeeks from '#lib/components/faith/bible/ReferencePeeks.svelte';
+	import { bibleSlug, m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { addressed } from '#lib/faith/cccText.ts';
+	import type { CccNote, CccSection } from '#lib/faith/cccTypes.ts';
 
 	interface Props {
 		lang: FaithLang;

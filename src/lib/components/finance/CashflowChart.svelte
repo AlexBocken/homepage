@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { Cashflow } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang, monthLabel as monthLabelI18n } from '$lib/js/financesI18n';
+	import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
+	import { money } from '#lib/utils/finance.ts';
+	import type { Cashflow } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang, monthLabel as monthLabelI18n } from '#lib/js/financesI18n.ts';
 
 	const lang = $derived(financesLang(languageStore.value));
 	const t = $derived(m[lang]);

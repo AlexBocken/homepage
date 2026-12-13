@@ -1,8 +1,8 @@
 <script>
   import { onDestroy } from 'svelte';
-  import { invalidateAll, goto } from '$app/navigation';
+  import { refreshAll, goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { confirm } from '$lib/js/confirmDialog.svelte';
+  import { confirm } from '#lib/js/confirmDialog.svelte.ts';
   import { formatDistanceToNow, isPast, isToday, differenceInDays, format } from 'date-fns';
   import { de } from 'date-fns/locale';
   import Plus from '@lucide/svelte/icons/plus';
@@ -28,13 +28,13 @@
   import Brush from '@lucide/svelte/icons/brush';
   import { fly, scale } from 'svelte/transition';
   import { flip } from 'svelte/animate';
-  import StickerPopup from '$lib/components/tasks/StickerPopup.svelte';
-  import StickerPeel from '$lib/components/tasks/StickerPeel.svelte';
-  import StickerOutline from '$lib/components/tasks/StickerOutline.svelte';
-  import ActionButton from '$lib/components/ActionButton.svelte';
-  import { getStickerForTags, getStickerById, stickerUrl } from '$lib/utils/stickers';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import { clampToViewport } from '$lib/js/clampToViewport';
+  import StickerPopup from '#lib/components/tasks/StickerPopup.svelte';
+  import StickerPeel from '#lib/components/tasks/StickerPeel.svelte';
+  import StickerOutline from '#lib/components/tasks/StickerOutline.svelte';
+  import ActionButton from '#lib/components/ActionButton.svelte';
+  import { getStickerForTags, getStickerById, stickerUrl } from '#lib/utils/stickers.ts';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
   let { data } = $props();
 
@@ -279,7 +279,7 @@
   }
 
   async function refreshTasks() {
-    await invalidateAll();
+    await refreshAll();
   }
 
   /** @param {any} task */

@@ -1,5 +1,5 @@
 import type { PageServerLoad } from "./$types";
-import { getUserFavorites, addFavoriteStatusToRecipes } from "$lib/server/favorites";
+import { getUserFavorites, addFavoriteStatusToRecipes } from "#lib/server/favorites.ts";
 
 export const load: PageServerLoad = async ({ fetch, locals, params }) => {
     const apiBase = `/api/${params.recipeLang}`;

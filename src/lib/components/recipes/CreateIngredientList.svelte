@@ -1,18 +1,18 @@
 <script lang='ts'>
 
 import {flip} from "svelte/animate"
-import Pen from '$lib/assets/icons/Pen.svelte'
-import Cross from '$lib/assets/icons/Cross.svelte'
-import Plus from '$lib/assets/icons/Plus.svelte'
-import Check from '$lib/assets/icons/Check.svelte'
+import Pen from '#lib/assets/icons/Pen.svelte'
+import Cross from '#lib/assets/icons/Cross.svelte'
+import Plus from '#lib/assets/icons/Plus.svelte'
+import Check from '#lib/assets/icons/Check.svelte'
 
-import "$lib/css/action_button.css"
-import "$lib/css/recipe_list_editor.css"
+import "#lib/css/action_button.css"
+import "#lib/css/recipe_list_editor.css"
 
-import { do_on_key } from '$lib/components/recipes/do_on_key.js'
-import BaseRecipeSelector from '$lib/components/recipes/BaseRecipeSelector.svelte'
-import { ListDnd } from '$lib/components/recipes/list_dnd.svelte'
-import { RecipeListEditor, showDialog, closeDialogDeferred, type RefPosition } from '$lib/components/recipes/list_editor.svelte'
+import { do_on_key } from '#lib/components/recipes/do_on_key.js'
+import BaseRecipeSelector from '#lib/components/recipes/BaseRecipeSelector.svelte'
+import { ListDnd } from '#lib/components/recipes/list_dnd.svelte.ts'
+import { RecipeListEditor, showDialog, closeDialogDeferred, type RefPosition } from '#lib/components/recipes/list_editor.svelte.ts'
 
 let {
 	lang = 'de' as 'de' | 'en',

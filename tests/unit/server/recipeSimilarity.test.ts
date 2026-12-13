@@ -18,7 +18,7 @@ import {
 	pickRelated,
 	scoreMatrix,
 	type SimilaritySource,
-} from '$lib/server/recipeSimilarity';
+} from '#lib/server/recipeSimilarity.ts';
 
 type Line = [name: string, amount: string, key: string, gramsPerUnit?: number];
 

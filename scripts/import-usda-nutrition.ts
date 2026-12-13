@@ -129,7 +129,7 @@ const TRACE_MINERAL_IDS: Record<number, string> = {
 // a zero there means "measured, none present". That does not hold for fats:
 // coverage across SR Legacy runs from 96% (saturated) down to 16% (arachidonic), so
 // a blanket 0 would claim a measurement nobody made and would quietly drag down the
-// omega-3/omega-6 sums derived in $lib/fitness/fattyAcids.
+// omega-3/omega-6 sums derived in #lib/fitness/fattyAcids.
 const FATTY_ACID_IDS: Record<number, string> = {
 	1292: 'monounsaturatedFat',
 	1293: 'polyunsaturatedFat',
@@ -562,7 +562,7 @@ async function main() {
 // Generated: ${new Date().toISOString().split('T')[0]}
 // Do not edit manually — regenerate with: pnpm exec vite-node scripts/import-usda-nutrition.ts
 
-import type { NutritionPer100g } from '$types/types';
+import type { NutritionPer100g } from '#types/types.ts';
 
 export type NutritionEntry = {
 	fdcId: number;

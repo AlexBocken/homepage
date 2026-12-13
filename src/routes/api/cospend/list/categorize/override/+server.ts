@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { ShoppingItemCategory } from '$models/ShoppingItemCategory';
-import { dbConnect } from '$utils/db';
-import { getShoppingUser } from '$lib/server/shoppingAuth';
-import { scheduleRetrain } from '$lib/server/shoppingCategorizer';
+import { ShoppingItemCategory } from '#models/ShoppingItemCategory.ts';
+import { dbConnect } from '#utils/db.ts';
+import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
+import { scheduleRetrain } from '#lib/server/shoppingCategorizer.ts';
 
 // POST /api/cospend/list/categorize/override — manually set category + icon for an item name
 export const POST: RequestHandler = async ({ request, locals, url }) => {

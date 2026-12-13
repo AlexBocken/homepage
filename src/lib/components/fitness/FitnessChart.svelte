@@ -1,6 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
-	import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
+	import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
 	import { fade } from 'svelte/transition';
 
 	/**
@@ -13,7 +13,7 @@
 	 *   y2Unit?: string,
 	 *   yDecimals?: number,
 	 *   y2Decimals?: number,
-	 *   y2WidthGroup?: import('$lib/stores/axisWidthGroup.svelte').AxisWidthGroup,
+	 *   y2WidthGroup?: import('#lib/stores/axisWidthGroup.svelte.ts').AxisWidthGroup,
 	 *   goalLine?: number,
 	 *   tooltipFormatter?: (value: number, datasetIndex: number, dataIndex: number, label: string) => string,
 	 *   tooltipLabelColor?: (value: number, datasetIndex: number, dataIndex: number) => string,
@@ -24,7 +24,7 @@
 	 *   onHover?: (index: number | null) => void,
 	 *   hoverIndex?: number | null,
 	 *   xAxis?: { min: number, max: number, stepSize: number, unit?: string },
-	 *   yWidthGroup?: import('$lib/stores/axisWidthGroup.svelte').AxisWidthGroup,
+	 *   yWidthGroup?: import('#lib/stores/axisWidthGroup.svelte.ts').AxisWidthGroup,
 	 *   zoom?: boolean,
 	 *   applyXRange?: { min: number, max: number } | null,
 	 *   onXRangeChange?: (range: { min: number, max: number }) => void

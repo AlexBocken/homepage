@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { isoWeekKey } from '$lib/fitness/dates';
-import { applyCalorieGoalChange } from '$lib/server/dailyTargets';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { isoWeekKey } from '#lib/fitness/dates.ts';
+import { applyCalorieGoalChange } from '#lib/server/dailyTargets.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const user = await requireAuth(locals);
@@ -113,7 +113,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 	).lean() as any;
 
 	// Pin history to the old goal, then move today (and any already-logged future
-	// day) to the new one — see $lib/server/dailyTargets.
+	// day) to the new one — see #lib/server/dailyTargets.
 	if (typeof update.dailyCalories === 'number') {
 		await applyCalorieGoalChange(user.nickname, previous, update.dailyCalories);
 	}

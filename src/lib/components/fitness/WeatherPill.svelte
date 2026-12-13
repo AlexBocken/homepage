@@ -27,9 +27,9 @@
 	import Waves from '@lucide/svelte/icons/waves';
 	import ThermometerSun from '@lucide/svelte/icons/thermometer-sun';
 	import Info from '@lucide/svelte/icons/info';
-	import { clampToViewport } from '$lib/js/clampToViewport';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import { dewPointC, humidityFeel } from '$lib/fitness/weather';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import { dewPointC, humidityFeel } from '#lib/fitness/weather.ts';
 	import { page } from '$app/state';
 
 	/** @type {{ weather: { temperatureC: number, humidity: number, condition: string, code?: number } | null | undefined }} */

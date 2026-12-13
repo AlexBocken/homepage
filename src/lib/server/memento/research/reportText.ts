@@ -3,8 +3,8 @@
  * model's time, whether a quote the model gave really is on the page, and
  * which search hit is most likely the report itself. No I/O, no model.
  */
-import { fold } from '$lib/memento/text';
-import type { ReportKind } from '$lib/memento/types';
+import { fold } from '#lib/memento/text.ts';
+import type { ReportKind } from '#lib/memento/types.ts';
 
 /** Folded, without any spaces: robust to line breaks and hyphenation in PDF text. */
 export const squash = (s: string) => fold(s).replace(/ /g, '');

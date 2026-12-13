@@ -12,8 +12,8 @@
  * Deliberately free of `recipePer100g`, which loads the BLS and USDA tables at
  * import: the log's decomposition needs the references but not the numbers.
  */
-import { Recipe } from '$models/Recipe';
-import { parseAnchorRecipeRef } from '$lib/js/recipeRefs';
+import { Recipe } from '#models/Recipe.ts';
+import { parseAnchorRecipeRef } from '#lib/js/recipeRefs.ts';
 
 /** The fields a referenced recipe must carry to be summed. `finalWeight` among
  *  them: a base recipe that loses water in the oven puts its *finished* weight

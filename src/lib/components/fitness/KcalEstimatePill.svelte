@@ -1,7 +1,7 @@
 <script>
 	import Flame from '@lucide/svelte/icons/flame';
 	import Info from '@lucide/svelte/icons/info';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	/**
 	 * A session's server-computed kcal estimate (stored at save/recalculate time)

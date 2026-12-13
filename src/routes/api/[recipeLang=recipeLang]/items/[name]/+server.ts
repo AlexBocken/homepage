@@ -1,11 +1,11 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error } from '@sveltejs/kit';
-import type { RecipeModelType, IngredientItem, InstructionItem } from '$types/types';
-import { isEnglish } from '$lib/server/recipeHelpers';
-import { getNutritionEntryByFdcId, getBlsEntryByCode } from '$lib/server/nutritionMatcher';
-import { resolveReferences } from '$lib/server/recipeReferences';
+import type { RecipeModelType, IngredientItem, InstructionItem } from '#types/types.ts';
+import { isEnglish } from '#lib/server/recipeHelpers.ts';
+import { getNutritionEntryByFdcId, getBlsEntryByCode } from '#lib/server/nutritionMatcher.ts';
+import { resolveReferences } from '#lib/server/recipeReferences.ts';
 
 /** Recursively map populated baseRecipeRef to resolvedRecipe field */
 function mapBaseRecipeRefs(items: any[]): any[] {

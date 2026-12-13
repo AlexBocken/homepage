@@ -12,11 +12,11 @@
 	 */
 
 	/**
-	 * @typedef {import('$lib/js/nutritionTriage').MapperRow} MapperRow
-	 * @typedef {import('$lib/js/nutritionTriage').TriageState} TriageState
+	 * @typedef {import('#lib/js/nutritionTriage.ts').MapperRow} MapperRow
+	 * @typedef {import('#lib/js/nutritionTriage.ts').TriageState} TriageState
 	 * @typedef {{
 	 *   rows: MapperRow[],
-	 *   coverage: import('$lib/js/nutritionTriage').Coverage,
+	 *   coverage: import('#lib/js/nutritionTriage.ts').Coverage,
 	 *   filter: TriageState | 'all',
 	 *   onfilter: (state: TriageState | 'all') => void,
 	 *   onjump: (key: string) => void,

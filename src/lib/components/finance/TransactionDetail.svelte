@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { CategorizeData } from '$lib/utils/finance';
+	import type { CategorizeData } from '#lib/utils/finance.ts';
 	import { SvelteMap } from 'svelte/reactivity';
 
 	// Cross-modal caches: the account list rarely changes within a session, and
@@ -32,10 +32,10 @@
 </script>
 
 <script lang="ts">
-	import { money, amount } from '$lib/utils/finance';
-	import type { Posting } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import { money, amount } from '#lib/utils/finance.ts';
+	import type { Posting } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 	import AccountPicker from './AccountPicker.svelte';
 
 	const t = $derived(m[financesLang(languageStore.value)]);

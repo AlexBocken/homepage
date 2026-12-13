@@ -4,10 +4,10 @@ import { extractRefs } from '../../../scripts/ccc/refs';
 import { linkifyBible, newTally } from '../../../scripts/ccc/linkify';
 import { linkifyDocs, newDocTally } from '../../../scripts/ccc/docs';
 import { parseCanons, withoutEditorial } from '../../../scripts/council/cic';
-import type { Canon } from '$lib/faith/councilTypes';
+import type { Canon } from '#lib/faith/councilTypes.ts';
 import { vulgatePsalm } from '../../../scripts/ccc/psalms';
 import { parseIndented, parseRefs } from '../../../scripts/ccc/register';
-import { cccAncestors, cccLabel, parseCccRange } from '$lib/faith/cccTypes';
+import { cccAncestors, cccLabel, parseCccRange } from '#lib/faith/cccTypes.ts';
 
 const p = (n: number, html: string, notes: RawNote[] = []): RawItem => ({ k: 'p', n, prefix: `${n} `, html, notes });
 const q = (html: string): RawItem => ({ k: 'q', html, notes: [] });

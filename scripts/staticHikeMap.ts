@@ -254,7 +254,7 @@ async function composeBaseMap(
 	// CSS-pixel window of the map. Tiles one zoom level deeper cover half
 	// the ground per pixel, so fetching at `zoom + log2(scale)` and doubling
 	// the origin lands on exactly that — the same trick the live map plays
-	// on a retina screen (see `tileLayerOptions` in `$lib/data/mapTiles`).
+	// on a retina screen (see `tileLayerOptions` in `#lib/data/mapTiles.ts`).
 	const zoom = pose.zoom + Math.log2(scale);
 	const originX = pose.originX * scale;
 	const originY = pose.originY * scale;

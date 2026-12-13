@@ -73,7 +73,7 @@ The "preparing…" page is the only thing a user ever sees from this service, an
 for the seconds it is up it *is* bocken.org, so it is styled as bocken.org: the
 nav pill, the mark, the palette and the font stack are the values `src/app.css`
 resolves its semantic tokens to, copied literally. It is the same construction
-as the offline page in `src/service-worker.ts` — both are standalone HTML shown
+as the offline page in `src/service-worker/index.ts` — both are standalone HTML shown
 while the real app is unreachable, so neither can load a stylesheet, a font or a
 favicon. **If the site's palette moves, it has to be moved here too.**
 

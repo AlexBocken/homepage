@@ -12,10 +12,10 @@
  * after a deploy never waits for it, and the listing endpoint, so an edit made
  * while the server is running is picked up without a restart.
  */
-import { Recipe } from '$models/Recipe';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import { computePer100g } from '$lib/server/recipePer100g';
-import { resolveReferences } from '$lib/server/recipeReferences';
+import { Recipe } from '#models/Recipe.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { computePer100g } from '#lib/server/recipePer100g.ts';
+import { resolveReferences } from '#lib/server/recipeReferences.ts';
 
 export type NutritionFillResult = {
 	/** Recipes that gained usable figures. */

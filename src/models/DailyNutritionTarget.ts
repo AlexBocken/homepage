@@ -11,7 +11,7 @@ import mongoose from 'mongoose';
  *
  * One row per user per day. Written when food is first logged for a day, and
  * backfilled with the then-current goal for any logged day still missing one (see
- * $lib/server/dailyTargets), so a later goal change can't retroactively re-judge
+ * #lib/server/dailyTargets), so a later goal change can't retroactively re-judge
  * days that were eaten under the old number.
  */
 interface IDailyNutritionTarget {

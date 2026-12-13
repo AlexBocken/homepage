@@ -13,14 +13,14 @@
 	import History from '@lucide/svelte/icons/history';
 	import { fly, fade } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import SaveFab from '$lib/components/SaveFab.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { BODY_PART_CARDS, bodyPartAccent } from '$lib/js/fitnessBodyParts';
-	import { postMeasurementWithOverwrite } from '$lib/fitness/measurementSave';
-	import { localDateStr } from '$lib/js/localDate';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import SaveFab from '#lib/components/SaveFab.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { BODY_PART_CARDS, bodyPartAccent } from '#lib/js/fitnessBodyParts.ts';
+	import { postMeasurementWithOverwrite } from '#lib/fitness/measurementSave.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
 
 	let { data, form } = $props();
 
@@ -28,7 +28,7 @@
 	const t = $derived(m[lang]);
 	const checkinSlug = $derived(lang === 'en' ? 'check-in' : 'erfassung');
 
-	/** @typedef {import('$lib/js/fitnessBodyParts').BodyPartCard} Step */
+	/** @typedef {import('#lib/js/fitnessBodyParts.ts').BodyPartCard} Step */
 
 	/** One wizard step per body part, in the shared order. */
 	const steps = BODY_PART_CARDS;

@@ -11,7 +11,7 @@
 	 * food-detail page, the day view's inline edit, and the quick-log sidebar.
 	 */
 	import { untrack } from 'svelte';
-	import { portionOptionLabel } from '$lib/fitness/portions';
+	import { portionOptionLabel } from '#lib/fitness/portions.ts';
 
 	/**
 	 * @typedef {{ description: string, grams: number }} Portion

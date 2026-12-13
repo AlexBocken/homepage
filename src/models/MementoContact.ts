@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { FuzzyDateSchema, mementoModel, type MementoDoc } from './MementoShared';
 
 // A person in a user's Memento. Every document is private to `createdBy`; all
-// access goes through $lib/server/memento/repo, which scopes on it.
+// access goes through #lib/server/memento/repo, which scopes on it.
 const s = (extra: Record<string, unknown> = {}) => ({ type: String, trim: true, default: '', ...extra });
 
 // Typed as a plain SchemaDefinition: letting mongoose infer a type from this

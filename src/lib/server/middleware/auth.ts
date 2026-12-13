@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
-import { FINANCE_OWNER } from '$lib/config/users';
+import { FINANCE_OWNER } from '#lib/config/users.ts';
 
 /**
  * User session information extracted from Auth.js

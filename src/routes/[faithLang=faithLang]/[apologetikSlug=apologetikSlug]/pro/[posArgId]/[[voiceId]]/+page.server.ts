@@ -6,11 +6,11 @@ import {
 	getPosLayers,
 	getPosVoices,
 	POS_ARGUMENTS as EN_POS_ARGUMENTS
-} from '$lib/data/apologetik';
-import { resolveScriptureForLang } from '$lib/server/scriptureLookup';
-import { generateProArgArticleJsonLd } from '$lib/js/apologetikJsonLd';
-import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-import { m as faithM, faithSlugFromLang, apologetikSlug, type FaithLang } from '$lib/js/faithI18n';
+} from '#lib/data/apologetik.ts';
+import { resolveScriptureForLang } from '#lib/server/scriptureLookup.ts';
+import { generateProArgArticleJsonLd } from '#lib/js/apologetikJsonLd.ts';
+import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+import { m as faithM, faithSlugFromLang, apologetikSlug, type FaithLang } from '#lib/js/faithI18n.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const parentData = await parent();

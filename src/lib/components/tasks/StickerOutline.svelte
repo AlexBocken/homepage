@@ -1,5 +1,5 @@
 <script>
-  import { stickerOutlineUrl } from '$lib/utils/stickers';
+  import { stickerOutlineUrl } from '#lib/utils/stickers.ts';
 
   /**
    * Dashed-outline placeholder for a not-yet-collected sticker. The outline

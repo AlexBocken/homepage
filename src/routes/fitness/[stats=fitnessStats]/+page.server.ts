@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { buildSegStat, type SegStat } from '$lib/fitness/segmentStat';
+import { buildSegStat, type SegStat } from '#lib/fitness/segmentStat.ts';
 
 export const load: PageServerLoad = async ({ fetch, url, locals }) => {
 	const session = locals.session ?? await locals.auth();

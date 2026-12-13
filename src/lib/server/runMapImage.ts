@@ -12,7 +12,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { IMAGE_DIR } from '$env/static/private';
+import { IMAGE_DIR } from '$app/env/private';
 import {
 	renderRunMap,
 	renderRunCard,

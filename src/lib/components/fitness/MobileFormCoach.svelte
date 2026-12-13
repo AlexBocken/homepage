@@ -1,5 +1,5 @@
 <script>
-	import { formatElapsed as fmt } from '$lib/fitness/segmentFormat';
+	import { formatElapsed as fmt } from '#lib/fitness/segmentFormat.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
@@ -7,7 +7,7 @@
 	import SkipForward from '@lucide/svelte/icons/skip-forward';
 	import SwitchCamera from '@lucide/svelte/icons/switch-camera';
 	import Info from '@lucide/svelte/icons/info';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	/**
 	 * Full-screen mobile HUD for the live form coach. The camera feed is the

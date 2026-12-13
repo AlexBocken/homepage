@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
 	import type { Attachment } from 'svelte/attachments';
 	import {
 		builder,
@@ -8,12 +8,12 @@
 		nextWaypointId,
 		scheduleSave
 	} from './builderStore.svelte';
-	import { SAC_TRAIL_COLOR } from '$lib/data/sacColors';
-	import { makeBaseLayers, baseLayerSwitcher, type BaseLayer } from '$lib/hikes/mapLayers';
+	import { SAC_TRAIL_COLOR } from '#lib/data/sacColors.ts';
+	import { makeBaseLayers, baseLayerSwitcher, type BaseLayer } from '#lib/hikes/mapLayers.ts';
 	import MapControls from '../MapControls.svelte';
 	import LayerMenu from '../LayerMenu.svelte';
-	import SearchInput from '$lib/components/SearchInput.svelte';
-	import type { GeoResult } from '$lib/data/geocode';
+	import SearchInput from '#lib/components/SearchInput.svelte';
+	import type { GeoResult } from '#lib/data/geocode.ts';
 	// Single-point Swisstopo elevation lookups are intentionally NOT used —
 	// they returned 0 against WGS-84 inputs in practice, and image waypoints
 	// don't need per-point altitudes anyway. Waypoint altitudes flow from

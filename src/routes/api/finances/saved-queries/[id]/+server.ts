@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FinanceQuery } from '$models/FinanceQuery';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FinanceQuery } from '#models/FinanceQuery.ts';
 
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	const user = await requireAuth(locals);

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Drill from '$lib/components/caseMath/Drill.svelte';
+	import Drill from '#lib/components/caseMath/Drill.svelte';
 
 	let { data } = $props();
 </script>

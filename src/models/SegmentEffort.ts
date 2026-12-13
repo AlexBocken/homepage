@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SEGMENT_ACTIVITIES, type SegmentActivity } from '$lib/fitness/segmentActivities';
+import { SEGMENT_ACTIVITIES, type SegmentActivity } from '#lib/fitness/segmentActivities.ts';
 
 export interface ISegmentEffort {
   _id?: string;
@@ -35,7 +35,7 @@ const SegmentEffortSchema = new mongoose.Schema(
     },
     userId: { type: String, required: true, trim: true },
     // Always the segment's own activity, so it inherits the same two-value
-    // domain — see `$lib/fitness/segmentActivities`.
+    // domain — see `#lib/fitness/segmentActivities.ts`.
     activityType: {
       type: String,
       enum: [...SEGMENT_ACTIVITIES],

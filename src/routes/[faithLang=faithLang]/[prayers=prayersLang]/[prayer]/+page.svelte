@@ -1,17 +1,17 @@
 <script>
 	import { onMount } from 'svelte';
-	import { usePrayerLanguage, stripQuery } from '$lib/js/prayerLanguage.svelte';
-	import LanguageToggle from "$lib/components/faith/LanguageToggle.svelte";
-	import { prayerBySlug } from '$lib/faith/prayers';
-	import { PRAYER_COMPONENTS } from '$lib/faith/prayerComponents';
-	import StickyImage from "$lib/components/faith/StickyImage.svelte";
-	import AngelusStreakCounter from "$lib/components/faith/AngelusStreakCounter.svelte";
-	import ScrollTopButton from "$lib/components/faith/ScrollTopButton.svelte";
-	import ReferencePeeks from "$lib/components/faith/bible/ReferencePeeks.svelte";
-	import PrayerScriptureNote from "$lib/components/faith/prayers/PrayerScriptureNote.svelte";
-	import { m, bibleSlug, faithSlugFromLang, prayersSlug } from '$lib/js/faithI18n';
-	import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-	/** @typedef {import('$lib/js/faithI18n').FaithLang} FaithLang */
+	import { usePrayerLanguage, stripQuery } from '#lib/js/prayerLanguage.svelte.ts';
+	import LanguageToggle from "#lib/components/faith/LanguageToggle.svelte";
+	import { prayerBySlug } from '#lib/faith/prayers.ts';
+	import { PRAYER_COMPONENTS } from '#lib/faith/prayerComponents.ts';
+	import StickyImage from "#lib/components/faith/StickyImage.svelte";
+	import AngelusStreakCounter from "#lib/components/faith/AngelusStreakCounter.svelte";
+	import ScrollTopButton from "#lib/components/faith/ScrollTopButton.svelte";
+	import ReferencePeeks from "#lib/components/faith/bible/ReferencePeeks.svelte";
+	import PrayerScriptureNote from "#lib/components/faith/prayers/PrayerScriptureNote.svelte";
+	import { m, bibleSlug, faithSlugFromLang, prayersSlug } from '#lib/js/faithI18n.ts';
+	import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+	/** @typedef {import('#lib/js/faithI18n.ts').FaithLang} FaithLang */
 
 	let { data } = $props();
 

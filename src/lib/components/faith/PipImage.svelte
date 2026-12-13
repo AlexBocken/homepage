@@ -1,8 +1,8 @@
 <script>
-	import BlurImage from '$lib/components/BlurImage.svelte';
+	import BlurImage from '#lib/components/BlurImage.svelte';
 
 	/**
-	 * @param {ReturnType<import('$lib/js/pip.svelte').createPip>} pip - a createPip() instance
+	 * @param {ReturnType<import('#lib/js/pip.svelte.ts').createPip>} pip - a createPip() instance
 	 * @param {string} src - image source
 	 * @param {string} [alt] - image alt text
 	 * @param {boolean} [visible] - whether the PiP should be shown

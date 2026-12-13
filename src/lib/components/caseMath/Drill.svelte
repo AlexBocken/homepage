@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount, tick, type Snippet } from 'svelte';
-	import { SKILL_BY_ID, questionFor } from '$lib/js/caseMath/skills';
-	import { TIPS } from '$lib/js/caseMath/tips';
-	import { gradeAnswer, fmtPlain } from '$lib/js/caseMath/parse';
-	import { type PlannedQuestion, median } from '$lib/js/caseMath/adaptive';
-	import { showAnswer, secs, percent } from '$lib/js/caseMath/display';
-	import { localDateStr } from '$lib/js/localDate';
+	import { SKILL_BY_ID, questionFor } from '#lib/js/caseMath/skills.ts';
+	import { TIPS } from '#lib/js/caseMath/tips.ts';
+	import { gradeAnswer, fmtPlain } from '#lib/js/caseMath/parse.ts';
+	import { type PlannedQuestion, median } from '#lib/js/caseMath/adaptive.ts';
+	import { showAnswer, secs, percent } from '#lib/js/caseMath/display.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
 	import AnswerInput from './AnswerInput.svelte';
 	import TipCard from './TipCard.svelte';
 	import Check from '@lucide/svelte/icons/check';

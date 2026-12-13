@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import SectionError from '$lib/components/SectionError.svelte';
+  import SectionError from '#lib/components/SectionError.svelte';
   import { page } from '$app/state';
 
   let faithLang = $derived(page.params.faithLang!);

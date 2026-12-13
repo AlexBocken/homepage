@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import LinksGrid from "$lib/components/LinksGrid.svelte";
-	import Seo from '$lib/components/Seo.svelte';
-	import OfflineSyncBanner from '$lib/components/OfflineSyncBanner.svelte';
-	import UpdateBanner from '$lib/components/UpdateBanner.svelte';
+	import LinksGrid from "#lib/components/LinksGrid.svelte";
+	import Seo from '#lib/components/Seo.svelte';
+	import OfflineSyncBanner from '#lib/components/OfflineSyncBanner.svelte';
+	import UpdateBanner from '#lib/components/UpdateBanner.svelte';
 	import { onMount } from 'svelte';
-	import { savePreferredLang } from '$lib/js/preferredLang';
+	import { savePreferredLang } from '#lib/js/preferredLang.ts';
 	let { data } = $props();
 
 	// Seeded from the cookie the server read, so SSR is already in the right language.
@@ -45,7 +45,7 @@
 		};
 	});
 
-	import { m } from '$lib/js/commonI18n';
+	import { m } from '#lib/js/commonI18n.ts';
 	const t = $derived(m[lang]);
 	const isEnglish = $derived(lang === 'en');
 	const labels = $derived({
@@ -228,7 +228,7 @@ section h2{
 	</a>
 
 
-	<a href={resolve('/fitness/nutrition')}>
+	<a href={resolve('fitness/nutrition')}>
 		<svg class="lock-icon"><use href="#lock-icon"/></svg>
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -258 531 532"><path d="M160 17c0 9-3 17-9 23l-27 27c-12 12-33 11-50 7-4-1-9-2-14-2-33 0-60 27-60 60s27 60 60 60c6 0 12 6 12 12 0 33 27 60 60 60s60-27 60-60c0-5-1-10-2-14-4-17-5-38 7-50l27-27c6-6 14-9 23-9h89c6 0 12 0 18-1 12-1 17-16 11-26-8-16-13-34-13-53 0-62 50-112 112-112 8 0 16 1 23 2 12 3 24-6 22-17-15-83-87-145-173-145-97 0-176 79-176 176v89z"/></svg>
 		<h3>{labels.nutrition}</h3>
@@ -281,7 +281,7 @@ section h2{
 
 	<!-- instead of redirect_to_docs(), use a normal link with internal checks for data.session -->
 	{#if !data.session}
-		<a href={resolve('/auth/signin')}>
+		<a href={resolve('auth/signin')}>
 			<svg class="lock-icon"><use href="#lock-icon"/></svg>
 			<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="m106 512h300c24.814 0 45-20.186 45-45v-317h-105c-24.814 0-45-20.186-45-45v-105h-195c-24.814 0-45 20.186-45 45v422c0 24.814 20.186 45 45 45zm60-301h180c8.291 0 15 6.709 15 15s-6.709 15-15 15h-180c-8.291 0-15-6.709-15-15s6.709-15 15-15zm0 60h180c8.291 0 15 6.709 15 15s-6.709 15-15 15h-180c-8.291 0-15-6.709-15-15s6.709-15 15-15zm0 60h180c8.291 0 15 6.709 15 15s-6.709 15-15 15h-180c-8.291 0-15-6.709-15-15s6.709-15 15-15zm0 60h120c8.291 0 15 6.709 15 15s-6.709 15-15 15h-120c-8.291 0-15-6.709-15-15s6.709-15 15-15z"/><path d="m346 120h96.211l-111.211-111.211v96.211c0 8.276 6.724 15 15 15z"/></svg>
 			<h3>{labels.documents}</h3>
@@ -317,7 +317,7 @@ section h2{
 		<h3>{isEnglish ? 'Hikes' : 'Wanderungen'}</h3>
 	</a>
 
-	<a href={resolve('/anki')}>
+	<a href={resolve('anki')}>
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -284 545 558"><path d="M448-184c36 0 64 29 64 64v320c0 35-28 64-64 64H256c-14 0-28-5-39-13l138-37c60-16 96-77 80-137l-70-261h83zm-221-81c34-9 69 11 78 45l83 309c9 34-11 69-45 79l-186 49c-34 9-69-11-78-45L-4-137c-9-34 11-69 45-78l186-50z"/></svg>
 		<h3>{labels.anki}</h3>
 	</a>

@@ -1,11 +1,11 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { UserFavorites } from '$models/UserFavorites';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
+import { UserFavorites } from '#models/UserFavorites.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error } from '@sveltejs/kit';
 import mongoose from 'mongoose';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
   const user = await requireAuth(locals);

@@ -5,7 +5,7 @@ import { extractText } from './extract';
 import { matchPeople } from './match';
 import { classifyPrompt, parseClassified } from './llm';
 import { queriesFor, watchedCompanies } from './run';
-import { emptyContactInput, type CompanyDTO, type ContactDTO, type ProjectDTO } from '$lib/memento/types';
+import { emptyContactInput, type CompanyDTO, type ContactDTO, type ProjectDTO } from '#lib/memento/types.ts';
 
 describe('sources', () => {
 	it('canonical URLs drop tracking, www and trailing slashes', () => {

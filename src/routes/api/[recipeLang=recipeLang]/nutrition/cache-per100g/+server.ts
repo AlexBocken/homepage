@@ -1,10 +1,10 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { computePer100g } from '$lib/server/recipePer100g';
-import { resolveReferences } from '$lib/server/recipeReferences';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { computePer100g } from '#lib/server/recipePer100g.ts';
+import { resolveReferences } from '#lib/server/recipeReferences.ts';
 
 export const POST: RequestHandler = async ({ locals }) => {
 	await requireGroup(locals, 'rezepte_users');

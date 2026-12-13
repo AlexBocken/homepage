@@ -1,8 +1,8 @@
 <script>
 	import { onMount } from 'svelte';
-	import { createPip } from '$lib/js/pip.svelte';
-	import PipImage from '$lib/components/faith/PipImage.svelte';
-	import BlurImage from '$lib/components/BlurImage.svelte';
+	import { createPip } from '#lib/js/pip.svelte.ts';
+	import PipImage from '#lib/components/faith/PipImage.svelte';
+	import BlurImage from '#lib/components/BlurImage.svelte';
 
 	/**
 	 * @param {'layout' | 'overlay'} mode

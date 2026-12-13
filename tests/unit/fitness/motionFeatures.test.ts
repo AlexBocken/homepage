@@ -5,8 +5,8 @@ import {
 	FEATURE_NAMES,
 	FEATURE_DIM,
 	WINDOW_FRAMES
-} from '$lib/js/motionFeatures';
-import { LM, type Landmark } from '$lib/js/poseCoach';
+} from '#lib/js/motionFeatures.ts';
+import { LM, type Landmark } from '#lib/js/poseCoach.ts';
 
 // These tests pin the exact feature computation. They are the ground-truth spec
 // the offline training preprocessor (scripts/motion-gate/features.py) must match

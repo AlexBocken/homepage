@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The way back up at the end of a long prayer. A link to #top without
 	// JavaScript; with it, a smooth scroll that leaves the URL alone.
-	import '$lib/css/action_button.css';
+	import '#lib/css/action_button.css';
 
 	let { label }: { label: string } = $props();
 </script>

@@ -1,7 +1,7 @@
 <script>
   import { scale, fade } from 'svelte/transition';
   import { elasticOut } from 'svelte/easing';
-  import { getRarityColor, stickerUrl } from '$lib/utils/stickers';
+  import { getRarityColor, stickerUrl } from '#lib/utils/stickers.ts';
   import StickerOutline from './StickerOutline.svelte';
 
   let { sticker, owned = true, count = 0, dropChance = 0, firstEarnedLabel = '', sourceTask = '', onclose } = $props();

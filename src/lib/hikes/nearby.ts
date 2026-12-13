@@ -4,7 +4,7 @@
  * no neighbours — a card 200 km away is not "nearby", it is just the next
  * entry in the list, and the listing already has that.
  */
-import type { HikeManifestEntry } from '$types/hikes';
+import type { HikeManifestEntry } from '#types/hikes.ts';
 
 export const NEARBY_RADIUS_KM = 40;
 export const NEARBY_MAX = 3;

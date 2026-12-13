@@ -3,7 +3,7 @@ import {
 	extractRecipeFromFormData,
 	serializeRecipeForDatabase,
 	splitClearedFields
-} from '$utils/recipeFormHelpers';
+} from '#utils/recipeFormHelpers.ts';
 
 /** The subset of the edit form's fields these cases care about. */
 function formData(fields: Record<string, string>): FormData {

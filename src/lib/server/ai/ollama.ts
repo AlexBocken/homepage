@@ -1,4 +1,4 @@
-import { OLLAMA_URL } from '$env/static/private';
+import { OLLAMA_URL } from '$app/env/private';
 import { readFile } from 'fs/promises';
 
 /**

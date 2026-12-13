@@ -1,16 +1,16 @@
-import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit"
+import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks"
 import { redirect } from "@sveltejs/kit"
 import { sequence } from "@sveltejs/kit/hooks"
-import { building } from "$app/environment"
+import { building } from "$app/env"
 import * as auth from "./auth"
 import { initializeScheduler } from "./lib/server/scheduler"
 import { startResearchSchedule } from "./lib/server/memento/research/schedule"
 import { dbConnect } from "./utils/db"
-import { errorLang, errorWithVerse, getRandomVerse } from "$lib/server/errorQuote"
-import { pathLang } from "$lib/js/slugs"
-import { FINANCE_OWNER, MINDFULNESS_USERS } from "$lib/config/users"
-import { warmLiturgicalCache } from "$lib/server/liturgicalCalendar"
-import { devAuth } from "$lib/server/devAuth"
+import { errorLang, errorWithVerse, getRandomVerse } from "#lib/server/errorQuote.ts"
+import { pathLang } from "#lib/js/slugs.ts"
+import { FINANCE_OWNER, MINDFULNESS_USERS } from "#lib/config/users.ts"
+import { warmLiturgicalCache } from "#lib/server/liturgicalCalendar.ts"
+import { devAuth } from "#lib/server/devAuth.ts"
 
 async function htmlLang({ event, resolve }: Parameters<Handle>[0]) {
 	// Pages without a language slug follow the visitor's saved choice.
@@ -80,7 +80,7 @@ async function noindex({ event, resolve }: Parameters<Handle>[0]) {
 
 /** Baseline security headers, set on every response.
  *
- *  - Content-Security-Policy comes from `kit.csp` in svelte.config.js (nonced
+ *  - Content-Security-Policy comes from `csp` in vite.config.ts (nonced
  *    script-src, object-src 'none', base-uri, frame-ancestors) for rendered
  *    pages. Responses that don't carry one — API/endpoints, Auth.js — get
  *    `frame-ancestors 'none'` here, so nothing on this origin can be framed.
@@ -165,7 +165,7 @@ export const init: ServerInit = async () => {
   // the ~20 MB nutrition data modules out of the hooks build graph; loaded here
   // only at runtime. Any search arriving before this finishes just builds lazily.
   const tIdx = performance.now();
-  import('$lib/server/nutritionSearchIndex')
+  import('#lib/server/nutritionSearchIndex.ts')
     .then((m) => {
       m.warmFoodSearchIndex();
       console.log(`✅ Food search index built in ${Math.round(performance.now() - tIdx)}ms`);
@@ -175,7 +175,7 @@ export const init: ServerInit = async () => {
   // Build the recipe nutrition ranker (n-gram indexes over ~14.6k BLS/USDA entries,
   // a few seconds) so the first nutrition match doesn't wait for it.
   const tRank = performance.now();
-  import('$lib/server/nutritionMatcher')
+  import('#lib/server/nutritionMatcher.ts')
     .then((m) => m.warmNutritionMatcher())
     .then(() => console.log(`✅ Nutrition ranker built in ${Math.round(performance.now() - tRank)}ms`))
     .catch((error) => console.error('⚠️ Nutrition ranker warmup failed:', error));
@@ -183,7 +183,7 @@ export const init: ServerInit = async () => {
   // Train the shopping list's category classifier (a few seconds) so the
   // first item added doesn't wait for it. Dynamic import for the same reason.
   const tShop = performance.now();
-  import('$lib/server/shoppingCategorizer')
+  import('#lib/server/shoppingCategorizer.ts')
     .then((m) => m.warmShoppingCategorizer())
     .then(() => console.log(`✅ Shopping categorizer trained in ${Math.round(performance.now() - tShop)}ms`))
     .catch((error) => console.error('⚠️ Shopping categorizer warmup failed:', error));
@@ -194,7 +194,7 @@ export const init: ServerInit = async () => {
   // day. Doing it here means that request never has to calculate anything.
   // Same dynamic import for the same reason as above.
   const tNut = performance.now();
-  import('$lib/server/recipeNutritionCache')
+  import('#lib/server/recipeNutritionCache.ts')
     .then(async (m) => {
       const { filled, empty } = await m.fillMissingRecipeNutrition();
       if (filled || empty) {
@@ -208,7 +208,7 @@ export const init: ServerInit = async () => {
   // Score every recipe pair for "Ähnliche Rezepte" so no detail page request
   // has to. Time-sliced, so serving requests meanwhile stays responsive; one
   // that arrives first waits briefly, then gets the hand-picked recipes only.
-  import('$lib/server/recipeSimilarityIndex')
+  import('#lib/server/recipeSimilarityIndex.ts')
     .then((m) => m.warmRecipeSimilarity())
     .catch((error) => console.error('⚠️ Recipe similarity warmup failed:', error));
 };
@@ -305,13 +305,13 @@ const GATES: Gate[] = [
 			// Share-token access to the shopping list
 			const shareToken = url.searchParams.get('token');
 			if (shareToken && under('/cospend/list', '/expenses/list', '/api/cospend/list')(url.pathname)) {
-				const { validateShareToken } = await import('$lib/server/shoppingAuth');
+				const { validateShareToken } = await import('#lib/server/shoppingAuth.ts');
 				if (await validateShareToken(shareToken)) return true;
 			}
 			// A valid cospend API token may reach the read-only export endpoint (for
 			// the beancount importer). The endpoint re-verifies.
 			if (url.pathname === '/api/cospend/export') {
-				const { verifyCospendApiToken } = await import('$lib/server/cospendApiAuth');
+				const { verifyCospendApiToken } = await import('#lib/server/cospendApiAuth.ts');
 				return !!(await verifyCospendApiToken(request, url));
 			}
 			return false;
@@ -323,7 +323,7 @@ const GATES: Gate[] = [
 		allowed: inGroup('task_users')
 	},
 	// Memento (people memory aid). Group-gated; every record inside is still
-	// scoped to its creator by $lib/server/memento/repo — the gate decides who may
+	// scoped to its creator by #lib/server/memento/repo — the gate decides who may
 	// use Memento, never whose data they see.
 	{
 		match: under('/memento', '/api/memento'),
@@ -339,7 +339,7 @@ const GATES: Gate[] = [
 		// session, as it always was.
 		async bypass({ url, request }) {
 			if (url.pathname !== '/api/finances/export') return false;
-			const { verifyFinanceApiToken } = await import('$lib/server/financeApiAuth');
+			const { verifyFinanceApiToken } = await import('#lib/server/financeApiAuth.ts');
 			return !!(await verifyFinanceApiToken(request, url));
 		}
 	},
@@ -435,17 +435,25 @@ async function authorization({ event, resolve }: Parameters<Handle>[0]) {
  *  Skip the noisy console.error so real errors stay visible. */
 const SILENT_404_PATHS = new Set(['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png']);
 
-export const handleError: HandleServerError = async ({ error, event, status, message }) => {
-  if (!(status === 404 && SILENT_404_PATHS.has(event.url.pathname))) {
-    console.error('Error occurred:', { error, status, message, url: event.url.pathname });
+/** SvelteKit 3 passes every error here, expected `error(…)`s included (`kind:
+ *  'app'`). Only what SvelteKit 2 reported is logged: unexpected errors, and its
+ *  own (404s etc.) bar the silenced paths. `status`/`message` are left out of the
+ *  return value so they're inherited from the caught error. */
+export const handleError: HandleServerError = async ({ kind, error, event }) => {
+  const status = kind === 'unknown' ? 500 : error.status;
+  const pathname = event.url.pathname;
+  if (kind === 'unknown' || (kind === 'framework' && !(status === 404 && SILENT_404_PATHS.has(pathname)))) {
+    console.error('Error occurred:', { kind, error, status, url: pathname });
   }
 
-  const bibleQuote = await getRandomVerse(event.fetch, event.url.pathname);
-  return {
-    message,
-    bibleQuote,
-    lang: errorLang(event.url.pathname)
-  };
+  // The verse is for the error page. API errors are JSON — and fetching it from
+  // the API on an API error could loop if that endpoint itself failed. An
+  // `errorWithVerse(…)` already carries one.
+  if (pathname.startsWith('/api/') || (kind === 'app' && error.bibleQuote !== undefined)) {
+    return { lang: errorLang(pathname) };
+  }
+  const bibleQuote = await getRandomVerse(event.fetch, pathname);
+  return { bibleQuote, lang: errorLang(pathname) };
 };
 
 export const handle: Handle = sequence(

@@ -1,9 +1,9 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { getExerciseById } from '$lib/data/exercises';
-	import { exerciseName, requestExerciseName } from '$lib/fitness/exerciseNames.svelte';
-	import { detectFitnessLang, fitnessSlugs } from '$lib/js/fitnessI18n';
+	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { exerciseName, requestExerciseName } from '#lib/fitness/exerciseNames.svelte.ts';
+	import { detectFitnessLang, fitnessSlugs } from '#lib/js/fitnessI18n.ts';
 
 	let { exerciseId, plain = false } = $props();
 

@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { detectCospendLang, cospendRoot } from '$lib/js/cospendI18n';
+import { detectCospendLang, cospendRoot } from '#lib/js/cospendI18n.ts';
 
 export const load: PageServerLoad = async ({ fetch, locals, request, url }) => {
   const session = locals.session ?? await locals.auth();

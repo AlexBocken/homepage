@@ -1,11 +1,11 @@
 import type { RequestHandler } from './$types';
-import { ARGUMENTS, POS_ARGUMENTS } from '$lib/data/apologetik';
-import { validPrayerSlugs } from '$lib/data/prayerSlugs';
-import { HIKES } from '$lib/data/hikes.generated';
-import { availableBooks, bookSummary } from '$lib/server/bibleBooks';
-import { allAuthors, chapterPages } from '$lib/server/commentary';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
+import { ARGUMENTS, POS_ARGUMENTS } from '#lib/data/apologetik.ts';
+import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
+import { HIKES } from '#lib/data/hikes.generated.ts';
+import { availableBooks, bookSummary } from '#lib/server/bibleBooks.ts';
+import { allAuthors, chapterPages } from '#lib/server/commentary.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
 
 const SITE = 'https://bocken.org';
 const BUILD_LASTMOD = new Date().toISOString().slice(0, 10);

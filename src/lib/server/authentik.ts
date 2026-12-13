@@ -2,7 +2,7 @@
  * Authentik admin API client.
  *
  * This is the ONLY module that holds the Authentik service-account token. It is
- * server-only ($env/static/private) and must never be imported into client code.
+ * server-only ($app/env/private) and must never be imported into client code.
  *
  * Authentik has no self-service write API: a user's own OIDC token cannot mutate
  * their profile. All writes go through admin-scoped endpoints. We therefore act
@@ -12,10 +12,10 @@
  */
 import { error } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
-import { AUTHENTIK_ISSUER, AUTHENTIK_API_TOKEN } from '$env/static/private';
+import { AUTHENTIK_ISSUER, AUTHENTIK_API_TOKEN } from '$app/env/private';
 // AUTH_FLOW_SLUG is optional (has a default), so it stays a runtime-dynamic read —
-// $env/static/private would require it to be present at build time.
-import { env } from '$env/dynamic/private';
+// a `static` variable in src/env.ts would require it at build time.
+import * as env from '$app/env/private';
 
 // Issuer looks like https://sso.bocken.org/application/o/main/ — the API lives at
 // the same origin under /api/v3.

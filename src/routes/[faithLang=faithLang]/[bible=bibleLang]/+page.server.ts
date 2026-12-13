@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { availableBooks, bookSummary } from '$lib/server/bibleBooks';
-import { activePlan, keysReadOn, perBook, planPeriods, planState, readerToday, readingLog, streakDays, streakFor } from '$lib/server/bibleReading';
-import { addDays } from '$lib/faith/readingPlan';
-import type { StreakInfo } from '$lib/faith/readingStreak';
+import { availableBooks, bookSummary } from '#lib/server/bibleBooks.ts';
+import { activePlan, keysReadOn, perBook, planPeriods, planState, readerToday, readingLog, streakDays, streakFor } from '#lib/server/bibleReading.ts';
+import { addDays } from '#lib/faith/readingPlan.ts';
+import type { StreakInfo } from '#lib/faith/readingStreak.ts';
 
 export const load: PageServerLoad = async ({ params, parent, cookies }) => {
 	const { session } = await parent();

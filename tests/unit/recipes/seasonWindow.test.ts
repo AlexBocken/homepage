@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { activeSeasonWindow } from '$lib/js/seasonRange';
-import type { SeasonRange } from '$types/types';
+import { activeSeasonWindow } from '#lib/js/seasonRange.ts';
+import type { SeasonRange } from '#types/types.ts';
 
 // The listing ranks in-season recipes by how soon their window shuts, so what
 // `activeSeasonWindow` reports about the *length* of that window is the whole

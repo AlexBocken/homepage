@@ -1910,6 +1910,13 @@ exports[`generateEnglishSlug > slugifies 1`] = `
 ]
 `;
 
+exports[`module exports > exports a singleton instance configured from $app/env/private 1`] = `
+{
+  "apiKey": "test-deepl-key",
+  "apiUrl": "https://deepl.test/v2/translate",
+}
+`;
+
 exports[`module exports > exports a singleton instance configured from $env 1`] = `
 {
   "apiKey": "test-deepl-key",

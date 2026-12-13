@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { Payment } from '$models/Payment';
-import { dbConnect } from '$utils/db';
-import { buildPaymentFilter } from '$lib/server/cospendFilter';
+import { Payment } from '#models/Payment.ts';
+import { dbConnect } from '#utils/db.ts';
+import { buildPaymentFilter } from '#lib/server/cospendFilter.ts';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 const BUCKETS = 24;
 // Cap the amount axis so large settlements don't flatten the histogram; anything

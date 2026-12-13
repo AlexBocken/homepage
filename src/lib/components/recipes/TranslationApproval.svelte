@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { TranslatedRecipeType } from '$types/types';
+	import type { TranslatedRecipeType } from '#types/types.ts';
 	import TranslationField from './TranslationField.svelte';
-	import CreateIngredientList from '$lib/components/recipes/CreateIngredientList.svelte';
-	import CreateStepList from '$lib/components/recipes/CreateStepList.svelte';
+	import CreateIngredientList from '#lib/components/recipes/CreateIngredientList.svelte';
+	import CreateStepList from '#lib/components/recipes/CreateStepList.svelte';
 	import GenerateAltTextButton from './GenerateAltTextButton.svelte';
-	import { baseRecipeShortName as getShortName, mergeRefs } from '$lib/js/translationRefs';
+	import { baseRecipeShortName as getShortName, mergeRefs } from '#lib/js/translationRefs.ts';
 
 	interface Props {
 		germanData: any;

@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { getContact, listCompanies } from '$lib/server/memento/repo';
-import { contactsToVCards } from '$lib/memento/vcard';
-import { contactName } from '$lib/memento/types';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { getContact, listCompanies } from '#lib/server/memento/repo.ts';
+import { contactsToVCards } from '#lib/memento/vcard.ts';
+import { contactName } from '#lib/memento/types.ts';
 
 // One contact as a .vcf, e.g. to add to the phone's address book.
 export const GET: RequestHandler = async ({ locals, params }) => {

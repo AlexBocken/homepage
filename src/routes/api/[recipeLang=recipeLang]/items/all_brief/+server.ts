@@ -1,8 +1,8 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { rand_array } from '$lib/js/randomize';
-import { briefQueryConfig, toBrief } from '$lib/server/recipeHelpers';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { rand_array } from '#lib/js/randomize.js';
+import { briefQueryConfig, toBrief } from '#lib/server/recipeHelpers.ts';
 
 /**
  * Top up any recipe whose nutrition cache was cleared by an edit since the
@@ -16,7 +16,7 @@ import { briefQueryConfig, toBrief } from '$lib/server/recipeHelpers';
 async function fillMissingNutritionCache(): Promise<void> {
   const missing = await Recipe.countDocuments({ cachedPer100g: { $exists: false } });
   if (missing === 0) return;
-  const { fillMissingRecipeNutrition } = await import('$lib/server/recipeNutritionCache');
+  const { fillMissingRecipeNutrition } = await import('#lib/server/recipeNutritionCache.ts');
   await fillMissingRecipeNutrition();
 }
 

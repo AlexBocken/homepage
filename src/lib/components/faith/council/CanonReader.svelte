@@ -4,8 +4,8 @@
 	 * stands in, as the book prints it, with each canon's number in the margin
 	 * and addressable by `#c1055`.
 	 */
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import type { Canon } from '$lib/faith/councilTypes';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import type { Canon } from '#lib/faith/councilTypes.ts';
 
 	interface Props {
 		lang: FaithLang;

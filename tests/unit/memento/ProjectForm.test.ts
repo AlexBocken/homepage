@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import ProjectForm from '$lib/components/memento/ProjectForm.svelte';
-import { emptyProjectInput, type CompanyDTO } from '$lib/memento/types';
+import ProjectForm from '#lib/components/memento/ProjectForm.svelte';
+import { emptyProjectInput, type CompanyDTO } from '#lib/memento/types.ts';
 
 const co = (id: string, name: string): CompanyDTO => ({ _id: id, name, aliases: [], website: '', industry: '', location: '', notes: '', tags: [], image: '', icon: '', iconDark: '' });
 const companies = [co('sbb', 'SBB'), co('firm', 'Halden & Partner')];

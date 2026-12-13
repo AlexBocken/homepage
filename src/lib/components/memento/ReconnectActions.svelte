@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { m, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
+	import { refreshAll } from '$app/navigation';
+	import { m, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
 
 	/**
 	 * What to do about a "time to reconnect": log that you were in touch
@@ -27,7 +27,7 @@
 		try {
 			await api(`/contacts/${contactId}/nudge`, 'POST', body);
 			menuOpen = false;
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		} finally {

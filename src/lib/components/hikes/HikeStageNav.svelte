@@ -4,10 +4,10 @@
 	// node glows in the accent and its name/distance shows alongside. Light and
 	// in-flow (no boxed/blurred bar) — writes the shared stageStore.
 	import type { Attachment } from 'svelte/attachments';
-	import type { HikeStage } from '$types/hikes';
+	import type { HikeStage } from '#types/hikes.ts';
 	import { stage, setActiveStage } from './stageStore.svelte';
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 

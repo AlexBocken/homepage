@@ -1,17 +1,17 @@
 /**
  * Per-100 g nutrition for a whole recipe, summed from its ingredient mappings.
  *
- * Deliberately does NOT import $lib/server/nutritionMatcher: that module pulls
+ * Deliberately does NOT import #lib/server/nutritionMatcher: that module pulls
  * in @huggingface/transformers for embedding-based matching, which has no place
  * in a listing request. Only the two lookup tables are needed here, and a
  * mapping already carries the code that identifies its row.
  */
-import { NUTRITION_DB, type NutritionEntry } from '$lib/data/nutritionDb';
-import { BLS_DB, type BlsEntry } from '$lib/data/blsDb';
-import { ingredientGrams } from '$lib/js/ingredientAmount';
-import { parseAnchorRecipeRef, sectionRepeatCheck } from '$lib/js/recipeRefs';
-import { resolveFinalWeight, type FinalWeightOverride } from '$lib/js/finalWeight';
-import type { NutritionPer100g } from '$types/types';
+import { NUTRITION_DB, type NutritionEntry } from '#lib/data/nutritionDb.ts';
+import { BLS_DB, type BlsEntry } from '#lib/data/blsDb.ts';
+import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
+import { parseAnchorRecipeRef, sectionRepeatCheck } from '#lib/js/recipeRefs.ts';
+import { resolveFinalWeight, type FinalWeightOverride } from '#lib/js/finalWeight.ts';
+import type { NutritionPer100g } from '#types/types.ts';
 
 let blsByCode: Map<string, BlsEntry> | null = null;
 let usdaByFdcId: Map<number, NutritionEntry> | null = null;
@@ -87,7 +87,7 @@ export type RecipeTotals = {
  * rebuilt.
  *
  * Referenced recipes are not summed here — they need a database round trip, so
- * they are resolved by `$lib/server/recipeReferences` and handed to
+ * they are resolved by `#lib/server/recipeReferences.ts` and handed to
  * `computePer100g` below.
  */
 export function computeTotals(recipe: {

@@ -9,7 +9,7 @@
  */
 import { CANON_BY_TESTAMENT } from './bibleCanon';
 import { HISTORIA_PERIODS, HISTORIA_WISDOM, type BookRange } from './readingPlanPeriods';
-import table from '$lib/data/bibleChapterWords.json';
+import table from '#lib/data/bibleChapterWords.json';
 
 export type PlanId = 'historia' | 'canon' | 'nt-psalms' | 'nt' | 'ot';
 export const PLAN_IDS: PlanId[] = ['historia', 'canon', 'nt-psalms', 'nt', 'ot'];

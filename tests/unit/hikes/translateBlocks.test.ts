@@ -30,7 +30,7 @@ heroAlt: Der Mattstock im Morgenlicht
 ---
 
 <script>
-	import HikeImage from '$lib/components/hikes/HikeImage.svelte';
+	import HikeImage from '#lib/components/hikes/HikeImage.svelte';
 </script>
 
 ## Übersicht

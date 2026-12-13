@@ -1,12 +1,12 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { RecurringPayment } from '$models/RecurringPayment';
-import { Payment } from '$models/Payment';
-import { PaymentSplit } from '$models/PaymentSplit';
-import { dbConnect } from '$utils/db';
+import { RecurringPayment } from '#models/RecurringPayment.ts';
+import { Payment } from '#models/Payment.ts';
+import { PaymentSplit } from '#models/PaymentSplit.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { calculateNextExecutionDate } from '$lib/utils/recurring';
-import { convertToCHF } from '$lib/utils/currency';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { calculateNextExecutionDate } from '#lib/utils/recurring.ts';
+import { convertToCHF } from '#lib/utils/currency.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const POST: RequestHandler = async ({ locals }) => {
   await requireAuth(locals);

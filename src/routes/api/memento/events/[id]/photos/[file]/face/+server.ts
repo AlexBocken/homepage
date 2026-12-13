@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { faceFromEventPhoto } from '$lib/server/memento/repo';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { faceFromEventPhoto } from '#lib/server/memento/repo.ts';
 
 // Crop a face out of an event photo onto a contact:
 // { contactId, box: { x, y, w, h } (fractions 0–1), primary }.

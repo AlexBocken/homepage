@@ -1,22 +1,22 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
-import { Recipe } from '$models/Recipe';
-import { CustomMeal } from '$models/CustomMeal';
-import { buildNudges, learnStaples, type Remaining, type DishFood } from '$lib/fitness/nudges';
-import { parsePortions } from '$lib/js/recipeMacros';
-import { recipeThumbUrl } from '$lib/utils/recipeImage';
-import { resolveEntries, resolveLeaves, blendPer100g } from '$lib/server/foodLogComponents';
-import { entriesCalories, entriesMacroGrams } from '$lib/fitness/nutritionMath';
-import { macroGoalGrams } from '$lib/fitness/macroGoals';
-import { trendValueOn } from '$lib/fitness/trend';
-import { calorieTargetForDate } from '$lib/server/dailyTargets';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { CustomMeal } from '#models/CustomMeal.ts';
+import { buildNudges, learnStaples, type Remaining, type DishFood } from '#lib/fitness/nudges.ts';
+import { parsePortions } from '#lib/js/recipeMacros.ts';
+import { recipeThumbUrl } from '#lib/utils/recipeImage.ts';
+import { resolveEntries, resolveLeaves, blendPer100g } from '#lib/server/foodLogComponents.ts';
+import { entriesCalories, entriesMacroGrams } from '#lib/fitness/nutritionMath.ts';
+import { macroGoalGrams } from '#lib/fitness/macroGoals.ts';
+import { trendValueOn } from '#lib/fitness/trend.ts';
+import { calorieTargetForDate } from '#lib/server/dailyTargets.ts';
 
 /**
  * Every recipe with usable cached nutrition, as a candidate dish.

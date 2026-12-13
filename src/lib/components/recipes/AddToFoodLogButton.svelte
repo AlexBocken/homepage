@@ -2,17 +2,17 @@
 	import UtensilsCrossed from '@lucide/svelte/icons/utensils-crossed';
 	import X from '@lucide/svelte/icons/x';
 	import Plus from '@lucide/svelte/icons/plus';
-	import { toast } from '$lib/js/toast.svelte';
-	import { m } from '$lib/js/recipesI18n';
-	import MealTypePicker from '$lib/components/fitness/MealTypePicker.svelte';
-	import PortionAmountInput from '$lib/components/fitness/PortionAmountInput.svelte';
-	import { defaultMealType } from '$lib/fitness/meals';
-	import { localDateStr } from '$lib/js/localDate';
-	import { TRACE_MINERAL_KEYS } from '$lib/fitness/traceMinerals';
-	import { SPARSELY_MEASURED_KEYS } from '$lib/fitness/nutritionMath';
-	import { ingredientGrams } from '$lib/js/ingredientAmount';
-	import { resolveFinalWeight } from '$lib/js/finalWeight';
-	/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { m } from '#lib/js/recipesI18n.ts';
+	import MealTypePicker from '#lib/components/fitness/MealTypePicker.svelte';
+	import PortionAmountInput from '#lib/components/fitness/PortionAmountInput.svelte';
+	import { defaultMealType } from '#lib/fitness/meals.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import { TRACE_MINERAL_KEYS } from '#lib/fitness/traceMinerals.ts';
+	import { SPARSELY_MEASURED_KEYS } from '#lib/fitness/nutritionMath.ts';
+	import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
+	import { resolveFinalWeight } from '#lib/js/finalWeight.ts';
+	/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 
 	// Blended over the ingredients that report them rather than over the whole pot,
 	// the same rule the trace minerals follow — an untested ingredient must not

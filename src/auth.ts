@@ -1,7 +1,7 @@
 import { SvelteKitAuth } from "@auth/sveltekit"
 import Authentik from "@auth/sveltekit/providers/authentik"
-import { AUTHENTIK_ID, AUTHENTIK_SECRET, AUTHENTIK_ISSUER } from "$env/static/private";
-import { resolvePkByUsername } from "$lib/server/authentik";
+import { AUTHENTIK_ID, AUTHENTIK_SECRET, AUTHENTIK_ISSUER } from "$app/env/private";
+import { resolvePkByUsername } from "#lib/server/authentik.ts";
 
 export const { handle, signIn, signOut } = SvelteKitAuth({
 	providers: [

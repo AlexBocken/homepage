@@ -5,15 +5,15 @@
 	// the app nav; reachable at /fitness/motion-gate by anyone logged in. Not a
 	// shipping user feature — no i18n, no e2e spec (camera-driven).
 	import { onDestroy } from 'svelte';
-	import PoseCoach from '$lib/components/fitness/PoseCoach.svelte';
+	import PoseCoach from '#lib/components/fitness/PoseCoach.svelte';
 	import {
 		FEATURE_NAMES,
 		FEATURE_DIM,
 		WINDOW_FRAMES,
 		WINDOW_MS
-	} from '$lib/js/motionFeatures';
-	import { FORM_CONFIGS } from '$lib/js/poseCoach';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
+	} from '#lib/js/motionFeatures.ts';
+	import { FORM_CONFIGS } from '#lib/js/poseCoach.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 	import Circle from '@lucide/svelte/icons/circle';
 	import Square from '@lucide/svelte/icons/square';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -59,12 +59,12 @@
 	const round3 = (/** @type {number} */ n) => Math.round(n * 1e3) / 1e3;
 
 	/** Pack 33 landmarks into rounded [x, y, z, visibility] tuples to shrink the JSON. */
-	function compact(/** @type {import('$lib/js/poseCoach').Landmark[]} */ raw) {
+	function compact(/** @type {import('#lib/js/poseCoach.ts').Landmark[]} */ raw) {
 		return raw.map((p) => [round4(p.x), round4(p.y), round4(p.z), round3(p.visibility ?? 0)]);
 	}
 
 	function onframe(
-		/** @type {{ raw: import('$lib/js/poseCoach').Landmark[] | undefined, now: number, confident: boolean }} */ frame
+		/** @type {{ raw: import('#lib/js/poseCoach.ts').Landmark[] | undefined, now: number, confident: boolean }} */ frame
 	) {
 		if (!recording) return;
 		buffer.push({ t: Math.round(frame.now), c: frame.confident ? 1 : 0, l: frame.raw ? compact(frame.raw) : null });

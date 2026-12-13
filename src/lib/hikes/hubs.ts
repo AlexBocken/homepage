@@ -12,7 +12,7 @@
  * way `JourneyPlanner` does).
  */
 
-import type { HubId } from '$types/hikes';
+import type { HubId } from '#types/hikes.ts';
 
 export type Hub = {
 	id: HubId;
@@ -78,7 +78,7 @@ export function isHubId(id: string | null | undefined): id is HubId {
 	return !!id && HUBS.some((h) => h.id === id);
 }
 
-/** Great-circle distance in km. Duplicated from `$lib/gpx`'s `haversineKm`
+/** Great-circle distance in km. Duplicated from `#lib/gpx.ts`'s `haversineKm`
  * rather than imported, so this module stays free of the GPX parser for the
  * sake of a handful of coordinates. */
 function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {

@@ -20,7 +20,7 @@
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { env } from '$env/dynamic/private';
+import * as env from '$app/env/private';
 
 export const OVERRIDE_FIELDS = ['key', 'account', 'date', 'amount', 'payee', 'narration'] as const;
 export type OverrideField = (typeof OVERRIDE_FIELDS)[number];

@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { timeDecayedTrend, linearFit } from '$lib/fitness/trend';
-import { forecastGoal, MIN_POINTS, MIN_SPAN_DAYS, type GoalReport } from '$lib/fitness/goalForecast';
+import { timeDecayedTrend, linearFit } from '#lib/fitness/trend.ts';
+import { forecastGoal, MIN_POINTS, MIN_SPAN_DAYS, type GoalReport } from '#lib/fitness/goalForecast.ts';
 
 interface Point { date: string; value: number; }
 

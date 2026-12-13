@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { PLAN_IDS } from '$lib/faith/readingPlan';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { PLAN_IDS } from '#lib/faith/readingPlan.ts';
 import {
 	activePlan, alreadyReadOf, finishPlan, isPlanId, keysReadOn, planState, readingLog, setPace, startPlan, validDay
-} from '$lib/server/bibleReading';
-import { localDateStr } from '$lib/js/localDate';
+} from '#lib/server/bibleReading.ts';
+import { localDateStr } from '#lib/js/localDate.ts';
 
 // The signed-in reader's plan.
 //   GET  ?today=YYYY-MM-DD → the plan's state (null when there is none), with what is read of each plan

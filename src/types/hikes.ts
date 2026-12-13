@@ -259,7 +259,7 @@ export type HikesOverview = {
 // live timetable query per hike per reader. Instead eleven departure hubs stand
 // in for the whole country, the leg from each hub to each trailhead is fetched
 // once at build time (`scripts/build-hike-travel.ts`), and the reader's own leg
-// to their hub is assumed to be a flat `Hub.accessMin`. See `$lib/hikes/hubs`.
+// to their hub is assumed to be a flat `Hub.accessMin`. See `#lib/hikes/hubs.ts`.
 // ---------------------------------------------------------------------------
 
 /** The hubs travel times are precomputed from. See `HUBS`. */

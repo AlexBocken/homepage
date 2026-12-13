@@ -18,10 +18,10 @@
  * tables from memory.
  */
 
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import { ingredientGrams } from '$lib/js/ingredientAmount';
-import { parseAnchorRecipeRef } from '$lib/js/recipeRefs';
-import { resolveFinalWeight } from '$lib/js/finalWeight';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
+import { parseAnchorRecipeRef } from '#lib/js/recipeRefs.ts';
+import { resolveFinalWeight } from '#lib/js/finalWeight.ts';
 
 // The BLS/USDA table accessors and the USDA display-name map are imported lazily
 // inside resolveLeaves rather than at the top: they pull in nutritionMatcher, which
@@ -30,8 +30,8 @@ import { resolveFinalWeight } from '$lib/js/finalWeight';
 // be imported from a plain test or script without booting the app.
 async function tableAccessors() {
 	const [{ getBlsEntryByCode, getNutritionEntryByFdcId }, { usdaDisplayName }] = await Promise.all([
-		import('$lib/server/nutritionMatcher'),
-		import('$lib/data/usdaNamesDe'),
+		import('#lib/server/nutritionMatcher.ts'),
+		import('#lib/data/usdaNamesDe.ts'),
 	]);
 	return { getBlsEntryByCode, getNutritionEntryByFdcId, usdaDisplayName };
 }
@@ -88,7 +88,7 @@ export async function resolveLeaves(refs: LeafRef[]): Promise<ResolvedLeaf[]> {
 	if (offIds.length) {
 		// Imported lazily so this module stays usable from a plain script context
 		// that has connected mongoose itself but not booted SvelteKit's aliases.
-		const { OpenFoodFact } = await import('$models/OpenFoodFact');
+		const { OpenFoodFact } = await import('#models/OpenFoodFact.ts');
 		const docs = await OpenFoodFact.find({ barcode: { $in: offIds } }, OFF_BATCH_PROJECTION).lean();
 		for (const d of docs as any[]) {
 			offMap.set(String(d.barcode), {
@@ -260,7 +260,7 @@ export async function mealLeaves(meal: any, amountGrams: number): Promise<LeafRe
 		if (ing.source === 'custom') {
 			// Custom meals are private: a nested one only resolves if it belongs to
 			// the same user as the meal that references it.
-			const { CustomMeal } = await import('$models/CustomMeal');
+			const { CustomMeal } = await import('#models/CustomMeal.ts');
 			const nestedId = String(ing.sourceId);
 			const nested = isObjectIdString(nestedId) && meal?.createdBy
 				? await CustomMeal.findOne({ _id: nestedId, createdBy: meal.createdBy }).lean()
@@ -394,7 +394,7 @@ async function referencedRecipeLeaves(
 	mappings: any[],
 	visited: Set<string>,
 ): Promise<{ leaves: LeafRef[]; weightGrams: number }> {
-	const { collectRequests, loadReferencedRecipes } = await import('$lib/server/recipeReferenceLinks');
+	const { collectRequests, loadReferencedRecipes } = await import('#lib/server/recipeReferenceLinks.ts');
 	const refs = await loadReferencedRecipes(collectRequests(ingredients, mappings));
 
 	const leaves: LeafRef[] = [];
@@ -459,14 +459,14 @@ export async function decomposeToComponents(input: LogInput): Promise<LeafRef[]>
 	if (loggedAs.kind === 'custom') {
 		const refId = String(loggedAs.refId ?? '');
 		if (!isObjectIdString(refId)) return [];
-		const { CustomMeal } = await import('$models/CustomMeal');
+		const { CustomMeal } = await import('#models/CustomMeal.ts');
 		const meal = await CustomMeal.findOne({ _id: refId, createdBy: input.owner }).lean();
 		return meal ? mealLeaves(meal, amountGrams) : [];
 	}
 	// recipe
 	if (!loggedAs.refId) return [];
 	const recipeRef = String(loggedAs.refId);
-	const { Recipe } = await import('$models/Recipe');
+	const { Recipe } = await import('#models/Recipe.ts');
 	const query = isObjectIdString(recipeRef) ? { _id: recipeRef } : { short_name: recipeRef };
 	const recipe = await Recipe.findOne(query)
 		.select('short_name ingredients nutritionMappings finalWeight').lean();

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 
 	// A budget bar that also shows *pace*: the fill is spent/budget, and a thin
 	// tick marks where you'd be at this point in the period. Fill past the tick =

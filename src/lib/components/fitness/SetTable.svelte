@@ -1,12 +1,12 @@
 <script>
-	import { formatElapsed } from '$lib/fitness/segmentFormat';
+	import { formatElapsed } from '#lib/fitness/segmentFormat.ts';
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 	import Play from '@lucide/svelte/icons/play';
 	import Square from '@lucide/svelte/icons/square';
-	import { METRIC_LABELS } from '$lib/data/exercises';
+	import { METRIC_LABELS } from '#lib/data/exercises.ts';
 	import { page } from '$app/state';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);

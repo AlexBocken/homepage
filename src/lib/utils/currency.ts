@@ -1,5 +1,5 @@
-import { ExchangeRate } from '$models/ExchangeRate';
-import { dbConnect } from '$utils/db';
+import { ExchangeRate } from '#models/ExchangeRate.ts';
+import { dbConnect } from '#utils/db.ts';
 
 /**
  * Convert amount from foreign currency to CHF using direct database/API access

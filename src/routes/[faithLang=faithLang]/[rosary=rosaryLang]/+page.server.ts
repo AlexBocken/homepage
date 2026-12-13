@@ -1,9 +1,9 @@
-import { mysteryVerseDataDe, mysteryVerseDataEn } from '$lib/data/mysteryVerseData';
-import { getLiturgicalSeason } from '$lib/js/easter.svelte';
+import { mysteryVerseDataDe, mysteryVerseDataEn } from '#lib/data/mysteryVerseData.ts';
+import { getLiturgicalSeason } from '#lib/js/easter.svelte.ts';
 import type { PageServerLoad, Actions } from './$types';
-import { readerToday } from '$lib/server/bibleReading';
-import { shiftDay } from '$lib/js/localDate';
-import { parseLatinParam } from '$lib/js/latinParam';
+import { readerToday } from '#lib/server/bibleReading.ts';
+import { shiftDay } from '#lib/js/localDate.ts';
+import { parseLatinParam } from '#lib/js/latinParam.ts';
 
 interface StreakData {
   length: number;

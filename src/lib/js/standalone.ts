@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 /**
  * "Is this the installed app?" in its three strengths. Pick the narrowest one

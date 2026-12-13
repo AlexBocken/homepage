@@ -9,7 +9,7 @@
 // entry is (an ingredient object or a step string) and the modal fields stay
 // with the component.
 
-import { confirm } from '$lib/js/confirmDialog.svelte';
+import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 
 export type RefPosition = 'before' | 'after';
 

@@ -9,8 +9,8 @@
  * Mirrors the DB-backed token pattern used by the period-calendar ICS feed
  * (src/lib/server/periodIcsFeed.ts) and shopping share tokens.
  */
-import { dbConnect } from '$utils/db';
-import type { ApiTokenModel, IApiToken } from '$models/apiToken';
+import { dbConnect } from '#utils/db.ts';
+import type { ApiTokenModel, IApiToken } from '#models/apiToken.ts';
 
 /** Pull the token from the Authorization: Bearer header or the ?token= query.
  *  The header wins when both are present. */

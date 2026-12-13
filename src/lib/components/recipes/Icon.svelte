@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import "$lib/css/shake.css"
+	import "#lib/css/shake.css"
 	let { icon, ...restProps }: { icon: string, [key: string]: any } = $props();
 </script>
 <style>

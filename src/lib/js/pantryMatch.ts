@@ -2,8 +2,8 @@
  * "What can I cook with what I have?" — the matching half of the pantry
  * search, run in the browser so the results follow every chip you toggle.
  *
- * The server ($lib/server/pantryIndex) sends what every recipe needs, as
- * cleaned ingredient keys ($lib/js/pantryNames), and which keys cover which:
+ * The server (#lib/server/pantryIndex) sends what every recipe needs, as
+ * cleaned ingredient keys (#lib/js/pantryNames), and which keys cover which:
  * Ruchmehl covers "Mehl", Zitrone covers "Zitronensaft", Ei covers "Dotter".
  * This module decides, for a set of keys you have, what each recipe is still
  * missing.

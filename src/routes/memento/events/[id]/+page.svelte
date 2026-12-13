@@ -1,24 +1,24 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import Markdown from '$lib/components/memento/Markdown.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import Markdown from '#lib/components/memento/Markdown.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import EventEditor from '$lib/components/memento/EventEditor.svelte';
-	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
-	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
-	import FaceTagger from '$lib/components/memento/FaceTagger.svelte';
-	import type { PickItem } from '$lib/components/memento/EntityPicker.svelte';
+	import PersonPrint from '#lib/components/memento/PersonPrint.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import EventEditor from '#lib/components/memento/EventEditor.svelte';
+	import FollowUpList from '#lib/components/memento/FollowUpList.svelte';
+	import FollowUpForm from '#lib/components/memento/FollowUpForm.svelte';
+	import FaceTagger from '#lib/components/memento/FaceTagger.svelte';
+	import type { PickItem } from '#lib/components/memento/EntityPicker.svelte';
 	import ScanFace from '@lucide/svelte/icons/scan-face';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { contactName, currentJobs, photoUrl, primaryPhoto, tagStyle } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { contactName, currentJobs, photoUrl, primaryPhoto, tagStyle } from '#lib/memento/types.ts';
 	import Camera from '@lucide/svelte/icons/camera';
 
 	let { data } = $props();
@@ -63,7 +63,7 @@
 				uploading--;
 			}
 		}
-		await invalidateAll();
+		await refreshAll();
 	}
 	// Faces: crop one out of a photo onto a person (the event's people first).
 	let tagging = $state<string | null>(null);
@@ -79,14 +79,14 @@
 		const who = data.contactNames.find((c) => c._id === contactId)?.name ?? '';
 		tagging = null;
 		faceMsg = t.face_done.replace('{name}', who);
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function removePhoto(file: string) {
 		if (!(await confirm(t.confirm_delete_photo, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
 			await api(`/events/${ev._id}/photos/${encodeURIComponent(file)}`, 'DELETE');
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		}
@@ -94,14 +94,14 @@
 
 	async function saved() {
 		editing = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function remove() {
 		if (!(await confirm(t.confirm_delete_event, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
 			await api(`/events/${ev._id}`, 'DELETE');
-			await goto(resolve('/memento/events'), { invalidateAll: true });
+			await goto(resolve('/memento/events'), { refreshAll: true });
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		}
@@ -192,7 +192,7 @@
 			defaultContactIds={ev.contactIds}
 			eventId={ev._id}
 			{lang}
-			onsaved={() => ((addingFollowUp = false), invalidateAll())}
+			onsaved={() => ((addingFollowUp = false), refreshAll())}
 			oncancel={() => (addingFollowUp = false)}
 		/>
 	{/if}

@@ -3,9 +3,9 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { lex, suggest, type FieldDef, type QuerySchema, type QueryWarning, type Suggestion, type Vocab } from '$lib/memento/query';
-	import { tagStyle } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { lex, suggest, type FieldDef, type QuerySchema, type QueryWarning, type Suggestion, type Vocab } from '#lib/memento/query.ts';
+	import { tagStyle } from '#lib/memento/types.ts';
 	import CompanyMark from './CompanyMark.svelte';
 
 	/**

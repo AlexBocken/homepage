@@ -1,13 +1,13 @@
 <script lang="ts">
     import type { PageData } from './$types';
-    import RecipeBrowse from '$lib/components/recipes/RecipeBrowse.svelte';
-    import RecipeSearchField from '$lib/components/recipes/RecipeSearchField.svelte';
-    import Seo from '$lib/components/Seo.svelte';
-    import { createRecipeBrowse, seedRecipeBrowseFrom } from '$lib/js/recipeBrowse.svelte';
+    import RecipeBrowse from '#lib/components/recipes/RecipeBrowse.svelte';
+    import RecipeSearchField from '#lib/components/recipes/RecipeSearchField.svelte';
+    import Seo from '#lib/components/Seo.svelte';
+    import { createRecipeBrowse, seedRecipeBrowseFrom } from '#lib/js/recipeBrowse.svelte.ts';
 
     let { data }: { data: PageData } = $props();
 
-    import { m, type RecipesLang } from '$lib/js/recipesI18n';
+    import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
     const lang = $derived(data.lang as RecipesLang);
     const t = $derived(m[lang]);
     const label = $derived(t.recipes_in_category);

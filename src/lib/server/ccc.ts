@@ -9,13 +9,13 @@
  * Files are bundled as lazy chunks the way the Bible's books are, so a deploy
  * ships `build/` alone and a section is parsed once, on first use.
  */
-import { building } from '$app/environment';
-import structureJson from '$lib/data/ccc-structure.json';
-import bibleIndexJson from '$lib/data/ccc-bible-index.json';
-import marginsJson from '$lib/data/ccc-margins.json';
-import { foldUmlauts } from '$lib/faith/bibleCanon';
-import { CCC_LAST, type CccBlock, type CccLang, type CccNode, type CccSection, type CccStructure, type Frieze, type FriezeLeaf, type FriezeRegion, type RegisterEntry, type TocNode } from '$lib/faith/cccTypes';
-import glossaryJson from '$lib/data/ccc-glossary.json';
+import { building } from '$app/env';
+import structureJson from '#lib/data/ccc-structure.json';
+import bibleIndexJson from '#lib/data/ccc-bible-index.json';
+import marginsJson from '#lib/data/ccc-margins.json';
+import { foldUmlauts } from '#lib/faith/bibleCanon.ts';
+import { CCC_LAST, type CccBlock, type CccLang, type CccNode, type CccSection, type CccStructure, type Frieze, type FriezeLeaf, type FriezeRegion, type RegisterEntry, type TocNode } from '#lib/faith/cccTypes.ts';
+import glossaryJson from '#lib/data/ccc-glossary.json';
 
 const FILES = import.meta.glob<CccSection>('/src/content/ccc/*/*.json', { import: 'default' });
 const keyOfPath = (p: string) => p.replace(/^.*\/ccc\//, '').replace(/\.json$/, '');

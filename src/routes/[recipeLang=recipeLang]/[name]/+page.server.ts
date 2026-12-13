@@ -1,8 +1,8 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { stripHtmlTags } from '$lib/js/stripHtmlTags';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { relatedRecipeBriefs } from '$lib/server/recipeSimilarityIndex';
+import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { relatedRecipeBriefs } from '#lib/server/recipeSimilarityIndex.ts';
 
 export const load: PageServerLoad = async ({ fetch, params, locals, url, setHeaders }) => {
     const isEnglish = params.recipeLang === 'recipes';

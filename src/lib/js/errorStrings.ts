@@ -58,7 +58,7 @@ export interface BibleQuote {
 // Generated at prebuild time by scripts/generate-error-quotes.ts from the
 // allioli (DE) + drb (EN) TSV bibles. Curated reference list lives in that
 // script; this JSON is the resolved verse text + display reference.
-import errorQuotesData from '$lib/data/errorQuotes.json';
+import errorQuotesData from '#lib/data/errorQuotes.json';
 const errorQuotes = errorQuotesData as Record<string, { de: BibleQuote; en: BibleQuote }>;
 
 export function getErrorBibleQuote(status: number, isEnglish: boolean): BibleQuote | null {

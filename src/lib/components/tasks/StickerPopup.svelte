@@ -1,7 +1,7 @@
 <script>
   import { scale, fade } from 'svelte/transition';
   import { elasticOut } from 'svelte/easing';
-  import { getRarityColor, stickerUrl } from '$lib/utils/stickers';
+  import { getRarityColor, stickerUrl } from '#lib/utils/stickers.ts';
 
   let { sticker, onclose, title = 'Sticker erhalten!', buttonText = 'Toll!', bounce = true } = $props();
 

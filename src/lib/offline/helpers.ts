@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { isOfflineDataAvailable } from '$lib/offline/db';
+import { browser } from '$app/env';
+import { isOfflineDataAvailable } from '#lib/offline/db.ts';
 
 export function isOffline(): boolean {
 	return browser && !navigator.onLine;

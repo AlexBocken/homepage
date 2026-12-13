@@ -1,19 +1,19 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import type { IPr } from '$models/WorkoutSession';
-import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-import { detectCardioPrs } from '$lib/data/cardioPrRanges';
-import { simplifyTrack } from '$lib/server/simplifyTrack';
-import { computeSessionKcal } from '$lib/server/computeSessionKcal';
-import { trackDistance } from '$lib/fitness/gpsSeries.js';
-import { estimatedOneRepMax } from '$lib/fitness/strength';
-import { gatherSessionTrack } from '$lib/fitness/bestEfforts';
-import { refreshTrackDerived } from '$lib/server/sessionDerived';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { weatherForTrack } from '$lib/server/weather';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import type { IPr } from '#models/WorkoutSession.ts';
+import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { detectCardioPrs } from '#lib/data/cardioPrRanges.ts';
+import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
+import { computeSessionKcal } from '#lib/server/computeSessionKcal.ts';
+import { trackDistance } from '#lib/fitness/gpsSeries.js';
+import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
+import { gatherSessionTrack } from '#lib/fitness/bestEfforts.ts';
+import { refreshTrackDerived } from '#lib/server/sessionDerived.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { weatherForTrack } from '#lib/server/weather.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 // POST /api/fitness/sessions/[id]/recalculate — recompute derived fields
 export const POST: RequestHandler = async ({ params, locals }) => {

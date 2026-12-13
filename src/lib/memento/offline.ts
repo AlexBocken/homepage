@@ -5,7 +5,7 @@
  * page's data and the photo thumbnails. Offline, the service worker serves
  * them; search runs on the cached index as usual.
  */
-import { precacheShells } from '$lib/offline/precacheShells';
+import { precacheShells } from '#lib/offline/precacheShells.ts';
 import { contactName, photoUrl, type MementoIndex } from './types';
 import { slugParam } from './slug';
 

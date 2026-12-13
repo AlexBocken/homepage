@@ -3,8 +3,8 @@
 	import { page } from '$app/state';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { detectFitnessLang, fitnessSlugs } from '$lib/js/fitnessI18n';
-	import { formatGrams as fmt } from '$lib/fitness/nutritionMath';
+	import { detectFitnessLang, fitnessSlugs } from '#lib/js/fitnessI18n.ts';
+	import { formatGrams as fmt } from '#lib/fitness/nutritionMath.ts';
 
 	let { data } = $props();
 
@@ -114,13 +114,13 @@
 				class="sort-btn"
 				class:is-active={data.sortBy === 'amount'}
 				href={hrefWith('amount')}
-				data-sveltekit-noscroll
+				data-sveltekit-reset="false"
 			>{isEn ? 'By amount contributed' : 'Nach Beitrag'}</a>
 			<a
 				class="sort-btn"
 				class:is-active={data.sortBy === 'per100kcal'}
 				href={hrefWith('per100kcal')}
-				data-sveltekit-noscroll
+				data-sveltekit-reset="false"
 			>{isEn ? 'By concentration' : 'Nach Gehalt'}</a>
 		</div>
 

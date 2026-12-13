@@ -11,7 +11,7 @@
  * index range says which day a track point belongs to.
  */
 
-import type { HikeStage, HikeTrackPoint } from '$types/hikes';
+import type { HikeStage, HikeTrackPoint } from '#types/hikes.ts';
 
 const MIN = 60_000;
 

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 // Playful, user-set spending challenges (e.g. "Kaffee unter 40"). Kept in
 // localStorage — they're a game layer, not accounting data, so they stay out of

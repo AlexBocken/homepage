@@ -1,7 +1,7 @@
 import type { PageServerLoad } from "./$types";
 import { redirect } from '@sveltejs/kit';
-import { ToTryRecipe } from '$models/ToTryRecipe';
-import { dbConnect } from '$utils/db';
+import { ToTryRecipe } from '#models/ToTryRecipe.ts';
+import { dbConnect } from '#utils/db.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
     const session = locals.session ?? await locals.auth();

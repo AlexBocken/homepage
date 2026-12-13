@@ -8,7 +8,7 @@
  * Pure: no DB, no SvelteKit.
  */
 
-import { computeTdee, type Sex } from '$lib/fitness/energy';
+import { computeTdee, type Sex } from '#lib/fitness/energy.ts';
 
 export interface WeighIn {
 	date: Date | string;

@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
-	import frontSvgRaw from '$lib/assets/muscle-front.svg?raw';
-	import backSvgRaw from '$lib/assets/muscle-back.svg?raw';
+	import frontSvgRaw from '#lib/assets/muscle-front.svg?raw';
+	import backSvgRaw from '#lib/assets/muscle-back.svg?raw';
 
 	/**
 	 * @typedef {{ groups: string[], label: { en: string, de: string } }} MuscleRegion

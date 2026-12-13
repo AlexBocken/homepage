@@ -1,18 +1,18 @@
 <script lang="ts">
 	import 'leaflet/dist/leaflet.css';
 	import { untrack } from 'svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import EditMap from '$lib/components/hikes/route-builder/EditMap.svelte';
-	import WaypointTable from '$lib/components/hikes/route-builder/WaypointTable.svelte';
-	import WaypointDetailPanel from '$lib/components/hikes/route-builder/WaypointDetailPanel.svelte';
-	import ImageDropzone from '$lib/components/hikes/route-builder/ImageDropzone.svelte';
-	import RouteStatsBar from '$lib/components/hikes/route-builder/RouteStatsBar.svelte';
-	import ElevationProfile from '$lib/components/hikes/ElevationProfile.svelte';
-	import { assembleTrackPoints, buildGpx, type GpxImageWaypoint, type GpxTrack } from '$lib/gpx';
-	import type { HikeTrackPoint } from '$types/hikes';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import Seo from '#lib/components/Seo.svelte';
+	import EditMap from '#lib/components/hikes/route-builder/EditMap.svelte';
+	import WaypointTable from '#lib/components/hikes/route-builder/WaypointTable.svelte';
+	import WaypointDetailPanel from '#lib/components/hikes/route-builder/WaypointDetailPanel.svelte';
+	import ImageDropzone from '#lib/components/hikes/route-builder/ImageDropzone.svelte';
+	import RouteStatsBar from '#lib/components/hikes/route-builder/RouteStatsBar.svelte';
+	import ElevationProfile from '#lib/components/hikes/ElevationProfile.svelte';
+	import { assembleTrackPoints, buildGpx, type GpxImageWaypoint, type GpxTrack } from '#lib/gpx.ts';
+	import type { HikeTrackPoint } from '#types/hikes.ts';
 	import { page } from '$app/state';
-	import { fmt, m, ogLocale, SITE, type HikesLang } from '$lib/js/hikesI18n';
+	import { fmt, m, ogLocale, SITE, type HikesLang } from '#lib/js/hikesI18n.ts';
 	import {
 		builder,
 		focusWaypoint,
@@ -24,7 +24,7 @@
 		densifyLinearSegments,
 		deriveStageGroups,
 		importGpx
-	} from '$lib/components/hikes/route-builder/builderStore.svelte';
+	} from '#lib/components/hikes/route-builder/builderStore.svelte.ts';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Crosshair from '@lucide/svelte/icons/crosshair';
@@ -32,7 +32,7 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import CheckCircle2 from '@lucide/svelte/icons/circle-check-big';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 
 	let busy = $state(false);
 	let error = $state<string | null>(null);

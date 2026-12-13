@@ -1,10 +1,10 @@
 /**
  * Long-form PR labels for the in-app PR lists (workout-complete summary,
  * workout history detail, run detail). The share card and the copyable log use
- * the compact labels in `$lib/data/prLabels` instead.
+ * the compact labels in `#lib/data/prLabels.ts` instead.
  */
 
-import { formatPaceRangeLabel, formatPaceValue } from '$lib/data/cardioPrRanges';
+import { formatPaceRangeLabel, formatPaceValue } from '#lib/data/cardioPrRanges.ts';
 
 export interface StoredPr {
 	exerciseId: string;

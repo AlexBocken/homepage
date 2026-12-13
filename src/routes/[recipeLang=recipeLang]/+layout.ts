@@ -1,4 +1,5 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
+import type { Session } from '@auth/sveltekit';
 import type { LayoutLoad } from './$types';
 
 /** Universal load. Lives outside `+layout.server.ts` so the entire `[recipeLang]`
@@ -12,7 +13,7 @@ export const load: LayoutLoad = async ({ params, fetch }) => {
 	const lang: 'en' | 'de' = params.recipeLang === 'recipes' ? 'en' : 'de';
 	const isClientOffline = browser && !navigator.onLine;
 
-	let session: { user?: unknown; expires?: string } | null = null;
+	let session: Session | null = null;
 	if (!isClientOffline) {
 		try {
 			const res = await fetch('/auth/session');

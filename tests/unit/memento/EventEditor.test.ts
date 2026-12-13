@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import EventEditor from '$lib/components/memento/EventEditor.svelte';
-import type { CompanyDTO, ProjectDTO } from '$lib/memento/types';
+import EventEditor from '#lib/components/memento/EventEditor.svelte';
+import type { CompanyDTO, ProjectDTO } from '#lib/memento/types.ts';
 
 const co = (id: string, name: string, icon = ''): CompanyDTO => ({ _id: id, name, aliases: [], website: '', industry: '', location: '', notes: '', tags: [], image: '', icon, iconDark: '' });
 const companies = [co('sbb', 'SBB', 'logo.webp'), co('ubs', 'UBS')];

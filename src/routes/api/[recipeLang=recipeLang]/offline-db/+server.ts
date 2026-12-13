@@ -1,8 +1,8 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import type { BriefRecipeType, RecipeModelType } from '$types/types';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { recipeMacros } from '$lib/js/recipeMacros';
+import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { recipeMacros } from '#lib/js/recipeMacros.ts';
 
 export const GET: RequestHandler = async () => {
 	await dbConnect();

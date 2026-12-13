@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canons } from '$lib/server/council';
-import { LAST_CANON, canonPath, parseRange } from '$lib/faith/councilTypes';
-import { langFromFaithSlug, m } from '$lib/js/faithI18n';
+import { canons } from '#lib/server/council.ts';
+import { LAST_CANON, canonPath, parseRange } from '#lib/faith/councilTypes.ts';
+import { langFromFaithSlug, m } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/kirchenrecht/1055 — a canon, or a short run of them, for the
 // hover peek behind a "CIC, can. 1055" citation.

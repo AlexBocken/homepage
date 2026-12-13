@@ -18,7 +18,7 @@ export const TILE_URL = {
 	luftbild: `${TILE_BASE}/luftbild/{z}/{x}/{y}`,
 	/** Satellite with vector labels on top — a MapLibre style whose imagery
 	 * is the `luftbild` layer above; labels are swisstopo's in CH/LI and
-	 * OpenFreeMap's elsewhere. See `$lib/hikes/imageryLayer`. */
+	 * OpenFreeMap's elsewhere. See `#lib/hikes/imageryLayer.ts`. */
 	luftbildStyle: `${TILE_BASE}/vt/styles/ch.swisstopo.imagerybasemap.vt/style.json`,
 	/** Historical Dufour map — Switzerland only. */
 	dufour: `${TILE_BASE}/dufour/{z}/{x}/{y}`

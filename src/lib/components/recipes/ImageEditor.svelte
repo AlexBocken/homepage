@@ -7,7 +7,7 @@
 		blobToFile,
 		formatBytes,
 		type CropRect
-	} from '$lib/js/imageEdit';
+	} from '#lib/js/imageEdit.ts';
 
 	type Props = {
 		file: File;

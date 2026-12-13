@@ -1,12 +1,12 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { templateAttempts } from '$lib/server/templateBoards';
-import { activityKindOf } from '$lib/fitness/bestEffortDistances';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { templateAttempts } from '#lib/server/templateBoards.ts';
+import { activityKindOf } from '#lib/fitness/bestEffortDistances.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 /**
  * GET /api/fitness/stats/workout-templates/<templateId>

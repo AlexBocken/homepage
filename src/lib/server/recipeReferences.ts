@@ -18,9 +18,9 @@
  * builds on another contributes that one too, and a `visited` set keeps a cycle
  * — two recipes naming each other — from recursing forever.
  */
-import { computeTotals, type ReferencedTotals } from '$lib/server/recipePer100g';
-import { collectRequests, loadReferencedRecipes } from '$lib/server/recipeReferenceLinks';
-import { resolveFinalWeight } from '$lib/js/finalWeight';
+import { computeTotals, type ReferencedTotals } from '#lib/server/recipePer100g.ts';
+import { collectRequests, loadReferencedRecipes } from '#lib/server/recipeReferenceLinks.ts';
+import { resolveFinalWeight } from '#lib/js/finalWeight.ts';
 
 /**
  * Resolve everything a recipe builds on into totals that can be added to it.

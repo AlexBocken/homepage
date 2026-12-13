@@ -8,7 +8,7 @@
 	 * the share of it that no source characterised, and reading it as a real slice
 	 * would overstate how much is known.
 	 */
-	import { formatGrams, formatKcal } from '$lib/fitness/nutritionMath';
+	import { formatGrams, formatKcal } from '#lib/fitness/nutritionMath.ts';
 
 	/**
 	 * @typedef {Object} Segment

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
-	import type { HikeTrackPoint, ImagePoint, HikeStage } from '$types/hikes';
+	import type { HikeTrackPoint, ImagePoint, HikeStage } from '#types/hikes.ts';
 	import { hover, setHover, clearHover } from './hoverStore.svelte';
 	import { stage } from './stageStore.svelte';
-	import { makeBaseLayers, baseLayerSwitcher, baseLayerMaxZoom, type BaseLayer } from '$lib/hikes/mapLayers';
-	import { watchUserLocation } from '$lib/hikes/userLocation';
+	import { makeBaseLayers, baseLayerSwitcher, baseLayerMaxZoom, type BaseLayer } from '#lib/hikes/mapLayers.ts';
+	import { watchUserLocation } from '#lib/hikes/userLocation.ts';
 	import MapControls from './MapControls.svelte';
 	import LayerMenu from './LayerMenu.svelte';
 	import MapLocateButton from './MapLocateButton.svelte';
@@ -13,7 +13,7 @@
 	import CameraOff from '@lucide/svelte/icons/camera-off';
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import { page } from '$app/state';
-	import { altFor, m, type HikesLang } from '$lib/js/hikesI18n';
+	import { altFor, m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	interface Props {
 		track: HikeTrackPoint[];

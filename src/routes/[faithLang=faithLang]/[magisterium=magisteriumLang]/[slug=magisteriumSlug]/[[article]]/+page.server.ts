@@ -1,10 +1,10 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { document } from '$lib/server/magisterium';
-import { entryOf } from '$lib/faith/magisterium';
-import { parseRange } from '$lib/faith/councilTypes';
-import type { MagisteriumLang } from '$lib/faith/magisteriumTypes';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { document } from '#lib/server/magisterium.ts';
+import { entryOf } from '#lib/faith/magisterium.ts';
+import { parseRange } from '#lib/faith/councilTypes.ts';
+import type { MagisteriumLang } from '#lib/faith/magisteriumTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
 	const { lang } = await parent();

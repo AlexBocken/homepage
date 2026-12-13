@@ -7,8 +7,8 @@
  * `localStorage` so accidental tab close doesn't lose work.
  */
 
-import { browser } from '$app/environment';
-import { parseGpx, parseGpxStages, parseGpxImageRefs } from '$lib/gpx';
+import { browser } from '$app/env';
+import { parseGpx, parseGpxStages, parseGpxImageRefs } from '#lib/gpx.ts';
 
 export type RoutingProfile = 'hiking-mountain' | 'trekking' | 'road';
 
@@ -335,7 +335,7 @@ export function reconcileSegments(): void {
 
 /** Haversine distance in metres between two `[lng, lat]` points.
  *  Inline so this module can stay client-only (the server helpers live in
- *  `$lib/server/hikesRouting.ts` and aren't importable here). */
+ *  `#lib/server/hikesRouting.ts` and aren't importable here). */
 function haversineMeters(lng1: number, lat1: number, lng2: number, lat2: number): number {
 	const R = 6_371_000;
 	const dLat = ((lat2 - lat1) * Math.PI) / 180;

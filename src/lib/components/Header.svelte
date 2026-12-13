@@ -3,8 +3,8 @@ import { resolve } from '$app/paths';
 import Symbol from "./Symbol.svelte"
 import ThemeToggle from "./ThemeToggle.svelte"
 import type { Snippet } from 'svelte';
-import { browser } from '$app/environment';
-import { networkStore } from '$lib/stores/network.svelte';
+import { browser } from '$app/env';
+import { networkStore } from '#lib/stores/network.svelte.ts';
 
 const isTauri = browser && '__TAURI__' in window;
 
@@ -449,7 +449,7 @@ nav {
 		</span>
 	{/if}
 	<div class="logo-slot">
-		<a href={resolve('/')} aria-label="Home" class="home-link" class:full={fullSymbol}><Symbol /></a>
+		<a href={resolve('')} aria-label="Home" class="home-link" class:full={fullSymbol}><Symbol /></a>
 		{@render logo_overlay?.()}
 	</div>
 	{#if links}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeTotals, computePer100g, type ReferencedTotals } from '$lib/server/recipePer100g';
+import { computeTotals, computePer100g, type ReferencedTotals } from '#lib/server/recipePer100g.ts';
 
 /** A mapping carrying its own per100g, so the test needs neither BLS nor USDA. */
 function mapping(sectionIndex: number, ingredientIndex: number, over: Record<string, any> = {}) {

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { onMount } from 'svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m } from '$lib/js/commonI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m } from '#lib/js/commonI18n.ts';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Brain from '@lucide/svelte/icons/brain';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';

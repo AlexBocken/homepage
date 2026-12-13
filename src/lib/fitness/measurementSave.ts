@@ -6,9 +6,9 @@
  * value. The user is then asked, and the same body is posted again with
  * `?overwrite=1` if they agree.
  */
-import { confirm } from '$lib/js/confirmDialog.svelte';
-import { BODY_PART_CARDS } from '$lib/js/fitnessBodyParts';
-import type { FitnessKey } from '$lib/js/fitnessI18n';
+import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+import { BODY_PART_CARDS } from '#lib/js/fitnessBodyParts.ts';
+import type { FitnessKey } from '#lib/js/fitnessI18n.ts';
 
 type Messages = Record<FitnessKey, string>;
 export type MeasurementConflict = { key: string; oldVal: unknown; newVal: unknown };

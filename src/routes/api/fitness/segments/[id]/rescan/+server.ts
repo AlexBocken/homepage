@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { Segment } from '$models/Segment';
-import { backfillSegment } from '$lib/server/segments';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { dbConnect } from '#utils/db.ts';
+import { Segment } from '#models/Segment.ts';
+import { backfillSegment } from '#lib/server/segments.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 // POST /api/fitness/segments/[id]/rescan — re-run the backfill for a segment
 // against history (creator only). Idempotent: rebuilds the segment's efforts.

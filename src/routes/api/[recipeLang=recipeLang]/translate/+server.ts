@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
-import { translationService } from '$lib/../utils/translation';
+import { translationService } from '#utils/translation.ts';
 import type { RequestHandler } from './$types';
-import { requireGroup } from '$lib/server/middleware/auth';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	await requireGroup(locals, 'rezepte_users');

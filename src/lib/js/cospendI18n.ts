@@ -1,6 +1,6 @@
 /** Cospend route i18n — slug mappings and UI translations */
 
-import { SLUGS, slugFor } from '$lib/js/slugs';
+import { SLUGS, slugFor } from '#lib/js/slugs.ts';
 
 /** Detect language from a cospend path by checking the root segment */
 export function detectCospendLang(pathname: string): CospendLang {
@@ -28,10 +28,10 @@ export function cospendLabels(lang: CospendLang) {
 }
 
 
-import { de } from '$lib/i18n/cospend/de';
-import { en } from '$lib/i18n/cospend/en';
-import { makeT } from '$lib/js/commonI18n';
-import { getCategoryEmoji, type PaymentCategory } from '$lib/utils/categories';
+import { de } from '#lib/i18n/cospend/de.ts';
+import { en } from '#lib/i18n/cospend/en.ts';
+import { makeT } from '#lib/js/commonI18n.ts';
+import { getCategoryEmoji, type PaymentCategory } from '#lib/utils/categories.ts';
 
 /** All cospend translations, keyed by locale. */
 export const m = { de, en } as const;

@@ -2268,7 +2268,7 @@ export function getFilterOptions(): {
 	};
 }
 
-import { fuzzyScore } from '$lib/js/fuzzy';
+import { fuzzyScore } from '#lib/js/fuzzy.ts';
 
 export function searchExercises(opts: {
 	search?: string;

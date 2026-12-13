@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import QueryInput from '$lib/components/memento/QueryInput.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
-	import QuickAdd from '$lib/components/memento/QuickAdd.svelte';
+	import QueryInput from '#lib/components/memento/QueryInput.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import PersonPrint from '#lib/components/memento/PersonPrint.svelte';
+	import QuickAdd from '#lib/components/memento/QuickAdd.svelte';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { activeFilterCount, attrSlug, buildDocs, emptyFilters, filtersFromParams, filtersToParams, search, type Filters } from '$lib/memento/search';
-	import { parseQuery } from '$lib/memento/query';
-	import { CONTACT_SCHEMA, buildVocab } from '$lib/memento/schemas';
-	import { contactName, currentJobs, primaryPhoto, tagStyle, EVENT_TYPES, PROJECT_SIDES, RELATIONSHIP_TYPES, STATUSES } from '$lib/memento/types';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { activeFilterCount, attrSlug, buildDocs, emptyFilters, filtersFromParams, filtersToParams, search, type Filters } from '#lib/memento/search.ts';
+	import { parseQuery } from '#lib/memento/query.ts';
+	import { CONTACT_SCHEMA, buildVocab } from '#lib/memento/schemas.ts';
+	import { contactName, currentJobs, primaryPhoto, tagStyle, EVENT_TYPES, PROJECT_SIDES, RELATIONSHIP_TYPES, STATUSES } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));

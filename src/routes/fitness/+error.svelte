@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import SectionError from '$lib/components/SectionError.svelte';
-  import { detectFitnessLang } from '$lib/js/fitnessI18n';
+  import SectionError from '#lib/components/SectionError.svelte';
+  import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
 
   let lang = $derived(detectFitnessLang(page.url.pathname));
   let isEnglish = $derived(lang === 'en');

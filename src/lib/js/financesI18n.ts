@@ -1,7 +1,7 @@
 /**
  * Finances route i18n helpers.
  *
- * Translation tables live per-locale in `$lib/i18n/finances/{de,en}.ts`.
+ * Translation tables live per-locale in `#lib/i18n/finances/{de,en}.ts`.
  * `de.ts` is the source of truth for the key set; `en.ts` uses
  * `satisfies Record<keyof typeof de, string>` so a missing English translation
  * surfaces as a TypeScript error at build time.
@@ -10,15 +10,15 @@
  * language is the site-wide client preference (`languageStore`, seeded from
  * localStorage by `LanguageSelector`). Components read it reactively:
  *
- *     import { languageStore } from '$lib/stores/language.svelte';
- *     import { m } from '$lib/js/financesI18n';
+ *     import { languageStore } from '#lib/stores/language.svelte.ts';
+ *     import { m } from '#lib/js/financesI18n.ts';
  *     const lang = $derived(financesLang(languageStore.value));
  *     const t = $derived(m[lang]);
  */
 
-import { de } from '$lib/i18n/finances/de';
-import { en } from '$lib/i18n/finances/en';
-import { makeT } from '$lib/js/commonI18n';
+import { de } from '#lib/i18n/finances/de.ts';
+import { en } from '#lib/i18n/finances/en.ts';
+import { makeT } from '#lib/js/commonI18n.ts';
 
 /** All finances translations, keyed by locale. */
 export const m = { de, en } as const;

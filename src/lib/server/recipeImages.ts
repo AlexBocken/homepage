@@ -1,6 +1,6 @@
 import { unlink } from 'fs/promises';
 import path from 'path';
-import { IMAGE_DIR } from '$env/static/private';
+import { IMAGE_DIR } from '$app/env/private';
 
 const RECIPE_IMAGE_DIR = path.join(IMAGE_DIR, 'rezepte');
 

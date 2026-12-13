@@ -1,8 +1,8 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { ToTryRecipe } from '$models/ToTryRecipe';
-import { dbConnect } from '$utils/db';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { ToTryRecipe } from '#models/ToTryRecipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
   await requireGroup(locals, 'rezepte_users');

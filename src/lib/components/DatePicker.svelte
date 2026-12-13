@@ -2,11 +2,11 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Calendar from '@lucide/svelte/icons/calendar';
-	import { m } from '$lib/js/commonI18n';
-	import { localDateStr, monthGrid } from '$lib/js/localDate';
-	import { clickOutside } from '$lib/js/clickOutside';
-	import { clampToViewport } from '$lib/js/clampToViewport';
-	/** @typedef {import('$lib/js/commonI18n').CommonLang} CommonLang */
+	import { m } from '#lib/js/commonI18n.ts';
+	import { localDateStr, monthGrid } from '#lib/js/localDate.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
+	/** @typedef {import('#lib/js/commonI18n.ts').CommonLang} CommonLang */
 	let { value = $bindable(''), lang = 'en', min = '', max = '', fontSize = '', onchange = () => {} } = $props();
 	const t = $derived(m[/** @type {CommonLang} */ (lang)]);
 

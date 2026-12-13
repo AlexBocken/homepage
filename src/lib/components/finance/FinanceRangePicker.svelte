@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 
 	// Ledger bounds (YYYY-MM-DD) for the date-picker limits and the "Alles" range.
 	let { min, max }: { min: string; max: string } = $props();
@@ -39,12 +39,12 @@
 	);
 
 	function apply(from: string, to: string) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (from) url.searchParams.set('from', from);
 		else url.searchParams.delete('from');
 		if (to) url.searchParams.set('to', to);
 		else url.searchParams.delete('to');
-		goto(url, { keepFocus: true, noScroll: true });
+		goto(url, { reset: false });
 	}
 
 	// Local values for the custom pickers, kept in sync with the URL.

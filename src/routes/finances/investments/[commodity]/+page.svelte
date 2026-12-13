@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import { createAxisWidthGroup } from '$lib/stores/axisWidthGroup.svelte';
-	import { money, amount, percent, units as fmtUnits, gainClass } from '$lib/utils/finance';
-	import type { HoldingDetail } from '$lib/utils/finance';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import { createAxisWidthGroup } from '#lib/stores/axisWidthGroup.svelte.ts';
+	import { money, amount, percent, units as fmtUnits, gainClass } from '#lib/utils/finance.ts';
+	import type { HoldingDetail } from '#lib/utils/finance.ts';
 	import type { PageData } from './$types';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang } from '$lib/js/financesI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang } from '#lib/js/financesI18n.ts';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import TrendingDown from '@lucide/svelte/icons/trending-down';
 	import ChartLine from '@lucide/svelte/icons/chart-line';

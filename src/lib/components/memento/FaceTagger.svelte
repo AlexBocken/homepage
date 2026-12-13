@@ -1,8 +1,8 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
-	import { m, type MementoLang } from '$lib/js/mementoI18n';
+	import { m, type MementoLang } from '#lib/js/mementoI18n.ts';
 
 	/**
 	 * Put a face from a group photo on a person: drag a square around the face,

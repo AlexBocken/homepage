@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const env = vi.hoisted(() => ({ browser: true }));
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	get browser() {
 		return env.browser;
 	}
 }));
 
 const db = vi.hoisted(() => ({ isOfflineDataAvailable: vi.fn<() => Promise<boolean>>() }));
-vi.mock('$lib/offline/db', () => db);
+vi.mock('#lib/offline/db.ts', () => db);
 
-import { loadWithOfflineFallback, overlayOfflineData } from '$lib/offline/helpers';
+import { loadWithOfflineFallback, overlayOfflineData } from '#lib/offline/helpers.ts';
 
 let onLine = true;
 

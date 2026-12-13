@@ -4,32 +4,32 @@
  * registry so importing the slug list does not bundle every prayer.
  */
 import type { Component } from 'svelte';
-import Kreuzzeichen from '$lib/components/faith/prayers/Kreuzzeichen.svelte';
-import GloriaPatri from '$lib/components/faith/prayers/GloriaPatri.svelte';
-import Paternoster from '$lib/components/faith/prayers/Paternoster.svelte';
-import Credo from '$lib/components/faith/prayers/Credo.svelte';
-import AveMaria from '$lib/components/faith/prayers/AveMaria.svelte';
-import SalveRegina from '$lib/components/faith/prayers/SalveRegina.svelte';
-import FatimaGebet from '$lib/components/faith/prayers/FatimaGebet.svelte';
-import Gloria from '$lib/components/faith/prayers/Gloria.svelte';
-import MichaelGebet from '$lib/components/faith/prayers/MichaelGebet.svelte';
-import BruderKlausGebet from '$lib/components/faith/prayers/BruderKlausGebet.svelte';
-import JosephGebet from '$lib/components/faith/prayers/JosephGebet.svelte';
-import Confiteor from '$lib/components/faith/prayers/Confiteor.svelte';
-import GuardianAngel from '$lib/components/faith/prayers/GuardianAngel.svelte';
-import ApostlesCreed from '$lib/components/faith/prayers/ApostlesCreed.svelte';
-import TantumErgo from '$lib/components/faith/prayers/TantumErgo.svelte';
-import Angelus from '$lib/components/faith/prayers/Angelus.svelte';
-import ReginaCaeli from '$lib/components/faith/prayers/ReginaCaeli.svelte';
-import AnimaChristi from '$lib/components/faith/prayers/AnimaChristi.svelte';
-import PrayerBeforeACrucifix from '$lib/components/faith/prayers/PrayerBeforeACrucifix.svelte';
-import Postcommunio from '$lib/components/faith/prayers/Postcommunio.svelte';
-import JungfrauMutterGottes from '$lib/components/faith/prayers/JungfrauMutterGottes.svelte';
-import ODominaMea from '$lib/components/faith/prayers/ODominaMea.svelte';
-import Memorare from '$lib/components/faith/prayers/Memorare.svelte';
-import HilfMaria from '$lib/components/faith/prayers/HilfMaria.svelte';
-import TischgebetVor from '$lib/components/faith/prayers/TischgebetVor.svelte';
-import TischgebetNach from '$lib/components/faith/prayers/TischgebetNach.svelte';
+import Kreuzzeichen from '#lib/components/faith/prayers/Kreuzzeichen.svelte';
+import GloriaPatri from '#lib/components/faith/prayers/GloriaPatri.svelte';
+import Paternoster from '#lib/components/faith/prayers/Paternoster.svelte';
+import Credo from '#lib/components/faith/prayers/Credo.svelte';
+import AveMaria from '#lib/components/faith/prayers/AveMaria.svelte';
+import SalveRegina from '#lib/components/faith/prayers/SalveRegina.svelte';
+import FatimaGebet from '#lib/components/faith/prayers/FatimaGebet.svelte';
+import Gloria from '#lib/components/faith/prayers/Gloria.svelte';
+import MichaelGebet from '#lib/components/faith/prayers/MichaelGebet.svelte';
+import BruderKlausGebet from '#lib/components/faith/prayers/BruderKlausGebet.svelte';
+import JosephGebet from '#lib/components/faith/prayers/JosephGebet.svelte';
+import Confiteor from '#lib/components/faith/prayers/Confiteor.svelte';
+import GuardianAngel from '#lib/components/faith/prayers/GuardianAngel.svelte';
+import ApostlesCreed from '#lib/components/faith/prayers/ApostlesCreed.svelte';
+import TantumErgo from '#lib/components/faith/prayers/TantumErgo.svelte';
+import Angelus from '#lib/components/faith/prayers/Angelus.svelte';
+import ReginaCaeli from '#lib/components/faith/prayers/ReginaCaeli.svelte';
+import AnimaChristi from '#lib/components/faith/prayers/AnimaChristi.svelte';
+import PrayerBeforeACrucifix from '#lib/components/faith/prayers/PrayerBeforeACrucifix.svelte';
+import Postcommunio from '#lib/components/faith/prayers/Postcommunio.svelte';
+import JungfrauMutterGottes from '#lib/components/faith/prayers/JungfrauMutterGottes.svelte';
+import ODominaMea from '#lib/components/faith/prayers/ODominaMea.svelte';
+import Memorare from '#lib/components/faith/prayers/Memorare.svelte';
+import HilfMaria from '#lib/components/faith/prayers/HilfMaria.svelte';
+import TischgebetVor from '#lib/components/faith/prayers/TischgebetVor.svelte';
+import TischgebetNach from '#lib/components/faith/prayers/TischgebetNach.svelte';
 
 type Props = Record<string, unknown>;
 

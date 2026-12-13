@@ -2,15 +2,15 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import AccountTree from '$lib/components/finance/AccountTree.svelte';
-	import TransactionDetail from '$lib/components/finance/TransactionDetail.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { money, amount, percent, units as fmtUnits, gainClass } from '$lib/utils/finance';
-	import type { BalanceSheet, Holdings, IncomeStatement, NetWorth, TreeNode } from '$lib/utils/finance';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import AccountTree from '#lib/components/finance/AccountTree.svelte';
+	import TransactionDetail from '#lib/components/finance/TransactionDetail.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { money, amount, percent, units as fmtUnits, gainClass } from '#lib/utils/finance.ts';
+	import type { BalanceSheet, Holdings, IncomeStatement, NetWorth, TreeNode } from '#lib/utils/finance.ts';
 	import type { PageData } from './$types';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang } from '$lib/js/financesI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang } from '#lib/js/financesI18n.ts';
 	import PiggyBank from '@lucide/svelte/icons/piggy-bank';
 	import ChartPie from '@lucide/svelte/icons/chart-pie';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
@@ -32,7 +32,7 @@
 	const spendingHref = (acct: string) => `${resolve('/finances/spending')}${spendingQuery(acct)}`;
 
 	// Booking detail modal + find-by-recipient (jumps to the spending page).
-	let detail = $state<import('$lib/utils/finance').JournalTxn | null>(null);
+	let detail = $state<import('#lib/utils/finance.ts').JournalTxn | null>(null);
 	const payeeHref = (p: string) => `${resolve('/finances/spending')}?payee=${encodeURIComponent(p)}`;
 	const accountHref = (a: string) => resolve('/finances/account/[account]', { account: a });
 	function findPayee(p: string) {

@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { search, sectionTitle } from '$lib/server/ccc';
-import type { CccLang } from '$lib/faith/cccTypes';
+import { search, sectionTitle } from '#lib/server/ccc.ts';
+import type { CccLang } from '#lib/faith/cccTypes.ts';
 
 /** How many hits the page shows before asking for a narrower search. */
 const LIMIT = 80;

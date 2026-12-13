@@ -1,4 +1,4 @@
-import type { Portion } from '$lib/fitness/portions';
+import type { Portion } from '#lib/fitness/portions.ts';
 
 /** The OpenFoodFacts fields a portion list is derived from. */
 export type OffPortionSource = {

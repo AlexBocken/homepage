@@ -1,4 +1,4 @@
-import { getArchetypes, getArguments } from '$lib/data/apologetik';
+import { getArchetypes, getArguments } from '#lib/data/apologetik.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent }) => {

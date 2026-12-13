@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { documents } from '$lib/server/council';
-import type { CouncilLang } from '$lib/faith/councilTypes';
+import { documents } from '#lib/server/council.ts';
+import type { CouncilLang } from '#lib/faith/councilTypes.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const { lang } = await parent();

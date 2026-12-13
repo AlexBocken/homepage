@@ -2,9 +2,9 @@
 	import Route from '@lucide/svelte/icons/route';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import X from '@lucide/svelte/icons/x';
-	import { m, type FitnessLang } from '$lib/js/fitnessI18n';
-	import { createTrackHover } from '$lib/stores/trackHover.svelte';
-	import { attachTrackMap } from '$lib/fitness/gpsTrackHover.svelte';
+	import { m, type FitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
+	import { attachTrackMap } from '#lib/fitness/gpsTrackHover.svelte.ts';
 
 	interface Suggestion {
 		routeHash: string;

@@ -6,11 +6,11 @@
 // dataOwner entries (the generator's own, or a tracker that was shared with them).
 
 import type { RequestEvent } from '@sveltejs/kit';
-import { dbConnect } from '$utils/db';
-import { PeriodEntry } from '$models/PeriodEntry';
-import { PeriodCalendarToken } from '$models/PeriodCalendarToken';
-import { periodICSEvents, type IcsLang } from '$lib/server/periodEvents';
-import { buildICS, icsHeaders } from '$lib/server/ics';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodEntry } from '#models/PeriodEntry.ts';
+import { PeriodCalendarToken } from '#models/PeriodCalendarToken.ts';
+import { periodICSEvents, type IcsLang } from '#lib/server/periodEvents.ts';
+import { buildICS, icsHeaders } from '#lib/server/ics.ts';
 
 function unauthorized() {
 	return new Response('Authentication required', {

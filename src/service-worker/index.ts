@@ -1,12 +1,13 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
+import { self as sw } from '$app/service-worker';
+import { version } from '$app/env';
+import { immutable, assets } from '$app/manifest';
+import { resolve } from '$app/paths';
+import { SLUGS } from '#lib/js/slugs.ts';
 
-import { build, files, version } from '$service-worker';
-import { SLUGS } from '$lib/js/slugs';
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
+// `$app/manifest` paths are relative to the base path; resolve them to the
+// absolute pathnames the fetch handler compares against `url.pathname`.
+const build = immutable.map((a) => resolve(a.path));
+const files = assets.map((a) => resolve(a.path));
 
 // Build/static caches are version-suffixed because their entries are
 // hash-fingerprinted — old entries become dead weight after a deploy.

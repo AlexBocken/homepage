@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { CATEGORIES, SKILLS } from '$lib/js/caseMath/skills';
-	import { TIPS } from '$lib/js/caseMath/tips';
-	import TipCard from '$lib/components/caseMath/TipCard.svelte';
+	import { CATEGORIES, SKILLS } from '#lib/js/caseMath/skills.ts';
+	import { TIPS } from '#lib/js/caseMath/tips.ts';
+	import TipCard from '#lib/components/caseMath/TipCard.svelte';
 </script>
 
 <svelte:head>

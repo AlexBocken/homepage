@@ -1,11 +1,11 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { Task } from '$models/Task';
-import { TaskCompletion } from '$models/TaskCompletion';
-import { dbConnect } from '$utils/db';
+import { Task } from '#models/Task.ts';
+import { TaskCompletion } from '#models/TaskCompletion.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { getStickerForTags, getStickerById } from '$lib/utils/stickers';
+import { getStickerForTags, getStickerById } from '#lib/utils/stickers.ts';
 import { addDays } from 'date-fns';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 function getNextDueDate(completedAt: Date, frequencyType: string, customDays?: number): Date {
   switch (frequencyType) {

@@ -1,15 +1,15 @@
 <script>
 	import '../app.css';
-	import { onNavigate, invalidateAll } from '$app/navigation';
-	import { dev } from '$app/environment';
+	import { onNavigate, refreshAll } from '$app/navigation';
+	import { dev } from '$app/env';
 	import { onMount } from 'svelte';
-	import Toast from '$lib/components/Toast.svelte';
-	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
-	import { initExternalLinks } from '$lib/js/externalLinks';
+	import Toast from '#lib/components/Toast.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import { initExternalLinks } from '#lib/js/externalLinks.ts';
 	import { page } from '$app/state';
-	import { getWorkout } from '$lib/js/workout.svelte';
-	import { detectFitnessLang } from '$lib/js/fitnessI18n';
-	import { attachWorkoutNotification } from '$lib/js/workoutNotification.svelte';
+	import { getWorkout } from '#lib/js/workout.svelte.ts';
+	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { attachWorkoutNotification } from '#lib/js/workoutNotification.svelte.ts';
 	let { children } = $props();
 
 	const websiteJsonLd = {
@@ -46,14 +46,14 @@
 	onMount(() => {
 		const refresh = () => {
 			if (document.hidden) return;
-			// Skip when offline — invalidateAll() forces every load() to refetch,
+			// Skip when offline — refreshAll() forces every load() to refetch,
 			// and a failed __data.json on a still-cached route renders the error
 			// page instead of the perfectly viewable cached content.
 			if (typeof navigator !== 'undefined' && !navigator.onLine) return;
 			const now = Date.now();
 			if (now - lastRefreshAt < REFRESH_MIN_GAP_MS) return;
 			lastRefreshAt = now;
-			invalidateAll();
+			refreshAll();
 		};
 		document.addEventListener('visibilitychange', refresh);
 		window.addEventListener('focus', refresh);
@@ -64,7 +64,7 @@
 	});
 
 	/** Gate the service worker (offline caching) to the installed PWA / Tauri app.
-	 *  SvelteKit's auto-register is off (svelte.config.js); we register manually only
+	 *  SvelteKit's auto-register is off (vite.config.ts); we register manually only
 	 *  in a standalone/app context. In a normal browser tab we actively unregister any
 	 *  SW a previous build installed and drop its caches, so plain-web visitors stop
 	 *  getting stale cached pages. */
@@ -75,7 +75,8 @@
 			'__TAURI__' in window ||
 			/** @type {any} */ (navigator).standalone === true;
 		if (isApp) {
-			if (!dev) navigator.serviceWorker.register('/service-worker.js');
+			// SvelteKit 3 bundles the service worker as an ES module.
+			if (!dev) navigator.serviceWorker.register('/service-worker.js', { type: 'module' });
 		} else {
 			navigator.serviceWorker.getRegistrations().then((regs) => {
 				for (const reg of regs) reg.unregister();
@@ -103,6 +104,9 @@
 
 	onNavigate((navigation) => {
 		if (!(/** @type {any} */ (document)).startViewTransition) return;
+		// SvelteKit 3 runs navigation hooks for shallow routing too (pushState /
+		// replaceState — e.g. the hikes filters); those must not morph the page.
+		if (navigation.shallow) return;
 
 		const fromGroup = (navigation.from?.route.id ?? '').split('/')[1] ?? '';
 		const toGroup = (navigation.to?.route.id ?? '').split('/')[1] ?? '';

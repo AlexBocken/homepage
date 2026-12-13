@@ -4,7 +4,7 @@
  * decided here, so a hallucinated or half-matching name can't attach news to
  * the wrong person.
  */
-import { fold, tokenScore } from '$lib/memento/text';
+import { fold, tokenScore } from '#lib/memento/text.ts';
 
 export interface PersonRef {
 	id: string;

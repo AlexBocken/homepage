@@ -9,13 +9,13 @@
 
 import { error } from '@sveltejs/kit';
 import mongoose from 'mongoose';
-import { dbConnect } from '$utils/db';
-import { CaseMathAttempt } from '$models/CaseMathAttempt';
-import { CaseMathSession } from '$models/CaseMathSession';
-import { CaseMathProgress } from '$models/CaseMathProgress';
-import { MAX_LEVEL, SKILLS, SKILL_BY_ID, isLevel, questionFor } from '$lib/js/caseMath/skills';
-import { gradeAnswer } from '$lib/js/caseMath/parse';
-import { type AttemptLite, type SkillState, median, nextLevel, weekOf } from '$lib/js/caseMath/adaptive';
+import { dbConnect } from '#utils/db.ts';
+import { CaseMathAttempt } from '#models/CaseMathAttempt.ts';
+import { CaseMathSession } from '#models/CaseMathSession.ts';
+import { CaseMathProgress } from '#models/CaseMathProgress.ts';
+import { MAX_LEVEL, SKILLS, SKILL_BY_ID, isLevel, questionFor } from '#lib/js/caseMath/skills.ts';
+import { gradeAnswer } from '#lib/js/caseMath/parse.ts';
+import { type AttemptLite, type SkillState, median, nextLevel, weekOf } from '#lib/js/caseMath/adaptive.ts';
 
 export type Mode = 'daily' | 'free';
 

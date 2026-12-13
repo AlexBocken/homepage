@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireFinanceOwner } from '$lib/server/middleware/auth';
-import { listOverrides, upsertOverride, OVERRIDE_FIELDS } from '$lib/server/financeOverrides';
+import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
+import { listOverrides, upsertOverride, OVERRIDE_FIELDS } from '#lib/server/financeOverrides.ts';
 
 // The /finances categorizer's store. Owner-only, like the rest of /api/finances
 // (hooks.server.ts gates the whole tree on the owner's nickname); the check

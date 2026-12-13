@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { CustomMeal } from '$models/CustomMeal';
-import { resolveLeaves } from '$lib/server/foodLogComponents';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { CustomMeal } from '#models/CustomMeal.ts';
+import { resolveLeaves } from '#lib/server/foodLogComponents.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const user = await requireAuth(locals);

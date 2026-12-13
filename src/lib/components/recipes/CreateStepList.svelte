@@ -1,22 +1,22 @@
 <script lang='ts'>
 
-import Pen from '$lib/assets/icons/Pen.svelte'
-import Cross from '$lib/assets/icons/Cross.svelte'
-import Plus from '$lib/assets/icons/Plus.svelte'
-import Check from '$lib/assets/icons/Check.svelte'
+import Pen from '#lib/assets/icons/Pen.svelte'
+import Cross from '#lib/assets/icons/Cross.svelte'
+import Plus from '#lib/assets/icons/Plus.svelte'
+import Check from '#lib/assets/icons/Check.svelte'
 import Timer from '@lucide/svelte/icons/timer';
 import Wheat from '@lucide/svelte/icons/wheat';
 import Croissant from '@lucide/svelte/icons/croissant';
 import Flame from '@lucide/svelte/icons/flame';
 import CookingPot from '@lucide/svelte/icons/cooking-pot';
 import UtensilsCrossed from '@lucide/svelte/icons/utensils-crossed';
-import "$lib/css/action_button.css"
-import "$lib/css/recipe_list_editor.css"
+import "#lib/css/action_button.css"
+import "#lib/css/recipe_list_editor.css"
 
-import { do_on_key } from '$lib/components/recipes/do_on_key.js'
-import BaseRecipeSelector from '$lib/components/recipes/BaseRecipeSelector.svelte'
-import { ListDnd } from '$lib/components/recipes/list_dnd.svelte'
-import { RecipeListEditor, showDialog, closeDialogDeferred, type RefPosition } from '$lib/components/recipes/list_editor.svelte'
+import { do_on_key } from '#lib/components/recipes/do_on_key.js'
+import BaseRecipeSelector from '#lib/components/recipes/BaseRecipeSelector.svelte'
+import { ListDnd } from '#lib/components/recipes/list_dnd.svelte.ts'
+import { RecipeListEditor, showDialog, closeDialogDeferred, type RefPosition } from '#lib/components/recipes/list_editor.svelte.ts'
 
 let { lang = 'de' as 'de' | 'en', instructions = $bindable(), add_info = $bindable() }: { lang?: 'de' | 'en', instructions: any, add_info: any } = $props();
 

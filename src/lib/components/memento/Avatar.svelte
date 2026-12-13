@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { photoUrl } from '$lib/memento/types';
+	import { photoUrl } from '#lib/memento/types.ts';
 
 	/**
 	 * A face, or — without a photo — the person's initials on a tint picked

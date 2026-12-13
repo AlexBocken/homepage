@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import ProfilePicture from './ProfilePicture.svelte';
-  import { formatCurrency as formatCurrencyUtil } from '$lib/utils/formatters';
-  import { detectCospendLang, locale, m } from '$lib/js/cospendI18n';
+  import { formatCurrency as formatCurrencyUtil } from '#lib/utils/formatters.ts';
+  import { detectCospendLang, locale, m } from '#lib/js/cospendI18n.ts';
 
   const lang = $derived(detectCospendLang(page.url.pathname));
   const t = $derived(m[lang]);

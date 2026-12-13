@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { Segment } from '$models/Segment';
-import { SegmentEffort } from '$models/SegmentEffort';
-import { optedOutUsernames } from '$lib/server/segments';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { dbConnect } from '#utils/db.ts';
+import { Segment } from '#models/Segment.ts';
+import { SegmentEffort } from '#models/SegmentEffort.ts';
+import { optedOutUsernames } from '#lib/server/segments.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 // GET /api/fitness/segments/[id] — segment + global leaderboard + my efforts.
 export const GET: RequestHandler = async ({ params, locals }) => {

@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { setNewsStatus } from '$lib/server/memento/repo';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { setNewsStatus } from '#lib/server/memento/repo.ts';
 
 /** { status: 'new' | 'seen' | 'dismissed' | 'pinned' } */
 export const PATCH: RequestHandler = async ({ locals, params, request }) => {

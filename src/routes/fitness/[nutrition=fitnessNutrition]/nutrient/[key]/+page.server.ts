@@ -1,18 +1,18 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
 import {
 	getDRI, aminoDri, AMINO_DRI_REFERENCE_WEIGHT, NUTRIENT_META,
-} from '$lib/data/dailyReferenceIntake';
-import { resolveEntries, flattenComponents } from '$lib/server/foodLogComponents';
+} from '#lib/data/dailyReferenceIntake.ts';
+import { resolveEntries, flattenComponents } from '#lib/server/foodLogComponents.ts';
 import {
 	nutrientContributions, nutrientMeta, isKnownNutrient, parseSortBy,
-} from '$lib/fitness/nutrientContributions';
+} from '#lib/fitness/nutrientContributions.ts';
 
 /**
  * Which foods supplied one nutrient, either on a single day or averaged over the

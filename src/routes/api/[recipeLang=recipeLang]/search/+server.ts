@@ -1,10 +1,10 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import type { BriefRecipeType } from '$types/types';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { isEnglish, briefQueryConfig, toBrief } from '$lib/server/recipeHelpers';
-import { recipeOverlapsMonth } from '$lib/js/seasonRange';
-import { optionalAuth } from '$lib/server/middleware/auth';
+import type { BriefRecipeType } from '#types/types.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { isEnglish, briefQueryConfig, toBrief } from '#lib/server/recipeHelpers.ts';
+import { recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
+import { optionalAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ url, params, locals }) => {
   await dbConnect();
@@ -58,7 +58,7 @@ export const GET: RequestHandler = async ({ url, params, locals }) => {
     // Handle favorites filter
     const user = await optionalAuth(locals);
     if (favoritesOnly && user) {
-      const { UserFavorites } = await import('$models/UserFavorites');
+      const { UserFavorites } = await import('#models/UserFavorites.ts');
       const userFavorites = await UserFavorites.findOne({ username: user.nickname });
       if (userFavorites?.favorites) {
         const favoriteIds = userFavorites.favorites;

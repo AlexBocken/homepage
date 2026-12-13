@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { deleteReport, dismissReport, getReport } from '$lib/server/memento/repo';
-import { startReportRead } from '$lib/server/memento/research/report';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { deleteReport, dismissReport, getReport } from '#lib/server/memento/repo.ts';
+import { startReportRead } from '#lib/server/memento/research/report.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	const user = await mementoUser(locals);

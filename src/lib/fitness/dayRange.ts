@@ -1,6 +1,6 @@
 /**
  * Day-key arithmetic for the daily stats charts. Pure (no runes) — the
- * zoom-state helper built on it is `$lib/fitness/chartRange.svelte`.
+ * zoom-state helper built on it is `#lib/fitness/chartRange.svelte.ts`.
  */
 
 export const DAY_MS = 86400000;

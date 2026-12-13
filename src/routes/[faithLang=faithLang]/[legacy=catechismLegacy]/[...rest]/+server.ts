@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { catechismSlug, katecheseSlug, langFromFaithSlug } from '$lib/js/faithI18n';
+import { catechismSlug, katecheseSlug, langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // The Catechism was at /glaube/katechismus before it moved under the catechesis
 // section as /glaube/katechese/kkk. Citations of the old address are written

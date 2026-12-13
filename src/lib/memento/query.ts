@@ -27,7 +27,7 @@
  * Field names have German aliases (`kunde:`, `thema:` …) and enum values
  * accept their labels in either language (`side:kunde`).
  */
-import { m } from '$lib/js/mementoI18n';
+import { m } from '#lib/js/mementoI18n.ts';
 import { overlaps, todayIso, type FuzzyDate } from './fuzzyDate';
 import { FIELD_BOOST, fold, tokenScore, tokenize, type Seg, type SearchField } from './text';
 import { normalizeTag } from './types';

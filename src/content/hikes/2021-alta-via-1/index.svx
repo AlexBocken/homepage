@@ -13,8 +13,8 @@ heroAlt:
 ---
 
 <script>
-	import HikeImage from '$lib/components/hikes/HikeImage.svelte';
-	import Private from '$lib/components/Private.svelte';
+	import HikeImage from '#lib/components/hikes/HikeImage.svelte';
+	import Private from '#lib/components/Private.svelte';
 </script>
 
 ## Übersicht

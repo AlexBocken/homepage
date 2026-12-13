@@ -10,19 +10,19 @@
  */
 import mongoose from 'mongoose';
 import { error } from '@sveltejs/kit';
-import { dbConnect } from '$utils/db';
-import { MementoContact } from '$models/MementoContact';
-import { MementoCompany } from '$models/MementoCompany';
-import { MementoEvent } from '$models/MementoEvent';
-import { MementoAttributeDef } from '$models/MementoAttributeDef';
-import { MementoProject } from '$models/MementoProject';
-import { MementoSettings } from '$models/MementoSettings';
-import { MementoFollowUp } from '$models/MementoFollowUp';
-import { MementoNewsItem } from '$models/MementoNewsItem';
-import { MementoResearchRun } from '$models/MementoResearchRun';
-import { MementoReport } from '$models/MementoReport';
-import { deleteReportPdf } from '$lib/server/memento/reportFiles';
-import { isIsoDay, normalizeFuzzy, todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
+import { dbConnect } from '#utils/db.ts';
+import { MementoContact } from '#models/MementoContact.ts';
+import { MementoCompany } from '#models/MementoCompany.ts';
+import { MementoEvent } from '#models/MementoEvent.ts';
+import { MementoAttributeDef } from '#models/MementoAttributeDef.ts';
+import { MementoProject } from '#models/MementoProject.ts';
+import { MementoSettings } from '#models/MementoSettings.ts';
+import { MementoFollowUp } from '#models/MementoFollowUp.ts';
+import { MementoNewsItem } from '#models/MementoNewsItem.ts';
+import { MementoResearchRun } from '#models/MementoResearchRun.ts';
+import { MementoReport } from '#models/MementoReport.ts';
+import { deleteReportPdf } from '#lib/server/memento/reportFiles.ts';
+import { isIsoDay, normalizeFuzzy, todayIso, type FuzzyDate } from '#lib/memento/fuzzyDate.ts';
 import {
 	AGE_RANGES,
 	ATTRIBUTE_KINDS,
@@ -55,10 +55,10 @@ import {
 	type ReportDTO,
 	NEWS_WATCH,
 	type ProjectDTO
-} from '$lib/memento/types';
+} from '#lib/memento/types.ts';
 import { cropPhoto, deletePhotoFiles } from './photos';
-import { currentJobsAt, orgAround } from '$lib/memento/org';
-import { contactName as nameOfContact, primaryPhoto as photoOf } from '$lib/memento/types';
+import { currentJobsAt, orgAround } from '#lib/memento/org.ts';
+import { contactName as nameOfContact, primaryPhoto as photoOf } from '#lib/memento/types.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Lean = Record<string, any>;

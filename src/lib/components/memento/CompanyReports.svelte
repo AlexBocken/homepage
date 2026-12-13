@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import { invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Search from '@lucide/svelte/icons/search';
 	import Plus from '@lucide/svelte/icons/plus';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Avatar from './Avatar.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { REPORT_KINDS, type CompanyDTO, type ReportDTO, type ReportFactDTO, type ReportKind } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { REPORT_KINDS, type CompanyDTO, type ReportDTO, type ReportFactDTO, type ReportKind } from '#lib/memento/types.ts';
 
 	/**
 	 * A company's annual / half-year reports: a found one waiting for "read it",
@@ -59,7 +59,7 @@
 			}
 			polled = next;
 			if (finished) {
-				await invalidateAll();
+				await refreshAll();
 				polled = {};
 			}
 		}, 3000);
@@ -80,7 +80,7 @@
 		errorMsg = '';
 		try {
 			await fn();
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}
@@ -93,7 +93,7 @@
 		try {
 			const r = await api<{ searched: boolean; report: ReportDTO | null }>('/reports/find', 'POST', { companyId: company._id });
 			if (!r.report) note = r.searched ? t.report_not_found : t.report_no_search;
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		} finally {

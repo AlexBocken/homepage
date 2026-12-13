@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { PeriodEntry } from '$models/PeriodEntry';
-import { canEditPeriodCalendar } from '$lib/server/periodAccess';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodEntry } from '#models/PeriodEntry.ts';
+import { canEditPeriodCalendar } from '#lib/server/periodAccess.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 /** PUT: Update a period entry (e.g. set endDate to end an ongoing period) */
 export const PUT: RequestHandler = async ({ params, request, locals }) => {

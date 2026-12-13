@@ -1,29 +1,29 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import Markdown from '$lib/components/memento/Markdown.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import Markdown from '#lib/components/memento/Markdown.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Avatar from '$lib/components/memento/Avatar.svelte';
-	import Closeness from '$lib/components/memento/Closeness.svelte';
-	import EventEditor from '$lib/components/memento/EventEditor.svelte';
-	import ReportingLines from '$lib/components/memento/ReportingLines.svelte';
-	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
-	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
-	import NewsList from '$lib/components/memento/NewsList.svelte';
-	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
+	import Avatar from '#lib/components/memento/Avatar.svelte';
+	import Closeness from '#lib/components/memento/Closeness.svelte';
+	import EventEditor from '#lib/components/memento/EventEditor.svelte';
+	import ReportingLines from '#lib/components/memento/ReportingLines.svelte';
+	import ReconnectActions from '#lib/components/memento/ReconnectActions.svelte';
+	import FollowUpList from '#lib/components/memento/FollowUpList.svelte';
+	import NewsList from '#lib/components/memento/NewsList.svelte';
+	import FollowUpForm from '#lib/components/memento/FollowUpForm.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Star from '@lucide/svelte/icons/star';
 	import Camera from '@lucide/svelte/icons/camera';
 	import Download from '@lucide/svelte/icons/download';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { compareFuzzyDesc, formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { contactName, isOverdue, photoUrl, primaryPhoto, tagStyle, type EventDTO } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { contactName, isOverdue, photoUrl, primaryPhoto, tagStyle, type EventDTO } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -89,7 +89,7 @@
 		errorMsg = '';
 		try {
 			await fn();
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}
@@ -99,7 +99,7 @@
 		if (!(await confirm(t.confirm_delete_contact, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
 			await api(`/contacts/${c._id}`, 'DELETE');
-			await goto(resolve('/memento'), { invalidateAll: true });
+			await goto(resolve('/memento'), { refreshAll: true });
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}
@@ -133,7 +133,7 @@
 
 	async function eventSaved() {
 		editing = null;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	const channelHref = (kind: string, value: string) =>
@@ -326,7 +326,7 @@
 		{#if !addingFollowUp}<button type="button" class="m-btn" onclick={() => (addingFollowUp = true)}>+ {t.add_followup}</button>{/if}
 	</div>
 	{#if addingFollowUp}
-		<FollowUpForm people={data.contactNames} defaultContactIds={[c._id]} {lang} onsaved={() => ((addingFollowUp = false), invalidateAll())} oncancel={() => (addingFollowUp = false)} />
+		<FollowUpForm people={data.contactNames} defaultContactIds={[c._id]} {lang} onsaved={() => ((addingFollowUp = false), refreshAll())} oncancel={() => (addingFollowUp = false)} />
 	{/if}
 	{#if data.followUps.length}
 		<FollowUpList items={data.followUps} people={data.contactNames} {lang} />

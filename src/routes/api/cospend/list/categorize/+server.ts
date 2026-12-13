@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { categorizeItem } from '$lib/server/shoppingCategorizer';
-import { getShoppingUser } from '$lib/server/shoppingAuth';
+import { categorizeItem } from '#lib/server/shoppingCategorizer.ts';
+import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
 
 // POST /api/cospend/list/categorize — categorize a shopping item by name
 export const POST: RequestHandler = async ({ request, locals, url }) => {

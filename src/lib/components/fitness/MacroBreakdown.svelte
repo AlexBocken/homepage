@@ -1,6 +1,6 @@
 <script>
-	import { detectFitnessLang } from '$lib/js/fitnessI18n';
-	import { macroCaloriePercent, formatGrams as fmt } from '$lib/fitness/nutritionMath';
+	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { macroCaloriePercent, formatGrams as fmt } from '#lib/fitness/nutritionMath.ts';
 	import { page } from '$app/state';
 	import Beef from '@lucide/svelte/icons/beef';
 	import Droplet from '@lucide/svelte/icons/droplet';

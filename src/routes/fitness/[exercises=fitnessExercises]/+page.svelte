@@ -2,9 +2,9 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { replaceState } from '$app/navigation';
-	import { createRouterReady } from '$lib/js/routerReady.svelte';
+	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import { page } from '$app/state';
-	import { toggledParams, withParams } from '$lib/js/queryToggle';
+	import { toggledParams, withParams } from '#lib/js/queryToggle.ts';
 	import Search from '@lucide/svelte/icons/search';
 	import Cable from '@lucide/svelte/icons/cable';
 	import Cog from '@lucide/svelte/icons/cog';
@@ -14,14 +14,14 @@
 	import Weight from '@lucide/svelte/icons/weight';
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
 	import Layers from '@lucide/svelte/icons/layers';
-	import { catalogParams, fetchCatalog } from '$lib/fitness/exerciseCatalog';
-	import { translateTerm } from '$lib/data/exercises';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { MUSCLE_GROUPS, MUSCLE_GROUP_DE } from '$lib/data/muscleMap';
-	import MuscleFilter from '$lib/components/fitness/MuscleFilter.svelte';
-	import StretchIcon from '$lib/components/fitness/StretchIcon.svelte';
-	import ExerciseChips from '$lib/components/fitness/ExerciseChips.svelte';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
+	import { catalogParams, fetchCatalog } from '#lib/fitness/exerciseCatalog.ts';
+	import { translateTerm } from '#lib/data/exercises.ts';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { MUSCLE_GROUPS, MUSCLE_GROUP_DE } from '#lib/data/muscleMap.ts';
+	import MuscleFilter from '#lib/components/fitness/MuscleFilter.svelte';
+	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
+	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
@@ -198,7 +198,7 @@
 		equipment: equipmentFilters.length ? [...equipmentFilters] : undefined,
 		muscles: muscleGroups.length ? [...muscleGroups] : undefined
 	});
-	/** @type {import('$lib/fitness/exerciseCatalog').ExerciseSummary[]} */
+	/** @type {import('#lib/fitness/exerciseCatalog.ts').ExerciseSummary[]} */
 	let filtered = $state(untrack(() => data.results));
 	let lastFetched = untrack(() => catalogParams(catalogQuery, lang).toString());
 	// A real navigation (language switch, a link into this page) reruns the

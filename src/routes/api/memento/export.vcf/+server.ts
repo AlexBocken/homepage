@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { getIndex } from '$lib/server/memento/repo';
-import { contactsToVCards } from '$lib/memento/vcard';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { getIndex } from '#lib/server/memento/repo.ts';
+import { contactsToVCards } from '#lib/memento/vcard.ts';
 
 // All my contacts as one vCard file (placeholders left out).
 export const GET: RequestHandler = async ({ locals }) => {

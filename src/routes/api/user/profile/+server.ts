@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireSelf, getUser, patchUser } from '$lib/server/authentik';
+import { requireSelf, getUser, patchUser } from '#lib/server/authentik.ts';
 
 const MAX_NAME_LENGTH = 150; // matches Authentik's user.name column
 

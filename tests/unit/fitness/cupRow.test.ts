@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cupRowChange } from '$lib/fitness/cupRow';
+import { cupRowChange } from '#lib/fitness/cupRow.ts';
 
 // Runs are [mugs, cold drinks, meal liquid, water], drawn in that order.
 describe('cupRowChange', () => {

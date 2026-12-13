@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { getIndex } from '$lib/server/memento/repo';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { getIndex } from '#lib/server/memento/repo.ts';
 
 // The requesting user's whole Memento for client-side search. Private: never
 // cacheable by a shared cache, and varies on the session cookie.

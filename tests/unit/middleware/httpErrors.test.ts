@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { error, redirect } from '@sveltejs/kit';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 /** What a handler's `catch (e)` receives when its try block calls fn. */
 function caught(fn: () => unknown): unknown {

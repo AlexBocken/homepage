@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { PeriodCalendarToken } from '$models/PeriodCalendarToken';
-import { PeriodShare } from '$models/PeriodShare';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodCalendarToken } from '#models/PeriodCalendarToken.ts';
+import { PeriodShare } from '#models/PeriodShare.ts';
 
 /**
  * Resolve which user's period data the caller may subscribe to.

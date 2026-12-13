@@ -5,8 +5,8 @@ import Croissant from '@lucide/svelte/icons/croissant';
 import Flame from '@lucide/svelte/icons/flame';
 import CookingPot from '@lucide/svelte/icons/cooking-pot';
 import UtensilsCrossed from '@lucide/svelte/icons/utensils-crossed';
-import { m } from '$lib/js/recipesI18n';
-/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+import { m } from '#lib/js/recipesI18n.ts';
+/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 let { data } = $props();
 
 // svelte-ignore state_referenced_locally

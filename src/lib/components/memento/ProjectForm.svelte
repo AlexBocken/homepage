@@ -17,13 +17,13 @@
 </script>
 
 <script lang="ts">
-	import Toggle from '$lib/components/Toggle.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import Avatar from './Avatar.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
 	import FuzzyDateInput from './FuzzyDateInput.svelte';
 	import TopicInput from './TopicInput.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { PROJECT_SIDES, PROJECT_STATUSES, type CompanyDTO, type ProjectInput } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { PROJECT_SIDES, PROJECT_STATUSES, type CompanyDTO, type ProjectInput } from '#lib/memento/types.ts';
 
 	let {
 		initial,

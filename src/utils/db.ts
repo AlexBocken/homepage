@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { MONGO_URL } from '$env/static/private';
+import { MONGO_URL } from '$app/env/private';
 
 // Use globalThis to persist connection promise across Vite HMR module reloads
 const g = globalThis as unknown as { __mongoosePromise?: Promise<typeof mongoose> };

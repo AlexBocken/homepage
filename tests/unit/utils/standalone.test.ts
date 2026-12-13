@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { isTauri, isStandaloneDisplay, isStandalone } from '$lib/js/standalone';
+import { isTauri, isStandaloneDisplay, isStandalone } from '#lib/js/standalone.ts';
 
 let displayStandalone = false;
 

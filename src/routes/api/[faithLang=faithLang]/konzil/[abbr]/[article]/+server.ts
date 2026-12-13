@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { articles } from '$lib/server/council';
-import { addressed } from '$lib/faith/councilText';
-import { councilPath, isCouncilAbbr, parseRange } from '$lib/faith/councilTypes';
-import { langFromFaithSlug } from '$lib/js/faithI18n';
+import { articles } from '#lib/server/council.ts';
+import { addressed } from '#lib/faith/councilText.ts';
+import { councilPath, isCouncilAbbr, parseRange } from '#lib/faith/councilTypes.ts';
+import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/konzil/lg/11 — one article of a council document, or a short
 // run of them, for the hover peek behind an "LG 11" citation. The notes are

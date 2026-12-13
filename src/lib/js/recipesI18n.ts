@@ -1,7 +1,7 @@
 /**
  * Recipes route i18n.
  *
- * Translation tables live per-locale in `$lib/i18n/recipes/{de,en}.ts`.
+ * Translation tables live per-locale in `#lib/i18n/recipes/{de,en}.ts`.
  * `de.ts` is the source of truth for the key set; `en.ts` uses
  * `satisfies Record<keyof typeof de, string>` so missing translations
  * fail the build.
@@ -12,10 +12,10 @@
  * from the slug directly.
  */
 
-import { de } from '$lib/i18n/recipes/de';
-import { en } from '$lib/i18n/recipes/en';
-import { makeT } from '$lib/js/commonI18n';
-import { SLUGS, slugFor } from '$lib/js/slugs';
+import { de } from '#lib/i18n/recipes/de.ts';
+import { en } from '#lib/i18n/recipes/en.ts';
+import { makeT } from '#lib/js/commonI18n.ts';
+import { SLUGS, slugFor } from '#lib/js/slugs.ts';
 
 export const m = { de, en } as const;
 

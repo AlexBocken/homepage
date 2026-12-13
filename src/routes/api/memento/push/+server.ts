@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { pushPublicKey, removeSubscription, saveSubscription } from '$lib/server/memento/push';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { pushPublicKey, removeSubscription, saveSubscription } from '#lib/server/memento/push.ts';
 
 /** The VAPID public key a device subscribes with (null: push isn't set up on this server). */
 export const GET: RequestHandler = async ({ locals }) => {

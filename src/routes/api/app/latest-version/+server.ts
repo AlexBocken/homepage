@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { LATEST_APP_VERSION } from '$lib/server/appVersion';
+import { LATEST_APP_VERSION } from '#lib/server/appVersion.ts';
 
 // GET /api/app/latest-version — latest published Android app version.
 // Public + cacheable; the app polls it on the start screen to decide whether to

@@ -1,18 +1,18 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
-	import HikeMap from '$lib/components/hikes/HikeMap.svelte';
-	import HikePhotoStrip from '$lib/components/hikes/HikePhotoStrip.svelte';
-	import HikeStageNav from '$lib/components/hikes/HikeStageNav.svelte';
-	import ElevationProfile from '$lib/components/hikes/ElevationProfile.svelte';
-	import { stage, clearActiveStage } from '$lib/components/hikes/stageStore.svelte';
-	import { isSwissRegion, resolveHikeArea } from '$lib/hikes/hikeArea';
-	import { graphicPlaceholder } from '$lib/hikes/graphicPlaceholder';
-	import { HIKE_AREA_PLACEHOLDER } from '$lib/data/hikeAreaPlaceholder.generated';
-	import Seo from '$lib/components/Seo.svelte';
-	import { setHikeContext } from '$lib/components/hikes/hikeContext.svelte';
-	import { listScrollAnchors } from '$lib/components/hikes/scrollAnchors';
-	import { hover, setHover, clearHover } from '$lib/components/hikes/hoverStore.svelte';
-	import { focused, setFocused } from '$lib/components/hikes/focusedImageStore.svelte';
+	import HikeMap from '#lib/components/hikes/HikeMap.svelte';
+	import HikePhotoStrip from '#lib/components/hikes/HikePhotoStrip.svelte';
+	import HikeStageNav from '#lib/components/hikes/HikeStageNav.svelte';
+	import ElevationProfile from '#lib/components/hikes/ElevationProfile.svelte';
+	import { stage, clearActiveStage } from '#lib/components/hikes/stageStore.svelte.ts';
+	import { isSwissRegion, resolveHikeArea } from '#lib/hikes/hikeArea.ts';
+	import { graphicPlaceholder } from '#lib/hikes/graphicPlaceholder.ts';
+	import { HIKE_AREA_PLACEHOLDER } from '#lib/data/hikeAreaPlaceholder.generated.ts';
+	import Seo from '#lib/components/Seo.svelte';
+	import { setHikeContext } from '#lib/components/hikes/hikeContext.svelte.ts';
+	import { listScrollAnchors } from '#lib/components/hikes/scrollAnchors.ts';
+	import { hover, setHover, clearHover } from '#lib/components/hikes/hoverStore.svelte.ts';
+	import { focused, setFocused } from '#lib/components/hikes/focusedImageStore.svelte.ts';
 	import Route from '@lucide/svelte/icons/route';
 	import Clock from '@lucide/svelte/icons/clock';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
@@ -21,16 +21,16 @@
 	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
 	import CalendarRange from '@lucide/svelte/icons/calendar-range';
 	import Download from '@lucide/svelte/icons/download';
-	import { buildGpx, type GpxWritePoint } from '$lib/gpx';
+	import { buildGpx, type GpxWritePoint } from '#lib/gpx.ts';
 	import { resolve } from '$app/paths';
 	import 'leaflet/dist/leaflet.css';
-	import { sacBand, sacTrailColor } from '$lib/data/sacColors';
-	import { hikeDurationLabel } from '$lib/hikes/elapsed';
+	import { sacBand, sacTrailColor } from '#lib/data/sacColors.ts';
+	import { hikeDurationLabel } from '#lib/hikes/elapsed.ts';
 	import type { PageProps } from './$types';
-	import { altFor, contentLang, fmt, hikesLocale, hikeText, m as msgs, MONTHS_SHORT, ogLocale as ogLocaleFor, SITE, tagLabel, type HikesLang } from '$lib/js/hikesI18n';
-	import HikeCard from '$lib/components/hikes/HikeCard.svelte';
-	import { HIKES } from '$lib/data/hikes.generated';
-	import { nearbyHikes } from '$lib/hikes/nearby';
+	import { altFor, contentLang, fmt, hikesLocale, hikeText, m as msgs, MONTHS_SHORT, ogLocale as ogLocaleFor, SITE, tagLabel, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import HikeCard from '#lib/components/hikes/HikeCard.svelte';
+	import { HIKES } from '#lib/data/hikes.generated.ts';
+	import { nearbyHikes } from '#lib/hikes/nearby.ts';
 
 	const { data }: PageProps = $props();
 	const hike = $derived(data.hike);
@@ -38,7 +38,7 @@
 	const t = $derived(msgs[lang]);
 	const text = $derived(hikeText(hike, lang));
 	// The closest other hikes, as the crow flies between centroids; empty when nothing
-	// lies within the radius (see $lib/hikes/nearby).
+	// lies within the radius (see #lib/hikes/nearby).
 	const nearby = $derived(nearbyHikes(HIKES, hike.slug));
 	/** True when the English route had to fall back to the German prose. */
 	const proseFallback = $derived(lang === 'en' && data.proseLang === 'de');

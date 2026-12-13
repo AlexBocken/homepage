@@ -36,7 +36,7 @@ function patch(repoRel: string): string {
 		.replace(/from\s+(['"])(\.{1,2}\/[^'"]+)\1/g, (_m, _q, rel) => `from ${JSON.stringify(resolve(dirname(abs), rel))}`);
 	for (const dep of NEEDS_PATCH) {
 		if (dep === repoRel) continue;
-		const alias = dep.replace(/^src\/lib\//, '$lib/');
+		const alias = dep.replace(/^src\/lib\//, '#lib/');
 		if (src.includes(alias)) {
 			src = src.split(`'${alias}'`).join(JSON.stringify(patch(dep)));
 		}

@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from "svelte";
 
-	// `blur` is the recipe image's placeholder data: URI (see $lib/server/lqip);
+	// `blur` is the recipe image's placeholder data: URI (see #lib/server/lqip);
 	// it replaced the dominant-colour hex this used to take.
 	let { src, blur = '', alt = "", transitionName = '', children } = $props();
 
@@ -23,10 +23,10 @@
 	function close_dialog_img(){
 		/** @type {HTMLDialogElement} */(document.querySelector("#img_carousel")).close();
 	}
-	import Cross from "$lib/assets/icons/Cross.svelte";
-	import "$lib/css/action_button.css";
-	import "$lib/css/shake.css";
-	import { do_on_key } from "$lib/components/recipes/do_on_key";
+	import Cross from "#lib/assets/icons/Cross.svelte";
+	import "#lib/css/action_button.css";
+	import "#lib/css/shake.css";
+	import { do_on_key } from "#lib/components/recipes/do_on_key.js";
 </script>
 <style>
 :root {

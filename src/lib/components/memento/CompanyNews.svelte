@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import NewsList from './NewsList.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { NEWS_WATCH, type CompanyDTO, type NewsItemDTO, type NewsWatch, type ResearchRunDTO } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { NEWS_WATCH, type CompanyDTO, type NewsItemDTO, type NewsWatch, type ResearchRunDTO } from '#lib/memento/types.ts';
 
 	/** A company's news: watch setting, "research now", last run, the items. */
 	let {
@@ -32,7 +32,7 @@
 		errorMsg = '';
 		try {
 			await api(`/companies/${company._id}`, 'PATCH', { newsWatch: v });
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}
@@ -49,7 +49,7 @@
 			/* show whatever we have */
 		}
 		polling = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function researchNow() {

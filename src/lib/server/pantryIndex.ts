@@ -1,14 +1,14 @@
 /**
- * The pantry search index ($lib/server/pantryVocabulary), cached in memory.
+ * The pantry search index (#lib/server/pantryVocabulary), cached in memory.
  * Building it takes a few milliseconds, so it is simply built on the first
- * request after recipes change ($lib/server/recipeChanges) rather than kept
+ * request after recipes change (#lib/server/recipeChanges) rather than kept
  * warm in the background.
  */
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { onRecipesChanged } from '$lib/server/recipeChanges';
-import { buildPantryIndex, type PantrySource } from '$lib/server/pantryVocabulary';
-import type { PantryIndex } from '$lib/js/pantryMatch';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { onRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { buildPantryIndex, type PantrySource } from '#lib/server/pantryVocabulary.ts';
+import type { PantryIndex } from '#lib/js/pantryMatch.ts';
 
 let cached: PantryIndex | null = null;
 let building: Promise<PantryIndex> | null = null;

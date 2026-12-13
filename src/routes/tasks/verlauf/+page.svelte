@@ -1,18 +1,18 @@
 <script>
-  import { invalidateAll } from '$app/navigation';
-  import { getStickerById, getDropChance, stickerUrl } from '$lib/utils/stickers';
+  import { refreshAll } from '$app/navigation';
+  import { getStickerById, getDropChance, stickerUrl } from '#lib/utils/stickers.ts';
   import { formatDistanceToNow, format } from 'date-fns';
   import { de } from 'date-fns/locale';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Check from '@lucide/svelte/icons/check';
   import X from '@lucide/svelte/icons/x';
-  import StickerCalendar from '$lib/components/tasks/StickerCalendar.svelte';
-  import VinylStickerCard from '$lib/components/tasks/VinylStickerCard.svelte';
+  import StickerCalendar from '#lib/components/tasks/StickerCalendar.svelte';
+  import VinylStickerCard from '#lib/components/tasks/VinylStickerCard.svelte';
 
   let { data } = $props();
 
-  /** @type {import('$lib/utils/stickers').Sticker | null} */
+  /** @type {import('#lib/utils/stickers.ts').Sticker | null} */
   let selected = $state(null);
 
   let stats = $derived(data.stats || { userStats: [], userStickers: [], recentCompletions: [] });
@@ -82,7 +82,7 @@
   /** @param {string} id */
   async function deleteCompletion(id) {
     const res = await fetch(`/api/tasks/completions/${id}`, { method: 'DELETE' });
-    if (res.ok) await invalidateAll();
+    if (res.ok) await refreshAll();
   }
 
   // --- edit a gained sticker's date ---
@@ -110,7 +110,7 @@
     });
     if (res.ok) {
       editingId = '';
-      await invalidateAll();
+      await refreshAll();
     }
   }
 </script>

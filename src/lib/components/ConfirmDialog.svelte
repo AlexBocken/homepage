@@ -1,5 +1,5 @@
 <script>
-	import { getConfirmDialog } from '$lib/js/confirmDialog.svelte';
+	import { getConfirmDialog } from '#lib/js/confirmDialog.svelte.ts';
 
 	const dialog = getConfirmDialog();
 

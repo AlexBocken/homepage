@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { questionFor } from '$lib/js/caseMath/skills';
-import { showAnswer } from '$lib/js/caseMath/display';
-import Drill from '$lib/components/caseMath/Drill.svelte';
+import { questionFor } from '#lib/js/caseMath/skills.ts';
+import { showAnswer } from '#lib/js/caseMath/display.ts';
+import Drill from '#lib/components/caseMath/Drill.svelte';
 
 const plan = [
 	{ skill: 'squares', level: 2, seed: 11 },

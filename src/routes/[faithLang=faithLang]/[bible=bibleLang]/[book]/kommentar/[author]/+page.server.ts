@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { canonSlug, canonEntry } from '$lib/faith/bibleCanon';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { bookIntro, fatherFor, type Entry } from '$lib/server/commentary';
-import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '$lib/faith/biblePrefs';
+import { canonSlug, canonEntry } from '#lib/faith/bibleCanon.ts';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { bookIntro, fatherFor, type Entry } from '#lib/server/commentary.ts';
+import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '#lib/faith/biblePrefs.ts';
 
 /** One commentator's preface to a whole book (the Catena Aurea's, Haydock's), the page behind the discs on the book's page. */
 export const load: PageServerLoad = async ({ params, parent, fetch, url, cookies }) => {

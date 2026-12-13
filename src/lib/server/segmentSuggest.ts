@@ -10,8 +10,8 @@
  */
 
 import crypto from 'node:crypto';
-import { trackDistance } from '$lib/fitness/gpsSeries.js';
-import { simplifyTrack } from '$lib/server/simplifyTrack';
+import { trackDistance } from '#lib/fitness/gpsSeries.js';
+import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
 import {
   detectEfforts,
   computeBbox,
@@ -19,13 +19,13 @@ import {
   type SegmentGeometry,
   type TrackPoint,
   type Bbox
-} from '$lib/server/segmentMatch';
-import { sampledCells, loadPopularCells } from '$lib/server/segmentGrid';
-import { activityKindOf, type ActivityKind } from '$lib/fitness/bestEffortDistances';
-import { isSegmentActivity } from '$lib/fitness/segmentActivities';
-import { Segment } from '$models/Segment';
-import { DismissedSuggestion } from '$models/DismissedSuggestion';
-import { WorkoutSession, type IGpsPoint } from '$models/WorkoutSession';
+} from '#lib/server/segmentMatch.ts';
+import { sampledCells, loadPopularCells } from '#lib/server/segmentGrid.ts';
+import { activityKindOf, type ActivityKind } from '#lib/fitness/bestEffortDistances.ts';
+import { isSegmentActivity } from '#lib/fitness/segmentActivities.ts';
+import { Segment } from '#models/Segment.ts';
+import { DismissedSuggestion } from '#models/DismissedSuggestion.ts';
+import { WorkoutSession, type IGpsPoint } from '#models/WorkoutSession.ts';
 
 const MERGE_GAP_M = 60; // bridge short non-popular gaps within a span
 const MAX_SUGGESTIONS = 3; // only surface the few best corridors (per board)
@@ -232,7 +232,7 @@ function runSources(run: { _id: unknown; activityType?: string; gpsTrack?: IGpsP
   const activityType = run.activityType ?? '';
   // Only runs and rides can become segments, so only they can suggest one —
   // otherwise a favourite hiking trail is offered as a running segment
-  // (`$lib/fitness/segmentActivities`).
+  // (`#lib/fitness/segmentActivities.ts`).
   if (!isSegmentActivity(activityType)) return [];
   const sources: TrackSource[] = [];
   if ((run.gpsTrack?.length ?? 0) >= 2) sources.push({ track: run.gpsTrack as IGpsPoint[], sessionId: id, exerciseIndex: null, activityType });

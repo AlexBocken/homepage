@@ -1,17 +1,17 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
-import { microCoverage } from '$lib/fitness/microCoverage';
-import { TRACE_MINERAL_KEYS, traceTotals } from '$lib/fitness/traceMinerals';
-import { resolveEntries } from '$lib/server/foodLogComponents';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
+import { microCoverage } from '#lib/fitness/microCoverage.ts';
+import { TRACE_MINERAL_KEYS, traceTotals } from '#lib/fitness/traceMinerals.ts';
+import { resolveEntries } from '#lib/server/foodLogComponents.ts';
 import {
 	FAT_GROUP_KEYS, ACID_KEYS, omegaTotals, epaDha as epaDhaOf, fatSplit, carbSplit,
-} from '$lib/fitness/fattyAcids';
+} from '#lib/fitness/fattyAcids.ts';
 
 const MICRO_KEYS = [
 	'calcium', 'iron', 'magnesium', 'phosphorus', 'potassium', 'sodium', 'zinc',

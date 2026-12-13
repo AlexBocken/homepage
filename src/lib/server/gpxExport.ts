@@ -1,4 +1,4 @@
-import type { IGpsPoint } from '$models/WorkoutSession';
+import type { IGpsPoint } from '#models/WorkoutSession.ts';
 
 function escapeXml(s: string): string {
 	return s

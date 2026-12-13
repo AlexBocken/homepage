@@ -311,7 +311,7 @@
 	const active = $derived(activeArc(seasonArcs, selectedIso, currentArc));
 
 	function pickSeason(arc: SeasonArc) {
-		goto(dayHref(arc.start), { noScroll: true, replaceState: true, keepFocus: true });
+		goto(dayHref(arc.start), { replace: true, reset: false });
 	}
 
 	let nextYearHovered = $state(false);
@@ -494,7 +494,7 @@
 					<a
 						href={dayHref(f.iso)}
 						aria-label={f.name}
-						data-sveltekit-noscroll
+						data-sveltekit-reset="false"
 						data-sveltekit-replacestate
 						onmouseenter={() => (hoveredFeastIso = f.iso)}
 						onmouseleave={() => {
@@ -590,8 +590,7 @@
 					class="prev-year"
 					href={dayHref(prevYearIso)}
 					aria-label={T.prevYear}
-					data-sveltekit-noscroll
-					data-sveltekit-keepfocus
+					data-sveltekit-reset="false"
 					data-sveltekit-replacestate
 				>
 					<title>{T.prevYear}</title>
@@ -611,8 +610,7 @@
 					class="next-year"
 					href={dayHref(nextAdventIso)}
 					aria-label={T.nextYear}
-					data-sveltekit-noscroll
-					data-sveltekit-keepfocus
+					data-sveltekit-reset="false"
 					data-sveltekit-replacestate
 					onmouseenter={() => (nextYearHovered = true)}
 					onmouseleave={() => (nextYearHovered = false)}

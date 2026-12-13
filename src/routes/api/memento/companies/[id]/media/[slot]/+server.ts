@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { clearCompanyMedia } from '$lib/server/memento/repo';
-import { COMPANY_MEDIA, type CompanyMediaSlot } from '$lib/memento/types';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { clearCompanyMedia } from '#lib/server/memento/repo.ts';
+import { COMPANY_MEDIA, type CompanyMediaSlot } from '#lib/memento/types.ts';
 
 // Remove a company picture.
 export const DELETE: RequestHandler = async ({ locals, params }) => {

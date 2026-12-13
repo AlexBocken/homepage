@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import QueryInput from '$lib/components/memento/QueryInput.svelte';
-import type { Vocab } from '$lib/memento/query';
-import { CONTACT_SCHEMA as schema } from '$lib/memento/schemas';
+import QueryInput from '#lib/components/memento/QueryInput.svelte';
+import type { Vocab } from '#lib/memento/query.ts';
+import { CONTACT_SCHEMA as schema } from '#lib/memento/schemas.ts';
 
 const vocab: Vocab = {
 	lists: {

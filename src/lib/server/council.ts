@@ -11,7 +11,7 @@
  * gentium is article 11 in all three — so a citation carries the number alone
  * and the reader shows it in whichever language is being read.
  */
-import { COUNCIL_ABBR, type Canon, type CouncilDocument, type CouncilLang } from '$lib/faith/councilTypes';
+import { COUNCIL_ABBR, type Canon, type CouncilDocument, type CouncilLang } from '#lib/faith/councilTypes.ts';
 
 const DOCUMENTS = import.meta.glob<CouncilDocument>('/src/content/council/*/*.json', { import: 'default' });
 const CODES = import.meta.glob<Canon[]>('/src/content/cic/*.json', { import: 'default' });

@@ -1,5 +1,5 @@
 <script>
-	import { themeStore } from '$lib/stores/theme.svelte';
+	import { themeStore } from '#lib/stores/theme.svelte.ts';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
 	import SunMoon from '@lucide/svelte/icons/sun-moon';

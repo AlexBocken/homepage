@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { serveFeastICS } from '$lib/server/feastIcsFeed';
+import { serveFeastICS } from '#lib/server/feastIcsFeed.ts';
 import {
 	expectedSlug,
 	isDiocese1962,

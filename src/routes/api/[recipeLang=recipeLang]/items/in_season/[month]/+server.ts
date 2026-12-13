@@ -1,7 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { rand_array } from '$lib/js/randomize';
-import { findBriefs, BRIEF_LIST_CACHE, SEASONAL_CANDIDATES } from '$lib/server/recipeBriefs';
-import { recipeOverlapsMonth } from '$lib/js/seasonRange';
+import { rand_array } from '#lib/js/randomize.js';
+import { findBriefs, BRIEF_LIST_CACHE, SEASONAL_CANDIDATES } from '#lib/server/recipeBriefs.ts';
+import { recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
 
 export const GET: RequestHandler = async ({ params, setHeaders }) => {
   const month = parseInt(params.month!, 10);

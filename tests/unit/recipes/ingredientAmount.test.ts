@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseAmount, ingredientUnits, ingredientGrams } from '$lib/js/ingredientAmount';
+import { parseAmount, ingredientUnits, ingredientGrams } from '#lib/js/ingredientAmount.ts';
 
 describe('parseAmount', () => {
 	it('reads the number formats recipe lines actually use', () => {

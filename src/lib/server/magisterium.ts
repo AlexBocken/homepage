@@ -13,8 +13,8 @@
  * has articles: the Latin `Rerum novarum` is the AAS prose and knows of no
  * article 32, whatever the footnote citing it says.
  */
-import { entryOf, shownIn } from '$lib/faith/magisterium';
-import type { MagisteriumDocument, MagisteriumLang } from '$lib/faith/magisteriumTypes';
+import { entryOf, shownIn } from '#lib/faith/magisterium.ts';
+import type { MagisteriumDocument, MagisteriumLang } from '#lib/faith/magisteriumTypes.ts';
 
 const DOCUMENTS = import.meta.glob<MagisteriumDocument>('/src/content/magisterium/*/*.json', { import: 'default' });
 

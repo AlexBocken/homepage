@@ -26,9 +26,9 @@ function parseTimeToISO8601(timeString: string | undefined): string | undefined 
   return undefined;
 }
 
-import type { RecipeModelType, NutritionMapping } from '$types/types';
-import { m, type RecipesLang } from '$lib/js/recipesI18n';
-import { ingredientGrams } from '$lib/js/ingredientAmount';
+import type { RecipeModelType, NutritionMapping } from '#types/types.ts';
+import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
+import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
 
 interface HowToStep {
   "@type": "HowToStep";

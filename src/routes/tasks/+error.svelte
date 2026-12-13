@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import SectionError from '$lib/components/SectionError.svelte';
+  import SectionError from '#lib/components/SectionError.svelte';
 </script>
 
 <SectionError

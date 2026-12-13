@@ -5,8 +5,8 @@ import {
 	coercePortion,
 	coercePortions,
 	portionOptionLabel,
-} from '$lib/fitness/portions';
-import { offPortions } from '$lib/server/offPortions';
+} from '#lib/fitness/portions.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
 
 const PACK = { description: '1 Packung (250g)', grams: 250 };
 

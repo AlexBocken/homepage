@@ -1,7 +1,7 @@
 <script>
-  import { penColor } from '$lib/utils/receiptColors';
+  import { penColor } from '#lib/utils/receiptColors.ts';
 
-  /** @typedef {import('$lib/utils/receiptOcr').ReceiptAnnotations} ReceiptAnnotations */
+  /** @typedef {import('#lib/utils/receiptOcr.ts').ReceiptAnnotations} ReceiptAnnotations */
 
   let {
     /** @type {string} */

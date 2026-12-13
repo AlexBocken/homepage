@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Header from '$lib/components/Header.svelte';
+  import Header from '#lib/components/Header.svelte';
   import Lock from '@lucide/svelte/icons/lock';
   import Ban from '@lucide/svelte/icons/ban';
   import SearchX from '@lucide/svelte/icons/search-x';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
-  import { getErrorTitle, getErrorDescription, getErrorBibleQuote } from '$lib/js/errorStrings';
+  import { getErrorTitle, getErrorDescription, getErrorBibleQuote } from '#lib/js/errorStrings.ts';
 
   let { data } = $props();
   const status = $derived(data.status);

@@ -1,8 +1,14 @@
 {
   "name": "homepage",
-  "version": "2.167.2",
+  "version": "2.168.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*",
+    "#models/*": "./src/models/*",
+    "#utils/*": "./src/utils/*",
+    "#types/*": "./src/types/*"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "postinstall": "node scripts/sharp-heic.mjs",
@@ -51,7 +57,7 @@
   "packageManager": "pnpm@11.3.0",
   "devDependencies": {
     "@playwright/test": "1.56.1",
-    "@sveltejs/kit": "^2.70.3",
+    "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tauri-apps/cli": "^2.12.4",
     "@testing-library/jest-dom": "^6.10.0",
@@ -67,7 +73,7 @@
     "node-gyp": "^13.1.0",
     "potrace": "^2.1.8",
     "svelte": "^5.57.2",
-    "svelte-check": "^4.7.7",
+    "svelte-check": "^4.8.0",
     "svgo": "^4.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",
@@ -80,7 +86,7 @@
     "@lucide/svelte": "^1.61.0",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@mediapipe/tasks-vision": "^0.10.35",
-    "@sveltejs/adapter-node": "^5.5.7",
+    "@sveltejs/adapter-node": "^6.0.7",
     "@tauri-apps/plugin-geolocation": "^2.5.0",
     "@tauri-apps/plugin-opener": "^2.7.2",
     "barcode-detector": "^3.2.3",

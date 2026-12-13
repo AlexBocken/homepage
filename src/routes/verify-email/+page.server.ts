@@ -1,8 +1,8 @@
 import crypto from 'crypto';
 import type { PageServerLoad } from './$types';
-import { patchUser } from '$lib/server/authentik';
-import { dbConnect } from '$utils/db';
-import { EmailChangeToken } from '$models/EmailChangeToken';
+import { patchUser } from '#lib/server/authentik.ts';
+import { dbConnect } from '#utils/db.ts';
+import { EmailChangeToken } from '#models/EmailChangeToken.ts';
 
 type Result = { status: 'success' | 'invalid' | 'error'; email?: string };
 

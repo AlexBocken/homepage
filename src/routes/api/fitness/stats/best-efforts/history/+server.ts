@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { backfillBestEfforts, activitiesForKind } from '$lib/server/bestEffortsBackfill';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { backfillBestEfforts, activitiesForKind } from '#lib/server/bestEffortsBackfill.ts';
 
 /**
  * GET /api/fitness/stats/best-efforts/history?km=5&activity=running|cycling

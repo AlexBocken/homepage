@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { toSwissGerman, germanSynonyms, collapseSlashVariants } from '$lib/data/helvetisms';
-import { BLS_DB } from '$lib/data/blsDb';
-import namesDe from '$lib/data/nutritionNamesDe.json';
+import { toSwissGerman, germanSynonyms, collapseSlashVariants } from '#lib/data/helvetisms.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import namesDe from '#lib/data/nutritionNamesDe.json';
 
 describe('toSwissGerman', () => {
 	it('fixes the orthography', () => {

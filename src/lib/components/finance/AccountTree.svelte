@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Self from './AccountTree.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { TreeNode } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { financesLang } from '$lib/js/financesI18n';
+	import { money } from '#lib/utils/finance.ts';
+	import type { TreeNode } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { financesLang } from '#lib/js/financesI18n.ts';
 
 	const collapseLabel = $derived(financesLang(languageStore.value) === 'en' ? 'Collapse' : 'Einklappen');
 	const expandLabel = $derived(financesLang(languageStore.value) === 'en' ? 'Expand' : 'Ausklappen');

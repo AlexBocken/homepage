@@ -10,8 +10,8 @@
  * while the recipe text says "Milch" in both. Plain `.ts`, no server imports —
  * the page runs the matching in the browser.
  */
-import { STRIP_MODIFIERS, STRIP_MODIFIERS_DE } from '$lib/data/ingredientModifiers';
-import { parseAnchorRecipeRef } from '$lib/js/recipeRefs';
+import { STRIP_MODIFIERS, STRIP_MODIFIERS_DE } from '#lib/data/ingredientModifiers.ts';
+import { parseAnchorRecipeRef } from '#lib/js/recipeRefs.ts';
 
 export type PantryLang = 'de' | 'en';
 

@@ -13,13 +13,13 @@
 	 */
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import X from '@lucide/svelte/icons/x';
-	import RangeSlider from '$lib/components/hikes/RangeSlider.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
-	import { getCategories } from '$lib/js/categories';
-	import type { RecipeBrowse, RecipeSort } from '$lib/js/recipeBrowse.svelte';
-	import { browseToParams, toggledParams } from '$lib/js/browseParams';
-	import { MACRO_KCAL_CEILING, MACRO_PRESETS, isMacroFilterActive, isPresetActive, type MacroPresetKey } from '$lib/js/recipeMacros';
+	import RangeSlider from '#lib/components/hikes/RangeSlider.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
+	import { getCategories } from '#lib/js/categories.ts';
+	import type { RecipeBrowse, RecipeSort } from '#lib/js/recipeBrowse.svelte.ts';
+	import { browseToParams, toggledParams } from '#lib/js/browseParams.ts';
+	import { MACRO_KCAL_CEILING, MACRO_PRESETS, isMacroFilterActive, isPresetActive, type MacroPresetKey } from '#lib/js/recipeMacros.ts';
 
 	interface Props {
 		browse: RecipeBrowse;

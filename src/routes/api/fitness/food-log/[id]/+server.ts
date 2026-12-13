@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { coercePortion, coercePortions } from '$lib/fitness/portions';
-import { resolveEntries } from '$lib/server/foodLogComponents';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { coercePortion, coercePortions } from '#lib/fitness/portions.ts';
+import { resolveEntries } from '#lib/server/foodLogComponents.ts';
 
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	const user = await requireAuth(locals);

@@ -1,13 +1,13 @@
 <script>
-	import KatecheseArticle from '$lib/components/faith/KatecheseArticle.svelte';
-	import { jumpTo } from '$lib/js/scrollSpy.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import KatecheseArticle from '#lib/components/faith/KatecheseArticle.svelte';
+	import { jumpTo } from '#lib/js/scrollSpy.svelte.ts';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Anchor from '@lucide/svelte/icons/anchor';
 	import Cross from '@lucide/svelte/icons/cross';
 	import Heart from '@lucide/svelte/icons/heart';
-	import { ERSTES_GEBOT } from '$lib/components/faith/KatecheseSeries.svelte';
+	import { ERSTES_GEBOT } from '#lib/components/faith/KatecheseSeries.svelte';
 
 	const tocItems = [
 		{ id: 'arten', short: 'Natürlich & übernatürlich', href: '#arten' },

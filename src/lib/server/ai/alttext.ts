@@ -1,6 +1,6 @@
 import { generateWithOllama, imageToBase64 } from './ollama.js';
 import { resizeAndEncodeImage, getImageDimensions } from './imageUtils.js';
-import { IMAGE_DIR } from '$env/static/private';
+import { IMAGE_DIR } from '$app/env/private';
 import { join } from 'path';
 import { access } from 'fs/promises';
 

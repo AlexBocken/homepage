@@ -2,11 +2,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-	import AccountTree from '$lib/components/finance/AccountTree.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { BalanceSheet, TreeNode } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import AccountTree from '#lib/components/finance/AccountTree.svelte';
+	import { money } from '#lib/utils/finance.ts';
+	import type { BalanceSheet, TreeNode } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import Scale from '@lucide/svelte/icons/scale';
 	import type { PageData } from './$types';

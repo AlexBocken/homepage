@@ -2,11 +2,11 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { onMount } from 'svelte';
-  import ErrorView from '$lib/components/ErrorView.svelte';
-  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '$lib/js/errorStrings';
-  import { m } from '$lib/js/recipesI18n';
+  import ErrorView from '#lib/components/ErrorView.svelte';
+  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '#lib/js/errorStrings.ts';
+  import { m } from '#lib/js/recipesI18n.ts';
 
   let status = $derived(page.status);
   let error = $derived(page.error as any);

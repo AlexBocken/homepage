@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import type { Cashflow, Expenses, Journal } from '$lib/utils/finance';
+import type { Cashflow, Expenses, Journal } from '#lib/utils/finance.ts';
 
 const asJson = async <T>(r: Response): Promise<T | null> => (r.ok ? ((await r.json()) as T) : null);
 

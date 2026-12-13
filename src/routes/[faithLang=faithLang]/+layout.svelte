@@ -1,13 +1,13 @@
 <script>
 import { asset, resolve } from '$app/paths';
-import '$lib/css/christ.css';
+import '#lib/css/christ.css';
 import { page } from '$app/state';
-import Header from '$lib/components/Header.svelte'
-import UserHeader from '$lib/components/UserHeader.svelte';
-import LanguageSelector from '$lib/components/LanguageSelector.svelte';
-import { isEastertide } from '$lib/js/easter.svelte';
-import { m, prayersSlug as prayersSlugFor, rosarySlug, calendarSlug, apologetikSlug, bibleSlug, katecheseSlug, faithSlugFromLang, convertFaithPath, isKatecheseSlug } from '$lib/js/faithI18n';
-/** @typedef {import('$lib/js/faithI18n').FaithLang} FaithLang */
+import Header from '#lib/components/Header.svelte'
+import UserHeader from '#lib/components/UserHeader.svelte';
+import LanguageSelector from '#lib/components/LanguageSelector.svelte';
+import { isEastertide } from '#lib/js/easter.svelte.ts';
+import { m, prayersSlug as prayersSlugFor, rosarySlug, calendarSlug, apologetikSlug, bibleSlug, katecheseSlug, faithSlugFromLang, convertFaithPath, isKatecheseSlug } from '#lib/js/faithI18n.ts';
+/** @typedef {import('#lib/js/faithI18n.ts').FaithLang} FaithLang */
 let { data, children } = $props();
 
 const SITE = 'https://bocken.org';
@@ -80,7 +80,7 @@ function isActive(path) {
 const prayersActive = $derived(isActive(prayersHref) && !isActive(angelusHref));
 </script>
 <svelte:head>
-	<link rel="preload" href={asset('/fonts/crosses.woff2')} as="font" type="font/woff2" crossorigin="anonymous">
+	<link rel="preload" href={asset('fonts/crosses.woff2')} as="font" type="font/woff2" crossorigin="anonymous">
 	<link rel="canonical" href={`${SITE}${canonicalPath}`} />
 	{#if altDe}<link rel="alternate" hreflang="de" href={`${SITE}${altDe}`} />{/if}
 	{#if altEn}<link rel="alternate" hreflang="en" href={`${SITE}${altEn}`} />{/if}

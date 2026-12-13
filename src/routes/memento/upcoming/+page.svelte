@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	import { resolve } from '$app/paths';
-	import Avatar from '$lib/components/memento/Avatar.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import ReconnectActions from '$lib/components/memento/ReconnectActions.svelte';
-	import FollowUpList from '$lib/components/memento/FollowUpList.svelte';
-	import FollowUpForm from '$lib/components/memento/FollowUpForm.svelte';
-	import NewsList from '$lib/components/memento/NewsList.svelte';
-	import { worthMentioning } from '$lib/memento/news';
-	import { api } from '$lib/memento/api';
-	import { invalidateAll } from '$app/navigation';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { upcomingDates } from '$lib/memento/upcoming';
-	import { contactName, currentJobs, overdueDays, primaryPhoto, type ContactDTO } from '$lib/memento/types';
+	import Avatar from '#lib/components/memento/Avatar.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import ReconnectActions from '#lib/components/memento/ReconnectActions.svelte';
+	import FollowUpList from '#lib/components/memento/FollowUpList.svelte';
+	import FollowUpForm from '#lib/components/memento/FollowUpForm.svelte';
+	import NewsList from '#lib/components/memento/NewsList.svelte';
+	import { worthMentioning } from '#lib/memento/news.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { refreshAll } from '$app/navigation';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { upcomingDates } from '#lib/memento/upcoming.ts';
+	import { contactName, currentJobs, overdueDays, primaryPhoto, type ContactDTO } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -29,7 +29,7 @@
 	const digest = $derived(worthMentioning(data.news));
 	async function allSeen() {
 		await api('/news/seen', 'POST', { ids: digest.map((n) => n._id) }).catch(() => {});
-		await invalidateAll();
+		await refreshAll();
 	}
 	const dates = $derived(upcomingDates(data.contacts, now, 30));
 	const due = $derived(
@@ -92,7 +92,7 @@
 		{#if !addingFollowUp}<button type="button" class="m-btn" onclick={() => (addingFollowUp = true)}>+ {t.add_followup}</button>{/if}
 	</div>
 	{#if addingFollowUp}
-		<FollowUpForm {people} {lang} onsaved={() => ((addingFollowUp = false), invalidateAll())} oncancel={() => (addingFollowUp = false)} />
+		<FollowUpForm {people} {lang} onsaved={() => ((addingFollowUp = false), refreshAll())} oncancel={() => (addingFollowUp = false)} />
 	{/if}
 	{#if data.followUps.length}
 		<FollowUpList items={data.followUps} {people} {lang} grouped />

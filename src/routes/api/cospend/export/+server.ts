@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { Payment } from '$models/Payment';
-import { PaymentSplit } from '$models/PaymentSplit';
-import { verifyCospendApiToken } from '$lib/server/cospendApiAuth';
+import { dbConnect } from '#utils/db.ts';
+import { Payment } from '#models/Payment.ts';
+import { PaymentSplit } from '#models/PaymentSplit.ts';
+import { verifyCospendApiToken } from '#lib/server/cospendApiAuth.ts';
 
 // Read-only export of the ENTIRE shared cospend ledger as JSON, for a beancount
 // (or other) importer. Authenticated by a cospend API token only — no OIDC

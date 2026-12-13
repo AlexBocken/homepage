@@ -13,8 +13,8 @@
  * anything nutritious — it puts a sprinkle of dried parsley above spinach.
  */
 
-import { NUTRIENT_META } from '$lib/data/dailyReferenceIntake';
-import { FATTY_ACID_META, omegaTotals, epaDha } from '$lib/fitness/fattyAcids';
+import { NUTRIENT_META } from '#lib/data/dailyReferenceIntake.ts';
+import { FATTY_ACID_META, omegaTotals, epaDha } from '#lib/fitness/fattyAcids.ts';
 
 type Per100g = Record<string, number | null | undefined> | null | undefined;
 

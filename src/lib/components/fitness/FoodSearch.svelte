@@ -28,7 +28,7 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount, untrack } from 'svelte';
 	import Heart from '@lucide/svelte/icons/heart';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -39,12 +39,12 @@
 	import X from '@lucide/svelte/icons/x';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Link2 from '@lucide/svelte/icons/link-2';
-	import SearchInput from '$lib/components/SearchInput.svelte';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { NUTRIENT_META } from '$lib/data/dailyReferenceIntake';
-	import { TRACE_MINERAL_KEYS } from '$lib/fitness/traceMinerals';
-	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, OTHER_WHEN_PRESENT } from '$lib/fitness/nutrientOrder';
-	import { formatGrams } from '$lib/fitness/nutritionMath';
+	import SearchInput from '#lib/components/SearchInput.svelte';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { NUTRIENT_META } from '#lib/data/dailyReferenceIntake.ts';
+	import { TRACE_MINERAL_KEYS } from '#lib/fitness/traceMinerals.ts';
+	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, OTHER_WHEN_PRESENT } from '#lib/fitness/nutrientOrder.ts';
+	import { formatGrams } from '#lib/fitness/nutritionMath.ts';
 	import MacroBreakdown from './MacroBreakdown.svelte';
 	import PortionAmountInput from './PortionAmountInput.svelte';
 
@@ -597,7 +597,8 @@
 			overrides: { wasmBinary },
 			fireImmediately: true
 		});
-		return new mod.BarcodeDetector({ formats });
+		const typedFormats = /** @type {import('barcode-detector/ponyfill').BarcodeFormat[]} */ (formats);
+		return new mod.BarcodeDetector({ formats: typedFormats });
 	}
 
 	/** Build a platform-native BarcodeDetector if one that supports EAN-13 is available.
@@ -684,7 +685,7 @@
 				zxingFailReason = 'WebAssembly is not defined';
 			} else {
 				try {
-					const { default: BarcodeWorker } = await import('$lib/workers/barcodeDetector.worker?worker');
+					const { default: BarcodeWorker } = await import('#lib/workers/barcodeDetector.worker.ts?worker');
 					scanWorker = new BarcodeWorker();
 					scanWorker.onmessage = handleWorkerMessage;
 					await new Promise((resolve, reject) => {

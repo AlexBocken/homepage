@@ -2,19 +2,19 @@
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { invalidateAll } from '$app/navigation';
+  import { refreshAll } from '$app/navigation';
   import { pushState } from '$app/navigation';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import EnhancedBalance from '$lib/components/cospend/EnhancedBalance.svelte';
-  import DebtBreakdown from '$lib/components/cospend/DebtBreakdown.svelte';
-  import BarChart from '$lib/components/cospend/BarChart.svelte';
-  import { getCategoryEmoji } from '$lib/utils/categories';
-  import { isSettlementPayment, getSettlementIcon, getSettlementReceiver } from '$lib/utils/settlements';
-  import AddButton from '$lib/components/AddButton.svelte';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import EnhancedBalance from '#lib/components/cospend/EnhancedBalance.svelte';
+  import DebtBreakdown from '#lib/components/cospend/DebtBreakdown.svelte';
+  import BarChart from '#lib/components/cospend/BarChart.svelte';
+  import { getCategoryEmoji } from '#lib/utils/categories.ts';
+  import { isSettlementPayment, getSettlementIcon, getSettlementReceiver } from '#lib/utils/settlements.ts';
+  import AddButton from '#lib/components/AddButton.svelte';
 
 
-  import { formatCurrency } from '$lib/utils/formatters';
-  import { detectCospendLang, cospendRoot, locale, paymentCategoryName, m } from '$lib/js/cospendI18n';
+  import { formatCurrency } from '#lib/utils/formatters.ts';
+  import { detectCospendLang, cospendRoot, locale, paymentCategoryName, m } from '#lib/js/cospendI18n.ts';
 
   let { data } = $props(); // Contains session data and balance from server
   const lang = $derived(detectCospendLang(page.url.pathname));
@@ -121,7 +121,7 @@
 
   // Function to refresh all dashboard components after payment deletion
   async function refreshAllComponents() {
-    await Promise.all([invalidateAll(), fetchMonthlyExpenses(), fetchRecentSplits()]);
+    await Promise.all([refreshAll(), fetchMonthlyExpenses(), fetchRecentSplits()]);
 
     // Refresh the enhanced balance component if it exists and has a refresh method
     if (enhancedBalanceComponent && enhancedBalanceComponent.refresh) {

@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import sharp from 'sharp';
-import { rateLimit } from '$lib/server/hikesRouting';
+import { rateLimit } from '#lib/server/hikesRouting.ts';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 /**
  * Decode one HEIC/HEIF photo into a JPEG the browser can display.

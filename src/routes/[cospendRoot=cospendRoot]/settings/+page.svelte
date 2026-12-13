@@ -1,8 +1,8 @@
 <script>
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { detectCospendLang, locale, m } from '$lib/js/cospendI18n';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { detectCospendLang, locale, m } from '#lib/js/cospendI18n.ts';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Check from '@lucide/svelte/icons/check';

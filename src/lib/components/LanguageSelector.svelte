@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { savePreferredLang } from '$lib/js/preferredLang';
+	import { savePreferredLang } from '#lib/js/preferredLang.ts';
 	import { page } from '$app/state';
-	import { recipeTranslationStore } from '$lib/stores/recipeTranslation.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { convertFitnessPath } from '$lib/js/fitnessI18n';
-	import { convertCospendPath } from '$lib/js/cospendI18n';
-	import { convertHikesPath, isHikesPath } from '$lib/js/hikesI18n';
-	import { convertFaithPath } from '$lib/js/faithI18n';
-	import { clickOutside } from '$lib/js/clickOutside';
+	import { recipeTranslationStore } from '#lib/stores/recipeTranslation.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { convertFitnessPath } from '#lib/js/fitnessI18n.ts';
+	import { convertCospendPath } from '#lib/js/cospendI18n.ts';
+	import { convertHikesPath, isHikesPath } from '#lib/js/hikesI18n.ts';
+	import { convertFaithPath } from '#lib/js/faithI18n.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
 
 	let { lang = undefined }: { lang?: 'de' | 'en' | 'la' } = $props();
 

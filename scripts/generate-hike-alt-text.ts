@@ -217,7 +217,7 @@ function buildHikeContext(fm: Frontmatter, geo: GeocodeCache[string] | undefined
 
 // ---------------------------------------------------------------------------
 // Ollama (small local client — the server module under src/lib/server/ai reads
-// $env/static/private, which only resolves inside a SvelteKit runtime)
+// $app/env/private, which only resolves inside a SvelteKit runtime)
 // ---------------------------------------------------------------------------
 
 async function generateWithOllama(model: string, prompt: string, imageBase64: string): Promise<string> {

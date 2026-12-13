@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { backfillBestEfforts, activitiesForKind } from '$lib/server/bestEffortsBackfill';
-import { optedOutUsernames } from '$lib/server/segments';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { backfillBestEfforts, activitiesForKind } from '#lib/server/bestEffortsBackfill.ts';
+import { optedOutUsernames } from '#lib/server/segments.ts';
 
 /**
  * GET /api/fitness/stats/best-efforts?scope=me|all&activity=running|cycling

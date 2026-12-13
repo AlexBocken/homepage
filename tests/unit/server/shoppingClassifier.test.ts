@@ -5,9 +5,9 @@ import {
 	loadEmbeddingSpace,
 	type EmbeddingFile,
 	type TrainingSample
-} from '$lib/server/shoppingClassifier';
-import { baseTrainingItems } from '$lib/data/shoppingTraining';
-import embeddingFile from '$lib/data/shoppingTrainingEmbeddings.json';
+} from '#lib/server/shoppingClassifier.ts';
+import { baseTrainingItems } from '#lib/data/shoppingTraining.ts';
+import embeddingFile from '#lib/data/shoppingTrainingEmbeddings.json';
 
 const zero = [0, 0];
 const sample = (text: string, category: string, vector: number[] = zero): TrainingSample => ({

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-    	import AddButton from '$lib/components/AddButton.svelte';
+    	import AddButton from '#lib/components/AddButton.svelte';
 	import Converter from './Converter.svelte';
 	let { data }: { data: PageData } = $props();
 
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 	const lang = $derived(data.lang as RecipesLang);
 	const t = $derived(m[lang]);
 	const labels = $derived({
@@ -65,4 +65,4 @@ h1{
 </p>
 </div>
 
-<AddButton href={resolve('/rezepte/add')}></AddButton>
+<AddButton href={resolve('rezepte/add')}></AddButton>

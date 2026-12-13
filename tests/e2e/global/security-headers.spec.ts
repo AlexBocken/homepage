@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { ANONYMOUS } from '../helpers/auth';
 import { gotoHydrated } from '../helpers/nav';
 
-// Baseline security headers from src/hooks.server.ts + kit.csp (svelte.config.js).
+// Baseline security headers from src/hooks.server.ts + csp in vite.config.ts.
 // HSTS is owned by nginx, so the app itself must not send it.
 
 test.use({ storageState: ANONYMOUS });

@@ -2,7 +2,7 @@
 	import RestTimer from './RestTimer.svelte';
 	import ExerciseName from './ExerciseName.svelte';
 	import { page } from '$app/state';
-	import { detectFitnessLang } from '$lib/js/fitnessI18n';
+	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
 
 	/**
 	 * @type {{

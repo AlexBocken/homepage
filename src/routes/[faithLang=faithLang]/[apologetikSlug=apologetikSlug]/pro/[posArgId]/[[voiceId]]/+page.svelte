@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import ApologetikToc from '$lib/components/faith/ApologetikToc.svelte';
+	import ApologetikToc from '#lib/components/faith/ApologetikToc.svelte';
 
-	import { m, bibleSlug, type FaithLang } from '$lib/js/faithI18n';
-	import ReferencePeeks from '$lib/components/faith/bible/ReferencePeeks.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
+	import { m, bibleSlug, type FaithLang } from '#lib/js/faithI18n.ts';
+	import ReferencePeeks from '#lib/components/faith/bible/ReferencePeeks.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
 
 	let { data } = $props();
 	const faithLang = $derived(data?.faithLang ?? 'faith');
@@ -210,7 +210,7 @@
 				{#each arg.related as rid (rid)}
 					{@const r = POS_ARGUMENTS.find((x) => x.id === rid)}
 					{#if r}
-						<a class="related-item" href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]', { faithLang, apologetikSlug: slug, posArgId: r.id })}>
+						<a class="related-item" href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]/[[voiceId]]', { faithLang, apologetikSlug: slug, posArgId: r.id })}>
 							<span class="num">{String(r.n).padStart(2, '0')}</span>
 							{r.title}
 						</a>

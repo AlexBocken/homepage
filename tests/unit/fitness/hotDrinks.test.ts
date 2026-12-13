@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { BLS_DB } from '$lib/data/blsDb';
+import { BLS_DB } from '#lib/data/blsDb.ts';
 import {
 	HOT_DRINKS, HOT_DRINK_GROUPS, DEFAULT_HOT_DRINK_CODE,
 	hotDrinkLabel, hotDrinkLogName, isHotDrinkRef, resolveHotDrink,
 	readHotDrinkPrefs, HOT_DRINK_ENABLED_COOKIE, HOT_DRINK_CODE_COOKIE,
-} from '$lib/fitness/hotDrinks';
+} from '#lib/fitness/hotDrinks.ts';
 
 describe('hot drinks', () => {
 	it('names every drink with a code the BLS actually has', () => {

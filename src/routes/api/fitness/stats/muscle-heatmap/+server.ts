@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession, type IWorkoutSession } from '$models/WorkoutSession';
-import { getEnrichedExerciseById, isStretchType } from '$lib/data/exercisedb';
-import { edbMuscleToSimple, MUSCLE_GROUPS } from '$lib/data/muscleMap';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession, type IWorkoutSession } from '#models/WorkoutSession.ts';
+import { getEnrichedExerciseById, isStretchType } from '#lib/data/exercisedb.ts';
+import { edbMuscleToSimple, MUSCLE_GROUPS } from '#lib/data/muscleMap.ts';
 
 /**
  * GET /api/fitness/stats/muscle-heatmap?weeks=8

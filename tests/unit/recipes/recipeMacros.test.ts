@@ -6,7 +6,7 @@ import {
 	matchesMacroFilter,
 	parsePortions,
 	recipeMacros
-} from '$lib/js/recipeMacros';
+} from '#lib/js/recipeMacros.ts';
 
 // The listing filters on shares of calories, not grams, so a recipe's split has
 // to be derived the same way a macro target is written. `recipeMacros` is also

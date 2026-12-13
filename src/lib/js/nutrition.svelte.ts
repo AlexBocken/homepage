@@ -2,13 +2,13 @@
  * Reactive nutrition calculator factory for recipe calorie/macro display.
  * Uses Svelte 5 runes ($state/$derived) with the factory pattern.
  *
- * Import without .ts extension: import { createNutritionCalculator } from '$lib/js/nutrition.svelte'
+ * Import without .ts extension: import { createNutritionCalculator } from '#lib/js/nutrition.svelte.ts'
  *
  * NOTE: Does NOT import the full NUTRITION_DB — all per100g data comes pre-resolved
  * in the NutritionMapping objects from the API to keep client bundle small.
  */
-import type { NutritionMapping } from '$types/types';
-import { ingredientGrams } from '$lib/js/ingredientAmount';
+import type { NutritionMapping } from '#types/types.ts';
+import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
 
 export type MacroTotals = {
 	calories: number;

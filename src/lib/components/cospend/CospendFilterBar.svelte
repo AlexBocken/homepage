@@ -3,11 +3,11 @@
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import X from '@lucide/svelte/icons/x';
-  import SearchInput from '$lib/components/SearchInput.svelte';
-  import RangeSlider from '$lib/components/hikes/RangeSlider.svelte';
-  import DatePicker from '$lib/components/DatePicker.svelte';
+  import SearchInput from '#lib/components/SearchInput.svelte';
+  import RangeSlider from '#lib/components/hikes/RangeSlider.svelte';
+  import DatePicker from '#lib/components/DatePicker.svelte';
   import ProfilePicture from './ProfilePicture.svelte';
-  import { m } from '$lib/js/cospendI18n';
+  import { m } from '#lib/js/cospendI18n.ts';
 
   let {
     /** Applied filters (from the URL). */

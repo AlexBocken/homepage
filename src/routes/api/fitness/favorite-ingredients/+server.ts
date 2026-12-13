@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FavoriteIngredient } from '$models/FavoriteIngredient';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FavoriteIngredient } from '#models/FavoriteIngredient.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const user = await requireAuth(locals);

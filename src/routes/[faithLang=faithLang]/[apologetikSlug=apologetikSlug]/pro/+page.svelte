@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { createScrollSpy } from '$lib/js/scrollSpy.svelte';
-	import { POS_LAYER_COLORS, type PosArgument } from '$lib/data/apologetik';
-	import CaseTabs from '$lib/components/faith/CaseTabs.svelte';
-	import ApologetikToc from '$lib/components/faith/ApologetikToc.svelte';
+	import { createScrollSpy } from '#lib/js/scrollSpy.svelte.ts';
+	import { POS_LAYER_COLORS, type PosArgument } from '#lib/data/apologetik.ts';
+	import CaseTabs from '#lib/components/faith/CaseTabs.svelte';
+	import ApologetikToc from '#lib/components/faith/ApologetikToc.svelte';
 
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import Seo from '$lib/components/Seo.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import Seo from '#lib/components/Seo.svelte';
 
 	let { data } = $props();
 	const faithLang = $derived(data?.faithLang ?? 'faith');
@@ -154,7 +154,7 @@
 				{@const stroke = POS_LAYER_COLORS[it.layer]}
 				{@const opacity = 0.25 + (it.strength / 5) * 0.55}
 				{@const sw = 1.6 + it.strength * 1.0}
-				<a href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]', { faithLang, apologetikSlug: slug, posArgId: it.id })} aria-label={it.title}>
+				<a href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]/[[voiceId]]', { faithLang, apologetikSlug: slug, posArgId: it.id })} aria-label={it.title}>
 					<path
 						d="M 38 {it.y} C {W * 0.45} {it.y}, {W * 0.55} {targetY}, {targetX} {targetY}"
 						fill="none"
@@ -233,7 +233,7 @@
 				<article class="pos-row" id="pos-{arg.id}">
 					<a
 						class="card-link"
-						href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]', { faithLang, apologetikSlug: slug, posArgId: arg.id })}
+						href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/pro/[posArgId]/[[voiceId]]', { faithLang, apologetikSlug: slug, posArgId: arg.id })}
 						aria-label={arg.title}
 					></a>
 					<div class="pos-num">

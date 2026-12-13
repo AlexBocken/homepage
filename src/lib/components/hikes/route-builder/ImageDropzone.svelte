@@ -11,16 +11,16 @@
 	// registering as a dep on a non-reactive call site, avoiding effect
 	// loops when we patch the matched waypoint's `thumbnail`.
 	import { untrack } from 'svelte';
-	import { generateImageHashClient } from '$lib/imageHashClient';
+	import { generateImageHashClient } from '#lib/imageHashClient.ts';
 	import { readThumbnail } from './imageThumbnail';
 	import { setFullImage } from './fullImageCache.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import AlertTriangle from '@lucide/svelte/icons/triangle-alert';
 	import X from '@lucide/svelte/icons/x';
-	import '$lib/css/action_button.css';
+	import '#lib/css/action_button.css';
 	import { page } from '$app/state';
-	import { fmt, m, type HikesLang } from '$lib/js/hikesI18n';
+	import { fmt, m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	type Status = 'pending' | 'placed' | 'unplaced' | 'matched' | 'error';
 

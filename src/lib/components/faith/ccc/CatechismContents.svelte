@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import type { TocNode } from '$lib/faith/cccTypes';
+	import type { TocNode } from '#lib/faith/cccTypes.ts';
 	import PartIcon from './PartIcon.svelte';
 	import { partAccent } from './parts';
 

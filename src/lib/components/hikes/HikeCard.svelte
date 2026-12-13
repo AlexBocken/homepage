@@ -7,15 +7,15 @@
 	import Mountain from '@lucide/svelte/icons/mountain';
 	import CalendarRange from '@lucide/svelte/icons/calendar-range';
 	import TrainFront from '@lucide/svelte/icons/train-front';
-	import { resolveHikeArea } from '$lib/hikes/hikeArea';
-	import { graphicPlaceholder } from '$lib/hikes/graphicPlaceholder';
-	import { HIKE_AREA_PLACEHOLDER } from '$lib/data/hikeAreaPlaceholder.generated';
-	import { hikeDurationLabel } from '$lib/hikes/elapsed';
-	import { sacBand } from '$lib/data/sacColors';
-	import { formatTravelMinutes, travelEstimate } from '$lib/hikes/travel';
-	import { activeHub } from '$lib/hikes/travelHub.svelte';
-	import { altFor, fmt, hikesSlugFromLang, hikeText, m, MONTHS_SHORT, type HikesLang } from '$lib/js/hikesI18n';
-	import type { HikeManifestEntry, HikeTravelTable } from '$types/hikes';
+	import { resolveHikeArea } from '#lib/hikes/hikeArea.ts';
+	import { graphicPlaceholder } from '#lib/hikes/graphicPlaceholder.ts';
+	import { HIKE_AREA_PLACEHOLDER } from '#lib/data/hikeAreaPlaceholder.generated.ts';
+	import { hikeDurationLabel } from '#lib/hikes/elapsed.ts';
+	import { sacBand } from '#lib/data/sacColors.ts';
+	import { formatTravelMinutes, travelEstimate } from '#lib/hikes/travel.ts';
+	import { activeHub } from '#lib/hikes/travelHub.svelte.ts';
+	import { altFor, fmt, hikesSlugFromLang, hikeText, m, MONTHS_SHORT, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import type { HikeManifestEntry, HikeTravelTable } from '#types/hikes.ts';
 
 	interface Props {
 		hike: HikeManifestEntry;
@@ -54,7 +54,7 @@
 	const band = $derived(sacBand(hike.difficulty));
 
 	// Public-transport travel time to the trailhead from the reader's hub —
-	// precomputed, see $lib/hikes/travel. Shown only when there is a real
+	// precomputed, see #lib/hikes/travel. Shown only when there is a real
 	// number: a hike the timetable can't reach in time, or one whose legs were
 	// never fetched, says nothing here rather than guessing. The detail page's
 	// JourneyPlanner is where the awkward cases get explained.

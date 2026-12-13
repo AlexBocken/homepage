@@ -1,7 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import TaskForm from '$lib/components/tasks/TaskForm.svelte';
+  import TaskForm from '#lib/components/tasks/TaskForm.svelte';
 
   let { data } = $props();
 

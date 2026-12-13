@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { expectedSlug } from './calendarI18n';
-import { errorWithVerse } from '$lib/server/errorQuote';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
 
 export const load: PageServerLoad = async ({ params, url, fetch }) => {
 	const slug = expectedSlug(params.faithLang);

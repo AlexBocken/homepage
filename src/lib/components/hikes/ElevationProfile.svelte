@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
+	import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
 	import type { Chart as ChartType } from 'chart.js';
-	import type { HikeTrackPoint } from '$types/hikes';
+	import type { HikeTrackPoint } from '#types/hikes.ts';
 	import { hover, setHover, clearHover } from './hoverStore.svelte';
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	interface Props {
 		track: HikeTrackPoint[];

@@ -1,6 +1,6 @@
-import type { Argument, Archetype, PosArgument, PosVoice } from '$lib/data/apologetik';
-import type { FaithLang } from '$lib/js/faithI18n';
-import { faithSlugFromLang, apologetikSlug } from '$lib/js/faithI18n';
+import type { Argument, Archetype, PosArgument, PosVoice } from '#lib/data/apologetik.ts';
+import type { FaithLang } from '#lib/js/faithI18n.ts';
+import { faithSlugFromLang, apologetikSlug } from '#lib/js/faithI18n.ts';
 
 const SITE = 'https://bocken.org';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import CouncilReader from '$lib/components/faith/council/CouncilReader.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { kindLabel } from '$lib/faith/magisteriumLabels';
+	import Seo from '#lib/components/Seo.svelte';
+	import CouncilReader from '#lib/components/faith/council/CouncilReader.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { kindLabel } from '#lib/faith/magisteriumLabels.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

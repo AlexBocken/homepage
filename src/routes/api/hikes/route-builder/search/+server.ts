@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { rateLimit } from '$lib/server/hikesRouting';
-import type { GeoResult } from '$lib/data/geocode';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { rateLimit } from '#lib/server/hikesRouting.ts';
+import type { GeoResult } from '#lib/data/geocode.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 /**
  * Location search for the route builder. Proxies Photon (Komoot's OSM-based

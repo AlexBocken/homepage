@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { formatMeasurementConflicts } from '$lib/fitness/measurementSave';
-import { m } from '$lib/js/fitnessI18n';
+import { formatMeasurementConflicts } from '#lib/fitness/measurementSave.ts';
+import { m } from '#lib/js/fitnessI18n.ts';
 
 // The overwrite dialog's list of conflicting values, as the check-in and body-part
 // pages both wrote it before sharing this helper.

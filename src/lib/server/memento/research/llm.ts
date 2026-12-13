@@ -7,7 +7,7 @@
  * item is skipped rather than failing the run. Calls are serialised — one
  * model on an 8 GB GPU.
  */
-import { generateWithOllama } from '$lib/server/ai/ollama';
+import { generateWithOllama } from '#lib/server/ai/ollama.ts';
 
 /** A model call: prompt + JSON schema in, raw JSON text out. */
 export type Llm = (prompt: string, schema: Record<string, unknown>) => Promise<string>;

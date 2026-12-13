@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types"
-import { requireSelf, getUser } from "$lib/server/authentik"
-import { groupLabel, requestableGroups } from "$lib/server/groups"
+import { requireSelf, getUser } from "#lib/server/authentik.ts"
+import { groupLabel, requestableGroups } from "#lib/server/groups.ts"
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const { pk } = await requireSelf(locals)

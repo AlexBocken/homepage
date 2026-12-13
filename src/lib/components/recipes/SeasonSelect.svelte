@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatRangePreview } from '$lib/js/seasonRange';
-	import type { SeasonAnchorKey, SeasonEndpoint, SeasonRange } from '$types/types';
+	import { formatRangePreview } from '#lib/js/seasonRange.ts';
+	import type { SeasonAnchorKey, SeasonEndpoint, SeasonRange } from '#types/types.ts';
 
 	let { ranges = $bindable<SeasonRange[]>([]) }: { ranges?: SeasonRange[] } = $props();
 

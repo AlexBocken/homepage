@@ -1,23 +1,23 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
-	import { m, faithSlugFromLang, prayersSlug } from '$lib/js/faithI18n';
-	import { usePrayerLanguage, stripQuery } from '$lib/js/prayerLanguage.svelte';
+	import { browser } from '$app/env';
+	import { m, faithSlugFromLang, prayersSlug } from '#lib/js/faithI18n.ts';
+	import { usePrayerLanguage, stripQuery } from '#lib/js/prayerLanguage.svelte.ts';
 	import Gebet from "./Gebet.svelte";
-	import LanguageToggle from "$lib/components/faith/LanguageToggle.svelte";
-	import SearchInput from "$lib/components/SearchInput.svelte";
-	import { fuzzyScore } from '$lib/js/fuzzy';
-	import { PRAYERS, PRAYER_CATEGORIES, prayerSlug } from '$lib/faith/prayers';
-	import { PRAYER_COMPONENTS } from '$lib/faith/prayerComponents';
-	import { isEastertide as checkEastertide } from "$lib/js/easter.svelte";
+	import LanguageToggle from "#lib/components/faith/LanguageToggle.svelte";
+	import SearchInput from "#lib/components/SearchInput.svelte";
+	import { fuzzyScore } from '#lib/js/fuzzy.ts';
+	import { PRAYERS, PRAYER_CATEGORIES, prayerSlug } from '#lib/faith/prayers.ts';
+	import { PRAYER_COMPONENTS } from '#lib/faith/prayerComponents.ts';
+	import { isEastertide as checkEastertide } from "#lib/js/easter.svelte.ts";
 
 	let { data } = $props();
 
 	// The language context the prayer components read.
 	usePrayerLanguage(() => data);
 
-	const lang = $derived(/** @type {import('$lib/js/faithI18n').FaithLang} */ (data.lang));
+	const lang = $derived(/** @type {import('#lib/js/faithI18n.ts').FaithLang} */ (data.lang));
 	const t = $derived(m[lang]);
 	// Reactive isEnglish based on data.lang
 	const isEnglish = $derived(lang === 'en');
@@ -70,7 +70,7 @@
 	}));
 
 	/** The name on a prayer's card, in the page's language.
-	 * @param {import('$lib/faith/prayers').PrayerDef} prayer */
+	 * @param {import('#lib/faith/prayers.ts').PrayerDef} prayer */
 	function getPrayerName(prayer) {
 		return (prayer.cardName ?? prayer.name)(t);
 	}
@@ -156,7 +156,7 @@
 		}
 		if (selectedCategory) {
 			const cat = selectedCategory;
-			result = result.filter(p => p.categories.includes(/** @type {import('$lib/faith/prayers').PrayerCategory} */ (cat)));
+			result = result.filter(p => p.categories.includes(/** @type {import('#lib/faith/prayers.ts').PrayerCategory} */ (cat)));
 		}
 		if (!searchQuery.trim()) return result;
 

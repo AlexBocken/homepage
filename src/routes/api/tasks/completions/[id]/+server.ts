@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { TaskCompletion } from '$models/TaskCompletion';
-import { dbConnect } from '$utils/db';
+import { TaskCompletion } from '#models/TaskCompletion.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const PATCH: RequestHandler = async ({ params, request, locals }) => {
   const user = await requireAuth(locals);

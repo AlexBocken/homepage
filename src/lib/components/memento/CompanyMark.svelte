@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { photoUrl, type CompanyDTO } from '$lib/memento/types';
-	import { theme } from '$lib/memento/theme.svelte';
+	import { photoUrl, type CompanyDTO } from '#lib/memento/types.ts';
+	import { theme } from '#lib/memento/theme.svelte.ts';
 
 	/**
 	 * A company's logo, inline next to its name (the name stays as text — the

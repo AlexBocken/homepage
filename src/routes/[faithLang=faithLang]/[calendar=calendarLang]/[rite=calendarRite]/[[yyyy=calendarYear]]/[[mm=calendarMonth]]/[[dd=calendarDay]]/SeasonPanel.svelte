@@ -100,7 +100,7 @@
 					aria-current={isSel ? 'date' : undefined}
 					data-iso={f.iso}
 					href={dayHref(f.iso)}
-					data-sveltekit-noscroll
+					data-sveltekit-reset="false"
 					data-sveltekit-replacestate
 				>
 					<span class="d">{fmtShort(f.iso, lang)}</span>

@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { getEnrichedExerciseById, getExerciseMetrics } from '$lib/data/exercisedb';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { estimatedOneRepMax } from '$lib/fitness/strength';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { getEnrichedExerciseById, getExerciseMetrics } from '#lib/data/exercisedb.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
 	const user = await requireAuth(locals);

@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from './$types';
-import { clientSession } from '$lib/server/session';
-import type { FinanceMeta } from '$lib/utils/finance';
+import { clientSession } from '#lib/server/session.ts';
+import type { FinanceMeta } from '#lib/utils/finance.ts';
 
 export const load: LayoutServerLoad = async ({ locals, fetch }) => {
 	// Ledger date bounds for the shared range picker (best-effort — the picker is

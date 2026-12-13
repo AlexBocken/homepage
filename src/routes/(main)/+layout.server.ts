@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from "./$types"
-import { clientSession } from "$lib/server/session"
-import { PREFERRED_LANG_COOKIE, isPreferredLang } from "$lib/js/preferredLang"
+import { clientSession } from "#lib/server/session.ts"
+import { PREFERRED_LANG_COOKIE, isPreferredLang } from "#lib/js/preferredLang.ts"
 
 export const load : LayoutServerLoad = (async ({locals, cookies}) => {
 	// The language the visitor picked last time, so the landing page renders

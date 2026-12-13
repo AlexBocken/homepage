@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import PaceBar from '$lib/components/finance/PaceBar.svelte';
-	import { challenges } from '$lib/stores/budgetChallenges.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { Budget } from '$lib/utils/finance';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import PaceBar from '#lib/components/finance/PaceBar.svelte';
+	import { challenges } from '#lib/stores/budgetChallenges.svelte.ts';
+	import { money } from '#lib/utils/finance.ts';
+	import type { Budget } from '#lib/utils/finance.ts';
 	import type { PageData } from './$types';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang, MONTHS_SHORT } from '$lib/js/financesI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang, MONTHS_SHORT } from '#lib/js/financesI18n.ts';
 	import PiggyBank from '@lucide/svelte/icons/piggy-bank';
 	import LayoutList from '@lucide/svelte/icons/layout-list';
 	import Trophy from '@lucide/svelte/icons/trophy';

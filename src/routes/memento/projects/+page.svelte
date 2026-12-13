@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import QuickAdd from '$lib/components/memento/QuickAdd.svelte';
+	import QuickAdd from '#lib/components/memento/QuickAdd.svelte';
 	import { resolve } from '$app/paths';
-	import QueryInput from '$lib/components/memento/QueryInput.svelte';
+	import QueryInput from '#lib/components/memento/QueryInput.svelte';
 	import { page } from '$app/state';
-	import Avatar from '$lib/components/memento/Avatar.svelte';
-	import ProjectForm, { type MemberInput, type PersonLite } from '$lib/components/memento/ProjectForm.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { compareFuzzyDesc, formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { attrSlug } from '$lib/memento/search';
-	import { parseQuery, rank } from '$lib/memento/query';
-	import { PROJECT_SCHEMA, buildProjectSubjects, buildVocab } from '$lib/memento/schemas';
-	import { contactName, emptyProjectInput, primaryPhoto, type ContactDTO, type ProjectDTO, type ProjectInput, tagStyle, tagUsage } from '$lib/memento/types';
+	import Avatar from '#lib/components/memento/Avatar.svelte';
+	import ProjectForm, { type MemberInput, type PersonLite } from '#lib/components/memento/ProjectForm.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { attrSlug } from '#lib/memento/search.ts';
+	import { parseQuery, rank } from '#lib/memento/query.ts';
+	import { PROJECT_SCHEMA, buildProjectSubjects, buildVocab } from '#lib/memento/schemas.ts';
+	import { contactName, emptyProjectInput, primaryPhoto, type ContactDTO, type ProjectDTO, type ProjectInput, tagStyle, tagUsage } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));

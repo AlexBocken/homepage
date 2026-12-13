@@ -1,6 +1,6 @@
 <script>
-	import { fetchCatalog, fetchCatalogFilters } from '$lib/fitness/exerciseCatalog';
-	import { translateTerm } from '$lib/data/exercises';
+	import { fetchCatalog, fetchCatalogFilters } from '#lib/fitness/exerciseCatalog.ts';
+	import { translateTerm } from '#lib/data/exercises.ts';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import Cable from '@lucide/svelte/icons/cable';
@@ -10,7 +10,7 @@
 	import Shapes from '@lucide/svelte/icons/shapes';
 	import Weight from '@lucide/svelte/icons/weight';
 	import { page } from '$app/state';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
@@ -28,13 +28,13 @@
 	let bodyPartFilters = $state(/** @type {string[]} */ ([]));
 	let equipmentFilters = $state(/** @type {string[]} */ ([]));
 
-	// The catalogue lives on the server (see $lib/fitness/exerciseCatalog):
+	// The catalogue lives on the server (see #lib/fitness/exerciseCatalog):
 	// the filter pills load once when the picker opens, the list refetches as
 	// the filters change, with a short debounce for typing and the previous
 	// request cancelled so a slow answer cannot overtake a newer one.
 	/** @type {{ bodyParts: string[], equipment: string[], targets: string[] }} */
 	let filterOptions = $state({ bodyParts: [], equipment: [], targets: [] });
-	/** @type {import('$lib/fitness/exerciseCatalog').ExerciseSummary[]} */
+	/** @type {import('#lib/fitness/exerciseCatalog.ts').ExerciseSummary[]} */
 	let filtered = $state([]);
 	let loading = $state(true);
 	// False until the first result set is in: the list is held back and

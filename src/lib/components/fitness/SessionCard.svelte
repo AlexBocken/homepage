@@ -1,10 +1,10 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { getExerciseById } from '$lib/data/exercises';
-	import { formatDurationMin, formatPaceKm } from '$lib/fitness/segmentFormat';
-	import { bestSetLabel } from '$lib/fitness/setSummary';
-	import { sessionParam } from '$lib/fitness/prettyUrl';
+	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { formatDurationMin, formatPaceKm } from '#lib/fitness/segmentFormat.ts';
+	import { bestSetLabel } from '#lib/fitness/setSummary.ts';
+	import { sessionParam } from '#lib/fitness/prettyUrl.ts';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Weight from '@lucide/svelte/icons/weight';
 	import Trophy from '@lucide/svelte/icons/trophy';
@@ -12,9 +12,9 @@
 	import Gauge from '@lucide/svelte/icons/gauge';
 	import Flame from '@lucide/svelte/icons/flame';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { prCount } from '$lib/fitness/prCount';
-	import { revealOnLoad } from '$lib/js/imgReveal';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { prCount } from '#lib/fitness/prCount.ts';
+	import { revealOnLoad } from '#lib/js/imgReveal.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const sl = $derived(fitnessSlugs(lang));

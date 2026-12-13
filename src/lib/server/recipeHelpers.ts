@@ -1,5 +1,5 @@
-import type { BriefRecipeType, RecipeModelType } from '$types/types';
-import { recipeMacros } from '$lib/js/recipeMacros';
+import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { recipeMacros } from '#lib/js/recipeMacros.ts';
 
 /**
  * Check whether a recipeLang param refers to the English version.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fitYAxis, formatPaceAxis, GPS_Y_AXIS } from '$lib/fitness/gpsSeries.js';
+import { fitYAxis, formatPaceAxis, GPS_Y_AXIS } from '#lib/fitness/gpsSeries.js';
 
 /** The tick values an axis will draw, so a test can assert on the labels. */
 function ticks(axis: { min: number; max: number; stepSize: number }) {

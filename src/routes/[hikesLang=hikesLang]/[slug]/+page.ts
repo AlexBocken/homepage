@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { HIKES } from '$lib/data/hikes.generated';
-import { HIKE_TRAVEL_URL } from '$lib/data/hikeTravel.generated';
-import type { HikeImages, HikeTrackPoint, HikeTravelTable } from '$types/hikes';
+import { HIKES } from '#lib/data/hikes.generated.ts';
+import { HIKE_TRAVEL_URL } from '#lib/data/hikeTravel.generated.ts';
+import type { HikeImages, HikeTrackPoint, HikeTravelTable } from '#types/hikes.ts';
 import type { PageLoad } from './$types';
 
 // Not prerendered: the page needs the live session so private images can be

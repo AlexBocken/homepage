@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import type { ActionData, PageData } from './$types';
-	import SaveFab from '$lib/components/SaveFab.svelte';
-	import TranslationApproval from '$lib/components/recipes/TranslationApproval.svelte';
-	import GenerateAltTextButton from '$lib/components/recipes/GenerateAltTextButton.svelte';
-	import EditRecipeNote from '$lib/components/recipes/EditRecipeNote.svelte';
-	import RecipeForm from '$lib/components/recipes/RecipeForm.svelte';
-	import NutritionMapper from '$lib/components/recipes/NutritionMapper.svelte';
-	import type { SeasonRange } from '$types/types';
-	import '$lib/css/action_button.css';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
+	import SaveFab from '#lib/components/SaveFab.svelte';
+	import TranslationApproval from '#lib/components/recipes/TranslationApproval.svelte';
+	import GenerateAltTextButton from '#lib/components/recipes/GenerateAltTextButton.svelte';
+	import EditRecipeNote from '#lib/components/recipes/EditRecipeNote.svelte';
+	import RecipeForm from '#lib/components/recipes/RecipeForm.svelte';
+	import NutritionMapper from '#lib/components/recipes/NutritionMapper.svelte';
+	import type { SeasonRange } from '#types/types.ts';
+	import '#lib/css/action_button.css';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { m } from '$lib/js/recipesI18n';
+	import { m } from '#lib/js/recipesI18n.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -129,7 +129,7 @@
 			return;
 		}
 		toast.success(`„${data.recipe.name}“ gelöscht`);
-		await goto(resolve('/[recipeLang=recipeLang]', { recipeLang: 'rezepte' }), { invalidateAll: true });
+		await goto(resolve('/[recipeLang=recipeLang]', { recipeLang: 'rezepte' }), { refreshAll: true });
 	}
 	let formElement = $state<HTMLFormElement>();
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import 'leaflet/dist/leaflet.css';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Route from '@lucide/svelte/icons/route';
 	import Mountain from '@lucide/svelte/icons/mountain';
@@ -10,16 +10,16 @@
 	import Crown from '@lucide/svelte/icons/crown';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-	import EffortHistoryTable from '$lib/components/fitness/EffortHistoryTable.svelte';
-	import TrendChartSection from '$lib/components/fitness/TrendChartSection.svelte';
-	import { createTrackHover } from '$lib/stores/trackHover.svelte';
-	import { attachTrackMap } from '$lib/fitness/gpsTrackHover.svelte';
-	import { formatElapsed, formatPaceKm, formatDelta, formatSegmentDate, segmentLocale } from '$lib/fitness/segmentFormat';
-	import { buildTrendChart } from '$lib/fitness/progressChart';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+	import EffortHistoryTable from '#lib/components/fitness/EffortHistoryTable.svelte';
+	import TrendChartSection from '#lib/components/fitness/TrendChartSection.svelte';
+	import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
+	import { attachTrackMap } from '#lib/fitness/gpsTrackHover.svelte.ts';
+	import { formatElapsed, formatPaceKm, formatDelta, formatSegmentDate, segmentLocale } from '#lib/fitness/segmentFormat.ts';
+	import { buildTrendChart } from '#lib/fitness/progressChart.ts';
 
 	let { data } = $props();
 
@@ -86,7 +86,7 @@
 			const d = await res.json();
 			if (res.ok) {
 				toast.success(`${d.effortCount} ${t.rescan_done}`);
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				toast.error(d.error ?? 'Failed');
 			}

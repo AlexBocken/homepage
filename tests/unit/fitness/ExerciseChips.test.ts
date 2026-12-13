@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
-import ExerciseChips from '$lib/components/fitness/ExerciseChips.svelte';
-import { searchAllExercises } from '$lib/data/exercisedb';
+import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
+import { searchAllExercises } from '#lib/data/exercisedb.ts';
 
 /** The chip labels currently rendered, in order. */
 function chips(): string[] {

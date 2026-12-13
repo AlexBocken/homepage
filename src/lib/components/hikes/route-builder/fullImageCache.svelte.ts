@@ -10,7 +10,7 @@
  * fresh Blob URL is registered (e.g. after image upload or re-attach).
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const urls = $state<Record<string, string>>({});
 

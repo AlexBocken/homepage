@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import type { IGpsPoint } from '$models/WorkoutSession';
-import { rateLimit, snapTrackToPaths, type RoutingProfile } from '$lib/server/hikesRouting';
-import { simplifyTrack } from '$lib/server/simplifyTrack';
-import { computeSessionKcal } from '$lib/server/computeSessionKcal';
-import { refreshTrackDerived } from '$lib/server/sessionDerived';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { assertObjectId } from '$lib/server/ownedResource';
-import { haversineKm as distKm, trackDistance as trackDistanceKm } from '$lib/gpx';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import type { IGpsPoint } from '#models/WorkoutSession.ts';
+import { rateLimit, snapTrackToPaths, type RoutingProfile } from '#lib/server/hikesRouting.ts';
+import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
+import { computeSessionKcal } from '#lib/server/computeSessionKcal.ts';
+import { refreshTrackDerived } from '#lib/server/sessionDerived.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
+import { haversineKm as distKm, trackDistance as trackDistanceKm } from '#lib/gpx.ts';
 
 const VALID_PROFILES: RoutingProfile[] = ['hiking-mountain', 'trekking', 'road'];
 

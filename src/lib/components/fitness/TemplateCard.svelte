@@ -1,9 +1,9 @@
 <script>
-	import { getExerciseById } from '$lib/data/exercises';
+	import { getExerciseById } from '#lib/data/exercises.ts';
 	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import { page } from '$app/state';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);

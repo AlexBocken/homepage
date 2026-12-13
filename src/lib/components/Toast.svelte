@@ -1,6 +1,6 @@
 <script>
 	import X from '@lucide/svelte/icons/x';
-	import { getToasts } from '$lib/js/toast.svelte';
+	import { getToasts } from '#lib/js/toast.svelte.ts';
 
 	const toasts = getToasts();
 </script>

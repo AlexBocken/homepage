@@ -8,7 +8,7 @@
  * summed into the food diary, a disagreement between them is a disagreement
  * about what the user ate. One implementation, imported by all of them.
  *
- * Deliberately plain `.ts`: it is imported from both `$lib/server` and from
+ * Deliberately plain `.ts`: it is imported from both `#lib/server` and from
  * components, so it can carry neither runes nor a database handle.
  */
 

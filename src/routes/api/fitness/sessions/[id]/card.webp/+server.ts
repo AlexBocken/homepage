@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { promises as fs } from 'node:fs';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { ensureRunCardImage, ensureBackdropCardImage, runMapPath, extractRunTrack } from '$lib/server/runMapImage';
-import { buildRunCard, buildStrengthCard, buildCardioCard } from '$lib/server/runCardData';
-import { verifyRunMapToken } from '$lib/server/runMapShare';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { ensureRunCardImage, ensureBackdropCardImage, runMapPath, extractRunTrack } from '#lib/server/runMapImage.ts';
+import { buildRunCard, buildStrengthCard, buildCardioCard } from '#lib/server/runCardData.ts';
+import { verifyRunMapToken } from '#lib/server/runMapShare.ts';
 import type { RequestHandler } from './$types';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 /**
  * Share card for a GPS-tracked workout: the route map with a stats band,

@@ -1,5 +1,5 @@
 <script>
-	import MysteryIcon from "$lib/components/faith/MysteryIcon.svelte";
+	import MysteryIcon from "#lib/components/faith/MysteryIcon.svelte";
 
 	let { selectedMystery, todaysMystery, includeLuminous, labels, mysteryHref, selectMystery, season = null } = $props();
 

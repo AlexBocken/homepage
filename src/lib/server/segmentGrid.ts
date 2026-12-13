@@ -9,10 +9,10 @@
  * Server-only. Reuses `haversine` from the shared GPS maths.
  */
 
-import { haversine } from '$lib/fitness/gpsSeries.js';
-import { SegmentGridCell } from '$models/SegmentGridCell';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { isSegmentActivity, SEGMENT_ACTIVITIES } from '$lib/fitness/segmentActivities';
+import { haversine } from '#lib/fitness/gpsSeries.js';
+import { SegmentGridCell } from '#models/SegmentGridCell.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { isSegmentActivity, SEGMENT_ACTIVITIES } from '#lib/fitness/segmentActivities.ts';
 
 export const GRID_M = 30; // cell size
 export const STEP_M = 15; // resample spacing
@@ -114,7 +114,7 @@ export function cellsForSession(session: SessionLike): Map<string, LatLng> {
 /** Add a run's cells to the user's grid (idempotent via $addToSet).
  *
  * Walks and hikes are left out: the grid exists only to suggest segments, and
- * segments are running/cycling (`$lib/fitness/segmentActivities`). Counting a
+ * segments are running/cycling (`#lib/fitness/segmentActivities.ts`). Counting a
  * hike would make a trail look "popular" and offer it as a running corridor. */
 export async function addRunToGrid(userId: string, sessionId: string, session: SessionLike): Promise<void> {
   if (!isSegmentActivity(session.activityType)) return;

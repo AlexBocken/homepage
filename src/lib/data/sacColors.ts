@@ -1,4 +1,4 @@
-import type { Difficulty } from '$types/hikes';
+import type { Difficulty } from '#types/hikes.ts';
 
 /**
  * SAC-tier trail colour, used as the polyline colour for every per-hike

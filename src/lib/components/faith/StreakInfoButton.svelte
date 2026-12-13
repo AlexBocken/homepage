@@ -8,10 +8,10 @@
 	 * mount one — and a peek layer that clears the dialog (see ReferencePeeks).
 	 */
 	import Info from '@lucide/svelte/icons/info';
-	import InfoDialog from '$lib/components/InfoDialog.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import type { FaithLang } from '$lib/js/faithI18n';
+	import InfoDialog from '#lib/components/InfoDialog.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import type { FaithLang } from '#lib/js/faithI18n.ts';
 
 	let { lang = 'de' }: { lang?: FaithLang } = $props();
 

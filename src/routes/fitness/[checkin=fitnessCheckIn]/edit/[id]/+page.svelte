@@ -1,13 +1,13 @@
 <script>
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { detectFitnessLang, m as messages } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
+	import { detectFitnessLang, m as messages } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import SaveFab from '$lib/components/SaveFab.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { BODY_PART_CARDS } from '$lib/js/fitnessBodyParts';
+	import SaveFab from '#lib/components/SaveFab.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { BODY_PART_CARDS } from '#lib/js/fitnessBodyParts.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(messages[lang]);
@@ -24,7 +24,7 @@
 	let formDate = $state(m ? new Date(m.date).toISOString().slice(0, 10) : '');
 	let formWeight = $state(m?.weight != null ? String(m.weight) : '');
 	let formBodyFat = $state(m?.bodyFatPercent != null ? String(m.bodyFatPercent) : '');
-	/** @typedef {{ db: string, id: string, label: import('$lib/js/fitnessI18n').FitnessKey }} Field */
+	/** @typedef {{ db: string, id: string, label: import('#lib/js/fitnessI18n.ts').FitnessKey }} Field */
 
 	/**
 	 * The form's rows: the single body parts that follow each other share one, each

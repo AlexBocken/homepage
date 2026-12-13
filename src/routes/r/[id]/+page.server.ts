@@ -1,11 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import mongoose from 'mongoose';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { verifyRunMapToken } from '$lib/server/runMapShare';
-import { buildRunCard } from '$lib/server/runCardData';
-import { extractId, sharedRunParam } from '$lib/fitness/prettyUrl';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { verifyRunMapToken } from '#lib/server/runMapShare.ts';
+import { buildRunCard } from '#lib/server/runCardData.ts';
+import { extractId, sharedRunParam } from '#lib/fitness/prettyUrl.ts';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -16,7 +16,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params, url }) => {
 	const token = url.searchParams.get('token');
 
-	// The param is `<slug>-<id>` (see $lib/fitness/prettyUrl); only the trailing id
+	// The param is `<slug>-<id>` (see #lib/fitness/prettyUrl); only the trailing id
 	// is real. The token is signed over the id, so it must be verified against the
 	// extracted id and never the decorated param — otherwise every existing share
 	// link would break the moment a slug appeared.

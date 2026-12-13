@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { Exercise } from '$models/Exercise';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { Exercise } from '#models/Exercise.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/fitness/exercises - Search and filter exercises
 export const GET: RequestHandler = async ({ url, locals }) => {

@@ -1,11 +1,11 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { UserFavorites } from '$models/UserFavorites';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import type { RecipeModelType } from '$types/types';
+import { UserFavorites } from '#models/UserFavorites.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import type { RecipeModelType } from '#types/types.ts';
 import { error } from '@sveltejs/kit';
-import { briefQueryConfig, toBrief } from '$lib/server/recipeHelpers';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { briefQueryConfig, toBrief } from '#lib/server/recipeHelpers.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 /**
  * The favourites listing browses with the same filter rail as every other one,

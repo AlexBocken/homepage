@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { m, type CommonLang } from '$lib/js/commonI18n';
+	import { m, type CommonLang } from '#lib/js/commonI18n.ts';
 	import Download from '@lucide/svelte/icons/download';
 	import X from '@lucide/svelte/icons/x';
 

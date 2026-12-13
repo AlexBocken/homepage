@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
-// The endpoint's bridge URL and token are inlined from $env/static/private,
-// which vitest.config aliases to tests/mocks/envStaticPrivate — the fixture
+// The endpoint's bridge URL and token are inlined from $app/env/private,
+// which vitest.config aliases to tests/mocks/appEnvPrivate — the fixture
 // values asserted on below live there.
 //
 // requireSelf reaches Authentik; the endpoint's contract is what it does with
 // the identity, not how it resolves one.
-vi.mock('$lib/server/authentik', () => ({
+vi.mock('#lib/server/authentik.ts', () => ({
 	requireSelf: vi.fn(async () => ({ pk: 42, nickname: 'alex' }))
 }));
 

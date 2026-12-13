@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Search from '@lucide/svelte/icons/search';
-	import Seo from '$lib/components/Seo.svelte';
-	import { toast } from '$lib/js/toast.svelte';
-	import { parseSearchQuery } from '$lib/faith/bibleText';
-	import type { SearchHit } from '$lib/server/bibleBooks';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import PlanStreak from '$lib/components/faith/bible/PlanStreak.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { CANON_BY_TESTAMENT, bookName } from '$lib/faith/bibleCanon';
-	import { localDateStr } from '$lib/js/localDate';
+	import Seo from '#lib/components/Seo.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { parseSearchQuery } from '#lib/faith/bibleText.ts';
+	import type { SearchHit } from '#lib/server/bibleBooks.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import PlanStreak from '#lib/components/faith/bible/PlanStreak.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { CANON_BY_TESTAMENT, bookName } from '#lib/faith/bibleCanon.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -31,7 +31,7 @@
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ scope: 'book', slug, today: localDateStr() })
 		});
-		if (res.ok) await invalidateAll();
+		if (res.ok) await refreshAll();
 	}
 	// A book's name leads to its own page (the introduction); the plan's "read now" to a chapter.
 	const href = (slug: string, chapter?: number, verse?: number) =>

@@ -2,19 +2,19 @@
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { createRouterReady } from '$lib/js/routerReady.svelte';
-	import HikeCard from '$lib/components/hikes/HikeCard.svelte';
-	import HikesFilterBar from '$lib/components/hikes/HikesFilterBar.svelte';
-	import HikesOverviewMap from '$lib/components/hikes/HikesOverviewMap.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import { HIKES_OVERVIEW } from '$lib/data/hikes.generated';
-	import { hikeFilterBounds } from '$lib/hikes/filterBounds';
-	import { filterToParams, hubFromParams, paramsToFilter } from '$lib/hikes/browseParams';
-	import { hikeAreaValues } from '$lib/hikes/hikeArea';
-	import { hubFor } from '$lib/hikes/travelHub.svelte';
-	import { travelEstimate } from '$lib/hikes/travel';
-	import type { Difficulty } from '$types/hikes';
-	import { m, ogLocale as ogLocaleFor, SITE, type HikesLang } from '$lib/js/hikesI18n';
+	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
+	import HikeCard from '#lib/components/hikes/HikeCard.svelte';
+	import HikesFilterBar from '#lib/components/hikes/HikesFilterBar.svelte';
+	import HikesOverviewMap from '#lib/components/hikes/HikesOverviewMap.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { HIKES_OVERVIEW } from '#lib/data/hikes.generated.ts';
+	import { hikeFilterBounds } from '#lib/hikes/filterBounds.ts';
+	import { filterToParams, hubFromParams, paramsToFilter } from '#lib/hikes/browseParams.ts';
+	import { hikeAreaValues } from '#lib/hikes/hikeArea.ts';
+	import { hubFor } from '#lib/hikes/travelHub.svelte.ts';
+	import { travelEstimate } from '#lib/hikes/travel.ts';
+	import type { Difficulty } from '#types/hikes.ts';
+	import { m, ogLocale as ogLocaleFor, SITE, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	// True when the current month falls inside the hike's recommended season
 	// window. Windows can wrap the new year (start > end, e.g. 11–3 for winter);

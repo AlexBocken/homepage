@@ -4,8 +4,8 @@ import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
 import sharp from 'sharp';
-import { IMAGE_DIR } from '$env/static/private';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { IMAGE_DIR } from '$app/env/private';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
   await requireAuth(locals);

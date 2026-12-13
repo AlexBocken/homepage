@@ -4,10 +4,10 @@
 	 * rosary shows it, the longest run beneath, and beside it the last
 	 * fourteen days as dots: read, forgiven (outlined), missed, today still open.
 	 */
-	import StreakAura from '$lib/components/faith/StreakAura.svelte';
-	import { addDays } from '$lib/faith/readingPlan';
-	import type { StreakInfo } from '$lib/faith/readingStreak';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
+	import StreakAura from '#lib/components/faith/StreakAura.svelte';
+	import { addDays } from '#lib/faith/readingPlan.ts';
+	import type { StreakInfo } from '#lib/faith/readingStreak.ts';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
 
 	interface Props {
 		streak: StreakInfo;

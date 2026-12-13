@@ -4,9 +4,9 @@
  * opens on, and the pan/pinch override that a reset hands back.
  */
 
-import type { XRange } from '$lib/fitness/dayRange';
+import type { XRange } from '#lib/fitness/dayRange.ts';
 
-export { DAY_MS, dayStamp, enumerateDays, trailingDaysRange, type XRange } from '$lib/fitness/dayRange';
+export { DAY_MS, dayStamp, enumerateDays, trailingDaysRange, type XRange } from '#lib/fitness/dayRange.ts';
 
 /**
  * A chart window that follows `getDefault` until a pan or pinch sets its own

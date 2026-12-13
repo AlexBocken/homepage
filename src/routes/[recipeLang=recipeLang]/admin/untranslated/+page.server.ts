@@ -1,6 +1,6 @@
 import type { PageServerLoad } from "./$types";
 import { redirect } from '@sveltejs/kit';
-import { errorWithVerse } from '$lib/server/errorQuote';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
 
 export const load: PageServerLoad = async ({ fetch, locals, url, params }) => {
 	const session = locals.session ?? await locals.auth();

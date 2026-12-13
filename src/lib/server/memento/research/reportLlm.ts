@@ -6,7 +6,7 @@
  * The reduce step only picks among checked facts, so nothing it writes can
  * smuggle in a number that isn't in the report.
  */
-import { REPORT_FACT_KINDS, type ReportFactKind, type ReportKind } from '$lib/memento/types';
+import { REPORT_FACT_KINDS, type ReportFactKind, type ReportKind } from '#lib/memento/types.ts';
 import type { Llm } from './llm';
 
 const langName = (l: 'de' | 'en') => (l === 'de' ? 'German' : 'English');

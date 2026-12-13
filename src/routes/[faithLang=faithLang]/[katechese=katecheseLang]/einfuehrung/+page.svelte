@@ -1,7 +1,7 @@
 <script>
-	import KatecheseArticle from '$lib/components/faith/KatecheseArticle.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import KatecheseArticle from '#lib/components/faith/KatecheseArticle.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { page } from '$app/state';

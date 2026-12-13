@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { resolveEntries } from '$lib/server/foodLogComponents';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
-import { buildTrendWeightLookup, canEstimateTdee, dailyTotals, tdeeForDay } from '$lib/fitness/bodyTrend';
-import { backfillDailyTargets, calorieTargetsInRange } from '$lib/server/dailyTargets';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { resolveEntries } from '#lib/server/foodLogComponents.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
+import { buildTrendWeightLookup, canEstimateTdee, dailyTotals, tdeeForDay } from '#lib/fitness/bodyTrend.ts';
+import { backfillDailyTargets, calorieTargetsInRange } from '#lib/server/dailyTargets.ts';
 
 /**
  * Per-day calorie series for the activity-grid and bar-chart views: for every day

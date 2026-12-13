@@ -1,6 +1,6 @@
 <script>
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
 
 	/**
 	 * A progress chart card of the segment pages: heading, the trend chart

@@ -8,10 +8,10 @@
 	 *
 	 * German and English only; the page leaves it out under /fides.
 	 */
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import { resolve } from '$app/paths';
-	import { faithSlugFromLang, prayersSlug, type FaithLang } from '$lib/js/faithI18n';
+	import { faithSlugFromLang, prayersSlug, type FaithLang } from '#lib/js/faithI18n.ts';
 
 	interface Props {
 		prayer: 'aveMaria' | 'angelus';

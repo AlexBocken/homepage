@@ -4,9 +4,9 @@
 	import Flag from '@lucide/svelte/icons/flag';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
-	import { m, fitnessSlugs, type FitnessLang } from '$lib/js/fitnessI18n';
-	import { formatElapsed, formatDelta } from '$lib/fitness/segmentFormat';
-	import { segmentParam } from '$lib/fitness/prettyUrl';
+	import { m, fitnessSlugs, type FitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { formatElapsed, formatDelta } from '#lib/fitness/segmentFormat.ts';
+	import { segmentParam } from '#lib/fitness/prettyUrl.ts';
 
 	interface RunEffort {
 		effortId: string;

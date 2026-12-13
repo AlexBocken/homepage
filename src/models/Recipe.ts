@@ -13,7 +13,7 @@ const RecipeSchema = new mongoose.Schema(
 	    alt: String,
 	    caption: String,
 	    // Blurred stand-in shown until the image decodes: a tiny WebP inside an
-	    // SVG that blurs it, as one data: URI (see $lib/server/lqip). Replaced
+	    // SVG that blurs it, as one data: URI (see #lib/server/lqip). Replaced
 	    // the dominant-colour hex that used to sit here — a blur carries the
 	    // shape of the photo, a flat colour only its average.
 	    blur: String,
@@ -112,7 +112,7 @@ const RecipeSchema = new mongoose.Schema(
      isBaseRecipe: {type: Boolean, default: false},
 
      // Hand-picked "Ähnliche Rezepte". Shown before the automatic suggestions,
-     // and in both directions — see $lib/server/recipeSimilarityIndex.
+     // and in both directions — see #lib/server/recipeSimilarityIndex.
      relatedRecipes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Recipe' }],
 
      // English translations
@@ -214,7 +214,7 @@ const RecipeSchema = new mongoose.Schema(
      }],
 
      // What the finished dish weighs, when the ingredient sum is the wrong answer
-     // (baking loss, reduction, draining). Denominator only — see $lib/js/finalWeight.
+     // (baking loss, reduction, draining). Denominator only — see #lib/js/finalWeight.
      finalWeight: {
        mode: { type: String, enum: ['auto', 'relative', 'absolute'], default: 'auto' },
        percent: { type: Number },
@@ -239,7 +239,7 @@ RecipeSchema.index({ 'seasonRanges.start.anchor': 1 });
 RecipeSchema.index({ "translations.en.short_name": 1 });
 RecipeSchema.index({ "translations.en.translationStatus": 1 });
 
-import type { RecipeModelType } from '$types/types';
+import type { RecipeModelType } from '#types/types.ts';
 
 // Delete cached model on HMR so schema changes (e.g. new fields) are picked up
 delete mongoose.models.Recipe;

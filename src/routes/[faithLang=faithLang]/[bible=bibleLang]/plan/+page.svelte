@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { invalidateAll } from '$app/navigation';
-	import Seo from '$lib/components/Seo.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import ActivityGrid from '$lib/components/fitness/ActivityGrid.svelte';
-	import PlanSpine from '$lib/components/faith/bible/PlanSpine.svelte';
-	import PlanStreak from '$lib/components/faith/bible/PlanStreak.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { bookName } from '$lib/faith/bibleCanon';
-	import { HISTORIA_PERIODS } from '$lib/faith/readingPlanPeriods';
-	import { PACES, PLAN_IDS, WPM, addDays, daysLeft, planLanes, remainingLanes, wordsPerDay, type PlanId, type ReaderLang } from '$lib/faith/readingPlan';
-	import { localDateStr } from '$lib/js/localDate';
+	import { refreshAll } from '$app/navigation';
+	import Seo from '#lib/components/Seo.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import ActivityGrid from '#lib/components/fitness/ActivityGrid.svelte';
+	import PlanSpine from '#lib/components/faith/bible/PlanSpine.svelte';
+	import PlanStreak from '#lib/components/faith/bible/PlanStreak.svelte';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { bookName } from '#lib/faith/bibleCanon.ts';
+	import { HISTORIA_PERIODS } from '#lib/faith/readingPlanPeriods.ts';
+	import { PACES, PLAN_IDS, WPM, addDays, daysLeft, planLanes, remainingLanes, wordsPerDay, type PlanId, type ReaderLang } from '#lib/faith/readingPlan.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
 	import Check from '@lucide/svelte/icons/check';
 	import type { PageProps } from './$types';
 
@@ -63,7 +63,7 @@
 		busy = true;
 		try {
 			const res = await fetch(`/api/${data.faithLang}/bibel/${path}`, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-			if (res.ok) await invalidateAll();
+			if (res.ok) await refreshAll();
 			return res.ok;
 		} finally {
 			busy = false;

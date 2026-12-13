@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { mementoUser } from '$lib/server/memento/auth';
-import { contactKeys, getIndex, getSettings, listAttributes, listResearchRuns } from '$lib/server/memento/repo';
-import { watchedCompanies } from '$lib/server/memento/research/run';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { contactKeys, getIndex, getSettings, listAttributes, listResearchRuns } from '#lib/server/memento/repo.ts';
+import { watchedCompanies } from '#lib/server/memento/research/run.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = await mementoUser(locals);

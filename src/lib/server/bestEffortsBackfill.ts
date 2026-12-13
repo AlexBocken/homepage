@@ -2,8 +2,8 @@
 // K-km splits are computed from the GPS track and cached on each run, so the
 // dashboard / segments queries are cheap min/aggregation lookups afterwards.
 
-import { WorkoutSession, type IWorkoutSession } from '$models/WorkoutSession';
-import { computeBestEfforts, gatherSessionTrack } from '$lib/fitness/bestEfforts';
+import { WorkoutSession, type IWorkoutSession } from '#models/WorkoutSession.ts';
+import { computeBestEfforts, gatherSessionTrack } from '#lib/fitness/bestEfforts.ts';
 
 // Best efforts are kept in two separate leaderboards so a bike ride never
 // competes with a run: foot activities are ranked by pace (min/km), cycling by

@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import Markdown from '$lib/components/memento/Markdown.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import Markdown from '#lib/components/memento/Markdown.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
-	import ProjectForm, { type MemberInput } from '$lib/components/memento/ProjectForm.svelte';
-	import EventEditor from '$lib/components/memento/EventEditor.svelte';
+	import PersonPrint from '#lib/components/memento/PersonPrint.svelte';
+	import ProjectForm, { type MemberInput } from '#lib/components/memento/ProjectForm.svelte';
+	import EventEditor from '#lib/components/memento/EventEditor.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { compareFuzzyDesc, formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { contactName, primaryPhoto, PROJECT_SIDES, type ContactDTO, type ProjectInput, type ProjectSide, tagStyle } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { contactName, primaryPhoto, PROJECT_SIDES, type ContactDTO, type ProjectInput, type ProjectSide, tagStyle } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -60,14 +60,14 @@
 		await api(`/projects/${p._id}`, 'PUT', input);
 		if (members) await api(`/projects/${p._id}/members`, 'PUT', members);
 		editing = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	async function remove() {
 		if (!(await confirm(t.confirm_delete_project, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
 			await api(`/projects/${p._id}`, 'DELETE');
-			await goto(resolve('/memento/projects'), { invalidateAll: true });
+			await goto(resolve('/memento/projects'), { refreshAll: true });
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		}
@@ -75,7 +75,7 @@
 
 	async function eventSaved() {
 		addingEvent = false;
-		await invalidateAll();
+		await refreshAll();
 	}
 </script>
 

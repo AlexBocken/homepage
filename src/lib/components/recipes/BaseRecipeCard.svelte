@@ -18,7 +18,7 @@
 
 	/**
 	 * @typedef {{
-	 *   row: import('$lib/js/nutritionTriage').MapperRow & { kind: 'base' },
+	 *   row: import('#lib/js/nutritionTriage.ts').MapperRow & { kind: 'base' },
 	 *   reference: { name?: string, totalGrams?: number, nutrition?: Record<string, number>, baseMultiplier?: number, coverage?: number } | undefined,
 	 *   recipeGrams: number,
 	 *   onmultiplierchange: ((value: number) => void) | undefined,

@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { PeriodEntry } from '$models/PeriodEntry';
-import { canEditPeriodCalendar } from '$lib/server/periodAccess';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodEntry } from '#models/PeriodEntry.ts';
+import { canEditPeriodCalendar } from '#lib/server/periodAccess.ts';
 
 /** GET: List period entries (most recent first) */
 export const GET: RequestHandler = async ({ url, locals }) => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import CompactCard from '$lib/components/recipes/CompactCard.svelte';
+	import CompactCard from '#lib/components/recipes/CompactCard.svelte';
 
 	let { data }: { data: PageData } = $props();
 

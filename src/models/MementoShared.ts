@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-/** Fuzzy date subdocument (see $lib/memento/fuzzyDate). Bounds are ISO days. */
+/** Fuzzy date subdocument (see #lib/memento/fuzzyDate). Bounds are ISO days. */
 export const FuzzyDateSchema = new mongoose.Schema(
 	{
 		precision: { type: String, enum: ['day', 'month', 'year', 'range'], required: true },
@@ -27,7 +27,7 @@ export function mementoModel(name: string, schema: mongoose.Schema<MementoDoc>):
 /**
  * Loose document type for the Memento models. Deliberately not
  * `InferSchemaType`: on schemas this size it makes svelte-check run out of
- * memory. Shape is enforced by the schemas and by $lib/server/memento/repo,
+ * memory. Shape is enforced by the schemas and by #lib/server/memento/repo,
  * which maps every document to a typed DTO.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

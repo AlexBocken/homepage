@@ -5,7 +5,7 @@
  *
  * Usage:
  *   pnpm exec vite-node scripts/codemod-i18n-t-to-m.ts \
- *       --module=$lib/js/cospendI18n \
+ *       --module=#lib/js/cospendI18n \
  *       --root=src/routes/'[cospendRoot=cospendRoot]' \
  *       --root=src/lib/components/cospend \
  *       [--dry]

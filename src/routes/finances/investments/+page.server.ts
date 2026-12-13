@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import type { Investments } from '$lib/utils/finance';
+import type { Investments } from '#lib/utils/finance.ts';
 
 export const load: PageServerLoad = async ({ fetch, url }) => {
 	const range = new URLSearchParams();

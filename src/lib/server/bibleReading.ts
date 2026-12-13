@@ -9,16 +9,16 @@
  * its own clock.
  */
 import mongoose from 'mongoose';
-import { dbConnect } from '$utils/db';
-import { BibleChapterRead } from '$models/BibleChapterRead';
-import { BibleReadingPlan, type IBibleReadingPlan, type IPacePoint, type PlanShape } from '$models/BibleReadingPlan';
-import { CANON, CANON_BY_TESTAMENT, canonSlug } from '$lib/faith/bibleCanon';
+import { dbConnect } from '#utils/db.ts';
+import { BibleChapterRead } from '#models/BibleChapterRead.ts';
+import { BibleReadingPlan, type IBibleReadingPlan, type IPacePoint, type PlanShape } from '#models/BibleReadingPlan.ts';
+import { CANON, CANON_BY_TESTAMENT, canonSlug } from '#lib/faith/bibleCanon.ts';
 import {
 	PLAN_IDS, addDays, chapterCount, chapterKey, daysLeft, laneWords, nextInPlan, parseChapterKey, planLanes,
 	remainingLanes, todayPortion, wordsPerDay, inPlan, type ChapterRef, type PlanId, type ReaderLang, type TodayPortion
-} from '$lib/faith/readingPlan';
-import { qualifyingDays, streaks, type PlanPeriod, type StreakInfo } from '$lib/faith/readingStreak';
-import { localDateStr, localDateStrAtOffset } from '$lib/js/localDate';
+} from '#lib/faith/readingPlan.ts';
+import { qualifyingDays, streaks, type PlanPeriod, type StreakInfo } from '#lib/faith/readingStreak.ts';
+import { localDateStr, localDateStrAtOffset } from '#lib/js/localDate.ts';
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -210,7 +210,7 @@ function inPlanKey(lanes: ChapterRef[][], key: string): boolean {
 function dayDiffSafe(a: string, b: string): number {
 	return Math.round((new Date(`${b}T00:00:00Z`).getTime() - new Date(`${a}T00:00:00Z`).getTime()) / 86_400_000);
 }
-import { historiaPeriodOf } from '$lib/faith/readingPlan';
+import { historiaPeriodOf } from '#lib/faith/readingPlan.ts';
 const periodOf = (r: ChapterRef) => historiaPeriodOf(r);
 
 export function isPlanId(x: unknown): x is PlanId {

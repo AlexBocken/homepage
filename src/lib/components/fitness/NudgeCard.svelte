@@ -26,10 +26,10 @@
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ChefHat from '@lucide/svelte/icons/chef-hat';
 	import UtensilsCrossed from '@lucide/svelte/icons/utensils-crossed';
-	import { toast } from '$lib/js/toast.svelte';
-	import { formatGrams as fmt } from '$lib/fitness/nutritionMath';
-	import { portionMultiplier } from '$lib/fitness/portions';
-	import { fitnessSlugs } from '$lib/js/fitnessI18n';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { formatGrams as fmt } from '#lib/fitness/nutritionMath.ts';
+	import { portionMultiplier } from '#lib/fitness/portions.ts';
+	import { fitnessSlugs } from '#lib/js/fitnessI18n.ts';
 
 	let {
 		nudges = [],

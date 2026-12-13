@@ -14,15 +14,15 @@
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import FoodSearch from '$lib/components/fitness/FoodSearch.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import FoodSearch from '#lib/components/fitness/FoodSearch.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import Check from '@lucide/svelte/icons/check';
-	import { trustLevel, amountAssumed, unsureReasons } from '$lib/js/nutritionTriage';
-	import { confirm as confirmDialog } from '$lib/js/confirmDialog.svelte';
+	import { trustLevel, amountAssumed, unsureReasons } from '#lib/js/nutritionTriage.ts';
+	import { confirm as confirmDialog } from '#lib/js/confirmDialog.svelte.ts';
 
 	/**
 	 * @typedef {{
-	 *   row: import('$lib/js/nutritionTriage').MapperRow & { kind: 'ingredient' },
+	 *   row: import('#lib/js/nutritionTriage.ts').MapperRow & { kind: 'ingredient' },
 	 *   expanded: boolean,
 	 *   globalOn: boolean,
 	 *   onexpand: () => void,

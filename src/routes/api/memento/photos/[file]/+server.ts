@@ -1,7 +1,7 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { ownsPhoto } from '$lib/server/memento/repo';
-import { isPhotoFile, readPhoto } from '$lib/server/memento/photos';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { ownsPhoto } from '#lib/server/memento/repo.ts';
+import { isPhotoFile, readPhoto } from '#lib/server/memento/photos.ts';
 
 // Stream one of MY photos. The file must be referenced by one of my records;
 // anything else — including another user's real file — is a plain 404.

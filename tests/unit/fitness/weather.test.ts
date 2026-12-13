@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { conditionFromWmoCode, trackAverage, dewPointC, humidityFeel } from '$lib/fitness/weather';
-import { weatherUrls, pickHour } from '$lib/server/weather';
+import { conditionFromWmoCode, trackAverage, dewPointC, humidityFeel } from '#lib/fitness/weather.ts';
+import { weatherUrls, pickHour } from '#lib/server/weather.ts';
 
 // The parts of the weather lookup that must be right without a network: which point and
 // hour a run is described by, which endpoint answers for a given age, how a provider's

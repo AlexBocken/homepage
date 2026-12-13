@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('$env/static/private', () => ({
+vi.mock('$app/env/private', () => ({
 	DEEPL_API_KEY: 'test-deepl-key',
 	DEEPL_API_URL: 'https://deepl.test/v2/translate'
 }));
@@ -659,7 +659,7 @@ describe('_translateInstructionsPartial', () => {
 // --- singleton ------------------------------------------------------------
 
 describe('module exports', () => {
-	it('exports a singleton instance configured from $env', async () => {
+	it('exports a singleton instance configured from $app/env/private', async () => {
 		const mod = await import('../../../src/utils/translation');
 		expect(mod.translationService).toBeInstanceOf(DeepLTranslationService);
 		expect({
@@ -672,7 +672,7 @@ describe('module exports', () => {
 describe('constructor without env config', () => {
 	it('falls back to the free API URL and warns about the missing key', async () => {
 		vi.resetModules();
-		vi.doMock('$env/static/private', () => ({ DEEPL_API_KEY: '', DEEPL_API_URL: '' }));
+		vi.doMock('$app/env/private', () => ({ DEEPL_API_KEY: '', DEEPL_API_URL: '' }));
 		const warn = console.warn as unknown as ReturnType<typeof vi.fn>;
 		const mod = await import('../../../src/utils/translation');
 		const s = new mod.DeepLTranslationService();
@@ -682,7 +682,7 @@ describe('constructor without env config', () => {
 			warnings: warn.mock.calls
 		}).toMatchSnapshot();
 		await expect(s.translateText('Hallo')).rejects.toThrow('DeepL API key not configured');
-		vi.doUnmock('$env/static/private');
+		vi.doUnmock('$app/env/private');
 		vi.resetModules();
 	});
 });

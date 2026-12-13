@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { resolveEntries } from '$lib/server/foodLogComponents';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
-import { buildTrendWeightLookup, dailyTotals } from '$lib/fitness/bodyTrend';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { resolveEntries } from '#lib/server/foodLogComponents.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
+import { buildTrendWeightLookup, dailyTotals } from '#lib/fitness/bodyTrend.ts';
 
 /**
  * Per-day protein-per-kilogram series behind the stats page's protein card.

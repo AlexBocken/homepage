@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import CanonReader from '$lib/components/faith/council/CanonReader.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
+	import Seo from '#lib/components/Seo.svelte';
+	import CanonReader from '#lib/components/faith/council/CanonReader.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

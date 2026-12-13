@@ -1,4 +1,4 @@
-import { formatMinSec } from '$lib/fitness/segmentFormat';
+import { formatMinSec } from '#lib/fitness/segmentFormat.ts';
 
 type CardioCategory = 'running' | 'swimming' | 'cycling' | 'hiking' | 'rowing';
 

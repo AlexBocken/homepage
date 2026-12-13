@@ -1,13 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { availableBooks, loadBookPage, loadChapter } from '$lib/server/bibleBooks';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '$lib/faith/biblePrefs';
-import { canonSlug } from '$lib/faith/bibleCanon';
-import { activePlan, firstUnreadChapter, markRead, readerToday, readingLog, readingStateFor, unmarkRead, validKey } from '$lib/server/bibleReading';
-import { chapterKey } from '$lib/faith/readingPlan';
-import { bookCoverage, bookIntro, chapterSummary, fatherFor } from '$lib/server/commentary';
-import { citingChapter } from '$lib/server/ccc';
+import { availableBooks, loadBookPage, loadChapter } from '#lib/server/bibleBooks.ts';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '#lib/faith/biblePrefs.ts';
+import { canonSlug } from '#lib/faith/bibleCanon.ts';
+import { activePlan, firstUnreadChapter, markRead, readerToday, readingLog, readingStateFor, unmarkRead, validKey } from '#lib/server/bibleReading.ts';
+import { chapterKey } from '#lib/faith/readingPlan.ts';
+import { bookCoverage, bookIntro, chapterSummary, fatherFor } from '#lib/server/commentary.ts';
+import { citingChapter } from '#lib/server/ccc.ts';
 
 export const load: PageServerLoad = async ({ params, fetch, url, cookies, parent }) => {
 	// "Roem" and "ROEM" are welcome, but the address is the German abbreviation.

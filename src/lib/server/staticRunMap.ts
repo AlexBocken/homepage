@@ -12,7 +12,7 @@
  * (see runMapImage.ts), so this only does real work on a cache miss.
  */
 import sharp from 'sharp';
-import { TILE_BASE, ROUTE_COLOR, ROUTE_CASING } from '$lib/data/mapTiles';
+import { TILE_BASE, ROUTE_COLOR, ROUTE_CASING } from '#lib/data/mapTiles.ts';
 
 const TILE_SIZE = 256;
 const TILE_LAYER = 'karte'; // proxy's schematic/topographic layer
@@ -24,7 +24,7 @@ const USER_AGENT = 'bocken-homepage run-map';
  * `width`/`height` below are CSS pixels — the window of map the image shows —
  * and the file gets `DETAIL_SCALE×` as many pixels each way, composited from
  * tiles one zoom level deeper. That is exactly what the live Leaflet maps do on
- * a retina screen (`tileLayerOptions` in `$lib/data/mapTiles`) and what the hike
+ * a retina screen (`tileLayerOptions` in `#lib/data/mapTiles.ts`) and what the hike
  * heroes do at build time (`HERO_SCALE` in `scripts/build-hikes.ts`), so a run
  * map no longer reads blurry next to either.
  */

@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireFinanceOwner } from '$lib/server/middleware/auth';
-import { parseSubmission, recordSession } from '$lib/server/caseMath';
+import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
+import { parseSubmission, recordSession } from '#lib/server/caseMath.ts';
 
 /**
  * Submit a finished case-math session (also sent as a beacon when the tab is

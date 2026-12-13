@@ -20,7 +20,7 @@ export interface GpxPoint {
 export type LatLngLike = { lat: number; lng: number };
 
 /** Haversine distance in km between two points. The one copy the app uses —
- *  `$lib/fitness/gpsSeries` re-exports it as `haversine`. Generic so points
+ *  `#lib/fitness/gpsSeries.js` re-exports it as `haversine`. Generic so points
  *  carrying extra fields (timestamp, altitude, cadence) pass without a cast,
  *  fresh object literals included. */
 export function haversineKm<A extends LatLngLike, B extends LatLngLike>(a: A, b: B): number {

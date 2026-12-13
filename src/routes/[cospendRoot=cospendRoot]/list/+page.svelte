@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy, untrack } from 'svelte';
-  import { getShoppingSync } from '$lib/js/shoppingSync.svelte';
-  import { SHOPPING_CATEGORIES } from '$lib/data/shoppingCategoryItems';
+  import { getShoppingSync } from '#lib/js/shoppingSync.svelte.ts';
+  import { SHOPPING_CATEGORIES } from '#lib/data/shoppingCategoryItems.ts';
   import Plus from '@lucide/svelte/icons/plus';
   import ListX from '@lucide/svelte/icons/list-x';
   import Apple from '@lucide/svelte/icons/apple';
@@ -19,16 +19,16 @@
   import Package from '@lucide/svelte/icons/package';
   import Search from '@lucide/svelte/icons/search';
   import Store from '@lucide/svelte/icons/store';
-  import SyncIndicator from '$lib/components/fitness/SyncIndicator.svelte';
+  import SyncIndicator from '#lib/components/fitness/SyncIndicator.svelte';
   import { flip } from 'svelte/animate';
   import { slide } from 'svelte/transition';
   import { SvelteSet } from 'svelte/reactivity';
-  import catalogData from '$lib/data/shoppingCatalog.json';
-  import iconCategoriesData from '$lib/data/shoppingIconCategories.json';
+  import catalogData from '#lib/data/shoppingCatalog.json';
+  import iconCategoriesData from '#lib/data/shoppingIconCategories.json';
 
   import Share2 from '@lucide/svelte/icons/share-2';
   import CreditCard from '@lucide/svelte/icons/credit-card';
-  import LoyaltyCards from '$lib/components/shopping/LoyaltyCards.svelte';
+  import LoyaltyCards from '#lib/components/shopping/LoyaltyCards.svelte';
 
   import X from '@lucide/svelte/icons/x';
 
@@ -36,7 +36,7 @@
 
   import Check from '@lucide/svelte/icons/check';
   import { page } from '$app/state';
-  import { detectCospendLang, locale, categoryName, formatTTL as formatTTLi18n, ttlOptions, m } from '$lib/js/cospendI18n';
+  import { detectCospendLang, locale, categoryName, formatTTL as formatTTLi18n, ttlOptions, m } from '#lib/js/cospendI18n.ts';
 
   let { data } = $props();
   let user = $derived(data.session?.user?.nickname || 'guest');
@@ -176,7 +176,7 @@
    * `item.name` instead meant "2 Milch" looked up 2.png, which does not exist, so
    * every item entered with a leading quantity lost its tile.
    *
-   * @param {import('$lib/js/shoppingSync.svelte').ShoppingItem} item
+   * @param {import('#lib/js/shoppingSync.svelte.ts').ShoppingItem} item
    * @param {string} displayName
    */
   function iconUrl(item, displayName) {
@@ -187,7 +187,7 @@
 
   // Group items by category, unchecked first within each group
   let groupedItems = $derived.by(() => {
-    /** @type {Map<string, import('$lib/js/shoppingSync.svelte').ShoppingItem[]>} */
+    /** @type {Map<string, import('#lib/js/shoppingSync.svelte.ts').ShoppingItem[]>} */
     const groups = new Map();
 
     for (const item of sync.items) {
@@ -295,7 +295,7 @@
     window.addEventListener('click', swallow, true); // capture: before backdrop/card
     return () => window.removeEventListener('click', swallow, true);
   });
-  /** @type {import('$lib/js/shoppingSync.svelte').ShoppingItem | null} */
+  /** @type {import('#lib/js/shoppingSync.svelte.ts').ShoppingItem | null} */
   let editingItem = $state(null);
   let editName = $state('');
   let editQty = $state('');
@@ -376,7 +376,7 @@
   let pressMoved = false;
 
   /**
-   * @param {import('$lib/js/shoppingSync.svelte').ShoppingItem} item
+   * @param {import('#lib/js/shoppingSync.svelte.ts').ShoppingItem} item
    * @param {PointerEvent} e
    */
   function startLongPress(item, e) {

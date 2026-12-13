@@ -1,8 +1,8 @@
 <script>
 	import Route from '@lucide/svelte/icons/route';
 	import Check from '@lucide/svelte/icons/check';
-	import { m } from '$lib/js/fitnessI18n';
-	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '$lib/data/mapTiles';
+	import { m } from '#lib/js/fitnessI18n.ts';
+	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '#lib/data/mapTiles.ts';
 
 	/**
 	 * "Snap track to paths": a map of the recorded GPS track, a BRouter-snapped

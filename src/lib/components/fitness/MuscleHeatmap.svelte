@@ -1,9 +1,9 @@
 <script>
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { detectFitnessLang } from '$lib/js/fitnessI18n';
-	import frontSvgRaw from '$lib/assets/muscle-front.svg?raw';
-	import backSvgRaw from '$lib/assets/muscle-back.svg?raw';
+	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
+	import frontSvgRaw from '#lib/assets/muscle-front.svg?raw';
+	import backSvgRaw from '#lib/assets/muscle-back.svg?raw';
 
 	/**
 	 * @typedef {{ groups: string[], label: { en: string, de: string } }} MuscleRegion

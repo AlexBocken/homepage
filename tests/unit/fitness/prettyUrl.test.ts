@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { slugify, extractId, isQueuedId, sessionParam, sharedRunParam, segmentParam } from '$lib/fitness/prettyUrl';
+import { slugify, extractId, isQueuedId, sessionParam, sharedRunParam, segmentParam } from '#lib/fitness/prettyUrl.ts';
 
 const OID = '507f1f77bcf86cd799439011';
 

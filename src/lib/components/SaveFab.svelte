@@ -1,5 +1,5 @@
 <script>
-  import Check from '$lib/assets/icons/Check.svelte';
+  import Check from '#lib/assets/icons/Check.svelte';
   import ActionButton from './ActionButton.svelte';
 
   /** @type {{ disabled?: boolean, onclick?: ((e: MouseEvent) => void) | undefined, label?: string, type?: 'submit' | 'reset' | 'button' }} */

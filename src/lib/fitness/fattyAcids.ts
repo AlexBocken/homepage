@@ -18,7 +18,7 @@
  * the sum rather than counting as zero.
  */
 
-import type { NutritionPer100g } from '$types/types';
+import type { NutritionPer100g } from '#types/types.ts';
 
 type Per100g = Partial<Record<string, number | undefined | null>> | null | undefined;
 
@@ -44,7 +44,7 @@ export const FATTY_ACID_KEYS = [
 
 export type FattyAcidKey = (typeof FATTY_ACID_KEYS)[number];
 
-/** Display metadata. Reference values live in $lib/data/dailyReferenceIntake. */
+/** Display metadata. Reference values live in #lib/data/dailyReferenceIntake. */
 export const FATTY_ACID_META: Record<string, { label: string; labelDe: string; short?: string }> = {
 	saturatedFat:       { label: 'Saturated',        labelDe: 'Gesättigt',        short: 'SFA' },
 	monounsaturatedFat: { label: 'Monounsaturated',  labelDe: 'Einfach ungesättigt', short: 'MUFA' },

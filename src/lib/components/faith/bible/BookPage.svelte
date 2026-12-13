@@ -14,12 +14,12 @@
 	import VerseText from './VerseText.svelte';
 	import NoteText from './NoteText.svelte';
 	import ReferencePeeks from './ReferencePeeks.svelte';
-	import { fatherLabel, type FatherGroup } from '$lib/faith/fathers';
-	import { parseReference, bookSlug } from '$lib/faith/bibleText';
-	import type { BiblePrefs, Translation } from '$lib/faith/biblePrefs';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import type { BookPage } from '$lib/server/bibleBooks';
-	import type { BookAuthor, Entry } from '$lib/server/commentary';
+	import { fatherLabel, type FatherGroup } from '#lib/faith/fathers.ts';
+	import { parseReference, bookSlug } from '#lib/faith/bibleText.ts';
+	import type { BiblePrefs, Translation } from '#lib/faith/biblePrefs.ts';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import type { BookPage } from '#lib/server/bibleBooks.ts';
+	import type { BookAuthor, Entry } from '#lib/server/commentary.ts';
 
 	type Preface = { author: { id: string; name: { en: string; de: string }; saint: boolean; hasPortrait: boolean; died: number | null; group: FatherGroup }; work: string | null; entries: Entry[] };
 	interface Props {

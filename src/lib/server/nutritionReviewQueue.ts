@@ -10,9 +10,9 @@
  * summary needs, and base recipes are reviewed in their own right when the queue
  * reaches them.
  */
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { reviewSummary, type ReviewSummary } from '$lib/js/nutritionTriage';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { reviewSummary, type ReviewSummary } from '#lib/js/nutritionTriage.ts';
 
 export type QueueEntry = {
 	shortName: string;

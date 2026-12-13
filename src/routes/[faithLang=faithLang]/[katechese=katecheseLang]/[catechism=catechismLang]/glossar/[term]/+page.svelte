@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import ReferencePeeks from '$lib/components/faith/bible/ReferencePeeks.svelte';
-	import { bibleSlug, m, type FaithLang } from '$lib/js/faithI18n';
+	import Seo from '#lib/components/Seo.svelte';
+	import ReferencePeeks from '#lib/components/faith/bible/ReferencePeeks.svelte';
+	import { bibleSlug, m, type FaithLang } from '#lib/js/faithI18n.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireSelf, verifyPassword, setPassword } from '$lib/server/authentik';
+import { requireSelf, verifyPassword, setPassword } from '#lib/server/authentik.ts';
 
 const MIN_PASSWORD_LENGTH = 10;
 

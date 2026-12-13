@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import type { CategorizeData, OverrideRow } from '$lib/utils/finance';
+import type { CategorizeData, OverrideRow } from '#lib/utils/finance.ts';
 
 // The categorizer queue: the still-Uncategorized transactions from the ledger
 // sidecar plus the accounts to assign them to, and the already-saved overrides

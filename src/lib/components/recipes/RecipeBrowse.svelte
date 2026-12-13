@@ -13,10 +13,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
-	import CompactCard from '$lib/components/recipes/CompactCard.svelte';
-	import RecipeFilterRail from '$lib/components/recipes/RecipeFilterRail.svelte';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
-	import type { RankedRecipe, RecipeBrowse } from '$lib/js/recipeBrowse.svelte';
+	import CompactCard from '#lib/components/recipes/CompactCard.svelte';
+	import RecipeFilterRail from '#lib/components/recipes/RecipeFilterRail.svelte';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
+	import type { RankedRecipe, RecipeBrowse } from '#lib/js/recipeBrowse.svelte.ts';
 
 	interface Props {
 		browse: RecipeBrowse;
@@ -107,7 +107,7 @@
 	 */
 	const moreHref = $derived.by(() => {
 		if (!facetPath || !hasMore) return null;
-		const next = new URLSearchParams(page.url.searchParams);
+		const next = new URLSearchParams(page.url.search);
 		next.set('shown', String(browse.results.length));
 		return `${facetPath}?${next}#more`;
 	});
@@ -444,7 +444,7 @@
 			{#if moreHref}
 				<!-- Only reachable with no script: with it, the sentinel above has
 				     already asked for the next batch by the time this would be read. -->
-				<a id="more" class="more-results" href={moreHref} data-sveltekit-noscroll>
+				<a id="more" class="more-results" href={moreHref} data-sveltekit-reset="false">
 					{t.show_all_recipes} ({browse.results.length - visibleCount})
 				</a>
 			{/if}

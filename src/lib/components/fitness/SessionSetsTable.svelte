@@ -1,8 +1,8 @@
 <script>
-	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '$lib/data/exercises';
-	import { formatSetDuration } from '$lib/fitness/segmentFormat';
-	import { estimatedOneRepMax } from '$lib/fitness/strength';
-	import { m } from '$lib/js/fitnessI18n';
+	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
+	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+	import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
+	import { m } from '#lib/js/fitnessI18n.ts';
 
 	/**
 	 * Read-only table of one exercise's logged sets: every metric but RPE, then

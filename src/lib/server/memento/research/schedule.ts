@@ -5,10 +5,10 @@
  * shouldn't search the web on its own).
  */
 import cron from 'node-cron';
-import { dev } from '$app/environment';
-import { dbConnect } from '$utils/db';
-import { MementoSettings } from '$models/MementoSettings';
-import { MementoResearchRun } from '$models/MementoResearchRun';
+import { dev } from '$app/env';
+import { dbConnect } from '#utils/db.ts';
+import { MementoSettings } from '#models/MementoSettings.ts';
+import { MementoResearchRun } from '#models/MementoResearchRun.ts';
 import { runResearch } from './run';
 import { afterNightlyRun, afterReportsFound } from './notify';
 import { findReportsInSeason } from './report';

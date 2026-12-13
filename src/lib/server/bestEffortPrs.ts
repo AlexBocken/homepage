@@ -6,9 +6,9 @@
 // than ever before is a record in its own right). A run only counts once SOME
 // earlier run exists, so a user's very first run doesn't light up every distance.
 
-import { WorkoutSession } from '$models/WorkoutSession';
-import { backfillBestEfforts, activitiesForKind, type ActivityKind } from '$lib/server/bestEffortsBackfill';
-import type { BestEffort } from '$lib/fitness/bestEfforts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { backfillBestEfforts, activitiesForKind, type ActivityKind } from '#lib/server/bestEffortsBackfill.ts';
+import type { BestEffort } from '#lib/fitness/bestEfforts.ts';
 
 export interface BestEffortPr {
 	km: number;

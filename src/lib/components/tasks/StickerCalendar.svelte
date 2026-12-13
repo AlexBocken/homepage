@@ -1,7 +1,7 @@
 <script>
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import { getStickerById, stickerUrl } from '$lib/utils/stickers';
+  import { getStickerById, stickerUrl } from '#lib/utils/stickers.ts';
   import {
     startOfMonth, endOfMonth, startOfWeek, endOfWeek,
     eachDayOfInterval, isSameMonth, isToday, isWeekend, format, addMonths, subMonths

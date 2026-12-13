@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
-	import { createScrollSpy } from '$lib/js/scrollSpy.svelte';
-	import CaseTabs from '$lib/components/faith/CaseTabs.svelte';
-	import ApologetikToc from '$lib/components/faith/ApologetikToc.svelte';
+	import { createScrollSpy } from '#lib/js/scrollSpy.svelte.ts';
+	import CaseTabs from '#lib/components/faith/CaseTabs.svelte';
+	import ApologetikToc from '#lib/components/faith/ApologetikToc.svelte';
 
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import Seo from '$lib/components/Seo.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import Seo from '#lib/components/Seo.svelte';
 
 	let { data } = $props();
 	const faithLang = $derived(data?.faithLang ?? 'faith');
@@ -148,7 +148,7 @@
 			<article class="arg-row" id="arg-{arg.id}">
 				<a
 					class="card-link"
-					href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/contra/[argId]', { faithLang, apologetikSlug: slug, argId: arg.id })}
+					href={resolve('/[faithLang=faithLang]/[apologetikSlug=apologetikSlug]/contra/[argId]/[[archId]]', { faithLang, apologetikSlug: slug, argId: arg.id })}
 					aria-label={arg.title}
 				></a>
 				<div class="arg-num">

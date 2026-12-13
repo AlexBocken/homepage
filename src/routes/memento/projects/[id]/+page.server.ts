@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { mementoUser } from '$lib/server/memento/auth';
-import { getProjectPage, listProjects } from '$lib/server/memento/repo';
-import { healParam } from '$lib/server/memento/prettyUrl';
-import { tagUsage } from '$lib/memento/types';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { getProjectPage, listProjects } from '#lib/server/memento/repo.ts';
+import { healParam } from '#lib/server/memento/prettyUrl.ts';
+import { tagUsage } from '#lib/memento/types.ts';
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const user = await mementoUser(locals);

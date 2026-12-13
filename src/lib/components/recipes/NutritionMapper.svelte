@@ -10,10 +10,10 @@
 	 */
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm as confirmDialog } from '$lib/js/confirmDialog.svelte';
-	import { buildRows, coverageOf } from '$lib/js/nutritionTriage';
-	import { resolveFinalWeight, hasFinalWeightOverride } from '$lib/js/finalWeight';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm as confirmDialog } from '#lib/js/confirmDialog.svelte.ts';
+	import { buildRows, coverageOf } from '#lib/js/nutritionTriage.ts';
+	import { resolveFinalWeight, hasFinalWeightOverride } from '#lib/js/finalWeight.ts';
 	import NutritionCoverageStrip from './NutritionCoverageStrip.svelte';
 	import NutritionMapperCard from './NutritionMapperCard.svelte';
 	import BaseRecipeCard from './BaseRecipeCard.svelte';
@@ -24,7 +24,7 @@
 	 *   ingredients: any[],
 	 *   shortName: string,
 	 *   referencedNutrition?: any[],
-	 *   finalWeight?: import('$lib/js/finalWeight').FinalWeightOverride,
+	 *   finalWeight?: import('#lib/js/finalWeight.ts').FinalWeightOverride,
 	 * }} Props
 	 */
 
@@ -40,7 +40,7 @@
 	let generating = $state(false);
 	/** @type {string | null} */
 	let expandedKey = $state(null);
-	/** @type {import('$lib/js/nutritionTriage').TriageState | 'all'} */
+	/** @type {import('#lib/js/nutritionTriage.ts').TriageState | 'all'} */
 	let filter = $state('all');
 	/** @type {Record<string, boolean>} */
 	let globalToggle = $state({});

@@ -1,16 +1,16 @@
 /**
- * Server half of Memento's pretty URLs (see `$lib/memento/slug`): turn a route
+ * Server half of Memento's pretty URLs (see `#lib/memento/slug.ts`): turn a route
  * param into the record's real id, and heal the URL to its canonical form.
  */
 import mongoose from 'mongoose';
 import { error, redirect } from '@sveltejs/kit';
-import { dbConnect } from '$utils/db';
-import { MementoContact } from '$models/MementoContact';
-import { MementoCompany } from '$models/MementoCompany';
-import { MementoProject } from '$models/MementoProject';
-import { contactName } from '$lib/memento/types';
-import { parseParam, slugOf, slugParam, SHORT_ID_LEN } from '$lib/memento/slug';
-import { slugify } from '$lib/fitness/prettyUrl';
+import { dbConnect } from '#utils/db.ts';
+import { MementoContact } from '#models/MementoContact.ts';
+import { MementoCompany } from '#models/MementoCompany.ts';
+import { MementoProject } from '#models/MementoProject.ts';
+import { contactName } from '#lib/memento/types.ts';
+import { parseParam, slugOf, slugParam, SHORT_ID_LEN } from '#lib/memento/slug.ts';
+import { slugify } from '#lib/fitness/prettyUrl.ts';
 
 type Lean = Record<string, any>;
 

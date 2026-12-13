@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { searchAllExercises, isStretchType, exerciseTypeKey } from '$lib/data/exercisedb';
+import { searchAllExercises, isStretchType, exerciseTypeKey } from '#lib/data/exercisedb.ts';
 
 const ALL = searchAllExercises({ lang: 'en' });
 

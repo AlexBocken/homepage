@@ -1,6 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { bibleVersePath, slugFromDrb, slugFromTsv } from '$lib/faith/bibleCanon';
+import { bibleVersePath, slugFromDrb, slugFromTsv } from '#lib/faith/bibleCanon.ts';
 
 interface BibleVerse {
   bookName: string;

@@ -8,13 +8,13 @@
  * request-supplied user filter.
  */
 
-import { Segment, type ISegment } from '$models/Segment';
-import { SegmentEffort } from '$models/SegmentEffort';
-import { WorkoutSession, type IWorkoutSession, type IGpsPoint } from '$models/WorkoutSession';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { isSegmentActivity } from '$lib/fitness/segmentActivities';
-import { simplifyTrack } from '$lib/server/simplifyTrack';
-import { trackDistance } from '$lib/fitness/gpsSeries.js';
+import { Segment, type ISegment } from '#models/Segment.ts';
+import { SegmentEffort } from '#models/SegmentEffort.ts';
+import { WorkoutSession, type IWorkoutSession, type IGpsPoint } from '#models/WorkoutSession.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { isSegmentActivity } from '#lib/fitness/segmentActivities.ts';
+import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
+import { trackDistance } from '#lib/fitness/gpsSeries.js';
 import {
   detectEfforts,
   computeBbox,
@@ -24,7 +24,7 @@ import {
   type Bbox,
   type Effort,
   type SegmentGeometry
-} from '$lib/server/segmentMatch';
+} from '#lib/server/segmentMatch.ts';
 
 export interface SegmentGeometryBuild {
   points: number[][];
@@ -141,7 +141,7 @@ export async function matchSessionAgainstAllSegments(
   // Running and cycling only. A walk or a hike is not racing the corridor, and
   // a run with no activityType at all (an old import whose exercises gave
   // nothing to infer from) can't be placed on either board — see
-  // `$lib/fitness/segmentActivities`.
+  // `#lib/fitness/segmentActivities.ts`.
   const activityType = session.activityType;
   if (!isSegmentActivity(activityType)) return [];
 
@@ -281,7 +281,7 @@ export async function backfillSegment(segment: ISegment & { _id: unknown }): Pro
 
   // The activity must match exactly — a hike over the same ground is not an
   // effort on a running segment, and neither is a run whose type was never
-  // settled (`$lib/fitness/segmentActivities`). The bbox prefilter stays lenient
+  // settled (`#lib/fitness/segmentActivities.ts`). The bbox prefilter stays lenient
   // because pre-existing runs predate the `gpsBbox` field: it is checked exactly
   // (and back-filled) in the loop, so runs missing it fall back to a full
   // geometry check rather than being silently dropped. No createdBy filter

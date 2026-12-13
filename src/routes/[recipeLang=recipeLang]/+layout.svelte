@@ -1,12 +1,14 @@
 <script>
 import { resolve } from '$app/paths';
-import '$lib/css/recipe-links.css';
+import '#lib/css/recipe-links.css';
 import { page } from '$app/state';
 import { onNavigate } from '$app/navigation';
-import Header from '$lib/components/Header.svelte'
+import Header from '#lib/components/Header.svelte'
 
 onNavigate((navigation) => {
 	if (!(/** @type {any} */ (document)).startViewTransition) return;
+	// Shallow routing (pushState / replaceState) runs this hook too in SvelteKit 3.
+	if (navigation.shallow) return;
 
 	// Only use view transitions when navigating to/from a recipe detail page
 	const toRecipe = navigation.to?.params?.name;
@@ -43,8 +45,8 @@ onNavigate((navigation) => {
 		});
 	});
 });
-import UserHeader from '$lib/components/UserHeader.svelte';
-import LanguageSelector from '$lib/components/LanguageSelector.svelte';
+import UserHeader from '#lib/components/UserHeader.svelte';
+import LanguageSelector from '#lib/components/LanguageSelector.svelte';
 import BookOpen from '@lucide/svelte/icons/book-open';
 import Heart from '@lucide/svelte/icons/heart';
 import Leaf from '@lucide/svelte/icons/leaf';
@@ -56,8 +58,8 @@ let { data, children } = $props();
 
 let user = $derived(data.session?.user);
 
-import { m } from '$lib/js/recipesI18n';
-/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+import { m } from '#lib/js/recipesI18n.ts';
+/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 const lang = $derived(/** @type {RecipesLang} */ (data.lang));
 const t = $derived(m[lang]);
 const labels = $derived({

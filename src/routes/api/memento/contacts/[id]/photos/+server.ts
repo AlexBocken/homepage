@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { addPhoto, getContact } from '$lib/server/memento/repo';
-import { deletePhotoFiles, fetchLinkedinPhoto, storePhoto } from '$lib/server/memento/photos';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { addPhoto, getContact } from '#lib/server/memento/repo.ts';
+import { deletePhotoFiles, fetchLinkedinPhoto, storePhoto } from '#lib/server/memento/photos.ts';
 
 // Add a photo to one of my contacts: an upload (multipart, field `image`), or
 // JSON { url } for a LinkedIn profile photo the bookmarklet found.

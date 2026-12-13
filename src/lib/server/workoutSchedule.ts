@@ -1,5 +1,5 @@
-import { WorkoutSchedule } from '$models/WorkoutSchedule';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
+import { WorkoutSchedule } from '#models/WorkoutSchedule.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
 
 export interface NextScheduledTemplate {
   schedule: { templateOrder: string[] } | null;

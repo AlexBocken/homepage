@@ -1,9 +1,9 @@
 <script lang="ts">
-import { browser } from '$app/environment';
-import { getRosaryStreak } from '$lib/stores/rosaryStreak.svelte';
-import StreakAura from '$lib/components/faith/StreakAura.svelte';
-import StreakInfoButton from '$lib/components/faith/StreakInfoButton.svelte';
-import { m, type FaithLang } from '$lib/js/faithI18n';
+import { browser } from '$app/env';
+import { getRosaryStreak } from '#lib/stores/rosaryStreak.svelte.ts';
+import StreakAura from '#lib/components/faith/StreakAura.svelte';
+import StreakInfoButton from '#lib/components/faith/StreakInfoButton.svelte';
+import { m, type FaithLang } from '#lib/js/faithI18n.ts';
 import { tick, onMount } from 'svelte';
 
 let burst = $state(false);

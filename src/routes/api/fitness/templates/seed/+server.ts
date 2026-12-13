@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { defaultTemplates } from '$lib/data/defaultTemplates';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { defaultTemplates } from '#lib/data/defaultTemplates.ts';
 
 export const POST: RequestHandler = async ({ locals }) => {
 	const user = await requireAuth(locals);

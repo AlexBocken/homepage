@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { parseLatinParam } from '$lib/js/latinParam';
+import { parseLatinParam } from '#lib/js/latinParam.ts';
 
 export const load: PageServerLoad = async ({ url }) => {
   const { initialLatin, hasUrlLatin } = parseLatinParam(url);

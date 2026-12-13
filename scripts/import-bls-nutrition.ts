@@ -71,7 +71,7 @@ const NUTRIENT_MAP: Record<string, { field: string; divisor?: number }> = {
   // the two sources were being added together on different scales.
   VITAA: { field: 'vitaminA' },
   // The preformed share, kept apart because the upper intake level applies to it
-  // alone — see UPPER_LIMITS in $lib/data/dailyReferenceIntake.
+  // alone — see UPPER_LIMITS in #lib/data/dailyReferenceIntake.
   RETOL: { field: 'retinol' },
   VITC: { field: 'vitaminC' },
   VITD: { field: 'vitaminD' },
@@ -90,7 +90,7 @@ const NUTRIENT_MAP: Record<string, { field: string; divisor?: number }> = {
   LACS: { field: 'lactose' },
   // The two energy sources that are neither macro nor alcohol. Written for every
   // food for the same reason ALC is: BLS determines them throughout, and the
-  // energy attribution in $lib/fitness/nutritionMath needs a number, not a gap.
+  // energy attribution in #lib/fitness/nutritionMath needs a number, not a gap.
   POLYL: { field: 'sugarAlcohols' },
   OA: { field: 'organicAcids' },
   // Ethanol. Belongs with the panel BLS determines for every food rather than with
@@ -148,7 +148,7 @@ const SPARSE_MAP: Record<string, { field: string; divisor?: number }> = {
 // where the food reports them. The map above forces 0 for anything missing, which is
 // right for a panel BLS measures throughout, but a fabricated 0 for EPA would be
 // indistinguishable from a real one and would bias the omega-3 sum derived in
-// $lib/fitness/fattyAcids.
+// #lib/fitness/fattyAcids.
 //
 // BLS 4.0 dropped the old F160/FO3 codes for EuroFIR tags (BLS_4_0_Dokumentation_DE,
 // ch. "Fettsäuren"). FAPUN3/FAPUN6 exist in the source but are deliberately not
@@ -432,7 +432,7 @@ async function main() {
 // Generated: ${new Date().toISOString().split('T')[0]}
 // Do not edit manually — regenerate with: pnpm exec vite-node scripts/import-bls-nutrition.ts
 
-import type { NutritionPer100g } from '$types/types';
+import type { NutritionPer100g } from '#types/types.ts';
 
 export type BlsEntry = {
   blsCode: string;

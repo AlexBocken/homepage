@@ -13,32 +13,32 @@
 	import type { Component } from 'svelte';
 	import RangeSlider from './RangeSlider.svelte';
 	import ChipTypeahead from './ChipTypeahead.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { hikeAreaValues, type HikeArea } from '$lib/hikes/hikeArea';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { hikeAreaValues, type HikeArea } from '#lib/hikes/hikeArea.ts';
 	import {
 		hikeFilterBounds,
 		DISTANCE_STEP,
 		DURATION_STEP,
 		ELEVATION_STEP,
 		TRAVEL_STEP
-	} from '$lib/hikes/filterBounds';
-	import { HUBS } from '$lib/hikes/hubs';
-	import { formatHikeDuration } from '$lib/hikes/elapsed';
-	import { sacBand } from '$lib/data/sacColors';
-	import { hubFor, setHub } from '$lib/hikes/travelHub.svelte';
-	import { toggledParams, withParams } from '$lib/js/queryToggle';
-	import { clickOutside } from '$lib/js/clickOutside';
+	} from '#lib/hikes/filterBounds.ts';
+	import { HUBS } from '#lib/hikes/hubs.ts';
+	import { formatHikeDuration } from '#lib/hikes/elapsed.ts';
+	import { sacBand } from '#lib/data/sacColors.ts';
+	import { hubFor, setHub } from '#lib/hikes/travelHub.svelte.ts';
+	import { toggledParams, withParams } from '#lib/js/queryToggle.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
 	import {
 		filterToParams,
 		RANGE_KEYS,
 		boundsKey,
 		type HikesFilter,
 		type RangeKey
-	} from '$lib/hikes/browseParams';
-	import type { Difficulty, HikeManifestEntry, HikeTravelTable, HubId } from '$types/hikes';
-	import { hikesLocale, m, tagLabel, type HikesKey, type HikesLang } from '$lib/js/hikesI18n';
-	import { graphicPlaceholder } from '$lib/hikes/graphicPlaceholder';
-	import { HIKE_AREA_PLACEHOLDER } from '$lib/data/hikeAreaPlaceholder.generated';
+	} from '#lib/hikes/browseParams.ts';
+	import type { Difficulty, HikeManifestEntry, HikeTravelTable, HubId } from '#types/hikes.ts';
+	import { hikesLocale, m, tagLabel, type HikesKey, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import { graphicPlaceholder } from '#lib/hikes/graphicPlaceholder.ts';
+	import { HIKE_AREA_PLACEHOLDER } from '#lib/data/hikeAreaPlaceholder.generated.ts';
 
 	interface Props {
 		hikes: HikeManifestEntry[];

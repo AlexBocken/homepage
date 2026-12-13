@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { paragraphs, sectionTitle } from '$lib/server/ccc';
-import { addressed, cccPath } from '$lib/faith/cccText';
-import { cccLabel, parseCccRange } from '$lib/faith/cccTypes';
-import { langFromFaithSlug } from '$lib/js/faithI18n';
+import { paragraphs, sectionTitle } from '#lib/server/ccc.ts';
+import { addressed, cccPath } from '#lib/faith/cccText.ts';
+import { cccLabel, parseCccRange } from '#lib/faith/cccTypes.ts';
+import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/katechismus/2095 — a paragraph or a short range, for the
 // hover peek behind a `KKK 2095` citation. The notes are left out; the

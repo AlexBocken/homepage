@@ -14,13 +14,13 @@
 	import Check from '@lucide/svelte/icons/check';
 	import UserCog from '@lucide/svelte/icons/user-cog';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { postMeasurementWithOverwrite, formatMeasurementConflicts } from '$lib/fitness/measurementSave';
-	import SaveFab from '$lib/components/SaveFab.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import frontSvgRaw from '$lib/assets/muscle-front.svg?raw';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { postMeasurementWithOverwrite, formatMeasurementConflicts } from '#lib/fitness/measurementSave.ts';
+	import SaveFab from '#lib/components/SaveFab.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import frontSvgRaw from '#lib/assets/muscle-front.svg?raw';
 	const BP_VIEW_TOP = 100;
 	const BP_VIEW_BOTTOM = 1060;
 	const BP_VIEW_H = BP_VIEW_BOTTOM - BP_VIEW_TOP;
@@ -32,9 +32,9 @@
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const checkinSlug = $derived(lang === 'en' ? 'check-in' : 'erfassung');
-	import { getWorkout } from '$lib/js/workout.svelte';
-	import { localDateStr } from '$lib/js/localDate';
-	import PeriodTracker from '$lib/components/fitness/PeriodTracker.svelte';
+	import { getWorkout } from '#lib/js/workout.svelte.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import PeriodTracker from '#lib/components/fitness/PeriodTracker.svelte';
 
 	let { data, form } = $props();
 	const workout = getWorkout();

@@ -1453,6 +1453,8 @@ exports[`param matchers > /src/params/magisteriumLang.ts accepts exactly the sam
 
 exports[`param matchers > /src/params/magisteriumSlug.ts accepts exactly the same strings 1`] = `[]`;
 
+exports[`param matchers > /src/params/mindfulnessLang.ts accepts exactly the same strings 1`] = `[]`;
+
 exports[`param matchers > /src/params/prayersLang.ts accepts exactly the same strings 1`] = `
 [
   "gebete",
@@ -1524,6 +1526,7 @@ exports[`param matchers > covers every matcher file 1`] = `
   "/src/params/katecheseLang.ts",
   "/src/params/magisteriumLang.ts",
   "/src/params/magisteriumSlug.ts",
+  "/src/params/mindfulnessLang.ts",
   "/src/params/prayersLang.ts",
   "/src/params/recipeLang.ts",
   "/src/params/registerLang.ts",

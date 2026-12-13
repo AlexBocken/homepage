@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { authorCoverage, fatherFor } from '$lib/server/commentary';
-import { bioFor } from '$lib/data/fathersBio';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { authorCoverage, fatherFor } from '#lib/server/commentary.ts';
+import { bioFor } from '#lib/data/fathersBio.ts';
 
 /** One commentator: his life in four short sections, and where he speaks in the reader. */
 export const load: PageServerLoad = async ({ params, parent, fetch, url }) => {

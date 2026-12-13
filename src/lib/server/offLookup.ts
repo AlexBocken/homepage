@@ -1,7 +1,7 @@
-import { OpenFoodFact } from '$models/OpenFoodFact';
-import { offPortions } from '$lib/server/offPortions';
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import type { Portion } from '$lib/fitness/portions';
+import { OpenFoodFact } from '#models/OpenFoodFact.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import type { Portion } from '#lib/fitness/portions.ts';
 
 const NUTRIENT_MAP: Record<string, string> = {
 	'energy-kcal_100g': 'calories',
@@ -32,7 +32,7 @@ const NUTRIENT_MAP: Record<string, string> = {
 	'cholesterol_100g': 'cholesterol',
 	// Fatty acids (g/100 g, the unit OFF already uses for these). Products declare a
 	// breakdown far less often than they declare the omega-3/omega-6 totals, so both
-	// are mapped and $lib/fitness/fattyAcids prefers the breakdown where it exists.
+	// are mapped and #lib/fitness/fattyAcids prefers the breakdown where it exists.
 	'monounsaturated-fat_100g': 'monounsaturatedFat',
 	'polyunsaturated-fat_100g': 'polyunsaturatedFat',
 	'trans-fat_100g': 'transFat',

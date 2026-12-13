@@ -5,3 +5,7 @@ declare module 'virtual:faith-routes' {
 	const paths: string[];
 	export default paths;
 }
+
+// Untyped packages. chartjs-adapter-date-fns only registers itself with Chart.js
+// on import (FitnessChart loads it lazily); it has no exports to type.
+declare module 'chartjs-adapter-date-fns';

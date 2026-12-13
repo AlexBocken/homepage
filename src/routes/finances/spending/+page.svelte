@@ -2,14 +2,14 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import CashflowChart from '$lib/components/finance/CashflowChart.svelte';
-	import TransactionDetail from '$lib/components/finance/TransactionDetail.svelte';
-	import { money } from '$lib/utils/finance';
-	import type { JournalTxn } from '$lib/utils/finance';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import CashflowChart from '#lib/components/finance/CashflowChart.svelte';
+	import TransactionDetail from '#lib/components/finance/TransactionDetail.svelte';
+	import { money } from '#lib/utils/finance.ts';
+	import type { JournalTxn } from '#lib/utils/finance.ts';
 	import type { PageData } from './$types';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang } from '$lib/js/financesI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang } from '#lib/js/financesI18n.ts';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import Tags from '@lucide/svelte/icons/tags';
@@ -26,7 +26,7 @@
 	// Open a full-detail modal for a booking; click a recipient to filter by it.
 	let detail = $state<JournalTxn | null>(null);
 	function payeeHref(p: string) {
-		const q = new URLSearchParams(page.url.searchParams);
+		const q = new URLSearchParams(page.url.search);
 		q.set('payee', p);
 		return `${resolve('/finances/spending')}?${q}`;
 	}
@@ -35,7 +35,7 @@
 		goto(payeeHref(p));
 	}
 	function clearPayee() {
-		const q = new URLSearchParams(page.url.searchParams);
+		const q = new URLSearchParams(page.url.search);
 		q.delete('payee');
 		goto(`${resolve('/finances/spending')}${q.toString() ? `?${q}` : ''}`);
 	}

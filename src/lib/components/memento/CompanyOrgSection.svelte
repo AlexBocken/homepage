@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import OrgChart from './OrgChart.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { companyOrg, currentJobsAt } from '$lib/memento/org';
-	import { LEVELS, contactName, type CompanyDTO, type ContactDTO, type Level } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { companyOrg, currentJobsAt } from '#lib/memento/org.ts';
+	import { LEVELS, contactName, type CompanyDTO, type ContactDTO, type Level } from '#lib/memento/types.ts';
 
 	/**
 	 * A company's org chart, and editing it in place: pick a card, set whom
@@ -78,7 +78,7 @@
 				dottedTo: dotted,
 				level
 			});
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		} finally {
@@ -106,7 +106,7 @@
 			phName = '';
 			phRole = '';
 			phReports = [];
-			await invalidateAll();
+			await refreshAll();
 			select(c._id);
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;

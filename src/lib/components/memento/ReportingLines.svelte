@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	export interface OrgCard {
 		_id: string;
 		name: string;
@@ -23,8 +23,8 @@
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
 	import CompanyMark from './CompanyMark.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import type { CompanyDTO } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import type { CompanyDTO } from '#lib/memento/types.ts';
 
 	/**
 	 * Where someone sits, per current job: their manager above, them among

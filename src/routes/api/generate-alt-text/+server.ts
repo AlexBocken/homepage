@@ -1,10 +1,10 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { generateAltText, DEFAULT_ALT_TEXT_MODEL, type RecipeContext } from '$lib/server/ai/alttext.js';
-import { checkOllamaHealth } from '$lib/server/ai/ollama.js';
-import { Recipe } from '$models/Recipe.js';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { generateAltText, DEFAULT_ALT_TEXT_MODEL, type RecipeContext } from '#lib/server/ai/alttext.ts';
+import { checkOllamaHealth } from '#lib/server/ai/ollama.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	await requireGroup(locals, 'rezepte_users');

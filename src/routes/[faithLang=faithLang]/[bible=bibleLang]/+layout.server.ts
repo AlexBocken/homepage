@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { PREFS_COOKIE, PREF_PARAMS, defaultPrefs, hasPrefParams, parsePrefs, prefsCookieValue, prefsFromParams } from '$lib/faith/biblePrefs';
+import { PREFS_COOKIE, PREF_PARAMS, defaultPrefs, hasPrefParams, parsePrefs, prefsCookieValue, prefsFromParams } from '#lib/faith/biblePrefs.ts';
 
 /**
  * The reader's display preferences with no script running. The rail's links

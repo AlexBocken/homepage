@@ -14,6 +14,9 @@ import { CONTACT_SCHEMA, collector, contactFlag, eventRow, relations, seg } from
 import { currentJobsAt, orgNames } from './org';
 import { contactName, type ContactDTO, type MementoIndex } from './types';
 
+/** Read-only query params — what `page.url.searchParams` is typed as in SvelteKit 3. */
+type ReadonlyParams = Omit<URLSearchParams, 'set' | 'append' | 'delete' | 'sort'>;
+
 export { editDistance, fold, tokenize, tokenScore, FIELD_BOOST, type SearchField, type Seg } from './text';
 
 // ------------------------------------------------------------------ docs
@@ -364,7 +367,7 @@ export function filtersToParams(f: Filters): URLSearchParams {
 	return p;
 }
 
-export function filtersFromParams(p: URLSearchParams): Filters {
+export function filtersFromParams(p: ReadonlyParams): Filters {
 	const f = emptyFilters();
 	const list = (k: string) => (p.get(k) ?? '').split(',').filter(Boolean);
 	const num = (k: string) => {

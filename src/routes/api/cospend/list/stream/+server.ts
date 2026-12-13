@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { error } from '@sveltejs/kit';
-import { addConnection, removeConnection } from '$lib/server/shoppingSSE';
-import { getShoppingUser } from '$lib/server/shoppingAuth';
+import { addConnection, removeConnection } from '#lib/server/shoppingSSE.ts';
+import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
 
 // GET /api/cospend/list/stream — SSE endpoint for live shopping list updates
 export const GET: RequestHandler = async ({ locals, url }) => {

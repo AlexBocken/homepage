@@ -13,9 +13,9 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Shirt from '@lucide/svelte/icons/shirt';
   import Brush from '@lucide/svelte/icons/brush';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import Toggle from '$lib/components/Toggle.svelte';
-  import DatePicker from '$lib/components/DatePicker.svelte';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import Toggle from '#lib/components/Toggle.svelte';
+  import DatePicker from '#lib/components/DatePicker.svelte';
 
   const USERS = ['anna', 'alexander'];
 

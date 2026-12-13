@@ -13,11 +13,11 @@
  * and what the client has no reason to be trusted for.
  */
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { isEnglish } from '$lib/server/recipeHelpers';
-import { matchIngredient } from '$lib/server/nutritionMatcher';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { isEnglish } from '#lib/server/recipeHelpers.ts';
+import { matchIngredient } from '#lib/server/nutritionMatcher.ts';
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	await requireGroup(locals, 'rezepte_users');

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { resolve } from '$app/paths';
-  import Header from '$lib/components/Header.svelte';
-  import ErrorView from '$lib/components/ErrorView.svelte';
-  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '$lib/js/errorStrings';
+  import Header from '#lib/components/Header.svelte';
+  import ErrorView from '#lib/components/ErrorView.svelte';
+  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '#lib/js/errorStrings.ts';
 
   let status = $derived(page.status);
   let error = $derived(page.error as any);

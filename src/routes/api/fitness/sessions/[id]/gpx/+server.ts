@@ -1,14 +1,14 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { simplifyTrack } from '$lib/server/simplifyTrack';
-import { computeSessionKcal } from '$lib/server/computeSessionKcal';
-import { generateGpx, buildGpxFilename } from '$lib/server/gpxExport';
-import { parseGpx, trackDistance } from '$lib/server/gpx';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { assertObjectId } from '$lib/server/ownedResource';
-import { refreshTrackDerived } from '$lib/server/sessionDerived';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
+import { computeSessionKcal } from '#lib/server/computeSessionKcal.ts';
+import { generateGpx, buildGpxFilename } from '#lib/server/gpxExport.ts';
+import { parseGpx, trackDistance } from '#lib/server/gpx.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
+import { refreshTrackDerived } from '#lib/server/sessionDerived.ts';
 
 // GET /api/fitness/sessions/[id]/gpx?exerciseIdx=N — download GPX export of the track
 export const GET: RequestHandler = async ({ params, url, locals }) => {

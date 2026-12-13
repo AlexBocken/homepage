@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { canonSlug } from '$lib/faith/bibleCanon';
-import { chapterCount } from '$lib/faith/readingPlan';
-import { fatherFor, verseEntries } from '$lib/server/commentary';
-import { COMMENTARY_LANGS, type CommentaryLang } from '$lib/faith/biblePrefs';
+import { canonSlug } from '#lib/faith/bibleCanon.ts';
+import { chapterCount } from '#lib/faith/readingPlan.ts';
+import { fatherFor, verseEntries } from '#lib/server/commentary.ts';
+import { COMMENTARY_LANGS, type CommentaryLang } from '#lib/faith/biblePrefs.ts';
 
 // GET /api/glaube/bibel/kommentar?book=joh&chapter=3&verse=1&author=augustine
 // One Father's excerpts on one verse, in the language of the faith slug where

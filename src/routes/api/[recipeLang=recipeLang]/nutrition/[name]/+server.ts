@@ -1,13 +1,13 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { isEnglish } from '$lib/server/recipeHelpers';
-import { getNutritionEntryByFdcId, getBlsEntryByCode, invalidateOverwriteCache } from '$lib/server/nutritionMatcher';
-import { NutritionOverwrite } from '$models/NutritionOverwrite';
-import { canonicalizeUnit, resolveGramsPerUnit } from '$lib/data/unitConversions';
-import type { NutritionMapping } from '$types/types';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { isEnglish } from '#lib/server/recipeHelpers.ts';
+import { getNutritionEntryByFdcId, getBlsEntryByCode, invalidateOverwriteCache } from '#lib/server/nutritionMatcher.ts';
+import { NutritionOverwrite } from '#models/NutritionOverwrite.ts';
+import { canonicalizeUnit, resolveGramsPerUnit } from '#lib/data/unitConversions.ts';
+import type { NutritionMapping } from '#types/types.ts';
 
 /** PATCH: Update individual nutrition mappings (manual edit UI) */
 export const PATCH: RequestHandler = async ({ params, request, locals }) => {

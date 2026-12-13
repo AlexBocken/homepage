@@ -3,12 +3,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const envMock = { DEV_AUTH_AS: 'alexander', DEV_AUTH_GROUPS: '' } as Record<string, string>;
 let devFlag = true;
-vi.mock('$app/environment', () => ({ get dev() { return devFlag; }, browser: false, building: false }));
-vi.mock('$env/dynamic/private', () => ({ env: envMock }));
+vi.mock('$app/env', () => ({ get dev() { return devFlag; }, browser: false, building: false }));
+vi.mock('$app/env/private', () => envMock);
 
 async function load() {
 	vi.resetModules();
-	return (await import('$lib/server/devAuth')).devAuth;
+	return (await import('#lib/server/devAuth.ts')).devAuth;
 }
 function event(real: unknown) {
 	return { locals: { auth: async () => real } } as never;

@@ -7,7 +7,7 @@ import {
  *  test; the mock below answers the one `$or` query loadReferencedRecipes makes. */
 const recipeStore = new Map<string, any>();
 
-vi.mock('$models/Recipe', () => ({
+vi.mock('#models/Recipe.ts', () => ({
 	Recipe: {
 		find: (query: any) => ({
 			select: () => ({

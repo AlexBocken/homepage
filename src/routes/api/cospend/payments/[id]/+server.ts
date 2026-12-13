@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { Payment } from '$models/Payment';
-import { PaymentSplit } from '$models/PaymentSplit';
-import { dbConnect } from '$utils/db';
+import { Payment } from '#models/Payment.ts';
+import { PaymentSplit } from '#models/PaymentSplit.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
   await requireAuth(locals);

@@ -6,7 +6,7 @@
  * a walk or a hike could become one. Both fold into the *running* board on the
  * segments page (`activityKindOf` treats everything non-cycling as running), so
  * those segments sat among the runs with leaderboards of times nobody raced.
- * Segments are now running + cycling only — see `$lib/fitness/segmentActivities`
+ * Segments are now running + cycling only — see `#lib/fitness/segmentActivities.ts`
  * — and the code refuses to create, match or suggest anything else. This clears
  * what the old rule already wrote.
  *

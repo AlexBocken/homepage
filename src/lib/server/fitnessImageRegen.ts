@@ -16,9 +16,9 @@
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { IMAGE_DIR } from '$env/static/private';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { Segment } from '$models/Segment';
+import { IMAGE_DIR } from '$app/env/private';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { Segment } from '#models/Segment.ts';
 import {
 	ensureRunMapImage,
 	ensureRunCardImage,

@@ -7,13 +7,13 @@
  * (or null when all is well), so the action reads as a list of early returns.
  */
 import { fail, isRedirect, type ActionFailure } from '@sveltejs/kit';
-import { IMAGE_DIR } from '$env/static/private';
-import { processAndSaveRecipeImage } from '$utils/imageProcessing';
+import { IMAGE_DIR } from '$app/env/private';
+import { processAndSaveRecipeImage } from '#utils/imageProcessing.ts';
 import {
 	serializableFormValues,
 	validateRecipeData,
 	type RecipeFormData
-} from '$utils/recipeFormHelpers';
+} from '#utils/recipeFormHelpers.ts';
 
 /** A failure that refills the form with what was submitted. */
 type FormFailure = ActionFailure<{ error: string; errors: string[]; values: Record<string, string> }>;

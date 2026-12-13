@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
-	import { formatElapsed, formatDurationMin, formatMinSec, formatPaceKm } from '$lib/fitness/segmentFormat';
+	import { browser } from '$app/env';
+	import { formatElapsed, formatDurationMin, formatMinSec, formatPaceKm } from '#lib/fitness/segmentFormat.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
@@ -25,43 +25,43 @@
 	import X from '@lucide/svelte/icons/x';
 	import Timer from '@lucide/svelte/icons/timer';
 	import Ruler from '@lucide/svelte/icons/ruler';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
-	import SnapToPathsPanel from '$lib/components/fitness/SnapToPathsPanel.svelte';
-	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '$lib/data/mapTiles';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
+	import SnapToPathsPanel from '#lib/components/fitness/SnapToPathsPanel.svelte';
+	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '#lib/data/mapTiles.ts';
 	import Plus from '@lucide/svelte/icons/plus';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import Repeat from '@lucide/svelte/icons/repeat';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { playSetCompleteSound, playExerciseCompleteSound, playWorkoutCompleteSound } from '$lib/js/fitnessSounds';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { playSetCompleteSound, playExerciseCompleteSound, playWorkoutCompleteSound } from '#lib/js/fitnessSounds.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const isEn = $derived(lang === 'en');
 	const sl = $derived(fitnessSlugs(lang));
-	import { getWorkout } from '$lib/js/workout.svelte';
-	import { getWorkoutSync } from '$lib/js/workoutSync.svelte';
-	import { getGpsTracker, trackDistance, flattenIntervals } from '$lib/js/gps.svelte';
-	import { smoothTrackAltitudes } from '$lib/hikes/elevation';
-	import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-	import { formatPr } from '$lib/fitness/prLabel';
-	import ExerciseName from '$lib/components/fitness/ExerciseName.svelte';
-	import { queueSession, updateQueuedSession } from '$lib/offline/fitnessQueue';
-	import SetTable from '$lib/components/fitness/SetTable.svelte';
-	import ExercisePicker from '$lib/components/fitness/ExercisePicker.svelte';
-	import WorkoutRail from '$lib/components/fitness/WorkoutRail.svelte';
-	import NoteSheet from '$lib/components/fitness/NoteSheet.svelte';
-	import WorkoutFocusCard from '$lib/components/fitness/WorkoutFocusCard.svelte';
-	import ActiveRestTimer from '$lib/components/fitness/ActiveRestTimer.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import PoseCoach from '$lib/components/fitness/PoseCoach.svelte';
-	import MobileFormCoach from '$lib/components/fitness/MobileFormCoach.svelte';
-	import CameraFeed from '$lib/components/fitness/CameraFeed.svelte';
-	import { hasFormConfig } from '$lib/js/poseCoach';
+	import { getWorkout } from '#lib/js/workout.svelte.ts';
+	import { getWorkoutSync } from '#lib/js/workoutSync.svelte.ts';
+	import { getGpsTracker, trackDistance, flattenIntervals } from '#lib/js/gps.svelte.ts';
+	import { smoothTrackAltitudes } from '#lib/hikes/elevation.ts';
+	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+	import { formatPr } from '#lib/fitness/prLabel.ts';
+	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
+	import { queueSession, updateQueuedSession } from '#lib/offline/fitnessQueue.ts';
+	import SetTable from '#lib/components/fitness/SetTable.svelte';
+	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
+	import WorkoutRail from '#lib/components/fitness/WorkoutRail.svelte';
+	import NoteSheet from '#lib/components/fitness/NoteSheet.svelte';
+	import WorkoutFocusCard from '#lib/components/fitness/WorkoutFocusCard.svelte';
+	import ActiveRestTimer from '#lib/components/fitness/ActiveRestTimer.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import PoseCoach from '#lib/components/fitness/PoseCoach.svelte';
+	import MobileFormCoach from '#lib/components/fitness/MobileFormCoach.svelte';
+	import CameraFeed from '#lib/components/fitness/CameraFeed.svelte';
+	import { hasFormConfig } from '#lib/js/poseCoach.ts';
 	import Info from '@lucide/svelte/icons/info';
 	import { onMount, tick } from 'svelte';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	const workout = getWorkout();
 	const sync = getWorkoutSync();
@@ -438,7 +438,7 @@
 	let gpsStarting = $state(false);
 
 	// Activity type for GPS workouts
-	/** @type {import('$lib/js/workout.svelte').GpsActivityType} */
+	/** @type {import('#lib/js/workout.svelte.ts').GpsActivityType} */
 	let selectedActivity = $state(workout.activityType ?? 'running');
 	let showActivityPicker = $state(false);
 	let showAudioPanel = $state(false);
@@ -620,7 +620,7 @@
 	];
 
 	function selectActivity(/** @type {string} */ id) {
-		selectedActivity = /** @type {import('$lib/js/workout.svelte').GpsActivityType} */ (id);
+		selectedActivity = /** @type {import('#lib/js/workout.svelte.ts').GpsActivityType} */ (id);
 		const labels = { running: 'Running', walking: 'Walking', cycling: 'Cycling', hiking: 'Hiking' };
 		workout.activityType = selectedActivity;
 		workout.name = labels[selectedActivity] ?? 'GPS Workout';

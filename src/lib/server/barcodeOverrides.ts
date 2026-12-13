@@ -1,12 +1,12 @@
-import { BarcodeNutritionOverride } from '$models/BarcodeNutritionOverride';
-import { BLS_DB } from '$lib/data/blsDb';
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { usdaDisplayName } from '$lib/data/usdaNamesDe';
+import { BarcodeNutritionOverride } from '#models/BarcodeNutritionOverride.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { usdaDisplayName } from '#lib/data/usdaNamesDe.ts';
 
 /**
  * Turning a barcode into a food goes through here, so the scanner, text search
  * and the food detail page all agree on what an overridden code resolves to.
- * See $models/BarcodeNutritionOverride for what an override means.
+ * See #models/BarcodeNutritionOverride for what an override means.
  */
 
 export type OverrideTarget = { source: 'bls'; blsCode: string } | { source: 'usda'; fdcId: number };

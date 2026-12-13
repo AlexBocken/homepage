@@ -8,17 +8,17 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Loader from '@lucide/svelte/icons/loader-circle';
-	import SessionCard from '$lib/components/fitness/SessionCard.svelte';
-	import SearchInput from '$lib/components/SearchInput.svelte';
-	import RangeSlider from '$lib/components/hikes/RangeSlider.svelte';
-	import ExercisePicker from '$lib/components/fitness/ExercisePicker.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
+	import SessionCard from '#lib/components/fitness/SessionCard.svelte';
+	import SearchInput from '#lib/components/SearchInput.svelte';
+	import RangeSlider from '#lib/components/hikes/RangeSlider.svelte';
+	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
-	import StretchIcon from '$lib/components/fitness/StretchIcon.svelte';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import { getExerciseById } from '$lib/data/exercises';
-	import { getQueuedSessions, flushQueue } from '$lib/offline/fitnessQueue';
+	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { getQueuedSessions, flushQueue } from '#lib/offline/fitnessQueue.ts';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
 

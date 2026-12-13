@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // POST /api/fitness/seed-example - Create the example workout template
 export const POST: RequestHandler = async ({ locals }) => {

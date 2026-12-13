@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { SPLIT_METHODS } from '$lib/js/cospendI18n';
+import { SPLIT_METHODS } from '#lib/js/cospendI18n.ts';
 
 /** True for one of the known split methods. */
 export function isSplitMethod(value: unknown): boolean {

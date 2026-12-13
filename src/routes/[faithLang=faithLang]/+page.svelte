@@ -1,10 +1,10 @@
 <script>
 	import { resolve } from '$app/paths';
-	import LinksGrid from '$lib/components/LinksGrid.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import { isEastertide } from '$lib/js/easter.svelte';
-	import { m, prayersSlug as prayersSlugFor, rosarySlug, calendarSlug, apologetikSlug, bibleSlug, katecheseSlug, faithSlugFromLang } from '$lib/js/faithI18n';
-	/** @typedef {import('$lib/js/faithI18n').FaithLang} FaithLang */
+	import LinksGrid from '#lib/components/LinksGrid.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { isEastertide } from '#lib/js/easter.svelte.ts';
+	import { m, prayersSlug as prayersSlugFor, rosarySlug, calendarSlug, apologetikSlug, bibleSlug, katecheseSlug, faithSlugFromLang } from '#lib/js/faithI18n.ts';
+	/** @typedef {import('#lib/js/faithI18n.ts').FaithLang} FaithLang */
 	let { data } = $props();
 
 	const lang = $derived(/** @type {FaithLang} */ (data.lang));

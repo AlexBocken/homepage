@@ -1,12 +1,12 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { Recipe } from '$models/Recipe.js';
-import { IMAGE_DIR } from '$env/static/private';
-import { blurPlaceholder } from '$lib/server/lqip';
+import { Recipe } from '#models/Recipe.ts';
+import { IMAGE_DIR } from '$app/env/private';
+import { blurPlaceholder } from '#lib/server/lqip.ts';
 import { join } from 'path';
 import { access, constants } from 'fs/promises';
-import { requireAuth, requireGroup } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { requireAuth, requireGroup } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 /**
  * Backfill for `images[].blur`, driven by /rezepte/admin/image-blurs.

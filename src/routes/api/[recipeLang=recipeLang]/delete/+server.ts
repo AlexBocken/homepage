@@ -1,12 +1,12 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { UserFavorites } from '$models/UserFavorites';
-import { dbConnect } from '$utils/db';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import type {RecipeModelType} from '$types/types';
+import { Recipe } from '#models/Recipe.ts';
+import { UserFavorites } from '#models/UserFavorites.ts';
+import { dbConnect } from '#utils/db.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import type {RecipeModelType} from '#types/types.ts';
 import { error } from '@sveltejs/kit';
-import { requireGroup } from '$lib/server/middleware/auth';
-import { deleteRecipeImage } from '$lib/server/recipeImages';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { deleteRecipeImage } from '#lib/server/recipeImages.ts';
 
 export const POST: RequestHandler = async ({request, locals}) => {
 	await requireGroup(locals, 'rezepte_users');

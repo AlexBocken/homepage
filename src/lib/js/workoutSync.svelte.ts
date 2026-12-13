@@ -6,8 +6,8 @@
  * It wraps the existing workout singleton and keeps it in sync.
  */
 
-import { getWorkout } from '$lib/js/workout.svelte';
-import type { WorkoutExercise, WorkoutMode, GpsActivityType } from '$lib/js/workout.svelte';
+import { getWorkout } from '#lib/js/workout.svelte.ts';
+import type { WorkoutExercise, WorkoutMode, GpsActivityType } from '#lib/js/workout.svelte.ts';
 
 type SyncStatus = 'idle' | 'synced' | 'syncing' | 'offline' | 'conflict';
 

@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from "./$types"
-import { detectCospendLang } from '$lib/js/cospendI18n';
-import { clientSession } from "$lib/server/session"
+import { detectCospendLang } from '#lib/js/cospendI18n.ts';
+import { clientSession } from "#lib/server/session.ts"
 
 export const load : LayoutServerLoad = async ({locals, url}) => {
 	return {

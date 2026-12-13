@@ -1,8 +1,8 @@
 <script>
-	import ToTryCard from '$lib/components/recipes/ToTryCard.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { m } from '$lib/js/recipesI18n';
-	/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+	import ToTryCard from '#lib/components/recipes/ToTryCard.svelte';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { m } from '#lib/js/recipesI18n.ts';
+	/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 
 	let { data } = $props();
 

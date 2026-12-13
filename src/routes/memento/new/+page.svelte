@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import ContactForm from '$lib/components/memento/ContactForm.svelte';
-	import QrScanner from '$lib/components/memento/QrScanner.svelte';
+	import ContactForm from '#lib/components/memento/ContactForm.svelte';
+	import QrScanner from '#lib/components/memento/QrScanner.svelte';
 	import ScanLine from '@lucide/svelte/icons/scan-line';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { linkedinFromText } from '$lib/memento/quickadd';
-	import { contactName, emptyContactInput, type ContactDTO, type ContactInput } from '$lib/memento/types';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { linkedinFromText } from '#lib/memento/quickadd.ts';
+	import { contactName, emptyContactInput, type ContactDTO, type ContactInput } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));

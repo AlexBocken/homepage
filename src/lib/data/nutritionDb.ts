@@ -2,7 +2,7 @@
 // Generated: 2026-07-31
 // Do not edit manually — regenerate with: pnpm exec vite-node scripts/import-usda-nutrition.ts
 
-import type { NutritionPer100g } from '$types/types';
+import type { NutritionPer100g } from '#types/types.ts';
 
 export type NutritionEntry = {
 	fdcId: number;

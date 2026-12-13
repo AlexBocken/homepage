@@ -1,15 +1,15 @@
 import type { PageServerLoad } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { getNextScheduledTemplate } from '$lib/server/workoutSchedule';
-import { Recipe } from '$models/Recipe';
-import { localDateStr, localDateOffset } from '$lib/js/localDate';
-import { recipeThumbUrl } from '$lib/utils/recipeImage';
-import { calorieTargetForDate, stampDailyTargets } from '$lib/server/dailyTargets';
-import { trendValueOn } from '$lib/fitness/trend';
-import { readHotDrinkPrefs } from '$lib/fitness/hotDrinks';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { getNextScheduledTemplate } from '#lib/server/workoutSchedule.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { localDateStr, localDateOffset } from '#lib/js/localDate.ts';
+import { recipeThumbUrl } from '#lib/utils/recipeImage.ts';
+import { calorieTargetForDate, stampDailyTargets } from '#lib/server/dailyTargets.ts';
+import { trendValueOn } from '#lib/fitness/trend.ts';
+import { readHotDrinkPrefs } from '#lib/fitness/hotDrinks.ts';
 import mongoose from 'mongoose';
 
 export const load: PageServerLoad = async ({ fetch, params, locals, cookies }) => {
@@ -146,7 +146,7 @@ export const load: PageServerLoad = async ({ fetch, params, locals, cookies }) =
 
 	// A day with food but no stored target predates them: write the current goal for
 	// it now instead of only assuming it on read, so the next goal change leaves it
-	// alone (see $lib/server/dailyTargets).
+	// alone (see #lib/server/dailyTargets).
 	if (dayCalorieGoal == null && (foodLog.entries ?? []).some((e: any) => e.mealType !== 'water')) {
 		requireAuth(locals)
 			.then(u => stampDailyTargets(u.nickname, [dateParam]))

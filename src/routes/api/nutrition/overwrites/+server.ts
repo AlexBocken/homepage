@@ -1,8 +1,8 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { dbConnect } from '$utils/db';
-import { NutritionOverwrite } from '$models/NutritionOverwrite';
-import { invalidateOverwriteCache } from '$lib/server/nutritionMatcher';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { NutritionOverwrite } from '#models/NutritionOverwrite.ts';
+import { invalidateOverwriteCache } from '#lib/server/nutritionMatcher.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 /** GET: List all global nutrition overwrites */
 export const GET: RequestHandler = async ({ locals }) => {

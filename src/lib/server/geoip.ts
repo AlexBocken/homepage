@@ -15,8 +15,8 @@
  * a number, and an explicit choice — the `hikes_hub` cookie — always wins.
  */
 
-import { DEFAULT_HUB_ID, hubById, hubForLocation, isHubId } from '$lib/hikes/hubs';
-import type { HubId } from '$types/hikes';
+import { DEFAULT_HUB_ID, hubById, hubForLocation, isHubId } from '#lib/hikes/hubs.ts';
+import type { HubId } from '#types/hikes.ts';
 
 /** Set by nginx from the GeoIP2 database. Empty when it has no answer. */
 const LAT_HEADER = 'x-geo-lat';

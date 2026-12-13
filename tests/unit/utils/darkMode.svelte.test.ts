@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
-import { createDarkMode, isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
+import { createDarkMode, isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
 
 /** jsdom has no matchMedia; stand in one whose `matches` and listeners we drive. */
 function installMatchMedia(initial: boolean) {

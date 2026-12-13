@@ -1,4 +1,4 @@
-import { createLanguageContext } from '$lib/contexts/languageContext.js';
+import { createLanguageContext } from '#lib/contexts/languageContext.js';
 
 type UrlLang = 'de' | 'en' | 'la';
 type PrayerPageData = { lang: string; initialLatin: boolean };

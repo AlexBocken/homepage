@@ -1,18 +1,18 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { CustomMeal } from '$models/CustomMeal';
-import { Recipe } from '$models/Recipe';
-import { LOGGABLE_MEALS } from '$lib/fitness/meals';
-import { coercePortion, coercePortions } from '$lib/fitness/portions';
-import { recipeThumbUrl } from '$lib/utils/recipeImage';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { CustomMeal } from '#models/CustomMeal.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { LOGGABLE_MEALS } from '#lib/fitness/meals.ts';
+import { coercePortion, coercePortions } from '#lib/fitness/portions.ts';
+import { recipeThumbUrl } from '#lib/utils/recipeImage.ts';
 import {
 	resolveEntries, foodLeaf, mealLeaves, recipeLeaves, isObjectIdString,
 	type LeafRef, type LeafSource,
-} from '$lib/server/foodLogComponents';
-import { stampDailyTargets } from '$lib/server/dailyTargets';
+} from '#lib/server/foodLogComponents.ts';
+import { stampDailyTargets } from '#lib/server/dailyTargets.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const user = await requireAuth(locals);

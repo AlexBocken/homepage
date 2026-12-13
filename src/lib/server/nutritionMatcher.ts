@@ -10,17 +10,17 @@
  */
 import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers';
 import { read } from '$app/server';
-import { NUTRITION_DB, type NutritionEntry } from '$lib/data/nutritionDb';
-import { BLS_DB, type BlsEntry } from '$lib/data/blsDb';
-import { usdaNameDe } from '$lib/data/usdaNamesDe';
-import { canonicalizeUnit, resolveGramsPerUnit } from '$lib/data/unitConversions';
-import { resolveDefaultAmount } from '$lib/data/defaultAmounts';
-import { parseAmount } from '$lib/js/ingredientAmount';
-import { parseAnchorRecipeRef } from '$lib/js/recipeRefs';
-import { STRIP_MODIFIERS, STRIP_MODIFIERS_DE } from '$lib/data/ingredientModifiers';
-import type { NutritionMapping, NutritionPer100g } from '$types/types';
-import { NutritionOverwrite } from '$models/NutritionOverwrite';
-import { Recipe } from '$models/Recipe';
+import { NUTRITION_DB, type NutritionEntry } from '#lib/data/nutritionDb.ts';
+import { BLS_DB, type BlsEntry } from '#lib/data/blsDb.ts';
+import { usdaNameDe } from '#lib/data/usdaNamesDe.ts';
+import { canonicalizeUnit, resolveGramsPerUnit } from '#lib/data/unitConversions.ts';
+import { resolveDefaultAmount } from '#lib/data/defaultAmounts.ts';
+import { parseAmount } from '#lib/js/ingredientAmount.ts';
+import { parseAnchorRecipeRef } from '#lib/js/recipeRefs.ts';
+import { STRIP_MODIFIERS, STRIP_MODIFIERS_DE } from '#lib/data/ingredientModifiers.ts';
+import type { NutritionMapping, NutritionPer100g } from '#types/types.ts';
+import { NutritionOverwrite } from '#models/NutritionOverwrite.ts';
+import { Recipe } from '#models/Recipe.ts';
 import {
 	NUTRITION_MODEL,
 	NutritionReranker,
@@ -29,9 +29,9 @@ import {
 	type LabelledLine,
 	type RerankerWeights
 } from './nutritionReranker';
-import entryEmbeddingsUrl from '$lib/data/nutritionEntryEmbeddings.json?url';
-import trainingLinesUrl from '$lib/data/nutritionTrainingLines.json?url';
-import rerankerWeights from '$lib/data/nutritionReranker.json';
+import entryEmbeddingsUrl from '#lib/data/nutritionEntryEmbeddings.json?url';
+import trainingLinesUrl from '#lib/data/nutritionTrainingLines.json?url';
+import rerankerWeights from '#lib/data/nutritionReranker.json';
 
 // Lazy-loaded singletons
 let embedder: FeatureExtractionPipeline | null = null;

@@ -2,8 +2,8 @@
  * Shared auth for shopping list endpoints.
  * Accepts either a logged-in session or a valid share token.
  */
-import { dbConnect } from '$utils/db';
-import { ShoppingShareToken } from '$models/ShoppingShareToken';
+import { dbConnect } from '#utils/db.ts';
+import { ShoppingShareToken } from '#models/ShoppingShareToken.ts';
 import crypto from 'crypto';
 
 /** Returns a nickname string if authorized, null otherwise */

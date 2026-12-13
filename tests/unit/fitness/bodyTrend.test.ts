@@ -4,8 +4,8 @@ import {
 	tdeeForDay,
 	canEstimateTdee,
 	dailyTotals
-} from '$lib/fitness/bodyTrend';
-import { computeBmr, activityMultiplier } from '$lib/fitness/energy';
+} from '#lib/fitness/bodyTrend.ts';
+import { computeBmr, activityMultiplier } from '#lib/fitness/energy.ts';
 
 const d = (s: string) => new Date(s + 'T00:00:00.000Z');
 

@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { pad2 } from '$lib/js/localDate';
+	import { pad2 } from '#lib/js/localDate.ts';
 	import { getMonthName, getWeekdayShort, rankEmphasis, dioceseLabel, feastCalendarName, DIOCESES_1962, DIOCESES_1969, DEFAULT_DIOCESE_1962, DEFAULT_DIOCESE_1969, type CalendarLang, m } from '../../../../calendarI18n';
 	import { litBg, litInk, LIT_COLOR_VAR } from '../../../../calendarColors';
 	import RingView from './RingView.svelte';
@@ -134,7 +134,7 @@
 	const hero = $derived(selected ?? today);
 
 	function monthHref(y: number, m: number) {
-		return resolve('/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/[[yyyy=calendarYear]]/[[mm=calendarMonth]]', {
+		return resolve('/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/[[yyyy=calendarYear]]/[[mm=calendarMonth]]/[[dd=calendarDay]]', {
 			...riteParams, yyyy: String(y), mm: pad2(m + 1)
 		}) + dioceseQuery;
 	}
@@ -173,7 +173,7 @@
 		const path = resolve('/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/[[yyyy=calendarYear]]/[[mm=calendarMonth]]/[[dd=calendarDay]]', {
 			...riteParams, yyyy: String(year), mm: pad2(month + 1), dd
 		});
-		goto(next === def ? path : `${path}?diocese=${next}`, { noScroll: true });
+		goto(next === def ? path : `${path}?diocese=${next}`, { reset: false });
 	}
 </script>
 
@@ -281,7 +281,7 @@
 			<a
 				class="jump-btn jump-btn-gold"
 				href={todayHref}
-				data-sveltekit-noscroll
+				data-sveltekit-reset="false"
 				data-sveltekit-replacestate
 			>
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -333,7 +333,7 @@
 			class="nav-btn"
 			href={monthHref(prevMonth.y, prevMonth.m)}
 			aria-label={t.prev}
-			data-sveltekit-noscroll
+			data-sveltekit-reset="false"
 		>
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
 		</a>
@@ -345,7 +345,7 @@
 			class="nav-btn"
 			href={monthHref(nextMonth.y, nextMonth.m)}
 			aria-label={t.next}
-			data-sveltekit-noscroll
+			data-sveltekit-reset="false"
 		>
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 		</a>
@@ -379,7 +379,7 @@
 					style={hasFeast
 						? `background: ${litBg(fillColor)}; color: ${litInk(fillColor)}`
 						: undefined}
-					data-sveltekit-noscroll
+					data-sveltekit-reset="false"
 					data-sveltekit-replacestate
 				>
 					<span class="day-num">{Number(day.iso.slice(8, 10))}</span>

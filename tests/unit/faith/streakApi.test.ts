@@ -21,9 +21,9 @@ function model(name: string) {
 	};
 }
 
-vi.mock('$models/RosaryStreak', () => ({ RosaryStreak: model('RosaryStreak') }));
-vi.mock('$models/AngelusStreak', () => ({ AngelusStreak: model('AngelusStreak') }));
-vi.mock('$utils/db', () => ({ dbConnect: async () => {} }));
+vi.mock('#models/RosaryStreak.ts', () => ({ RosaryStreak: model('RosaryStreak') }));
+vi.mock('#models/AngelusStreak.ts', () => ({ AngelusStreak: model('AngelusStreak') }));
+vi.mock('#utils/db.ts', () => ({ dbConnect: async () => {} }));
 
 const rosary = await import('../../../src/routes/api/glaube/rosary-streak/+server');
 const angelus = await import('../../../src/routes/api/glaube/angelus-streak/+server');

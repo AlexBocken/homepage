@@ -10,8 +10,8 @@ heroAlt:
 ---
 
 <script>
-	import HikeImage from '$lib/components/hikes/HikeImage.svelte';
-	import JourneyPlanner from '$lib/components/hikes/JourneyPlanner.svelte';
+	import HikeImage from '#lib/components/hikes/HikeImage.svelte';
+	import JourneyPlanner from '#lib/components/hikes/JourneyPlanner.svelte';
 </script>
 
 ## Von Winterthur über Feld und Wald zur ehemaligen Klosterkirche Rheinau

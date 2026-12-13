@@ -15,8 +15,8 @@
  * the coach behaves exactly as it did before the gate existed.
  */
 
-import { MotionFeatureWindow, FEATURE_DIM, WINDOW_FRAMES } from '$lib/js/motionFeatures';
-import type { Landmark } from '$lib/js/poseCoach';
+import { MotionFeatureWindow, FEATURE_DIM, WINDOW_FRAMES } from '#lib/js/motionFeatures.ts';
+import type { Landmark } from '#lib/js/poseCoach.ts';
 
 interface BatchNorm {
 	gamma: number[];

@@ -7,7 +7,7 @@ import {
 	ingredientsTotalNutrition,
 	isLiquidIngredient,
 	type MealLike
-} from '$lib/fitness/customMeal';
+} from '#lib/fitness/customMeal.ts';
 import expected from './__fixtures__/customMeal.expected.json';
 
 // Pins custom-meal arithmetic to the outputs it had while it lived in the

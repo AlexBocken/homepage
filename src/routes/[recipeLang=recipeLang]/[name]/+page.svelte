@@ -4,18 +4,18 @@
 	export const multiplier = writable(0);
 
 	import type { PageData } from './$types';
-	import EditButton from '$lib/components/EditButton.svelte';
-	import InstructionsPage from '$lib/components/recipes/InstructionsPage.svelte';
-	import IngredientsPage from '$lib/components/recipes/IngredientsPage.svelte';
-	import TitleImgParallax from '$lib/components/recipes/TitleImgParallax.svelte';
+	import EditButton from '#lib/components/EditButton.svelte';
+	import InstructionsPage from '#lib/components/recipes/InstructionsPage.svelte';
+	import IngredientsPage from '#lib/components/recipes/IngredientsPage.svelte';
+	import TitleImgParallax from '#lib/components/recipes/TitleImgParallax.svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { formatRangePreview, resolveEndpoint } from '$lib/js/seasonRange';
-	import RecipeNote from '$lib/components/recipes/RecipeNote.svelte';
-	import FavoriteButton from '$lib/components/FavoriteButton.svelte';
-	import CompactCard from '$lib/components/recipes/CompactCard.svelte';
+	import { formatRangePreview, resolveEndpoint } from '#lib/js/seasonRange.ts';
+	import RecipeNote from '#lib/components/recipes/RecipeNote.svelte';
+	import FavoriteButton from '#lib/components/FavoriteButton.svelte';
+	import CompactCard from '#lib/components/recipes/CompactCard.svelte';
 	import { onDestroy } from 'svelte';
-	import { recipeTranslationStore } from '$lib/stores/recipeTranslation.svelte';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
+	import { recipeTranslationStore } from '#lib/stores/recipeTranslation.svelte.ts';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 
     	let { data }: { data: PageData } = $props();
 
@@ -45,7 +45,7 @@
 		`${data.germanShortName || data.short_name}.webp`
 	);
 	const hero_img_src = $derived("https://bocken.org/static/rezepte/full/" + img_filename);
-	// Blurred stand-in for the hero photo — see $lib/server/lqip.
+	// Blurred stand-in for the hero photo — see #lib/server/lqip.
 	const img_blur = $derived(data.images?.[0]?.blur || '');
 
 	// Get alt text from images array
@@ -353,7 +353,7 @@ h2{
 </div>
 
 {#if data.related?.length}
-	<!-- Hand-picked first, then the closest matches — see $lib/server/recipeSimilarityIndex. -->
+	<!-- Hand-picked first, then the closest matches — see #lib/server/recipeSimilarityIndex. -->
 	<section class="related" aria-labelledby="related-title">
 		<h2 id="related-title">{t.related_title}</h2>
 		<div class="recipe-grid">

@@ -9,8 +9,8 @@
 	 * CSS behind the "+n" wherever the script can answer it.
 	 */
 	import FatherAvatar from './FatherAvatar.svelte';
-	import { fatherLabel, type Father } from '$lib/faith/fathers';
-	import type { FaithLang } from '$lib/js/faithI18n';
+	import { fatherLabel, type Father } from '#lib/faith/fathers.ts';
+	import type { FaithLang } from '#lib/js/faithI18n.ts';
 
 	interface Props {
 		authors: { id: string; n: number; father: Pick<Father, 'name' | 'saint' | 'portrait'>; /** The language the excerpts are in; named in the tooltip when not the page's. */ lang?: string; href?: string }[];

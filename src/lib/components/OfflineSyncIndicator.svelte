@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pwaStore } from '$lib/stores/pwa.svelte';
-	import { m, type CommonLang } from '$lib/js/commonI18n';
-	import { clickOutside } from '$lib/js/clickOutside';
+	import { pwaStore } from '#lib/stores/pwa.svelte.ts';
+	import { m, type CommonLang } from '#lib/js/commonI18n.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
 
 	let { lang = 'de' }: { lang?: string } = $props();
 

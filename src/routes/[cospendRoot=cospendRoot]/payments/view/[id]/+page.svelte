@@ -1,12 +1,12 @@
 <script>
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
-  import { goto, invalidateAll } from '$app/navigation';
+  import { goto, refreshAll } from '$app/navigation';
   import { page } from '$app/state';
-  import PaymentDetails from '$lib/components/cospend/PaymentDetails.svelte';
-  import { receiptUrl } from '$lib/utils/cospendImage';
-  import EditButton from '$lib/components/EditButton.svelte';
-  import { detectCospendLang, cospendRoot, m } from '$lib/js/cospendI18n';
+  import PaymentDetails from '#lib/components/cospend/PaymentDetails.svelte';
+  import { receiptUrl } from '#lib/utils/cospendImage.ts';
+  import EditButton from '#lib/components/EditButton.svelte';
+  import { detectCospendLang, cospendRoot, m } from '#lib/js/cospendI18n.ts';
 
   let { data } = $props();
 
@@ -29,7 +29,7 @@
 
     // Only refresh if we don't have server data
     if (!payment) {
-      await invalidateAll();
+      await refreshAll();
     }
   });
 </script>

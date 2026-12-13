@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
-import { addConnection, removeConnection } from '$lib/server/sseManager';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { addConnection, removeConnection } from '#lib/server/sseManager.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/fitness/workout/active/stream — SSE endpoint
 export const GET: RequestHandler = async ({ locals }) => {

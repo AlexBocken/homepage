@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { RosaryStreak } from '$models/RosaryStreak';
-import { streakHandlers } from '$lib/server/streakApi';
+import { RosaryStreak } from '#models/RosaryStreak.ts';
+import { streakHandlers } from '#lib/server/streakApi.ts';
 
 export const { GET, POST } = streakHandlers({
   model: RosaryStreak,

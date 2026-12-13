@@ -1,8 +1,8 @@
 <script>
   import { onMount, untrack } from 'svelte';
-  import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
+  import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
   import { Chart, registerables } from 'chart.js';
-  import { paymentCategoryName } from '$lib/js/cospendI18n';
+  import { paymentCategoryName } from '#lib/js/cospendI18n.ts';
 
   /**
    * @type {{

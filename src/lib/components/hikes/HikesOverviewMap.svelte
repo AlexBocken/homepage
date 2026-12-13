@@ -3,17 +3,17 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { sacTrailColor } from '$lib/data/sacColors';
-	import { isSwissRegion } from '$lib/hikes/hikeArea';
-	import { makeBaseLayers, baseLayerSwitcher, baseLayerMaxZoom, type BaseLayer } from '$lib/hikes/mapLayers';
-	import { watchUserLocation } from '$lib/hikes/userLocation';
+	import { sacTrailColor } from '#lib/data/sacColors.ts';
+	import { isSwissRegion } from '#lib/hikes/hikeArea.ts';
+	import { makeBaseLayers, baseLayerSwitcher, baseLayerMaxZoom, type BaseLayer } from '#lib/hikes/mapLayers.ts';
+	import { watchUserLocation } from '#lib/hikes/userLocation.ts';
 	import MapControls from './MapControls.svelte';
 	import LayerMenu from './LayerMenu.svelte';
 	import MapLocateButton from './MapLocateButton.svelte';
-	import type { HikeManifestEntry } from '$types/hikes';
+	import type { HikeManifestEntry } from '#types/hikes.ts';
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import { page } from '$app/state';
-	import { hikesSlugFromLang, hikeText, m, type HikesLang } from '$lib/js/hikesI18n';
+	import { hikesSlugFromLang, hikeText, m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	interface Props {
 		hikes: HikeManifestEntry[];

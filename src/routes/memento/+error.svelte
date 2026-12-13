@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, mementoLang } from '$lib/js/mementoI18n';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, mementoLang } from '#lib/js/mementoI18n.ts';
 
 	const t = $derived(m[mementoLang(languageStore.value)]);
 </script>

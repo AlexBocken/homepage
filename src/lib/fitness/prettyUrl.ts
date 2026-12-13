@@ -14,7 +14,7 @@
  * can keep linking with a bare id and still land on a pretty URL.
  */
 
-import type { FitnessLang } from '$lib/js/fitnessI18n';
+import type { FitnessLang } from '#lib/js/fitnessI18n.ts';
 
 /** Mongo ObjectId: 24 hex chars, and — unlike a UUID — never contains a dash. */
 const OBJECT_ID_RE = /[0-9a-f]{24}$/i;

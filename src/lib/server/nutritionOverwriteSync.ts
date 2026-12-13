@@ -10,8 +10,8 @@
  * Removals run before the upserts: a switch flipped off while an ingredient of
  * the same name is mapped afresh in one save must end up mapped, not deleted.
  */
-import { NutritionOverwrite } from '$models/NutritionOverwrite';
-import { invalidateOverwriteCache } from '$lib/server/nutritionMatcher';
+import { NutritionOverwrite } from '#models/NutritionOverwrite.ts';
+import { invalidateOverwriteCache } from '#lib/server/nutritionMatcher.ts';
 
 /**
  * Apply both halves of the switch. Failures are logged rather than thrown: the

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeShares, rescaleProportional, buildSplitPayload } from '$lib/utils/cospendSplits';
+import { computeShares, rescaleProportional, buildSplitPayload } from '#lib/utils/cospendSplits.ts';
 
 const users = ['alexander', 'anna'];
 

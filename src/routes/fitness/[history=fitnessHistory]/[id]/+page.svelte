@@ -1,11 +1,11 @@
 <script>
 	import 'leaflet/dist/leaflet.css';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Clock from '@lucide/svelte/icons/clock';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-	import WeatherPill from '$lib/components/fitness/WeatherPill.svelte';
+	import WeatherPill from '#lib/components/fitness/WeatherPill.svelte';
 	import Weight from '@lucide/svelte/icons/weight';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -19,32 +19,32 @@
 	import X from '@lucide/svelte/icons/x';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const sl = $derived(fitnessSlugs(lang));
-	import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-	import { prTypeLongLabel, prValueLabel } from '$lib/fitness/prLabel';
-	import { createTrackHover } from '$lib/stores/trackHover.svelte';
-	import { attachTrackMap } from '$lib/fitness/gpsTrackHover.svelte';
-	import { formatElapsed, formatDurationMin } from '$lib/fitness/segmentFormat';
-	import { activityKindOf } from '$lib/fitness/bestEffortDistances';
-	import { prCount } from '$lib/fitness/prCount';
+	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+	import { prTypeLongLabel, prValueLabel } from '#lib/fitness/prLabel.ts';
+	import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
+	import { attachTrackMap } from '#lib/fitness/gpsTrackHover.svelte.ts';
+	import { formatElapsed, formatDurationMin } from '#lib/fitness/segmentFormat.ts';
+	import { activityKindOf } from '#lib/fitness/bestEffortDistances.ts';
+	import { prCount } from '#lib/fitness/prCount.ts';
 	import Crown from '@lucide/svelte/icons/crown';
-	import ExerciseName from '$lib/components/fitness/ExerciseName.svelte';
-	import SetTable from '$lib/components/fitness/SetTable.svelte';
-	import ExercisePicker from '$lib/components/fitness/ExercisePicker.svelte';
-	import DateTimePicker from '$lib/components/DateTimePicker.svelte';
-	import KcalEstimatePill from '$lib/components/fitness/KcalEstimatePill.svelte';
-	import SessionSetsTable from '$lib/components/fitness/SessionSetsTable.svelte';
-	import GpsTrackPanel from '$lib/components/fitness/GpsTrackPanel.svelte';
-	import SnapToPathsPanel from '$lib/components/fitness/SnapToPathsPanel.svelte';
-	import SegmentCreator from '$lib/components/fitness/SegmentCreator.svelte';
-	import { isSegmentActivity } from '$lib/fitness/segmentActivities';
-	import SegmentEffortsList from '$lib/components/fitness/SegmentEffortsList.svelte';
+	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
+	import SetTable from '#lib/components/fitness/SetTable.svelte';
+	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
+	import DateTimePicker from '#lib/components/DateTimePicker.svelte';
+	import KcalEstimatePill from '#lib/components/fitness/KcalEstimatePill.svelte';
+	import SessionSetsTable from '#lib/components/fitness/SessionSetsTable.svelte';
+	import GpsTrackPanel from '#lib/components/fitness/GpsTrackPanel.svelte';
+	import SnapToPathsPanel from '#lib/components/fitness/SnapToPathsPanel.svelte';
+	import SegmentCreator from '#lib/components/fitness/SegmentCreator.svelte';
+	import { isSegmentActivity } from '#lib/fitness/segmentActivities.ts';
+	import SegmentEffortsList from '#lib/components/fitness/SegmentEffortsList.svelte';
 	import Flag from '@lucide/svelte/icons/flag';
 	import { onMount } from 'svelte';
 
@@ -97,7 +97,7 @@
 	async function onSegmentCreated() {
 		creatingSegment = false;
 		toast.success(t.create_segment);
-		await invalidateAll();
+		await refreshAll();
 	}
 
 
@@ -152,7 +152,7 @@
 
 	async function copyLog() {
 		try {
-			const { formatWorkoutLog } = await import('$lib/js/workoutLog');
+			const { formatWorkoutLog } = await import('#lib/js/workoutLog.ts');
 			await navigator.clipboard.writeText(formatWorkoutLog(session, lang));
 			toast.success(t.log_copied);
 		} catch {
@@ -229,7 +229,7 @@
 			if (res.ok) {
 				editing = false;
 				editData = null;
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				const err = await res.json().catch(() => null);
 				toast.error(err?.error ?? 'Failed to save session');
@@ -302,7 +302,7 @@
 		try {
 			const res = await fetch(`/api/fitness/sessions/${session._id}/recalculate`, { method: 'POST' });
 			if (res.ok) {
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				const err = await res.json().catch(() => null);
 				toast.error(err?.error ?? 'Failed to recalculate');
@@ -324,7 +324,7 @@
 	async function onSnapSaved() {
 		// Reload track/stats/efforts; the snap endpoint already recomputed the
 		// preview/distance/kcal/bbox + re-rendered images (new track hash).
-		await invalidateAll();
+		await refreshAll();
 		// Re-sync the edit form's sets to the snapped distances (keep the
 		// user's other in-progress edits to name/date/notes).
 		if (editData) {
@@ -346,7 +346,7 @@
 		try {
 			if (unsynced) {
 				// Not on the server yet — drop it straight from the offline outbox.
-				const { removeQueuedSession } = await import('$lib/offline/fitnessQueue');
+				const { removeQueuedSession } = await import('#lib/offline/fitnessQueue.ts');
 				await removeQueuedSession(Number(String(session._id).slice('queued-'.length)));
 				await goto(`/fitness/${sl.history}`);
 				return;
@@ -372,7 +372,7 @@
 
 	// One hover cursor per GPS exercise on the edit screen's maps. Created lazily
 	// and cached by exercise index.
-	/** @type {Map<number, import('$lib/stores/trackHover.svelte').TrackHoverStore>} */
+	/** @type {Map<number, import('#lib/stores/trackHover.svelte.ts').TrackHoverStore>} */
 	const hoverStores = new Map();
 	/** @param {number} idx */
 	function hoverFor(idx) {
@@ -459,7 +459,7 @@
 					body: fd
 				});
 				if (res.ok) {
-					await invalidateAll();
+					await refreshAll();
 				} else {
 					const err = await res.json().catch(() => null);
 					toast.error(err?.error ?? 'Failed to upload GPX');
@@ -488,7 +488,7 @@
 				body: JSON.stringify({ exerciseIdx: exIdx })
 			});
 			if (res.ok) {
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				const err = await res.json().catch(() => null);
 				toast.error(err?.error ?? 'Failed to remove GPX');
@@ -725,7 +725,7 @@
 	{/if}
 
 	<!-- Only a run or a ride can be carved into a segment; a walk or a hike has
-	     no board to land on (`$lib/fitness/segmentActivities`). -->
+	     no board to land on (`#lib/fitness/segmentActivities.ts`). -->
 	{#if !editing && !unsynced && gpsSources.length > 0 && isSegmentActivity(session.activityType)}
 		<section class="create-segment-section">
 			{#if creatingSegment}

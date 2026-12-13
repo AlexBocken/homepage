@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { recurringPaymentScheduler } from '$lib/server/scheduler';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
+import { recurringPaymentScheduler } from '#lib/server/scheduler.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
   await requireAuth(locals);

@@ -1,8 +1,8 @@
 import { saveAllRecipes } from './db';
-import type { BriefRecipeType, RecipeModelType } from '$types/types';
-import { validPrayerSlugs } from '$lib/data/prayerSlugs';
+import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
 import { fitnessShellPages, fitnessShellData } from './fitnessShells';
-import { SLUGS } from '$lib/js/slugs';
+import { SLUGS } from '#lib/js/slugs.ts';
 
 // Faith routes, discovered at build time: the [faithLang=faithLang]/**/+page.svelte
 // paths, from the faith-routes plugin in vite.config.ts (paths only, no imports).

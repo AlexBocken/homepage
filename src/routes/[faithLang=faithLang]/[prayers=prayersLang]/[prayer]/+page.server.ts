@@ -1,10 +1,10 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { error } from "@sveltejs/kit";
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { validPrayerSlugs } from '$lib/data/prayerSlugs';
-import { readerToday } from '$lib/server/bibleReading';
-import { shiftDay } from '$lib/js/localDate';
-import { parseLatinParam } from '$lib/js/latinParam';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
+import { readerToday } from '#lib/server/bibleReading.ts';
+import { shiftDay } from '#lib/js/localDate.ts';
+import { parseLatinParam } from '#lib/js/latinParam.ts';
 
 const angelusSlugs = new Set(['angelus', 'regina-caeli']);
 

@@ -16,7 +16,7 @@
  * text — the engine itself is language-agnostic; the UI resolves the keys.
  */
 
-import type { FitnessKey } from '$lib/js/fitnessI18n';
+import type { FitnessKey } from '#lib/js/fitnessI18n.ts';
 
 /** A single MediaPipe pose landmark (normalized image coords + visibility). */
 export interface Landmark {

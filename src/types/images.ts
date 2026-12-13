@@ -3,7 +3,7 @@
  *  manifest by the image's public URL (`/glaube/…`), which is how these are
  *  referenced — they have no import to hang metadata off. */
 export type StaticBlur = {
-	/** `data:image/svg+xml;base64,…` LQIP — see $lib/server/lqip. */
+	/** `data:image/svg+xml;base64,…` LQIP — see #lib/server/lqip. */
 	blur: string;
 	/** Intrinsic dimensions, set on the <img> so the box (and therefore the
 	 *  placeholder painted into it) exists before the image decodes. */

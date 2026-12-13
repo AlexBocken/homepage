@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { addEventPhoto, getEvent } from '$lib/server/memento/repo';
-import { deletePhotoFiles, storePhoto } from '$lib/server/memento/photos';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { addEventPhoto, getEvent } from '#lib/server/memento/repo.ts';
+import { deletePhotoFiles, storePhoto } from '#lib/server/memento/photos.ts';
 
 // Upload a photo to one of my events (multipart, field `image`).
 export const POST: RequestHandler = async ({ locals, params, request }) => {

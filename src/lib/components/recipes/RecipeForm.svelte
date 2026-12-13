@@ -7,13 +7,13 @@
 	// extras come in as snippets.
 	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { SeasonRange } from '$types/types';
-	import SeasonSelect from '$lib/components/recipes/SeasonSelect.svelte';
-	import EditTitleImgParallax from '$lib/components/recipes/EditTitleImgParallax.svelte';
-	import CreateIngredientList from '$lib/components/recipes/CreateIngredientList.svelte';
-	import CreateStepList from '$lib/components/recipes/CreateStepList.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import ChipTypeahead from '$lib/components/hikes/ChipTypeahead.svelte';
+	import type { SeasonRange } from '#types/types.ts';
+	import SeasonSelect from '#lib/components/recipes/SeasonSelect.svelte';
+	import EditTitleImgParallax from '#lib/components/recipes/EditTitleImgParallax.svelte';
+	import CreateIngredientList from '#lib/components/recipes/CreateIngredientList.svelte';
+	import CreateStepList from '#lib/components/recipes/CreateStepList.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import ChipTypeahead from '#lib/components/hikes/ChipTypeahead.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	type DefaultForm = { shape: string; diameter?: number; width?: number; length?: number; innerDiameter?: number } | null;

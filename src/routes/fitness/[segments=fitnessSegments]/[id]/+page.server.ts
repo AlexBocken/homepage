@@ -1,11 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { extractId, segmentParam } from '$lib/fitness/prettyUrl';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { extractId, segmentParam } from '#lib/fitness/prettyUrl.ts';
 
 export const load: PageServerLoad = async ({ params, fetch, url }) => {
-	// Only the trailing id is real — see $lib/fitness/prettyUrl.
+	// Only the trailing id is real — see #lib/fitness/prettyUrl.
 	const id = extractId(params.id);
 
 	const res = await fetch(`/api/fitness/segments/${id}`);

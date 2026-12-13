@@ -122,9 +122,9 @@ export function humanizeSundayCycle(raw: string | null): string | null {
 	return m ? m[1] : raw;
 }
 
-import { de as ui_de } from '$lib/i18n/calendar/de';
-import { en as ui_en } from '$lib/i18n/calendar/en';
-import { la as ui_la } from '$lib/i18n/calendar/la';
+import { de as ui_de } from '#lib/i18n/calendar/de.ts';
+import { en as ui_en } from '#lib/i18n/calendar/en.ts';
+import { la as ui_la } from '#lib/i18n/calendar/la.ts';
 
 /** Calendar UI translations keyed by locale. de.ts is the source of truth. */
 export const m = { de: ui_de, en: ui_en, la: ui_la } as const;
@@ -291,9 +291,9 @@ export function colorLabel1962(colorKey: string, lang: CalendarLang): string {
 	return COLOR_LABEL_1962[colorKey]?.[lang] ?? colorKey;
 }
 
-import { de as ui1962_de } from '$lib/i18n/calendar/de_1962';
-import { en as ui1962_en } from '$lib/i18n/calendar/en_1962';
-import { la as ui1962_la } from '$lib/i18n/calendar/la_1962';
+import { de as ui1962_de } from '#lib/i18n/calendar/de_1962.ts';
+import { en as ui1962_en } from '#lib/i18n/calendar/en_1962.ts';
+import { la as ui1962_la } from '#lib/i18n/calendar/la_1962.ts';
 
 /** 1962-rite-only UI translations keyed by locale. de_1962.ts is the source of truth. */
 export const m1962 = { de: ui1962_de, en: ui1962_en, la: ui1962_la } as const;

@@ -3,7 +3,7 @@
  * read. The kind and the author are stored as keys rather than as words, so
  * that one import feeds three readers.
  */
-import type { m } from '$lib/js/faithI18n';
+import type { m } from '#lib/js/faithI18n.ts';
 import type { MagisteriumAuthor, MagisteriumKind } from './magisteriumTypes';
 
 type Table = (typeof m)[keyof typeof m];

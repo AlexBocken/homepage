@@ -11,10 +11,10 @@
  * that asks for the session sees the same fake user. A real login still wins:
  * if a session cookie decodes, that session is used.
  */
-import type { Handle } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import { env } from '$env/dynamic/private';
-import { GROUPS } from '$lib/server/groups';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { dev } from '$app/env';
+import * as env from '$app/env/private';
+import { GROUPS } from '#lib/server/groups.ts';
 
 type AuthFn = App.Locals['auth'];
 type FakeSession = NonNullable<Awaited<ReturnType<AuthFn>>>;

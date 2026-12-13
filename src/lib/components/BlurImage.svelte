@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dev } from '$app/environment';
-	import { STATIC_BLUR } from '$lib/data/staticBlur.generated';
+	import { dev } from '$app/env';
+	import { STATIC_BLUR } from '#lib/data/staticBlur.generated.ts';
 
 	interface Props {
 		/** Public URL of an image under `static/`, e.g. `/glaube/crucifix.webp`.

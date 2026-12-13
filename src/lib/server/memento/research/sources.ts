@@ -3,7 +3,7 @@
  * and Google News RSS as a second source. Both are parsed to the same shape;
  * URLs are canonicalised so the same article from two sources counts once.
  */
-import { fold } from '$lib/memento/text';
+import { fold } from '#lib/memento/text.ts';
 
 export interface Found {
 	url: string;

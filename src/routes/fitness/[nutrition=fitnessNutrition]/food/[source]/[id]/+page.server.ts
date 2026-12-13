@@ -1,25 +1,25 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { resolveBarcodeOverride } from '$lib/server/barcodeOverrides';
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { usdaDisplayName, usdaNameDe } from '$lib/data/usdaNamesDe';
-import { BLS_DB } from '$lib/data/blsDb';
-import { getDRI } from '$lib/data/dailyReferenceIntake';
-import { Recipe } from '$models/Recipe';
-import { OpenFoodFact } from '$models/OpenFoodFact';
-import { CustomMeal } from '$models/CustomMeal';
-import { dbConnect } from '$utils/db';
-import { computePer100g } from '$lib/server/recipePer100g';
-import { resolveReferences } from '$lib/server/recipeReferences';
-import { scaleFromPer100g } from '$lib/fitness/nutritionMath';
-import { offPortions } from '$lib/server/offPortions';
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import { resolveEntries, resolveMeal } from '$lib/server/foodLogComponents';
-import { customMealPortions } from '$lib/fitness/portions';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { isObjectIdString } from '$lib/server/foodLogComponents';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { resolveBarcodeOverride } from '#lib/server/barcodeOverrides.ts';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { usdaDisplayName, usdaNameDe } from '#lib/data/usdaNamesDe.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import { getDRI } from '#lib/data/dailyReferenceIntake.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { OpenFoodFact } from '#models/OpenFoodFact.ts';
+import { CustomMeal } from '#models/CustomMeal.ts';
+import { dbConnect } from '#utils/db.ts';
+import { computePer100g } from '#lib/server/recipePer100g.ts';
+import { resolveReferences } from '#lib/server/recipeReferences.ts';
+import { scaleFromPer100g } from '#lib/fitness/nutritionMath.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import { resolveEntries, resolveMeal } from '#lib/server/foodLogComponents.ts';
+import { customMealPortions } from '#lib/fitness/portions.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { isObjectIdString } from '#lib/server/foodLogComponents.ts';
 
 /** A diary entry of the viewing user's, or null — never someone else's. */
 async function ownLogEntry(id: string | null, nickname: string) {

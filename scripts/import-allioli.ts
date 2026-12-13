@@ -7,7 +7,7 @@
  *   pnpm bible:import -- Joh          # one book
  *   pnpm bible:import -- Joh Mt Lk    # several
  *
- * The files are what `$lib/server/bibleBooks` reads:
+ * The files are what `#lib/server/bibleBooks.ts` reads:
  *
  *   { book: { name, abbreviation, number }, chapters: [{ chapter, verses }] }
  *

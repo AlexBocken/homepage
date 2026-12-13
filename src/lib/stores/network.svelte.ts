@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { isStandalone } from '$lib/js/standalone';
+import { browser } from '$app/env';
+import { isStandalone } from '#lib/js/standalone.ts';
 
 // How often to actively probe the server while it is reachable.
 const PROBE_INTERVAL = 20_000;

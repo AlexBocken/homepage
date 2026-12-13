@@ -8,7 +8,7 @@
  * `trackDistance` (km) from the shared GPS maths.
  */
 
-import { haversine, trackDistance } from '$lib/fitness/gpsSeries.js';
+import { haversine, trackDistance } from '#lib/fitness/gpsSeries.js';
 
 // Tunable thresholds (metres unless noted). Validate against real tracks.
 export const START_END_RADIUS_M = 25; // proximity to the segment start / end

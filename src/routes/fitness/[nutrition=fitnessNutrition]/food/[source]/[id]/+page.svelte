@@ -1,9 +1,9 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { macroCaloriePercent, formatGrams as fmt, ALCOHOL_KCAL } from '$lib/fitness/nutritionMath';
-	import { defaultMealType } from '$lib/fitness/meals';
-	import { clearFoodSearchCache } from '$lib/components/fitness/FoodSearch.svelte';
+	import { macroCaloriePercent, formatGrams as fmt, ALCOHOL_KCAL } from '#lib/fitness/nutritionMath.ts';
+	import { defaultMealType } from '#lib/fitness/meals.ts';
+	import { clearFoodSearchCache } from '#lib/components/fitness/FoodSearch.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Heart from '@lucide/svelte/icons/heart';
@@ -12,25 +12,25 @@
 	import Wheat from '@lucide/svelte/icons/wheat';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Wine from '@lucide/svelte/icons/wine';
-	import ActionButton from '$lib/components/ActionButton.svelte';
-	import { toast } from '$lib/js/toast.svelte';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { localDateStr } from '$lib/js/localDate';
-	import { NUTRIENT_META, RELATIVE_TO, aminoDri, AMINO_DRI_REFERENCE_WEIGHT } from '$lib/data/dailyReferenceIntake';
-	import { TRACE_MINERAL_KEYS } from '$lib/fitness/traceMinerals';
-	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, OTHER_WHEN_PRESENT } from '$lib/fitness/nutrientOrder';
-	import RingGraph from '$lib/components/fitness/RingGraph.svelte';
-	import DriSourceInfo from '$lib/components/fitness/DriSourceInfo.svelte';
-	import { groupsPresent } from '$lib/fitness/microCoverage';
+	import ActionButton from '#lib/components/ActionButton.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import { NUTRIENT_META, RELATIVE_TO, aminoDri, AMINO_DRI_REFERENCE_WEIGHT } from '#lib/data/dailyReferenceIntake.ts';
+	import { TRACE_MINERAL_KEYS } from '#lib/fitness/traceMinerals.ts';
+	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, OTHER_WHEN_PRESENT } from '#lib/fitness/nutrientOrder.ts';
+	import RingGraph from '#lib/components/fitness/RingGraph.svelte';
+	import DriSourceInfo from '#lib/components/fitness/DriSourceInfo.svelte';
+	import { groupsPresent } from '#lib/fitness/microCoverage.ts';
 	import {
 		fatSplit, carbSplit, omegaTotals, epaDha as epaDhaFrom, hasFattyAcids,
 		ACID_KEYS,
-	} from '$lib/fitness/fattyAcids';
-	import { fatCompositionRows as buildFatCompositionRows } from '$lib/fitness/fatComposition';
-	import CompositionBar from '$lib/components/fitness/CompositionBar.svelte';
+	} from '#lib/fitness/fattyAcids.ts';
+	import { fatCompositionRows as buildFatCompositionRows } from '#lib/fitness/fatComposition.ts';
+	import CompositionBar from '#lib/components/fitness/CompositionBar.svelte';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import PortionAmountInput from '$lib/components/fitness/PortionAmountInput.svelte';
-	import MealTypePicker from '$lib/components/fitness/MealTypePicker.svelte';
+	import PortionAmountInput from '#lib/components/fitness/PortionAmountInput.svelte';
+	import MealTypePicker from '#lib/components/fitness/MealTypePicker.svelte';
 
 	let { data } = $props();
 

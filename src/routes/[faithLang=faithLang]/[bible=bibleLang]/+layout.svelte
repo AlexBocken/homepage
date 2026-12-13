@@ -7,7 +7,7 @@
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 	// The reader's serif, fingerprinted by Vite: preloaded so it is there before the first paint.
-	import libertine from '$lib/fonts/LinLibertine_bible.woff2';
+	import libertine from '#lib/fonts/LinLibertine_bible.woff2';
 
 	const { children }: { children: Snippet } = $props();
 	onMount(() => {

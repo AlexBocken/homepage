@@ -4,11 +4,11 @@
 	import Mountain from '@lucide/svelte/icons/mountain';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import X from '@lucide/svelte/icons/x';
-	import { m, type FitnessLang } from '$lib/js/fitnessI18n';
-	import { haversine } from '$lib/fitness/gpsSeries.js';
-	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '$lib/data/mapTiles';
-	import RangeSlider from '$lib/components/hikes/RangeSlider.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import { m, type FitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { haversine } from '#lib/fitness/gpsSeries.js';
+	import { TILE_URL, ROUTE_COLOR, tileLayerOptions } from '#lib/data/mapTiles.ts';
+	import RangeSlider from '#lib/components/hikes/RangeSlider.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 
 	interface GpsPoint {
 		lat: number;

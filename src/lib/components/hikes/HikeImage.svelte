@@ -2,12 +2,12 @@
 	import { getHikeContext } from './hikeContext.svelte';
 	import { focused, setFocused } from './focusedImageStore.svelte';
 	import { addScrollAnchor } from './scrollAnchors';
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Clock from '@lucide/svelte/icons/clock';
 	import { page } from '$app/state';
-	import { altFor, m, type HikesLang } from '$lib/js/hikesI18n';
-	import { photoElapsed } from '$lib/hikes/elapsed';
+	import { altFor, m, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import { photoElapsed } from '#lib/hikes/elapsed.ts';
 
 	interface Props {
 		/** Position in the hike's full chronological image list (0-indexed,

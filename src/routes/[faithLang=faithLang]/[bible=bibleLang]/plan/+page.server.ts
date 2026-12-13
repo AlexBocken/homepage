@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { PLAN_IDS, addDays } from '$lib/faith/readingPlan';
-import { CANON_BY_TESTAMENT } from '$lib/faith/bibleCanon';
-import { activePlan, alreadyReadOf, keysReadOn, perBook, planPeriods, planState, readerToday, readingLog, streakDays, streakFor } from '$lib/server/bibleReading';
+import { PLAN_IDS, addDays } from '#lib/faith/readingPlan.ts';
+import { CANON_BY_TESTAMENT } from '#lib/faith/bibleCanon.ts';
+import { activePlan, alreadyReadOf, keysReadOn, perBook, planPeriods, planState, readerToday, readingLog, streakDays, streakFor } from '#lib/server/bibleReading.ts';
 
 /** One reader's plan page. The hooks already bounce anonymous visitors to login. */
 export const load: PageServerLoad = async ({ parent, cookies, params, url }) => {

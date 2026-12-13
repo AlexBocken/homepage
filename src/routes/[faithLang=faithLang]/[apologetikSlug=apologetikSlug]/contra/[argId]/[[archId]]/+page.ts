@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { ALEX_PICKS, findArgumentLang, getArchetypes, getArguments } from '$lib/data/apologetik';
-import { generateContraQaJsonLd } from '$lib/js/apologetikJsonLd';
-import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-import { m as faithM, faithSlugFromLang, apologetikSlug, type FaithLang } from '$lib/js/faithI18n';
+import { ALEX_PICKS, findArgumentLang, getArchetypes, getArguments } from '#lib/data/apologetik.ts';
+import { generateContraQaJsonLd } from '#lib/js/apologetikJsonLd.ts';
+import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+import { m as faithM, faithSlugFromLang, apologetikSlug, type FaithLang } from '#lib/js/faithI18n.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params, parent }) => {

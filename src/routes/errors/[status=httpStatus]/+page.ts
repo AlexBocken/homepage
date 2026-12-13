@@ -1,4 +1,4 @@
-import { HTTP_ERROR_STATUSES } from '../../../params/httpStatus';
+import { HTTP_ERROR_STATUSES } from '../../../params.ts';
 import type { PageLoad, EntryGenerator } from './$types';
 
 // Prerendered, JS-less status pages used as nginx error_page fallbacks.

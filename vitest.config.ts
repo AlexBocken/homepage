@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
 
 export default defineConfig({
-	plugins: [svelte()],
+	// No svelte.config.js any more (SvelteKit 3 reads its options from the
+	// sveltekit() plugin), so the bare svelte() plugin needs its preprocess here.
+	plugins: [svelte({ preprocess: vitePreprocess() })],
 	test: {
 		globals: true,
 		environment: 'jsdom',
@@ -32,18 +34,12 @@ export default defineConfig({
 		// the server".
 		conditions: ['browser'],
 		alias: {
-			// SvelteKit's virtual env modules don't exist outside its build, so a
-			// unit test that reaches a `+server.ts` cannot resolve them. The dynamic
-			// stub carries an `env` object tests can write to; the static one carries
-			// constants, matching how the real modules behave.
-			'$env/dynamic/private': resolve('./tests/mocks/envDynamicPrivate.ts'),
-			'$env/static/private': resolve('./tests/mocks/envStaticPrivate.ts'),
-			// Same for `$app/environment`; tests that care about `browser` vi.mock it.
-			'$app/environment': resolve('./tests/mocks/appEnvironment.ts'),
-			$lib: resolve('./src/lib'),
-			$utils: resolve('./src/utils'),
-			$models: resolve('./src/models'),
-			$types: resolve('./src/types')
+			// SvelteKit's generated env module doesn't exist outside its build, so a
+			// unit test that reaches a `+server.ts` cannot resolve it. The stub
+			// carries fixture constants, matching the inlined static variables.
+			'$app/env/private': resolve('./tests/mocks/appEnvPrivate.ts'),
+			// Same for `$app/env`; tests that care about `browser` vi.mock it.
+			'$app/env': resolve('./tests/mocks/appEnvironment.ts')
 		}
 	}
 });

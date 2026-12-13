@@ -1,5 +1,5 @@
 <script>
-	import { m } from '$lib/js/recipesI18n';
+	import { m } from '#lib/js/recipesI18n.ts';
 	let { item, ondelete, onedit, isEnglish = false } = $props();
 	const t = $derived(isEnglish ? m.en : m.de);
 

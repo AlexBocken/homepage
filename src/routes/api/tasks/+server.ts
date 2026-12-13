@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { Task } from '$models/Task';
-import { dbConnect } from '$utils/db';
+import { Task } from '#models/Task.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
   await requireAuth(locals);

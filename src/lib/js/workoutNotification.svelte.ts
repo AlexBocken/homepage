@@ -15,10 +15,10 @@
  * visibility-resume and on a slow interval.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
-import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-import type { getWorkout } from '$lib/js/workout.svelte';
+import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import type { getWorkout } from '#lib/js/workout.svelte.ts';
 
 type Workout = ReturnType<typeof getWorkout>;
 type Lang = 'en' | 'de';

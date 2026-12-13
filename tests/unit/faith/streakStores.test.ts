@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 // change is pushed again (coming back online, or the 30 s poll in the PWA).
 
 let standalone = false;
-vi.mock('$lib/js/standalone', () => ({ isStandaloneDisplay: () => standalone }));
+vi.mock('#lib/js/standalone.ts', () => ({ isStandaloneDisplay: () => standalone }));
 
 let online = true;
 Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online });
@@ -26,11 +26,11 @@ vi.stubGlobal('localStorage', localStorage);
 /** A fresh module, so each test gets its own singleton store. */
 async function rosary() {
 	vi.resetModules();
-	return (await import('$lib/stores/rosaryStreak.svelte')).getRosaryStreak();
+	return (await import('#lib/stores/rosaryStreak.svelte.ts')).getRosaryStreak();
 }
 async function angelusModule() {
 	vi.resetModules();
-	return await import('$lib/stores/angelusStreak.svelte');
+	return await import('#lib/stores/angelusStreak.svelte.ts');
 }
 
 const ok = () => Promise.resolve({ ok: true } as Response);
@@ -59,8 +59,8 @@ const T0 = new Date(2026, 8, 10, 12, 0, 0).getTime();
 // Transform both stores once up front, with real timers: under a busy full run
 // the first import can outlast a test's timeout.
 beforeAll(async () => {
-	await import('$lib/stores/rosaryStreak.svelte');
-	await import('$lib/stores/angelusStreak.svelte');
+	await import('#lib/stores/rosaryStreak.svelte.ts');
+	await import('#lib/stores/angelusStreak.svelte.ts');
 }, 60_000);
 
 beforeEach(() => {

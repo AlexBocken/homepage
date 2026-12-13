@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang } from '$lib/js/financesI18n';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang } from '#lib/js/financesI18n.ts';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import type { PageData } from './$types';
 

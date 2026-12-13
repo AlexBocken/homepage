@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireSelf, patchUser } from '$lib/server/authentik';
+import { requireSelf, patchUser } from '#lib/server/authentik.ts';
 
 /**
  * Soft-deactivate the user's own account (is_active = false). Reversible only by

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { requireAuth, requireGroup, requireFinanceOwner, optionalAuth, toUser } from '$lib/server/middleware/auth';
-import { FINANCE_OWNER } from '$lib/config/users';
+import { requireAuth, requireGroup, requireFinanceOwner, optionalAuth, toUser } from '#lib/server/middleware/auth.ts';
+import { FINANCE_OWNER } from '#lib/config/users.ts';
 
 describe('auth middleware', () => {
 	describe('requireAuth', () => {

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { Payment } from '$models/Payment';
-import { dbConnect } from '$utils/db';
+import { Payment } from '#models/Payment.ts';
+import { dbConnect } from '#utils/db.ts';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
   const session = locals.session ?? await locals.auth();

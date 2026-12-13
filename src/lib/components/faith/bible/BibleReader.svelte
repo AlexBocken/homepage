@@ -8,21 +8,21 @@
 	 * matches them, and go back into the cookie on change.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
+	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { CANON, CANON_BY_TESTAMENT, bookName } from '$lib/faith/bibleCanon';
-	import { bookSlug, parseReference, parseSearchQuery } from '$lib/faith/bibleText';
-	import { stripMarkers } from '$lib/faith/bibleText';
-	import { PREFS_COOKIE, PREFS_STORAGE, SIZES, DEFAULT_AUTHORS, AUTHORS_FATHERS, AUTHORS_ALL, COMMENTARY_LANGS, authorShown, parsePrefs, prefsCookieValue, type BiblePrefs, type CommentaryLang, type NotesMode, type Translation } from '$lib/faith/biblePrefs';
-	import type { ReaderChapter, SearchHit } from '$lib/server/bibleBooks';
-	import { fetchPassage, type Passage } from '$lib/faith/passages';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { CANON, CANON_BY_TESTAMENT, bookName } from '#lib/faith/bibleCanon.ts';
+	import { bookSlug, parseReference, parseSearchQuery } from '#lib/faith/bibleText.ts';
+	import { stripMarkers } from '#lib/faith/bibleText.ts';
+	import { PREFS_COOKIE, PREFS_STORAGE, SIZES, DEFAULT_AUTHORS, AUTHORS_FATHERS, AUTHORS_ALL, COMMENTARY_LANGS, authorShown, parsePrefs, prefsCookieValue, type BiblePrefs, type CommentaryLang, type NotesMode, type Translation } from '#lib/faith/biblePrefs.ts';
+	import type { ReaderChapter, SearchHit } from '#lib/server/bibleBooks.ts';
+	import { fetchPassage, type Passage } from '#lib/faith/passages.ts';
 	import ReferencePeeks from './ReferencePeeks.svelte';
 	import FatherRow from './FatherRow.svelte';
 	import FatherAvatar from './FatherAvatar.svelte';
-	import { fatherById, fatherLabel, type Father } from '$lib/faith/fathers';
-	import type { ChapterSummary, ChapterAuthor } from '$lib/server/commentary';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import { fatherById, fatherLabel, type Father } from '#lib/faith/fathers.ts';
+	import type { ChapterSummary, ChapterAuthor } from '#lib/server/commentary.ts';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import Users from '@lucide/svelte/icons/users';
 	import BookMarked from '@lucide/svelte/icons/book-marked';
 	import VerseText from './VerseText.svelte';
@@ -37,13 +37,13 @@
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
-	import StreakAura from '$lib/components/faith/StreakAura.svelte';
+	import StreakAura from '#lib/components/faith/StreakAura.svelte';
 	import { fade } from 'svelte/transition';
-	import type { ReadingState } from '$lib/server/bibleReading';
-	import { WPM, chapterKey, chapterWords, type ReaderLang } from '$lib/faith/readingPlan';
-	import { localDateStr } from '$lib/js/localDate';
-	import { cccPath } from '$lib/faith/cccText';
-	import { toast } from '$lib/js/toast.svelte';
+	import type { ReadingState } from '#lib/server/bibleReading.ts';
+	import { WPM, chapterKey, chapterWords, type ReaderLang } from '#lib/faith/readingPlan.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import { cccPath } from '#lib/faith/cccText.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	interface Props {
 		lang: FaithLang;
@@ -690,7 +690,7 @@
 		const now = langs.join();
 		if (now === langsSeen) return;
 		langsSeen = now;
-		void invalidateAll();
+		void refreshAll();
 	});
 	function openFather(verse: number, author: string, el: HTMLElement) {
 		// The page always exists for a disc's author: it carries his excerpts on the verses, the chapter text above them when he has it.
@@ -911,7 +911,7 @@
 			     server's load for that address and write the cookie: hovering a
 			     control you have just switched would quietly switch it back. These
 			     are settings, not destinations; they are never preloaded. -->
-			<div class="tools" data-sveltekit-preload-data="off">
+			<div class="tools" data-sveltekit-preload-data="false">
 				<svelte:element this={latinOff ? 'button' : 'a'} role={latinOff ? 'button' : 'link'} class="tool" class:on={showLatinLine} aria-current={showLatinLine ? 'true' : undefined} disabled={latinOff || undefined} href={latinOff ? undefined : prefHref('latin', !latin)} onclick={(e: Event) => { e.preventDefault(); toggleLatin(); }} title={t.bible_latin_title}>
 					<AlignLeft size={15} strokeWidth={2} aria-hidden="true" /><span>{t.bible_latin}</span>
 				</svelte:element>

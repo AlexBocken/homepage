@@ -1,11 +1,11 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
-import { resolveStaticAsset } from '$lib/server/staticAsset';
-import { getShoppingUser } from '$lib/server/shoppingAuth';
-import { dbConnect } from '$utils/db';
-import { ShoppingList, type IShoppingItem } from '$models/ShoppingList';
-import type { ShoppingItem } from '$lib/js/shoppingSync.svelte';
+import { resolveStaticAsset } from '#lib/server/staticAsset.ts';
+import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { ShoppingList, type IShoppingItem } from '#models/ShoppingList.ts';
+import type { ShoppingItem } from '#lib/js/shoppingSync.svelte.ts';
 
 function serializeItems(items: IShoppingItem[]): ShoppingItem[] {
   return items.map((it) => ({

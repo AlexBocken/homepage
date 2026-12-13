@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { replaceState } from '$app/navigation';
-	import { createRouterReady } from '$lib/js/routerReady.svelte';
+	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
-	import AddButton from '$lib/components/AddButton.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import RecipeBrowse from '$lib/components/recipes/RecipeBrowse.svelte';
-	import RecipeSearchField from '$lib/components/recipes/RecipeSearchField.svelte';
-	import { createRecipeBrowse } from '$lib/js/recipeBrowse.svelte';
-	import { applyParamsToBrowse, browseToParams, hasBrowseParams } from '$lib/js/browseParams';
-	import { recallFilters, rememberFilters } from '$lib/js/filterMemory';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
+	import AddButton from '#lib/components/AddButton.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import RecipeBrowse from '#lib/components/recipes/RecipeBrowse.svelte';
+	import RecipeSearchField from '#lib/components/recipes/RecipeSearchField.svelte';
+	import { createRecipeBrowse } from '#lib/js/recipeBrowse.svelte.ts';
+	import { applyParamsToBrowse, browseToParams, hasBrowseParams } from '#lib/js/browseParams.ts';
+	import { recallFilters, rememberFilters } from '#lib/js/filterMemory.ts';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 
 	let { data }: { data: PageData } = $props();
 	const lang = $derived(data.lang as RecipesLang);
@@ -83,7 +83,7 @@
 	const heroImg = $derived(
 		heroRecipe?.images ? heroRecipe.images[0].mediapath : ''
 	);
-	// Blurred stand-in for the hero photo — see $lib/server/lqip.
+	// Blurred stand-in for the hero photo — see #lib/server/lqip.
 	const heroBlur = $derived(
 		heroRecipe?.images ? (heroRecipe.images[0].blur || '') : ''
 	);
@@ -311,7 +311,7 @@
 		</div>
 	</section>
 	{#if !isEnglish}
-		<AddButton href={resolve('/rezepte/add')}></AddButton>
+		<AddButton href={resolve('rezepte/add')}></AddButton>
 	{/if}
 {:else}
 	<div class="hero-fallback">
@@ -328,6 +328,6 @@
 	/>
 
 	{#if !isEnglish}
-		<AddButton href={resolve('/rezepte/add')}></AddButton>
+		<AddButton href={resolve('rezepte/add')}></AddButton>
 	{/if}
 {/if}

@@ -2,21 +2,21 @@
 	import 'leaflet/dist/leaflet.css';
 	import { page } from '$app/state';
 	import { untrack, onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { formatElapsed, formatEffortRate } from '$lib/fitness/segmentFormat';
-	import { tableDistances, activityKindOf, type ActivityKind } from '$lib/fitness/bestEffortDistances';
-	import { templateParam } from '$lib/fitness/prettyUrl';
+	import { formatElapsed, formatEffortRate } from '#lib/fitness/segmentFormat.ts';
+	import { tableDistances, activityKindOf, type ActivityKind } from '#lib/fitness/bestEffortDistances.ts';
+	import { templateParam } from '#lib/fitness/prettyUrl.ts';
 	import Flag from '@lucide/svelte/icons/flag';
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import SegmentCard from '$lib/components/fitness/SegmentCard.svelte';
-	import TemplateCard from '$lib/components/fitness/TemplateCard.svelte';
-	import SegmentSuggestionCard from '$lib/components/fitness/SegmentSuggestionCard.svelte';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import SegmentCard from '#lib/components/fitness/SegmentCard.svelte';
+	import TemplateCard from '#lib/components/fitness/TemplateCard.svelte';
+	import SegmentSuggestionCard from '#lib/components/fitness/SegmentSuggestionCard.svelte';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
 
 	interface Suggestion {
 		routeHash: string;
@@ -160,7 +160,7 @@
 	async function onSuggestionAdded(s: Suggestion) {
 		dropSuggestion(s);
 		toast.success(t.create_segment);
-		await invalidateAll();
+		await refreshAll();
 	}
 
 

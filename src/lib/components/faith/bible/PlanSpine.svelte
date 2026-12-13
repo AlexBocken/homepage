@@ -4,8 +4,8 @@
 	 * its words, filled as far as its chapters are read. Abbreviations sit
 	 * under the segments that have room for them.
 	 */
-	import { bookName } from '$lib/faith/bibleCanon';
-	import type { FaithLang } from '$lib/js/faithI18n';
+	import { bookName } from '#lib/faith/bibleCanon.ts';
+	import type { FaithLang } from '#lib/js/faithI18n.ts';
 
 	interface Props {
 		segments: { slug: string; words: number; read: number; period: string | null }[];

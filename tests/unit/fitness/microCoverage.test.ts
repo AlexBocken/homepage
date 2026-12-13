@@ -6,7 +6,7 @@ import {
 	MINERAL_KEYS,
 	VITAMIN_KEYS,
 	AMINO_KEYS,
-} from '$lib/fitness/microCoverage';
+} from '#lib/fitness/microCoverage.ts';
 
 /** A BLS/USDA-shaped record: every key written, zeros meaning "measured, none". */
 function full(overrides: Record<string, number> = {}) {

@@ -1,7 +1,7 @@
-import { DailyNutritionTarget } from '$models/DailyNutritionTarget';
-import { FoodLogEntry } from '$models/FoodLogEntry';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { localDateStr } from '$lib/js/localDate';
+import { DailyNutritionTarget } from '#models/DailyNutritionTarget.ts';
+import { FoodLogEntry } from '#models/FoodLogEntry.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { localDateStr } from '#lib/js/localDate.ts';
 
 /**
  * Per-day calorie targets: the goal each day was actually eaten against.

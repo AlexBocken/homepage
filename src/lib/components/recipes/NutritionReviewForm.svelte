@@ -11,7 +11,7 @@
 	import { enhance } from '$app/forms';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import NutritionMapper from '$lib/components/recipes/NutritionMapper.svelte';
+	import NutritionMapper from '#lib/components/recipes/NutritionMapper.svelte';
 
 	/**
 	 * @typedef {{

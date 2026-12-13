@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { glossary, glossaryTerm, paragraphs, sectionTitle } from '$lib/server/ccc';
-import { addressed } from '$lib/faith/cccText';
-import type { CccLang } from '$lib/faith/cccTypes';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { glossary, glossaryTerm, paragraphs, sectionTitle } from '#lib/server/ccc.ts';
+import { addressed } from '#lib/faith/cccText.ts';
+import type { CccLang } from '#lib/faith/cccTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
 	const { lang } = await parent();

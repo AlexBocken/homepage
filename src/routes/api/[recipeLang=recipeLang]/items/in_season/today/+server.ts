@@ -1,7 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { rand_array } from '$lib/js/randomize';
-import { findBriefs, SEASONAL_CANDIDATES } from '$lib/server/recipeBriefs';
-import { isRecipeInSeason } from '$lib/js/seasonRange';
+import { rand_array } from '#lib/js/randomize.js';
+import { findBriefs, SEASONAL_CANDIDATES } from '#lib/server/recipeBriefs.ts';
+import { isRecipeInSeason } from '#lib/js/seasonRange.ts';
 
 export const GET: RequestHandler = async ({ params, setHeaders }) => {
   // Same shape as the [month] endpoint: load all candidates, filter in-app

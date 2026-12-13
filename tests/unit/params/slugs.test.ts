@@ -9,15 +9,21 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as faith from '$lib/js/faithI18n';
-import * as fitness from '$lib/js/fitnessI18n';
-import * as recipes from '$lib/js/recipesI18n';
-import * as hikes from '$lib/js/hikesI18n';
+import * as faith from '#lib/js/faithI18n.ts';
+import * as fitness from '#lib/js/fitnessI18n.ts';
+import * as recipes from '#lib/js/recipesI18n.ts';
+import * as hikes from '#lib/js/hikesI18n.ts';
 
-const matchers = import.meta.glob('/src/params/*.ts', { eager: true }) as Record<
-	string,
-	{ match: (param: string) => boolean }
->;
+import { params } from '../../../src/params.ts';
+
+// Keyed as the per-file matchers (src/params/<name>.ts) were before SvelteKit 3
+// folded them into src/params.ts, so the snapshots below still pin them.
+const matchers = Object.fromEntries(
+	Object.entries(params).map(([name, schema]) => [
+		`/src/params/${name}.ts`,
+		{ match: (param: string) => !('issues' in (schema['~standard'].validate(param) as object)) }
+	])
+);
 
 // Frozen from the matchers, the i18n helpers, hooks.server.ts and the service
 // worker (plus edge cases) when this test was written, so moving the slugs

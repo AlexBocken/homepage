@@ -16,9 +16,12 @@
  */
 
 import { SvelteSet } from 'svelte/reactivity';
-import type { Difficulty, HikeManifestEntry, HikeTravelTable, HubId } from '$types/hikes';
+import type { Difficulty, HikeManifestEntry, HikeTravelTable, HubId } from '#types/hikes.ts';
 import { DEFAULT_HUB_ID, isHubId } from './hubs';
 import { hikeFilterBounds, type Bounds, type HikeFilterBounds } from './filterBounds';
+
+/** Read-only query params — what `page.url.searchParams` is typed as in SvelteKit 3. */
+type ReadonlyParams = Omit<URLSearchParams, 'set' | 'append' | 'delete' | 'sort'>;
 
 export type HikesFilter = {
 	minDistanceKm: number;
@@ -44,7 +47,7 @@ export type HikesFilter = {
 	 * picked one here. `null` means "whatever the server resolved for this
 	 * visitor" (their cookie, else GeoIP2, else Zürich) — which is not a value
 	 * this module can know, and not one worth writing into every URL. See
-	 * `hubFor` in `$lib/hikes/travelHub`.
+	 * `hubFor` in `#lib/hikes/travelHub.svelte.ts`.
 	 */
 	hub: HubId | null;
 };
@@ -71,7 +74,7 @@ function range(min: number, max: number, b: Bounds): string | null {
  * Only the compact spelling is ever written, so links stay short and there is one
  * canonical form; `canonicalParams` redirects the others to it.
  */
-function parseRange(params: URLSearchParams, key: RangeKey, b: Bounds): [number, number] {
+function parseRange(params: ReadonlyParams, key: RangeKey, b: Bounds): [number, number] {
 	const joined = params.get(key);
 	if (joined) {
 		const [a, z] = joined.split('-');
@@ -129,7 +132,7 @@ export function filterToParams(filter: HikesFilter, bounds: HikeFilterBounds): U
 }
 
 /** The filter those parameters describe, with anything absent left wide open. */
-export function paramsToFilter(params: URLSearchParams, bounds: HikeFilterBounds): HikesFilter {
+export function paramsToFilter(params: ReadonlyParams, bounds: HikeFilterBounds): HikesFilter {
 	const [minDistanceKm, maxDistanceKm] = parseRange(params, 'dist', bounds.distance);
 	const [minDurationMin, maxDurationMin] = parseRange(params, 'dur', bounds.duration);
 	const [minGainM, maxGainM] = parseRange(params, 'up', bounds.gain);
@@ -214,7 +217,7 @@ export function boundsKey(key: RangeKey): keyof HikeFilterBounds {
 
 /** The hub named in a URL, or `null` when it names none — including when it
  * names something that is not one of ours. */
-export function hubFromParams(params: URLSearchParams): HubId | null {
+export function hubFromParams(params: ReadonlyParams): HubId | null {
 	const raw = params.get('hub');
 	return isHubId(raw) ? raw : null;
 }

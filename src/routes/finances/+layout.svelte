@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Header from '$lib/components/Header.svelte';
-	import UserHeader from '$lib/components/UserHeader.svelte';
-	import LanguageSelector from '$lib/components/LanguageSelector.svelte';
-	import FinanceRangePicker from '$lib/components/finance/FinanceRangePicker.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
+	import Header from '#lib/components/Header.svelte';
+	import UserHeader from '#lib/components/UserHeader.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector.svelte';
+	import FinanceRangePicker from '#lib/components/finance/FinanceRangePicker.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import Target from '@lucide/svelte/icons/target';
 	import Tags from '@lucide/svelte/icons/tags';

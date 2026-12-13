@@ -2,12 +2,12 @@
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
-	import { pad2 } from '$lib/js/localDate';
+	import { browser } from '$app/env';
+	import { pad2 } from '#lib/js/localDate.ts';
 	import { formatLongDate, getMonthName, properLabel, type CalendarLang, m, m1962 } from '../../../../../calendarI18n';
 	import HeroCard from '../../../../../HeroCard.svelte';
-	import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-	import { m as faithM, faithSlugFromLang, calendarSlug } from '$lib/js/faithI18n';
+	import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+	import { m as faithM, faithSlugFromLang, calendarSlug } from '#lib/js/faithI18n.ts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -45,7 +45,7 @@
 
 	// Back link: return to the month view for the day's month
 	const backHref = $derived(
-		resolve('/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/[[yyyy=calendarYear]]/[[mm=calendarMonth]]', {
+		resolve('/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/[[yyyy=calendarYear]]/[[mm=calendarMonth]]/[[dd=calendarDay]]', {
 			...riteParams,
 			yyyy: String(year),
 			mm: pad2(month + 1)
@@ -121,10 +121,10 @@
 			<span>{monthTitle}</span>
 		</a>
 		<div class="day-nav">
-			<a class="nav-btn" href={prevHref} aria-label={t.prev} data-sveltekit-noscroll>
+			<a class="nav-btn" href={prevHref} aria-label={t.prev} data-sveltekit-reset="false">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
 			</a>
-			<a class="nav-btn" href={nextHref} aria-label={t.next} data-sveltekit-noscroll>
+			<a class="nav-btn" href={nextHref} aria-label={t.next} data-sveltekit-reset="false">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 			</a>
 		</div>

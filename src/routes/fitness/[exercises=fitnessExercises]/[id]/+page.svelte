@@ -1,18 +1,18 @@
 <script>
 	import { resolve } from '$app/paths';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
 	import { page } from '$app/state';
-	import { estimatedOneRepMax } from '$lib/fitness/strength';
+	import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
 
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import ExerciseChips from '$lib/components/fitness/ExerciseChips.svelte';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const s = $derived(fitnessSlugs(lang));
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import MuscleMap from '$lib/components/fitness/MuscleMap.svelte';
-	import { timeDecayedTrend, TREND_TAU_DAYS_STRENGTH } from '$lib/fitness/trend';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import MuscleMap from '#lib/components/fitness/MuscleMap.svelte';
+	import { timeDecayedTrend, TREND_TAU_DAYS_STRENGTH } from '#lib/fitness/trend.ts';
 
 	let { data } = $props();
 

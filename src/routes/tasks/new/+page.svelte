@@ -1,9 +1,9 @@
 <script>
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import TaskForm from '$lib/components/tasks/TaskForm.svelte';
-  import StickerPopup from '$lib/components/tasks/StickerPopup.svelte';
-  import { getStickerForTags, stickerUrl } from '$lib/utils/stickers';
+  import TaskForm from '#lib/components/tasks/TaskForm.svelte';
+  import StickerPopup from '#lib/components/tasks/StickerPopup.svelte';
+  import { getStickerForTags, stickerUrl } from '#lib/utils/stickers.ts';
 
   /** @type {any} */
   let awardedSticker = $state(null);

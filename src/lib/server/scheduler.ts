@@ -1,9 +1,9 @@
 import cron from 'node-cron';
-import { RecurringPayment } from '$models/RecurringPayment';
-import { Payment } from '$models/Payment';
-import { PaymentSplit } from '$models/PaymentSplit';
-import { dbConnect } from '$utils/db';
-import { calculateNextExecutionDate } from '$lib/utils/recurring';
+import { RecurringPayment } from '#models/RecurringPayment.ts';
+import { Payment } from '#models/Payment.ts';
+import { PaymentSplit } from '#models/PaymentSplit.ts';
+import { dbConnect } from '#utils/db.ts';
+import { calculateNextExecutionDate } from '#lib/utils/recurring.ts';
 
 class RecurringPaymentScheduler {
   private isRunning = false;

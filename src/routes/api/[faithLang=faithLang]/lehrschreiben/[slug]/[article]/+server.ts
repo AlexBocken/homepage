@@ -1,11 +1,11 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { articles } from '$lib/server/magisterium';
-import { addressed } from '$lib/faith/councilText';
-import { entryOf } from '$lib/faith/magisterium';
-import { magisteriumPath } from '$lib/faith/magisteriumTypes';
-import { parseRange } from '$lib/faith/councilTypes';
-import { langFromFaithSlug } from '$lib/js/faithI18n';
+import { articles } from '#lib/server/magisterium.ts';
+import { addressed } from '#lib/faith/councilText.ts';
+import { entryOf } from '#lib/faith/magisterium.ts';
+import { magisteriumPath } from '#lib/faith/magisteriumTypes.ts';
+import { parseRange } from '#lib/faith/councilTypes.ts';
+import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/lehrschreiben/centesimus-annus/24 — one article of a papal
 // document, or a short run, for the hover peek behind the citation. The notes

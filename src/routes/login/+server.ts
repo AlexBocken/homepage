@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { AUTHENTIK_ISSUER } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
 /** Only allow same-origin relative paths as a post-auth redirect target.
@@ -45,5 +46,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		error(502, 'Login konnte nicht gestartet werden.');
 	}
 
-	redirect(302, location);
+	// SvelteKit 3 only follows a redirect off-site when told to: allow exactly
+	// the identity provider, nothing else Auth.js might answer with.
+	redirect(302, location, { external: [new URL(AUTHENTIK_ISSUER).origin] });
 };

@@ -5,9 +5,9 @@
  * name followed by one numbered row per set showing weight × reps, any cardio
  * metrics, and RPE. Designed to paste cleanly into notes/chats.
  */
-import { getExerciseById } from '$lib/data/exercises';
-import { formatPaceValue } from '$lib/data/cardioPrRanges';
-import { prTypeLabel } from '$lib/data/prLabels';
+import { getExerciseById } from '#lib/data/exercises.ts';
+import { formatPaceValue } from '#lib/data/cardioPrRanges.ts';
+import { prTypeLabel } from '#lib/data/prLabels.ts';
 
 type Lang = 'en' | 'de';
 

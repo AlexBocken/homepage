@@ -6,7 +6,7 @@
 	// semantic variables so it fits the filter panel in both colour schemes.
 	import type { SvelteSet } from 'svelte/reactivity';
 	import X from '@lucide/svelte/icons/x';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	interface Props {
 		/** All selectable values, in display order. */

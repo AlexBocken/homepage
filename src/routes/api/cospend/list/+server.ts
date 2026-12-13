@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { ShoppingList, type IShoppingList } from '$models/ShoppingList';
-import { broadcast } from '$lib/server/shoppingSSE';
-import { getShoppingUser } from '$lib/server/shoppingAuth';
+import { dbConnect } from '#utils/db.ts';
+import { ShoppingList, type IShoppingList } from '#models/ShoppingList.ts';
+import { broadcast } from '#lib/server/shoppingSSE.ts';
+import { getShoppingUser } from '#lib/server/shoppingAuth.ts';
 
 type ShoppingListDoc = IShoppingList & { version: number };
 

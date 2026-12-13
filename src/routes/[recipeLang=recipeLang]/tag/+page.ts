@@ -1,6 +1,6 @@
 import type { PageLoad } from "./$types";
-import { loadWithOfflineFallback } from '$lib/offline/helpers';
-import { getAllTags } from '$lib/offline/db';
+import { loadWithOfflineFallback } from '#lib/offline/helpers.ts';
+import { getAllTags } from '#lib/offline/db.ts';
 
 export const load: PageLoad = async ({ fetch, params }) => {
     return loadWithOfflineFallback({

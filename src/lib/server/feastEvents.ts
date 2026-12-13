@@ -2,7 +2,7 @@
 // Only "named" celebrations become events — plain ferial weekdays are skipped —
 // so the subscription stays a feast calendar rather than a per-day log.
 
-import type { CalendarDay } from '$lib/calendarTypes';
+import type { CalendarDay } from '#lib/calendarTypes.ts';
 import type { ICSEvent } from './ics';
 import type { CalendarLang, Rite } from '../../routes/[faithLang=faithLang]/[calendar=calendarLang]/calendarI18n';
 import { rankDotSize } from '../../routes/[faithLang=faithLang]/[calendar=calendarLang]/calendarColors';

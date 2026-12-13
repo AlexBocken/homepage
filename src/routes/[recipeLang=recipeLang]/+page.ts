@@ -1,12 +1,12 @@
-import { browser } from '$app/environment';
-import { isOffline, canUseOfflineData } from '$lib/offline/helpers';
-import { getAllBriefRecipes, getBriefRecipesInSeasonOn, isOfflineDataAvailable } from '$lib/offline/db';
-import { rand_array } from '$lib/js/randomize';
-import { isRecipeInSeason } from '$lib/js/seasonRange';
+import { browser } from '$app/env';
+import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
+import { getAllBriefRecipes, getBriefRecipesInSeasonOn, isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { rand_array } from '#lib/js/randomize.js';
+import { isRecipeInSeason } from '#lib/js/seasonRange.ts';
 import { redirect } from '@sveltejs/kit';
-import { canonicalParams } from '$lib/js/browseParams';
+import { canonicalParams } from '#lib/js/browseParams.ts';
 import type { PageLoad } from './$types';
-import type { BriefRecipeType } from '$types/types';
+import type { BriefRecipeType } from '#types/types.ts';
 
 function addFavoriteStatus<T extends { _id: unknown }>(
 	recipes: T[],

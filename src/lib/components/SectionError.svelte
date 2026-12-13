@@ -1,10 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { resolve } from '$app/paths';
   import ErrorView from './ErrorView.svelte';
-  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '$lib/js/errorStrings';
+  import { getErrorTitle, getErrorDescription, errorLabels, pick } from '#lib/js/errorStrings.ts';
   import type { Snippet } from 'svelte';
 
   interface Props {

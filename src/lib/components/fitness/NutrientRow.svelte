@@ -9,7 +9,7 @@
 	 */
 	/**
 	 * @type {{
-	 *   row: import('$lib/fitness/nutrientRows').NutrientRow,
+	 *   row: import('#lib/fitness/nutrientRows.ts').NutrientRow,
 	 *   href?: string | null,
 	 *   child?: boolean,
 	 *   header?: boolean,
@@ -17,7 +17,7 @@
 	 *   format?: (value: number) => string,
 	 * }}
 	 */
-	import { formatGrams } from '$lib/fitness/nutritionMath';
+	import { formatGrams } from '#lib/fitness/nutritionMath.ts';
 
 	let {
 		row,
@@ -36,7 +36,7 @@
 	class:is-child={child}
 	class:is-group={header}
 	href={href || undefined}
-	data-sveltekit-noscroll={href ? true : undefined}
+	data-sveltekit-reset={href ? 'false' : undefined}
 >
 	<span class="micro-label">{row.label}</span>
 	<div class="micro-bar-wrap">

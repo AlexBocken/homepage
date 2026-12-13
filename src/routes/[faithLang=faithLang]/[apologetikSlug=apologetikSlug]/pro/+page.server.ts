@@ -4,8 +4,8 @@ import {
 	getPosLayers,
 	getPosVoices,
 	POS_ARGUMENTS as EN_POS_ARGUMENTS
-} from '$lib/data/apologetik';
-import { resolveScriptureForLang } from '$lib/server/scriptureLookup';
+} from '#lib/data/apologetik.ts';
+import { resolveScriptureForLang } from '#lib/server/scriptureLookup.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { lang } = await parent();

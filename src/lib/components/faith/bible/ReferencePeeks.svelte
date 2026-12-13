@@ -16,13 +16,13 @@
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { fetchCanon, fetchCcc, fetchCouncil, fetchMagisterium, fetchPassage } from '$lib/faith/passages';
-	import { registerPeeks } from '$lib/faith/peeks.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { fetchCanon, fetchCcc, fetchCouncil, fetchMagisterium, fetchPassage } from '#lib/faith/passages.ts';
+	import { registerPeeks } from '#lib/faith/peeks.svelte.ts';
 	import NoteText from './NoteText.svelte';
 	import SlowSpinner from './SlowSpinner.svelte';
 	import FatherAvatar from './FatherAvatar.svelte';
-	import { fatherLabel } from '$lib/faith/fathers';
+	import { fatherLabel } from '#lib/faith/fathers.ts';
 	import X from '@lucide/svelte/icons/x';
 
 	/**

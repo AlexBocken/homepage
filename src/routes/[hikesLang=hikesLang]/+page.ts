@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { HIKES } from '$lib/data/hikes.generated';
-import { HIKE_TRAVEL_URL } from '$lib/data/hikeTravel.generated';
-import { canonicalParams } from '$lib/hikes/browseParams';
-import type { HikeTravelTable } from '$types/hikes';
+import { HIKES } from '#lib/data/hikes.generated.ts';
+import { HIKE_TRAVEL_URL } from '#lib/data/hikeTravel.generated.ts';
+import { canonicalParams } from '#lib/hikes/browseParams.ts';
+import type { HikeTravelTable } from '#types/hikes.ts';
 
 // Not prerendered, for the same reason as the detail page: the header in
 // `hikes/+layout.svelte` renders the signed-in user, and that comes from

@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { templateBoard } from '$lib/server/templateBoards';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { templateBoard } from '#lib/server/templateBoards.ts';
 
 /**
  * GET /api/fitness/stats/workout-templates?activity=running|cycling
@@ -14,7 +14,7 @@ import { templateBoard } from '$lib/server/templateBoards';
  *
  * Own sessions only, and no `scope=all` counterpart: a template is a private recipe,
  * not a shared course, so there is nothing to rank across athletes. See
- * $lib/server/templateBoards for why pace rather than elapsed time is the metric.
+ * #lib/server/templateBoards for why pace rather than elapsed time is the metric.
  */
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const user = await requireAuth(locals);

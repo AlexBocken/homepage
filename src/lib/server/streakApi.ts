@@ -1,7 +1,7 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
 import type { Model } from 'mongoose';
-import { dbConnect } from '$utils/db';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export interface StreakApiSpec {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any

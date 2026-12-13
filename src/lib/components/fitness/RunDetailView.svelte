@@ -1,18 +1,18 @@
 <script>
 	import Clock from '@lucide/svelte/icons/clock';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Weight from '@lucide/svelte/icons/weight';
 	import Trophy from '@lucide/svelte/icons/trophy';
-	import { m } from '$lib/js/fitnessI18n';
-	import { getExerciseById } from '$lib/data/exercises';
-	import { prTypeLongLabel, prValueLabel } from '$lib/fitness/prLabel';
-	import { formatDurationMin } from '$lib/fitness/segmentFormat';
-	import ExerciseName from '$lib/components/fitness/ExerciseName.svelte';
-	import WeatherPill from '$lib/components/fitness/WeatherPill.svelte';
-	import KcalEstimatePill from '$lib/components/fitness/KcalEstimatePill.svelte';
-	import SessionSetsTable from '$lib/components/fitness/SessionSetsTable.svelte';
-	import GpsTrackPanel from '$lib/components/fitness/GpsTrackPanel.svelte';
+	import { m } from '#lib/js/fitnessI18n.ts';
+	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { prTypeLongLabel, prValueLabel } from '#lib/fitness/prLabel.ts';
+	import { formatDurationMin } from '#lib/fitness/segmentFormat.ts';
+	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
+	import WeatherPill from '#lib/components/fitness/WeatherPill.svelte';
+	import KcalEstimatePill from '#lib/components/fitness/KcalEstimatePill.svelte';
+	import SessionSetsTable from '#lib/components/fitness/SessionSetsTable.svelte';
+	import GpsTrackPanel from '#lib/components/fitness/GpsTrackPanel.svelte';
 
 	/**
 	 * Read-only render of a workout session — the same body the history detail

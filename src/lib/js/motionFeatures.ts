@@ -29,7 +29,7 @@ import {
 	spineAngle,
 	raiseSpread,
 	type Landmark
-} from '$lib/js/poseCoach';
+} from '#lib/js/poseCoach.ts';
 
 /**
  * Ordered feature names — the index of each name is its slot in the emitted

@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { PeriodShare } from '$models/PeriodShare';
-import { PeriodEntry } from '$models/PeriodEntry';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodShare } from '#models/PeriodShare.ts';
+import { PeriodEntry } from '#models/PeriodEntry.ts';
 
 /** GET: Get period data from all users who have shared with the current user */
 export const GET: RequestHandler = async ({ locals }) => {

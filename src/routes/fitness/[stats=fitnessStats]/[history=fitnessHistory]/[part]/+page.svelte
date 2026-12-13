@@ -5,11 +5,11 @@
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import TrendingDown from '@lucide/svelte/icons/trending-down';
 	import MinusIcon from '@lucide/svelte/icons/minus';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import { createZoomRange } from '$lib/fitness/chartRange.svelte';
-	import { bodyPartAccent } from '$lib/js/fitnessBodyParts';
-	import { sparseTrend, TREND_TAU_DAYS_BODY_PART } from '$lib/fitness/trend';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import { createZoomRange } from '#lib/fitness/chartRange.svelte.ts';
+	import { bodyPartAccent } from '#lib/js/fitnessBodyParts.ts';
+	import { sparseTrend, TREND_TAU_DAYS_BODY_PART } from '#lib/fitness/trend.ts';
 
 	let { data } = $props();
 

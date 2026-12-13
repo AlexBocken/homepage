@@ -1,9 +1,9 @@
-import { browser } from '$app/environment';
-import { isOffline, canUseOfflineData } from '$lib/offline/helpers';
-import { getBriefRecipesOverlappingMonth, isOfflineDataAvailable } from '$lib/offline/db';
-import { rand_array } from '$lib/js/randomize';
+import { browser } from '$app/env';
+import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
+import { getBriefRecipesOverlappingMonth, isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { rand_array } from '#lib/js/randomize.js';
 import type { PageLoad } from './$types';
-import type { BriefRecipeType } from '$types/types';
+import type { BriefRecipeType } from '#types/types.ts';
 
 function addFavoriteStatus<T extends { _id: unknown }>(
 	recipes: T[],

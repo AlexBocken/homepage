@@ -3,18 +3,18 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import CospendFilterBar from '$lib/components/cospend/CospendFilterBar.svelte';
-  import { getCategoryEmoji } from '$lib/utils/categories';
-  import { receiptUrl, receiptThumbUrl } from '$lib/utils/cospendImage';
-  import { toast } from '$lib/js/toast.svelte';
-  import { confirm } from '$lib/js/confirmDialog.svelte';
-  import { isSettlementPayment, getSettlementIcon, getSettlementReceiver } from '$lib/utils/settlements';
-  import AddButton from '$lib/components/AddButton.svelte';
-  import { detectCospendLang, cospendRoot, locale, splitDescription, paymentCategoryName, getCategoryOptionsI18n, m } from '$lib/js/cospendI18n';
-  import { PREDEFINED_USERS } from '$lib/config/users';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import CospendFilterBar from '#lib/components/cospend/CospendFilterBar.svelte';
+  import { getCategoryEmoji } from '#lib/utils/categories.ts';
+  import { receiptUrl, receiptThumbUrl } from '#lib/utils/cospendImage.ts';
+  import { toast } from '#lib/js/toast.svelte.ts';
+  import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+  import { isSettlementPayment, getSettlementIcon, getSettlementReceiver } from '#lib/utils/settlements.ts';
+  import AddButton from '#lib/components/AddButton.svelte';
+  import { detectCospendLang, cospendRoot, locale, splitDescription, paymentCategoryName, getCategoryOptionsI18n, m } from '#lib/js/cospendI18n.ts';
+  import { PREDEFINED_USERS } from '#lib/config/users.ts';
 
-  import { formatCurrency } from '$lib/utils/formatters';
+  import { formatCurrency } from '#lib/utils/formatters.ts';
 
   let { data } = $props();
   const lang = $derived(detectCospendLang(page.url.pathname));
@@ -62,11 +62,11 @@
   /** Navigate with a new filter set (from the filter bar), resetting to page 0. */
   function handleFilterChange(/** @type {Record<string, string>} */ f) {
     const query = new URLSearchParams(f).toString();
-    goto(query ? `?${query}` : '?', { keepFocus: true, noScroll: true });
+    goto(query ? `?${query}` : '?', { reset: false });
   }
 
   function clearFilters() {
-    goto('?', { noScroll: true });
+    goto('?', { reset: false });
   }
 
   // Progressive enhancement: only load if JavaScript is available

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { amount } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
-	import AccountPicker from '$lib/components/finance/AccountPicker.svelte';
-	import ExportTokenPanel from '$lib/components/finance/ExportTokenPanel.svelte';
+	import { amount } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
+	import AccountPicker from '#lib/components/finance/AccountPicker.svelte';
+	import ExportTokenPanel from '#lib/components/finance/ExportTokenPanel.svelte';
 
 	let { data } = $props();
 	const t = $derived(m[financesLang(languageStore.value)]);

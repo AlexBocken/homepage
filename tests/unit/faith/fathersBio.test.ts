@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BIO_EN } from '$lib/data/fathersBio.en';
-import { BIO_DE } from '$lib/data/fathersBio.de';
-import { BIO_SOURCES, bioFor, hasBio, isPerson } from '$lib/data/fathersBio';
-import { FATHERS } from '$lib/faith/fathers';
+import { BIO_EN } from '#lib/data/fathersBio.en.ts';
+import { BIO_DE } from '#lib/data/fathersBio.de.ts';
+import { BIO_SOURCES, bioFor, hasBio, isPerson } from '#lib/data/fathersBio.ts';
+import { FATHERS } from '#lib/faith/fathers.ts';
 
 describe('the commentators’ lives', () => {
 	it('every curated commentator has a life in both languages', () => {

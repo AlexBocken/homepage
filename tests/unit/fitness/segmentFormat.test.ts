@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { formatElapsed, formatMinSec, formatPaceKm, formatSegmentDate, segmentLocale } from '$lib/fitness/segmentFormat';
-import { formatPaceValue } from '$lib/data/cardioPrRanges';
-import { formatPaceAxis } from '$lib/fitness/gpsSeries';
-import { localDateStr } from '$lib/js/localDate';
+import { formatElapsed, formatMinSec, formatPaceKm, formatSegmentDate, segmentLocale } from '#lib/fitness/segmentFormat.ts';
+import { formatPaceValue } from '#lib/data/cardioPrRanges.ts';
+import { formatPaceAxis } from '#lib/fitness/gpsSeries.js';
+import { localDateStr } from '#lib/js/localDate.ts';
 
 describe('formatSegmentDate', () => {
 	// The three segment pages each had this exact formatter inline.

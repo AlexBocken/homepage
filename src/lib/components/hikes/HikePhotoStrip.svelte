@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import type { HikeTrackPoint, ImagePoint, HikeStage } from '$types/hikes';
+	import type { HikeTrackPoint, ImagePoint, HikeStage } from '#types/hikes.ts';
 	import { focused, setFocused } from './focusedImageStore.svelte';
 	import { stage } from './stageStore.svelte';
 	import MapPin from '@lucide/svelte/icons/map-pin';
@@ -10,8 +10,8 @@
 	import Expand from '@lucide/svelte/icons/expand';
 	import X from '@lucide/svelte/icons/x';
 	import { page } from '$app/state';
-	import { altFor, fmt, m, type HikesLang } from '$lib/js/hikesI18n';
-	import { nearestTrackIdx, photoElapsed } from '$lib/hikes/elapsed';
+	import { altFor, fmt, m, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import { nearestTrackIdx, photoElapsed } from '#lib/hikes/elapsed.ts';
 
 	interface Props {
 		images: ImagePoint[];

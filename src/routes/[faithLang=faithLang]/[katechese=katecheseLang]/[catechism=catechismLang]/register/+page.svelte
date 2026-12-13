@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import type { RegisterEntry, RegisterRef } from '$lib/faith/cccTypes';
+	import Seo from '#lib/components/Seo.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import type { RegisterEntry, RegisterRef } from '#lib/faith/cccTypes.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

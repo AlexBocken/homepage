@@ -1,10 +1,10 @@
 <script>
 	import { page } from '$app/state';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-	import ActivityGrid from '$lib/components/fitness/ActivityGrid.svelte';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import { createZoomRange, enumerateDays, trailingDaysRange } from '$lib/fitness/chartRange.svelte';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import ActivityGrid from '#lib/components/fitness/ActivityGrid.svelte';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import { createZoomRange, enumerateDays, trailingDaysRange } from '#lib/fitness/chartRange.svelte.ts';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	let { data } = $props();
 

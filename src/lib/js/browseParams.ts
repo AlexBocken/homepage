@@ -22,6 +22,9 @@ import { MACRO_FILTER_DEFAULTS, MACRO_KCAL_CEILING, type MacroFilter } from './r
 export { toggledParams } from './queryToggle';
 import type { RecipeBrowse, RecipeSort } from './recipeBrowse.svelte';
 
+/** Read-only query params — what `page.url.searchParams` is typed as in SvelteKit 3. */
+type ReadonlyParams = Omit<URLSearchParams, 'set' | 'append' | 'delete' | 'sort'>;
+
 const SORTS = ['season', 'alpha', 'shuffle'] as const;
 
 /** `min-max`, written only when the pair is narrower than the full range. */
@@ -43,7 +46,7 @@ function range(min: number, max: number, defMin: number, defMax: number): string
  * short and there is one canonical spelling.
  */
 function parseRange(
-	params: URLSearchParams,
+	params: ReadonlyParams,
 	key: string,
 	defMin: number,
 	defMax: number,
@@ -102,7 +105,7 @@ export function browseToParams(browse: RecipeBrowse): URLSearchParams {
  * Resets first, so applying an empty string is how the listing returns to unfiltered:
  * whatever the string does not say, the listing does not have.
  */
-export function applyParamsToBrowse(browse: RecipeBrowse, params: URLSearchParams): void {
+export function applyParamsToBrowse(browse: RecipeBrowse, params: ReadonlyParams): void {
 	browse.reset();
 
 	browse.query = params.get('q') ?? '';
@@ -180,7 +183,7 @@ export function canonicalParams(params: URLSearchParams): URLSearchParams | null
 }
 
 /** Whether a query string carries any filter this module understands. */
-export function hasBrowseParams(params: URLSearchParams): boolean {
+export function hasBrowseParams(params: ReadonlyParams): boolean {
 	return FILTER_KEYS.some((key) => params.has(key));
 }
 

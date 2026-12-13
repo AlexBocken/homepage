@@ -13,17 +13,17 @@
    *
    * Anything after the receipt (the panel's close button) goes in `children`.
    */
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import ReceiptOverlay from '$lib/components/cospend/ReceiptOverlay.svelte';
-  import { receiptUrl } from '$lib/utils/cospendImage';
-  import { getCategoryEmoji } from '$lib/utils/categories';
-  import { formatCurrency } from '$lib/utils/formatters';
-  import { locale, splitDescription, paymentCategoryName, m } from '$lib/js/cospendI18n';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import ReceiptOverlay from '#lib/components/cospend/ReceiptOverlay.svelte';
+  import { receiptUrl } from '#lib/utils/cospendImage.ts';
+  import { getCategoryEmoji } from '#lib/utils/categories.ts';
+  import { formatCurrency } from '#lib/utils/formatters.ts';
+  import { locale, splitDescription, paymentCategoryName, m } from '#lib/js/cospendI18n.ts';
 
   /**
    * @typedef {Object} Props
    * @property {any} payment
-   * @property {import('$lib/js/cospendI18n').CospendLang} lang
+   * @property {import('#lib/js/cospendI18n.ts').CospendLang} lang
    * @property {string | undefined} currentUser gets the "you" badge
    * @property {boolean} [compact]
    * @property {boolean} [showOriginalCurrency]

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import TopicInput from '$lib/components/memento/TopicInput.svelte';
-import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
+import TopicInput from '#lib/components/memento/TopicInput.svelte';
+import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
 
 const props = {
 	id: 'tags',

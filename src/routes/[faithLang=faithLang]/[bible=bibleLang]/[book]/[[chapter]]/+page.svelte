@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import BibleReader from '$lib/components/faith/bible/BibleReader.svelte';
-	import BookPage from '$lib/components/faith/bible/BookPage.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { stripMarkers } from '$lib/faith/bibleText';
+	import Seo from '#lib/components/Seo.svelte';
+	import BibleReader from '#lib/components/faith/bible/BibleReader.svelte';
+	import BookPage from '#lib/components/faith/bible/BookPage.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { stripMarkers } from '#lib/faith/bibleText.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

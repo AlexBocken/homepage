@@ -1,4 +1,4 @@
-import type { SeasonAnchorKey, SeasonEndpoint, SeasonRange } from '$types/types';
+import type { SeasonAnchorKey, SeasonEndpoint, SeasonRange } from '#types/types.ts';
 import { getLiturgicalAnchors } from './easter.svelte';
 
 function midnight(d: Date): Date {

@@ -65,7 +65,7 @@ export function getLiturgicalSeason(date: Date = new Date()): LiturgicalSeason {
 	return null;
 }
 
-import type { SeasonAnchorKey } from '$types/types';
+import type { SeasonAnchorKey } from '#types/types.ts';
 
 function addDays(d: Date, days: number): Date {
 	const out = new Date(d);

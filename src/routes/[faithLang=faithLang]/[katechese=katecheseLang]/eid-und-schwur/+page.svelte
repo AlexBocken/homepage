@@ -1,7 +1,7 @@
 <script>
-	import KatecheseArticle from '$lib/components/faith/KatecheseArticle.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import KatecheseArticle from '#lib/components/faith/KatecheseArticle.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import { page } from '$app/state';
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -12,7 +12,7 @@
 	import Church from '@lucide/svelte/icons/church';
 	import MessageSquareQuote from '@lucide/svelte/icons/message-square-quote';
 	import Handshake from '@lucide/svelte/icons/handshake';
-	import { ZWEITES_GEBOT } from '$lib/components/faith/KatecheseSeries.svelte';
+	import { ZWEITES_GEBOT } from '#lib/components/faith/KatecheseSeries.svelte';
 
 	const faithLang = $derived(page.params.faithLang ?? 'glaube');
 

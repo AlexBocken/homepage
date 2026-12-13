@@ -7,8 +7,8 @@
 	 * panel — and each button names its meal as well, since a coffee cup alone is
 	 * only obvious once you already know the convention.
 	 */
-	import { m } from '$lib/js/fitnessI18n';
-	import { MEAL_TYPES } from '$lib/fitness/meals';
+	import { m } from '#lib/js/fitnessI18n.ts';
+	import { MEAL_TYPES } from '#lib/fitness/meals.ts';
 	import { MEAL_META } from './mealMeta';
 
 	/** @type {{ value?: 'breakfast' | 'lunch' | 'dinner' | 'snack', lang?: 'en' | 'de', showLabels?: boolean, onchange?: (meal: 'breakfast' | 'lunch' | 'dinner' | 'snack') => void }} */

@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { loadReviewQueue } from '$lib/server/nutritionReviewQueue';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { loadReviewQueue } from '#lib/server/nutritionReviewQueue.ts';
 
 /**
  * The review queue's overview: how far the nutrition mappings are, and what is

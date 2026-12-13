@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getEnrichedExerciseById, findSimilarExercises } from '$lib/data/exercisedb';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { getEnrichedExerciseById, findSimilarExercises } from '#lib/data/exercisedb.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/fitness/exercises/[id] - Get enriched exercise with EDB data + similar exercises
 export const GET: RequestHandler = async ({ params, locals, url }) => {

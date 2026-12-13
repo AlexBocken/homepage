@@ -30,9 +30,9 @@
  * and gets a score matrix back. Loading, caching and refreshing live in
  * `recipeSimilarityIndex`.
  */
-import { ingredientGrams } from '$lib/js/ingredientAmount';
-import { isAnchorRef } from '$lib/js/recipeRefs';
-import { collectRequests, type RefRequest } from '$lib/server/recipeReferenceLinks';
+import { ingredientGrams } from '#lib/js/ingredientAmount.ts';
+import { isAnchorRef } from '#lib/js/recipeRefs.ts';
+import { collectRequests, type RefRequest } from '#lib/server/recipeReferenceLinks.ts';
 
 export const W_ING = 0.55;
 export const W_TAG = 0.3;

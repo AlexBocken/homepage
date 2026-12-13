@@ -1,6 +1,6 @@
 <script>
-	import { m, insightText } from '$lib/js/fitnessI18n';
-	import { projectCycles } from '$lib/js/cycleProjection';
+	import { m, insightText } from '#lib/js/fitnessI18n.ts';
+	import { projectCycles } from '#lib/js/cycleProjection.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -22,12 +22,12 @@
 	import Sprout from '@lucide/svelte/icons/sprout';
 	import Egg from '@lucide/svelte/icons/egg';
 	import Copy from '@lucide/svelte/icons/copy';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-	import { clampToViewport } from '$lib/js/clampToViewport';
-	import { localDateStr } from '$lib/js/localDate';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
 
 	/**
 	 * @type {{ periods: any[], lang: 'en' | 'de', sharedWith?: string[], readOnly?: boolean, ownerName?: string, mode?: 'entry' | 'projection' | 'full' }}
@@ -262,7 +262,7 @@
 		)
 	);
 
-	// Cycle predictions — Clue-style; extracted to $lib/js/cycleProjection.
+	// Cycle predictions — Clue-style; extracted to #lib/js/cycleProjection.
 	const predictions = $derived(projectCycles(periods, midnight));
 
 	// First future cycle (for status display)
@@ -279,7 +279,7 @@
 	// Insight copy is second-person on your own tracker and third-person ("Anna's
 	// last period was long") on someone else's, where `ownerName` is set.
 	const insightName = $derived(cap(ownerName));
-	/** @param {import('$lib/js/fitnessI18n').InsightKey} key */
+	/** @param {import('#lib/js/fitnessI18n.ts').InsightKey} key */
 	const ins_t = (key) => insightText(lang, key, insightName);
 
 	// Contextual, non-diagnostic insights about recent cycle/period behaviour.

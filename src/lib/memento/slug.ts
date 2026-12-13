@@ -17,7 +17,7 @@
  * clash needs 32 random bits to line up within one user's records. Should it
  * ever happen, the resolver breaks the tie on the name slug.
  */
-import { slugify } from '$lib/fitness/prettyUrl';
+import { slugify } from '#lib/fitness/prettyUrl.ts';
 
 export const SHORT_ID_LEN = 8;
 

@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
 import {
 	DEFAULT_DIOCESE_1962,
 	DEFAULT_DIOCESE_1969,
@@ -18,8 +18,8 @@ import {
 	getYear,
 	getYear1962,
 	isoFor
-} from '$lib/server/liturgicalCalendar';
-import type { CalendarDay, FeastDot, SeasonArc, YearDay } from '$lib/calendarTypes';
+} from '#lib/server/liturgicalCalendar.ts';
+import type { CalendarDay, FeastDot, SeasonArc, YearDay } from '#lib/calendarTypes.ts';
 
 export type {
 	CalendarDay,
@@ -29,7 +29,7 @@ export type {
 	Rite1962Detail,
 	SeasonArc,
 	YearDay
-} from '$lib/calendarTypes';
+} from '#lib/calendarTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, locals, fetch }) => {
 	const slug = expectedSlug(params.faithLang);

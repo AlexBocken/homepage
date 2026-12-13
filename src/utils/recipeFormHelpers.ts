@@ -5,8 +5,8 @@
  * for SvelteKit form actions with progressive enhancement support.
  */
 
-import type { IngredientItem, InstructionItem, SeasonRange, TranslatedRecipeType, TranslationMetadata } from '$types/types';
-import { hasFinalWeightOverride, type FinalWeightOverride } from '$lib/js/finalWeight';
+import type { IngredientItem, InstructionItem, SeasonRange, TranslatedRecipeType, TranslationMetadata } from '#types/types.ts';
+import { hasFinalWeightOverride, type FinalWeightOverride } from '#lib/js/finalWeight.ts';
 
 export interface RecipeFormData {
 	// Basic fields
@@ -49,11 +49,11 @@ export interface RecipeFormData {
 		mediapath: string;
 		alt: string;
 		caption: string;
-		/** Blurred `data:` URI placeholder — see $lib/server/lqip. */
+		/** Blurred `data:` URI placeholder — see #lib/server/lqip. */
 		blur?: string;
 	}>;
 
-	// Finished weight override (denominator only — see $lib/js/finalWeight)
+	// Finished weight override (denominator only — see #lib/js/finalWeight)
 	finalWeight?: FinalWeightOverride;
 
 	// Cake form

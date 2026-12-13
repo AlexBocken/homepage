@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { canonSlug } from '$lib/faith/bibleCanon';
-import { activePlan, firstUnreadChapter, markRead, perBook, planPeriods, readingLog, resetLog, streakDays, streakFor, unmarkRead, validDay, validKey, type ResetScope } from '$lib/server/bibleReading';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { canonSlug } from '#lib/faith/bibleCanon.ts';
+import { activePlan, firstUnreadChapter, markRead, perBook, planPeriods, readingLog, resetLog, streakDays, streakFor, unmarkRead, validDay, validKey, type ResetScope } from '#lib/server/bibleReading.ts';
 
 // The reading log of the signed-in reader, plan or no plan.
 //   GET    ?today=YYYY-MM-DD           → chapters read, per-book counts, reading days, streak

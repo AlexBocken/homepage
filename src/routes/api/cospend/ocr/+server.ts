@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { OCR_SERVICE_URL } from '$env/static/private';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { OCR_SERVICE_URL } from '$app/env/private';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // Internal PP-OCR microservice. Inlined at build time from .env, like the rest
 // of our config. Bound to localhost on the server; never exposed publicly.

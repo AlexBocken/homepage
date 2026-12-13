@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeShares } from '$lib/utils/cospendSplits';
-import { detectTotalLine, parsePrice, type ReceiptLine } from '$lib/utils/receiptOcr';
+import { computeShares } from '#lib/utils/cospendSplits.ts';
+import { detectTotalLine, parsePrice, type ReceiptLine } from '#lib/utils/receiptOcr.ts';
 
 /** A detected text box; `row` spaces lines 40px apart, as on a printed receipt. */
 function box(text: string, row: number, x = 0, height = 30, slope = 0): ReceiptLine {

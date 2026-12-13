@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { search, sectionTitle } from '$lib/server/ccc';
-import { langFromFaithSlug } from '$lib/js/faithI18n';
+import { search, sectionTitle } from '#lib/server/ccc.ts';
+import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 
 // GET /api/glaube/katechismus/suche?q=Gewissen — paragraphs whose text contains
 // the words, in the language of the faith slug it is called under. Each hit

@@ -1,8 +1,8 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { getCompany, setCompanyMedia } from '$lib/server/memento/repo';
-import { deletePhotoFiles, storeIcon, storePhoto } from '$lib/server/memento/photos';
-import { COMPANY_MEDIA, type CompanyMediaSlot } from '$lib/memento/types';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { getCompany, setCompanyMedia } from '#lib/server/memento/repo.ts';
+import { deletePhotoFiles, storeIcon, storePhoto } from '#lib/server/memento/photos.ts';
+import { COMPANY_MEDIA, type CompanyMediaSlot } from '#lib/memento/types.ts';
 
 // Upload a company picture (multipart: `image` file, `slot` = image | icon | iconDark).
 export const POST: RequestHandler = async ({ locals, params, request }) => {

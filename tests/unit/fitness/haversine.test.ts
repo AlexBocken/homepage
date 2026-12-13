@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { haversineKm, trackDistance as gpxTrackDistance } from '$lib/gpx';
-import { haversine, trackDistance } from '$lib/fitness/gpsSeries.js';
+import { haversineKm, trackDistance as gpxTrackDistance } from '#lib/gpx.ts';
+import { haversine, trackDistance } from '#lib/fitness/gpsSeries.js';
 
 /**
  * Reference copy of the haversine that used to live, character for character,
- * in `$lib/gpx`, `$lib/fitness/gpsSeries.js` and the session snap endpoint.
- * The three copies were folded into `$lib/gpx`; this pins that every caller
+ * in `#lib/gpx.ts`, `#lib/fitness/gpsSeries.js` and the session snap endpoint.
+ * The three copies were folded into `#lib/gpx.ts`; this pins that every caller
  * still gets bit-identical numbers (segment matching compares distances against
  * thresholds, so even a last-ulp drift could flip a match).
  */

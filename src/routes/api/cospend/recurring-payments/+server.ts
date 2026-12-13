@@ -1,11 +1,11 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { RecurringPayment, type IRecurringPayment } from '$models/RecurringPayment';
-import { dbConnect } from '$utils/db';
+import { RecurringPayment, type IRecurringPayment } from '#models/RecurringPayment.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { calculateNextExecutionDate, validateCronExpression } from '$lib/utils/recurring';
-import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '$lib/js/cospendI18n';
-import { assertPersonalWithinTotal, isSplitMethod } from '$lib/server/cospendValidation';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { calculateNextExecutionDate, validateCronExpression } from '#lib/utils/recurring.ts';
+import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '#lib/js/cospendI18n.ts';
+import { assertPersonalWithinTotal, isSplitMethod } from '#lib/server/cospendValidation.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
   await requireAuth(locals);

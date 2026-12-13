@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { getLanguageContext } from '$lib/contexts/languageContext.js';
+	import { getLanguageContext } from '#lib/contexts/languageContext.js';
 
 	let { latinPrimary = true, hasLatin = true, children }: { latinPrimary?: boolean, hasLatin?: boolean, children?: Snippet<[boolean, string]> } = $props();
 

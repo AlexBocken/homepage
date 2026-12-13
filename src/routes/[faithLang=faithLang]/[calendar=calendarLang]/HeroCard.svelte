@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CalendarDay } from '$lib/calendarTypes';
+	import type { CalendarDay } from '#lib/calendarTypes.ts';
 	import { formatLongDate, rankEmphasis, humanizePsalterWeek, humanizeSundayCycle, type CalendarLang, m, m1962 } from './calendarI18n';
 	import { litBg, litInk } from './calendarColors';
 

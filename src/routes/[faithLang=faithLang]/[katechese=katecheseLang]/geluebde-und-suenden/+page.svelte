@@ -1,8 +1,8 @@
 <script>
-	import KatecheseArticle from '$lib/components/faith/KatecheseArticle.svelte';
-	import { jumpTo } from '$lib/js/scrollSpy.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import KatecheseArticle from '#lib/components/faith/KatecheseArticle.svelte';
+	import { jumpTo } from '#lib/js/scrollSpy.svelte.ts';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import Skull from '@lucide/svelte/icons/skull';
 	import Flame from '@lucide/svelte/icons/flame';
@@ -14,7 +14,7 @@
 	import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
 	import Coins from '@lucide/svelte/icons/coins';
 	import EqualNot from '@lucide/svelte/icons/equal-not';
-	import { ERSTES_GEBOT } from '$lib/components/faith/KatecheseSeries.svelte';
+	import { ERSTES_GEBOT } from '#lib/components/faith/KatecheseSeries.svelte';
 
 	const tocItems = [
 		{ id: 'geluebde', short: 'Das Gelübde', href: '#geluebde' },

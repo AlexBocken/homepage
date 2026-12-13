@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { pathLang } from '$lib/js/slugs';
+import { pathLang } from '#lib/js/slugs.ts';
 
 type Fetch = typeof globalThis.fetch;
 
@@ -32,5 +32,5 @@ export async function errorWithVerse(
 	message = ''
 ): Promise<never> {
 	const bibleQuote = await getRandomVerse(fetch, pathname);
-	error(status, { message, bibleQuote, lang: errorLang(pathname) });
+	error(status, message, { bibleQuote, lang: errorLang(pathname) });
 }

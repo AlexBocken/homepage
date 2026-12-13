@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES, SPLIT_METHODS, type RecurringFrequency, type SplitMethod } from '$lib/js/cospendI18n';
+import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES, SPLIT_METHODS, type RecurringFrequency, type SplitMethod } from '#lib/js/cospendI18n.ts';
 
 export interface IRecurringPayment {
   _id?: string;

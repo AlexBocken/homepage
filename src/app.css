@@ -159,7 +159,7 @@
 	   fading in reads as detail arriving rather than a block of colour swapping
 	   out. Deliberately theme-independent — the raster looks the same in both
 	   themes, and a dark placeholder would flash on load. Route ghost colour
-	   matches ROUTE_COLOR in $lib/data/mapTiles. */
+	   matches ROUTE_COLOR in #lib/data/mapTiles. */
 	--map-tone: #b2b6ab;
 	--map-route: #f4511e;
 

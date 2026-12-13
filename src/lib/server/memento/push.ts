@@ -5,10 +5,10 @@
  * push is simply off.
  */
 import { error } from '@sveltejs/kit';
-import { VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '$env/static/private';
+import { VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '$app/env/private';
 import * as webpush from 'web-push';
-import { dbConnect } from '$utils/db';
-import { MementoPushSubscription } from '$models/MementoPushSubscription';
+import { dbConnect } from '#utils/db.ts';
+import { MementoPushSubscription } from '#models/MementoPushSubscription.ts';
 
 export interface PushPayload {
 	title: string;

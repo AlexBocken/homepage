@@ -26,20 +26,20 @@
 	import { untrack, type Component } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { page } from '$app/state';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import TimePicker from '$lib/components/TimePicker.svelte';
-	import { HUBS } from '$lib/hikes/hubs';
-	import { localDateStr } from '$lib/js/localDate';
-	import { activeHub, setHub } from '$lib/hikes/travelHub.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import TimePicker from '#lib/components/TimePicker.svelte';
+	import { HUBS } from '#lib/hikes/hubs.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import { activeHub, setHub } from '#lib/hikes/travelHub.svelte.ts';
 	import {
 		formatTravelMinutes,
 		transfersLabel,
 		travelEstimate,
 		travelSampledFor,
 		type TravelDirection
-	} from '$lib/hikes/travel';
-	import { fmt, hikesLocale, m, type HikesLang } from '$lib/js/hikesI18n';
-	import type { HikeTravelTable, HubId } from '$types/hikes';
+	} from '#lib/hikes/travel.ts';
+	import { fmt, hikesLocale, m, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import type { HikeTravelTable, HubId } from '#types/hikes.ts';
 
 	interface Props {
 		/** Prefilled start. The sentinel `<current location>` (also `current`,

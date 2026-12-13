@@ -2,14 +2,14 @@
  * After a nightly run: if there's news about people I know, one push
  * notification to my devices, opening Coming up.
  */
-import { MementoNewsItem } from '$models/MementoNewsItem';
-import { MementoResearchRun } from '$models/MementoResearchRun';
-import { MementoReport } from '$models/MementoReport';
-import { MementoCompany } from '$models/MementoCompany';
-import { getSettings } from '$lib/server/memento/repo';
-import { sendToUser } from '$lib/server/memento/push';
-import { m } from '$lib/js/mementoI18n';
-import { slugParam } from '$lib/memento/slug';
+import { MementoNewsItem } from '#models/MementoNewsItem.ts';
+import { MementoResearchRun } from '#models/MementoResearchRun.ts';
+import { MementoReport } from '#models/MementoReport.ts';
+import { MementoCompany } from '#models/MementoCompany.ts';
+import { getSettings } from '#lib/server/memento/repo.ts';
+import { sendToUser } from '#lib/server/memento/push.ts';
+import { m } from '#lib/js/mementoI18n.ts';
+import { slugParam } from '#lib/memento/slug.ts';
 
 /** New items from this run that touch people I know. */
 export async function newsWorthTelling(user: string, runId: string): Promise<number> {

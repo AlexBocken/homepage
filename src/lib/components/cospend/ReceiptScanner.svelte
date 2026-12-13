@@ -3,13 +3,13 @@
   import ScanLine from '@lucide/svelte/icons/scan-line';
   import X from '@lucide/svelte/icons/x';
   import ProfilePicture from './ProfilePicture.svelte';
-  import { m } from '$lib/js/cospendI18n';
-  import { scanReceipt, parsePrice } from '$lib/utils/receiptOcr';
-  import { penColor } from '$lib/utils/receiptColors';
+  import { m } from '#lib/js/cospendI18n.ts';
+  import { scanReceipt, parsePrice } from '#lib/utils/receiptOcr.ts';
+  import { penColor } from '#lib/utils/receiptColors.ts';
 
-  /** @typedef {import('$lib/utils/receiptOcr').ReceiptScan} ReceiptScan */
-  /** @typedef {import('$lib/utils/receiptOcr').ReceiptBox} ReceiptBox */
-  /** @typedef {import('$lib/utils/receiptOcr').ReceiptAnnotations} ReceiptAnnotations */
+  /** @typedef {import('#lib/utils/receiptOcr.ts').ReceiptScan} ReceiptScan */
+  /** @typedef {import('#lib/utils/receiptOcr.ts').ReceiptBox} ReceiptBox */
+  /** @typedef {import('#lib/utils/receiptOcr.ts').ReceiptAnnotations} ReceiptAnnotations */
 
   let {
     /** @type {File | null} */
@@ -108,7 +108,7 @@
     /** @param {ReceiptBox} b */
     const f = (b) => ({ x0: b.x0 / W, y0: b.y0 / H, x1: b.x1 / W, y1: b.y1 / H });
     const tb = override ? override.box : scan.totalBox;
-    /** @type {import('$lib/utils/receiptOcr').ReceiptAnnotationItem[]} */
+    /** @type {import('#lib/utils/receiptOcr.ts').ReceiptAnnotationItem[]} */
     const items = [];
     for (const b of pricedBoxes) {
       const u = assignments[keyOf(b.bbox)];

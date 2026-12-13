@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validPrayerSlugs } from '$lib/data/prayerSlugs';
-import { PRAYERS, PRAYER_SLUGS, prayerBySlug, prayerSlug } from '$lib/faith/prayers';
+import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
+import { PRAYERS, PRAYER_SLUGS, prayerBySlug, prayerSlug } from '#lib/faith/prayers.ts';
 
 // The slug list as it was written out by hand before it was derived from the
 // registry. Any prayer URL that worked then must still work.

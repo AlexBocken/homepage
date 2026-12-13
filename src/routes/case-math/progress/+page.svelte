@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { CATEGORIES, SKILLS, SKILL_BY_ID } from '$lib/js/caseMath/skills';
-	import { streak } from '$lib/js/caseMath/adaptive';
-	import { percent, secs } from '$lib/js/caseMath/display';
-	import { localDateStr } from '$lib/js/localDate';
-	import Heatmap from '$lib/components/caseMath/Heatmap.svelte';
-	import TrendChart from '$lib/components/caseMath/TrendChart.svelte';
+	import { CATEGORIES, SKILLS, SKILL_BY_ID } from '#lib/js/caseMath/skills.ts';
+	import { streak } from '#lib/js/caseMath/adaptive.ts';
+	import { percent, secs } from '#lib/js/caseMath/display.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import Heatmap from '#lib/components/caseMath/Heatmap.svelte';
+	import TrendChart from '#lib/components/caseMath/TrendChart.svelte';
 
 	let { data } = $props();
 	const overview = $derived(data.overview);

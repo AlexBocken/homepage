@@ -5,7 +5,7 @@
   import SearchX from '@lucide/svelte/icons/search-x';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
-  import { m } from '$lib/js/commonI18n';
+  import { m } from '#lib/js/commonI18n.ts';
   interface BibleQuote {
     text: string;
     reference: string;

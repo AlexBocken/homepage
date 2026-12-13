@@ -8,7 +8,7 @@ export type NutritionPer100g = {
   // selenium column at all, and USDA has iodine for 0.5% of foods and no chromium
   // or molybdenum. An absent key means "this source never measured it" — it is
   // never written as 0, which would claim the food contains none. See
-  // $lib/fitness/traceMinerals for how totals are summed over that gap.
+  // #lib/fitness/traceMinerals for how totals are summed over that gap.
   copper?: number;     // mg
   manganese?: number;  // mg
   iodine?: number;     // mcg
@@ -39,10 +39,10 @@ export type NutritionPer100g = {
   starch?: number; fructose?: number; lactose?: number;
   // The two energy sources that are neither macro nor alcohol (g). Sugar alcohols
   // yield 2.4 kcal/g and organic acids 3, which is most of what a food's stated
-  // energy carries beyond 4/9/4. BLS only. See $lib/fitness/nutritionMath.
+  // energy carries beyond 4/9/4. BLS only. See #lib/fitness/nutritionMath.
   sugarAlcohols?: number; organicAcids?: number;
   // Fatty acids (g/100g). Only `saturatedFat` is universal; the rest are optional
-  // because coverage varies sharply by source (see $lib/fitness/fattyAcids).
+  // because coverage varies sharply by source (see #lib/fitness/fattyAcids).
   //
   // Individual acids are stored as measured and never rolled up at write time:
   // omega-3 and omega-6 totals are summed on read, so a later importer that adds
@@ -72,7 +72,7 @@ export type NutritionPer100g = {
   //
   // Carries the calories the macros cannot: ethanol is 7 kcal/g and is neither
   // protein, fat nor carbohydrate, so a beer's stated energy is roughly four times
-  // its Atwater sum. See $lib/fitness/nutritionMath.
+  // its Atwater sum. See #lib/fitness/nutritionMath.
   alcohol?: number;
   // Amino acids (g/100g) — available from BLS, partially from USDA
   isoleucine?: number; leucine?: number; lysine?: number; methionine?: number;
@@ -262,7 +262,7 @@ export type RecipeModelType = {
 	  mediapath: string;
 	  alt: string;
 	  caption?: string;
-	  /** Blurred `data:` URI placeholder — see $lib/server/lqip. */
+	  /** Blurred `data:` URI placeholder — see #lib/server/lqip. */
 	  blur?: string;
   }];
   description: string;
@@ -323,7 +323,7 @@ export type BriefRecipeType = {
 		mediapath: string;
 		alt: string;
 		caption?: string;
-		/** Blurred `data:` URI placeholder — see $lib/server/lqip. */
+		/** Blurred `data:` URI placeholder — see #lib/server/lqip. */
 		blur?: string;
 	}]
 	description: string;
@@ -331,5 +331,5 @@ export type BriefRecipeType = {
 	seasonRanges?: SeasonRange[];
 	portions?: string;
 	/** Macro split + energy, for listing filters. Null when never calculated. */
-	macros?: import('$lib/js/recipeMacros').RecipeMacros | null;
+	macros?: import('#lib/js/recipeMacros.ts').RecipeMacros | null;
 }

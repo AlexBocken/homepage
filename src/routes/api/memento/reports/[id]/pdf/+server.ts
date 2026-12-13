@@ -1,7 +1,7 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { reportFile } from '$lib/server/memento/repo';
-import { readReportPdf } from '$lib/server/memento/reportFiles';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { reportFile } from '#lib/server/memento/repo.ts';
+import { readReportPdf } from '#lib/server/memento/reportFiles.ts';
 
 // An uploaded report PDF — only to the user whose report it is.
 export const GET: RequestHandler = async ({ locals, params }) => {

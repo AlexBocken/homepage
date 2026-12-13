@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
-	import { GPS_STORAGE_KEY, gpsStore, toggleLocation } from '$lib/hikes/userLocation';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
+	import { GPS_STORAGE_KEY, gpsStore, toggleLocation } from '#lib/hikes/userLocation.ts';
 	import Locate from '@lucide/svelte/icons/locate';
 	import LocateOff from '@lucide/svelte/icons/locate-off';
 

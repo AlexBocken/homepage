@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { MAX_LEVEL, SKILLS, SKILL_BY_ID } from '$lib/js/caseMath/skills';
-	import { TIPS } from '$lib/js/caseMath/tips';
-	import { newSeed, pick } from '$lib/js/caseMath/rng';
-	import type { PlannedQuestion } from '$lib/js/caseMath/adaptive';
-	import Drill from '$lib/components/caseMath/Drill.svelte';
-	import TipCard from '$lib/components/caseMath/TipCard.svelte';
+	import { MAX_LEVEL, SKILLS, SKILL_BY_ID } from '#lib/js/caseMath/skills.ts';
+	import { TIPS } from '#lib/js/caseMath/tips.ts';
+	import { newSeed, pick } from '#lib/js/caseMath/rng.ts';
+	import type { PlannedQuestion } from '#lib/js/caseMath/adaptive.ts';
+	import Drill from '#lib/components/caseMath/Drill.svelte';
+	import TipCard from '#lib/components/caseMath/TipCard.svelte';
 
 	let { data } = $props();
 

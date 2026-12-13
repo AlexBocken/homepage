@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Chart, registerables } from 'chart.js';
-	import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
-	import type { WeekSummary } from '$lib/server/caseMath';
+	import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
+	import type { WeekSummary } from '#lib/server/caseMath.ts';
 
 	let { weeks, height = '280px' }: { weeks: WeekSummary[]; height?: string } = $props();
 

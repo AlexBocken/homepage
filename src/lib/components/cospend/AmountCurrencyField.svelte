@@ -2,7 +2,7 @@
   /**
    * Amount input + currency select, with a live CHF conversion preview when a
    * foreign currency is picked. The rate itself comes from `fx`
-   * (`createExchangeRate()` in `$lib/js/exchangeRate.svelte`), which the page
+   * (`createExchangeRate()` in `#lib/js/exchangeRate.svelte.ts`), which the page
    * owns so it can also use the converted amount.
    *
    * The `<label for={id}>` stays in the page.
@@ -12,7 +12,7 @@
    * @typedef {Object} Props
    * @property {string | number | null | undefined} amount
    * @property {string | null | undefined} currency
-   * @property {import('$lib/js/exchangeRate.svelte').ExchangeRate} fx
+   * @property {import('#lib/js/exchangeRate.svelte.ts').ExchangeRate} fx
    * @property {string} [id] id of the amount input
    * @property {string} [name] name of the amount input
    * @property {string} [currencyName] name of the currency select

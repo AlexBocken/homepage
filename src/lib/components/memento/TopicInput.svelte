@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { normalizeTag, tagStyle } from '$lib/memento/types';
-	import { fold } from '$lib/memento/text';
+	import { normalizeTag, tagStyle } from '#lib/memento/types.ts';
+	import { fold } from '#lib/memento/text.ts';
 
 	/**
 	 * Tag / topic entry: the chosen ones as coloured chips in the field, and

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import LogIn from '@lucide/svelte/icons/log-in';
-	import { m, type CommonLang } from '$lib/js/commonI18n';
-	import { pwaStore } from '$lib/stores/pwa.svelte';
-	import { clickOutside } from '$lib/js/clickOutside';
+	import { m, type CommonLang } from '#lib/js/commonI18n.ts';
+	import { pwaStore } from '#lib/stores/pwa.svelte.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
 
 	let { user, recipeLang = 'rezepte', lang = 'de' } = $props();
 	const t = $derived(m[lang as CommonLang]);

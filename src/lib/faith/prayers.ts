@@ -5,7 +5,7 @@
  * it is looked up by id in `prayerComponents.ts`, kept apart so that the slug
  * list can be imported without pulling every prayer into the bundle.
  */
-import type { FaithKey, FaithLang } from '$lib/js/faithI18n';
+import type { FaithKey, FaithLang } from '#lib/js/faithI18n.ts';
 
 type Dict = Record<FaithKey, string>;
 

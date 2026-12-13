@@ -1,7 +1,7 @@
 import type { PageLoad } from "./$types";
-import { browser } from '$app/environment';
-import { isOffline, canUseOfflineData } from '$lib/offline/helpers';
-import { getAllBriefRecipes, isOfflineDataAvailable } from '$lib/offline/db';
+import { browser } from '$app/env';
+import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
+import { getAllBriefRecipes, isOfflineDataAvailable } from '#lib/offline/db.ts';
 
 // Store favorites in localStorage for offline access
 const FAVORITES_STORAGE_KEY = 'bocken-favorites';

@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireSelf, getUser } from '$lib/server/authentik';
-import { sendEmailChangeVerification } from '$lib/server/mailer';
-import { dbConnect } from '$utils/db';
-import { EmailChangeToken } from '$models/EmailChangeToken';
+import { requireSelf, getUser } from '#lib/server/authentik.ts';
+import { sendEmailChangeVerification } from '#lib/server/mailer.ts';
+import { dbConnect } from '#utils/db.ts';
+import { EmailChangeToken } from '#models/EmailChangeToken.ts';
 
 // Pragmatic email check — Authentik does the authoritative validation on write.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

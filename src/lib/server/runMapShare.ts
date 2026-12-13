@@ -9,7 +9,7 @@
  * another session id.
  */
 import crypto from 'node:crypto';
-import { AUTH_SECRET } from '$env/static/private';
+import { AUTH_SECRET } from '$app/env/private';
 
 function sign(sessionId: string): string {
 	return crypto

@@ -1,12 +1,12 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
+import { dbConnect } from '#utils/db.ts';
 import {
 	countRegenerable,
 	regenerateSessionBatch,
 	regenerateSegmentBatch,
 	pruneStaleImages
-} from '$lib/server/fitnessImageRegen';
+} from '#lib/server/fitnessImageRegen.ts';
 
 /**
  * Bulk regeneration of the pre-rendered fitness images, driven by

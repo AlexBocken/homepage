@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { cubicOut } from 'svelte/easing';
-	import type { Frieze, FriezeLeaf } from '$lib/faith/cccTypes';
+	import type { Frieze, FriezeLeaf } from '#lib/faith/cccTypes.ts';
 	import RollingNumber from './RollingNumber.svelte';
 	import PartIcon from './PartIcon.svelte';
 	import { partAccent as accent } from './parts';

@@ -2,12 +2,12 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { onMount, onDestroy } from 'svelte';
-  import Header from '$lib/components/Header.svelte';
-  import UserHeader from '$lib/components/UserHeader.svelte';
+  import Header from '#lib/components/Header.svelte';
+  import UserHeader from '#lib/components/UserHeader.svelte';
   import ClipboardList from '@lucide/svelte/icons/clipboard-list';
   import Trophy from '@lucide/svelte/icons/trophy';
   import History from '@lucide/svelte/icons/history';
-  import { precacheShells } from '$lib/offline/precacheShells';
+  import { precacheShells } from '#lib/offline/precacheShells.ts';
   let { data, children } = $props();
   let user = $derived(data.session?.user);
 

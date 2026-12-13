@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Header from '$lib/components/Header.svelte';
-	import UserHeader from '$lib/components/UserHeader.svelte';
-	import LanguageSelector from '$lib/components/LanguageSelector.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, mementoLang } from '$lib/js/mementoI18n';
-	import { maybeSyncOffline } from '$lib/memento/offline';
+	import Header from '#lib/components/Header.svelte';
+	import UserHeader from '#lib/components/UserHeader.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { maybeSyncOffline } from '#lib/memento/offline.ts';
 	import { onMount } from 'svelte';
 	import WifiOff from '@lucide/svelte/icons/wifi-off';
 	import Search from '@lucide/svelte/icons/search';

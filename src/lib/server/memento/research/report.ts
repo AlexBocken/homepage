@@ -9,14 +9,14 @@
  * once a year per company. A found report is only suggested; it is read
  * after the user confirms it's the right one.
  */
-import { RESEARCH_DRY_RUN, RESEARCH_MODEL, SEARXNG_URL } from '$env/static/private';
-import { dbConnect } from '$utils/db';
-import { MementoReport } from '$models/MementoReport';
-import { MementoCompany } from '$models/MementoCompany';
-import { getIndex } from '$lib/server/memento/repo';
-import { readReportPdf, isPdf, MAX_REPORT_BYTES } from '$lib/server/memento/reportFiles';
-import { currentJobsAt } from '$lib/memento/org';
-import { contactName, type CompanyDTO, type ContactDTO, type ReportFactDTO, type ReportKind } from '$lib/memento/types';
+import { RESEARCH_DRY_RUN, RESEARCH_MODEL, SEARXNG_URL } from '$app/env/private';
+import { dbConnect } from '#utils/db.ts';
+import { MementoReport } from '#models/MementoReport.ts';
+import { MementoCompany } from '#models/MementoCompany.ts';
+import { getIndex } from '#lib/server/memento/repo.ts';
+import { readReportPdf, isPdf, MAX_REPORT_BYTES } from '#lib/server/memento/reportFiles.ts';
+import { currentJobsAt } from '#lib/memento/org.ts';
+import { contactName, type CompanyDTO, type ContactDTO, type ReportFactDTO, type ReportKind } from '#lib/memento/types.ts';
 import { parseSearxng } from './sources';
 import { ollamaLlm, type Llm } from './llm';
 import { matchPeople, type PersonRef } from './match';

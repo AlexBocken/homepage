@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	triageState, trustLevel, buildRows, coverageOf, unsureReasons, unmappedLines, reviewSummary,
-} from '$lib/js/nutritionTriage';
+} from '#lib/js/nutritionTriage.ts';
 
 const matched = {
 	matchMethod: 'embedding',

@@ -1,6 +1,6 @@
 <script>
   /** "Paid by" picker for the payment forms: one radio pill with avatar per user. */
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
 
   /**
    * @typedef {Object} Props

@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { lookupReference } from '$lib/server/bible';
-import { resolveStaticAsset } from '$lib/server/staticAsset';
+import { lookupReference } from '#lib/server/bible.ts';
+import { resolveStaticAsset } from '#lib/server/staticAsset.ts';
 
 const tsvFiles: Record<string, string> = {
   glaube: 'allioli.tsv',

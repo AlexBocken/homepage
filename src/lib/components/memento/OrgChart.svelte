@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { contactName, primaryPhoto } from '$lib/memento/types';
-	import type { CompanyOrg, OrgNode } from '$lib/memento/org';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { contactName, primaryPhoto } from '#lib/memento/types.ts';
+	import type { CompanyOrg, OrgNode } from '#lib/memento/org.ts';
 
 	/**
 	 * An org chart as nested lists: the hierarchy is real markup (screen readers

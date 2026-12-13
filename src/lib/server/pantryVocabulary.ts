@@ -1,7 +1,7 @@
 /**
  * The pantry search's view of the recipes: which cleaned ingredient keys exist,
  * which cover which, and what every recipe needs. Built from the ingredient
- * *text* ($lib/js/pantryNames), not from the nutrition mappings — those point
+ * *text* (#lib/js/pantryNames), not from the nutrition mappings — those point
  * the same food at BLS in one recipe and USDA in another.
  *
  * Merging names is where it can go wrong, so every merge has to be confirmed
@@ -10,14 +10,14 @@
  *   stays apart from "kirsch" (cherries/kirsch);
  * - kinds — "ruchmehl" covers "mehl" (… flour/flour), but "knoblauch" does not
  *   cover "lauch" (garlic/leek);
- * - plus what $lib/data/pantryOverrides adds or forbids by hand.
+ * - plus what #lib/data/pantryOverrides adds or forbids by hand.
  *
- * Pure — the cached, database-backed copy is `$lib/server/pantryIndex`.
+ * Pure — the cached, database-backed copy is `#lib/server/pantryIndex.ts`.
  */
-import { cleanIngredientLine, displayLabel, englishHead } from '$lib/js/pantryNames';
-import { sectionRepeatCheck } from '$lib/js/recipeRefs';
-import { DEFAULT_BASICS, DERIVED_SUFFIXES, EXTRA_COVERS, NOT_COVERS } from '$lib/data/pantryOverrides';
-import type { PantryIndex, PantryNeed, PantryRecipe } from '$lib/js/pantryMatch';
+import { cleanIngredientLine, displayLabel, englishHead } from '#lib/js/pantryNames.ts';
+import { sectionRepeatCheck } from '#lib/js/recipeRefs.ts';
+import { DEFAULT_BASICS, DERIVED_SUFFIXES, EXTRA_COVERS, NOT_COVERS } from '#lib/data/pantryOverrides.ts';
+import type { PantryIndex, PantryNeed, PantryRecipe } from '#lib/js/pantryMatch.ts';
 
 const PLURAL_SUFFIXES = ['nen', 'en', 'er', 'n', 'e', 's'];
 /** A compound ending this short ("ei" in "brei") is too likely a coincidence. */

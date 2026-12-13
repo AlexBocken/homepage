@@ -1,18 +1,18 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { usdaDisplayName } from '$lib/data/usdaNamesDe';
-import { BLS_DB } from '$lib/data/blsDb';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FavoriteIngredient } from '$models/FavoriteIngredient';
-import { Recipe } from '$models/Recipe';
-import { OpenFoodFact } from '$models/OpenFoodFact';
-import { computePer100g } from '$lib/server/recipePer100g';
-import { searchBlsUsda, scoreName, queryWords, NAME_LENGTH_PENALTY } from '$lib/server/nutritionSearchIndex';
-import { offPortions } from '$lib/server/offPortions';
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import { resolveBarcodeOverrides } from '$lib/server/barcodeOverrides';
-import { groupsPresent } from '$lib/fitness/microCoverage';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { usdaDisplayName } from '#lib/data/usdaNamesDe.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FavoriteIngredient } from '#models/FavoriteIngredient.ts';
+import { Recipe } from '#models/Recipe.ts';
+import { OpenFoodFact } from '#models/OpenFoodFact.ts';
+import { computePer100g } from '#lib/server/recipePer100g.ts';
+import { searchBlsUsda, scoreName, queryWords, NAME_LENGTH_PENALTY } from '#lib/server/nutritionSearchIndex.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import { resolveBarcodeOverrides } from '#lib/server/barcodeOverrides.ts';
+import { groupsPresent } from '#lib/fitness/microCoverage.ts';
 
 type SearchResult = {
 	source: 'bls' | 'usda' | 'recipe' | 'off';

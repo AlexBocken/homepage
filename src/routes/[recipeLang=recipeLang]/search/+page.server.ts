@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getUserFavorites, addFavoriteStatusToRecipes } from "$lib/server/favorites";
+import { getUserFavorites, addFavoriteStatusToRecipes } from "#lib/server/favorites.ts";
 
 /**
  * The search page hands the whole collection to `createRecipeBrowse()` and lets

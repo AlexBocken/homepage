@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { promises as fs } from 'node:fs';
-import { dbConnect } from '$utils/db';
-import { Segment } from '$models/Segment';
-import { ensureSegmentMapImage, runMapPath } from '$lib/server/runMapImage';
+import { dbConnect } from '#utils/db.ts';
+import { Segment } from '#models/Segment.ts';
+import { ensureSegmentMapImage, runMapPath } from '#lib/server/runMapImage.ts';
 import type { RequestHandler } from './$types';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 /**
  * Static route-map image for a segment, generated lazily on first request and

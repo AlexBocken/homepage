@@ -9,7 +9,7 @@
 	// an atomic inline regardless of the joiner (seen on phones, "ihn,|³").
 	// So the word the marker hangs on is cut off its run and wrapped with
 	// the marker in a no-wrap span; the joiner stays for copy and paste.
-	import { splitMarkers, type TextSegment } from '$lib/faith/bibleText';
+	import { splitMarkers, type TextSegment } from '#lib/faith/bibleText.ts';
 
 	interface Props {
 		text: string;

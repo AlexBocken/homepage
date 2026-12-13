@@ -1,7 +1,7 @@
 /**
  * Build-time renderer for the labelled aerial base map ("Luftbild").
  *
- * That layer is a MapLibre vector style (see `$lib/hikes/imageryLayer` and the
+ * That layer is a MapLibre vector style (see `#lib/hikes/imageryLayer.ts` and the
  * tile proxy's `/vt/…` route), so unlike the raster layers it can't be pieced
  * together from tiles with sharp: the labels only exist once MapLibre draws
  * them. So we let MapLibre draw them — in headless Chromium (Playwright's, the

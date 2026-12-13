@@ -9,8 +9,8 @@ import {
 	getFilterOptionsAll,
 	searchAllExercises,
 	type LocalizedEnrichedExercise
-} from '$lib/data/exercisedb';
-import type { CatalogFilters, CatalogQuery, ExerciseSummary } from '$lib/fitness/exerciseCatalog';
+} from '#lib/data/exercisedb.ts';
+import type { CatalogFilters, CatalogQuery, ExerciseSummary } from '#lib/fitness/exerciseCatalog.ts';
 
 export function toSummary(e: LocalizedEnrichedExercise): ExerciseSummary {
 	return {

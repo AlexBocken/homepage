@@ -4,10 +4,10 @@
  * the run identically.
  */
 import type { RunCard } from './runMapImage';
-import { getExerciseById } from '$lib/data/exercises';
-import { formatPaceValue } from '$lib/data/cardioPrRanges';
-import { prTypeLabel } from '$lib/data/prLabels';
-import { formatElapsed, formatPaceKm } from '$lib/fitness/segmentFormat';
+import { getExerciseById } from '#lib/data/exercises.ts';
+import { formatPaceValue } from '#lib/data/cardioPrRanges.ts';
+import { prTypeLabel } from '#lib/data/prLabels.ts';
+import { formatElapsed, formatPaceKm } from '#lib/fitness/segmentFormat.ts';
 
 type CardSession = {
 	name?: string;

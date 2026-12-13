@@ -5,12 +5,12 @@
 	 * book's page. Both routes render this with the same data shape.
 	 */
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import FatherAvatar from './FatherAvatar.svelte';
-	import { fatherLabel, portraitUrl } from '$lib/faith/fathers';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import type { Entry } from '$lib/server/commentary';
-	import type { FatherGroup } from '$lib/faith/fathers';
+	import { fatherLabel, portraitUrl } from '#lib/faith/fathers.ts';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import type { Entry } from '#lib/server/commentary.ts';
+	import type { FatherGroup } from '#lib/faith/fathers.ts';
 
 	export type CommentaryPageData = {
 		lang: string;

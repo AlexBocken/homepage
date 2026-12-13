@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { RequestHandler } from './$types';

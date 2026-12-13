@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutSchedule } from '$models/WorkoutSchedule';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { getNextScheduledTemplate } from '$lib/server/workoutSchedule';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSchedule } from '#models/WorkoutSchedule.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { getNextScheduledTemplate } from '#lib/server/workoutSchedule.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/fitness/schedule - Get the user's workout schedule and next workout
 export const GET: RequestHandler = async ({ locals }) => {

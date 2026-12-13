@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { catalogQueryFromParams } from '$lib/fitness/exerciseCatalog';
-import { searchCatalog } from '$lib/server/exerciseCatalog';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { catalogQueryFromParams } from '#lib/fitness/exerciseCatalog.ts';
+import { searchCatalog } from '#lib/server/exerciseCatalog.ts';
 
 // GET /api/fitness/exercises/catalog — search the static ExerciseDB catalogue.
 // Params: q, type (all|non-stretch|cardio|stretch), eq[], muscle[], bodyPart[],

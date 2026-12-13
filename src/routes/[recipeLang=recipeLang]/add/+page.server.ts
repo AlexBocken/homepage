@@ -1,21 +1,21 @@
 import { redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from './$types';
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import { stripHtmlTags } from '$lib/js/stripHtmlTags';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
 import {
 	extractRecipeFromFormData,
 	serializeRecipeForDatabase,
 	splitClearedFields
-} from '$utils/recipeFormHelpers';
+} from '#utils/recipeFormHelpers.ts';
 import {
 	requireRecipeEditor,
 	validationFailure,
 	saveUploadedImage,
 	dbFailure,
 	unexpectedFailure
-} from '$lib/server/recipeFormAction';
+} from '#lib/server/recipeFormAction.ts';
 
 export const load: PageServerLoad = async ({locals, params}) => {
     // Add is German-only - redirect to German version

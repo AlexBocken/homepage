@@ -1,4 +1,4 @@
-import { PeriodShare } from '$models/PeriodShare';
+import { PeriodShare } from '#models/PeriodShare.ts';
 
 /**
  * Whether `user` may modify `owner`'s period calendar: true if they are the

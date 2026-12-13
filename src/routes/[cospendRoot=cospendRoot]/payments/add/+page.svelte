@@ -1,23 +1,23 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { toast } from '$lib/js/toast.svelte';
+  import { toast } from '#lib/js/toast.svelte.ts';
   import { page } from '$app/state';
-  import { detectCospendLang, cospendRoot, locale, frequencyDescription, m } from '$lib/js/cospendI18n';
-  import { buildSplitPayload } from '$lib/utils/cospendSplits';
-  import { PREDEFINED_USERS, isPredefinedUsersMode } from '$lib/config/users';
-  import { validateCronExpression, calculateNextExecutionDate } from '$lib/utils/recurring';
-  import CategoryPills from '$lib/components/cospend/CategoryPills.svelte';
-  import PayerPills from '$lib/components/cospend/PayerPills.svelte';
-  import SplitMethodSelector from '$lib/components/cospend/SplitMethodSelector.svelte';
-  import UsersList from '$lib/components/cospend/UsersList.svelte';
-  import ImageUpload from '$lib/components/ImageUpload.svelte';
-  import ReceiptScanner from '$lib/components/cospend/ReceiptScanner.svelte';
-  import SaveFab from '$lib/components/SaveFab.svelte';
-  import Toggle from '$lib/components/Toggle.svelte';
-  import DatePicker from '$lib/components/DatePicker.svelte';
-  import AmountCurrencyField from '$lib/components/cospend/AmountCurrencyField.svelte';
-  import { createExchangeRate } from '$lib/js/exchangeRate.svelte';
+  import { detectCospendLang, cospendRoot, locale, frequencyDescription, m } from '#lib/js/cospendI18n.ts';
+  import { buildSplitPayload } from '#lib/utils/cospendSplits.ts';
+  import { PREDEFINED_USERS, isPredefinedUsersMode } from '#lib/config/users.ts';
+  import { validateCronExpression, calculateNextExecutionDate } from '#lib/utils/recurring.ts';
+  import CategoryPills from '#lib/components/cospend/CategoryPills.svelte';
+  import PayerPills from '#lib/components/cospend/PayerPills.svelte';
+  import SplitMethodSelector from '#lib/components/cospend/SplitMethodSelector.svelte';
+  import UsersList from '#lib/components/cospend/UsersList.svelte';
+  import ImageUpload from '#lib/components/ImageUpload.svelte';
+  import ReceiptScanner from '#lib/components/cospend/ReceiptScanner.svelte';
+  import SaveFab from '#lib/components/SaveFab.svelte';
+  import Toggle from '#lib/components/Toggle.svelte';
+  import DatePicker from '#lib/components/DatePicker.svelte';
+  import AmountCurrencyField from '#lib/components/cospend/AmountCurrencyField.svelte';
+  import { createExchangeRate } from '#lib/js/exchangeRate.svelte.ts';
 
   let { data } = $props();
 
@@ -52,12 +52,12 @@
   let imageFile = $state(null);
   let imagePreview = $state('');
   let uploading = $state(false);
-  /** @type {import('$lib/utils/receiptOcr').ReceiptScan | null} */
+  /** @type {import('#lib/utils/receiptOcr.ts').ReceiptScan | null} */
   let receiptScan = $state(null);
-  /** @type {import('$lib/utils/receiptOcr').ReceiptAnnotations | null} */
+  /** @type {import('#lib/utils/receiptOcr.ts').ReceiptAnnotations | null} */
   let receiptAnnotations = $state(null);
 
-  /** @param {import('$lib/utils/receiptOcr').ReceiptAnnotations} ann */
+  /** @param {import('#lib/utils/receiptOcr.ts').ReceiptAnnotations} ann */
   function handleReceiptAnnotations(ann) {
     receiptAnnotations = ann;
   }
@@ -67,7 +67,7 @@
     formData.date = date;
   }
 
-  /** @param {import('$lib/utils/receiptOcr').ReceiptScan} scan */
+  /** @param {import('#lib/utils/receiptOcr.ts').ReceiptScan} scan */
   function handleReceiptScanned(scan) {
     receiptScan = scan;
     if (scan.total != null) {

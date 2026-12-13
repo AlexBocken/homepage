@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ActionButton from '$lib/components/ActionButton.svelte';
+	import ActionButton from '#lib/components/ActionButton.svelte';
 
 	/**
 	 * The floating "+" in the corner (the site's ActionButton, as on the recipe

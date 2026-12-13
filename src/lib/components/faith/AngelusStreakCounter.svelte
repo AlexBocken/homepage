@@ -1,12 +1,12 @@
 <script lang="ts">
-import { browser } from '$app/environment';
-import { getAngelusStreak, getCurrentTimeSlot, type TimeSlot } from '$lib/stores/angelusStreak.svelte';
-import StreakAura from '$lib/components/faith/StreakAura.svelte';
-import StreakInfoButton from '$lib/components/faith/StreakInfoButton.svelte';
+import { browser } from '$app/env';
+import { getAngelusStreak, getCurrentTimeSlot, type TimeSlot } from '#lib/stores/angelusStreak.svelte.ts';
+import StreakAura from '#lib/components/faith/StreakAura.svelte';
+import StreakInfoButton from '#lib/components/faith/StreakInfoButton.svelte';
 import Coffee from '@lucide/svelte/icons/coffee';
 import Sun from '@lucide/svelte/icons/sun';
 import Moon from '@lucide/svelte/icons/moon';
-import { m, type FaithLang } from '$lib/js/faithI18n';
+import { m, type FaithLang } from '#lib/js/faithI18n.ts';
 import { tick, onMount } from 'svelte';
 
 let burst = $state(false);

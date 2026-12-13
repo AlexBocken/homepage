@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { allAuthors } from '$lib/server/commentary';
-import { hasBio } from '$lib/data/fathersBio';
+import { allAuthors } from '#lib/server/commentary.ts';
+import { hasBio } from '#lib/data/fathersBio.ts';
 
 /** Everyone who speaks in the reader, grouped into Fathers, medievals and moderns. */
 export const load: PageServerLoad = async ({ params }) => {

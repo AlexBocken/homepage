@@ -1,7 +1,7 @@
 /**
  * Faith route i18n — UI translations and slug mappings.
  *
- * Translation tables live per-locale in `$lib/i18n/faith/{de,en,la}.ts`.
+ * Translation tables live per-locale in `#lib/i18n/faith/{de,en,la}.ts`.
  * `de.ts` is the source of truth for the key set; `en.ts` and `la.ts` use
  * `satisfies Record<keyof typeof de, string>` so any missing translation
  * surfaces as a TypeScript error at build time.
@@ -12,11 +12,11 @@
  * directly.
  */
 
-import { de } from '$lib/i18n/faith/de';
-import { en } from '$lib/i18n/faith/en';
-import { la } from '$lib/i18n/faith/la';
-import { makeT } from '$lib/js/commonI18n';
-import { SLUGS, langOfSlug, slugFor, slugMatcher } from '$lib/js/slugs';
+import { de } from '#lib/i18n/faith/de.ts';
+import { en } from '#lib/i18n/faith/en.ts';
+import { la } from '#lib/i18n/faith/la.ts';
+import { makeT } from '#lib/js/commonI18n.ts';
+import { SLUGS, langOfSlug, slugFor, slugMatcher } from '#lib/js/slugs.ts';
 
 /** All faith translations, keyed by locale. */
 export const m = { de, en, la } as const;

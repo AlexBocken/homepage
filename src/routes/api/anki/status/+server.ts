@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
-import { requireSelf } from '$lib/server/authentik';
+import { requireSelf } from '#lib/server/authentik.ts';
 // Inlined at build time. The dynamic form reads process.env on the *server*,
 // which the deploy never populates — it sources .env_prod around `pnpm build`
 // and ships only build output — so the token arrived empty and the bridge
@@ -11,7 +11,7 @@ import {
 	ANKI_BRIDGE_URL,
 	ANKI_BRIDGE_TOKEN,
 	ANKI_SYNC_PUBLIC_URL
-} from '$env/static/private';
+} from '$app/env/private';
 
 const ANKI_GROUP = 'anki_users';
 const TIMEOUT_MS = 3000;

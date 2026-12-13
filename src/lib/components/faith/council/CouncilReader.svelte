@@ -12,9 +12,9 @@
 	 * Everything works with no script running: a footnote marker is an anchor to
 	 * its note and an article is addressable by `#a11`.
 	 */
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { addressed } from '$lib/faith/councilText';
-	import type { CouncilArticle, CouncilNote } from '$lib/faith/councilTypes';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { addressed } from '#lib/faith/councilText.ts';
+	import type { CouncilArticle, CouncilNote } from '#lib/faith/councilTypes.ts';
 
 	interface Props {
 		lang: FaithLang;

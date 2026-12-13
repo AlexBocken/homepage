@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { verifyFinanceApiToken } from '$lib/server/financeApiAuth';
-import { overridesCsv } from '$lib/server/financeOverrides';
+import { verifyFinanceApiToken } from '#lib/server/financeApiAuth.ts';
+import { overridesCsv } from '#lib/server/financeOverrides.ts';
 
 // Read-only export of the stored /finances categorizations as CSV, for the
 // ledger repo's pull script (accounting/tools/pull_overrides.sh). Authenticated

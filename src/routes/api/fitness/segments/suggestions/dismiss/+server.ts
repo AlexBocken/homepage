@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { DismissedSuggestion } from '$models/DismissedSuggestion';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { DismissedSuggestion } from '#models/DismissedSuggestion.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // POST /api/fitness/segments/suggestions/dismiss — permanently hide a suggested
 // corridor (by its route hash) for the caller.

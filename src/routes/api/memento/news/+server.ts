@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { mementoUser } from '$lib/server/memento/auth';
-import { listNews } from '$lib/server/memento/repo';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { listNews } from '#lib/server/memento/repo.ts';
 
 // News from client research: ?companyId= or ?contactId=, else everything recent.
 export const GET: RequestHandler = async ({ locals, url }) => {

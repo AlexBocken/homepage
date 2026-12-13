@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { localDateOffset, localDateStr } from '$lib/js/localDate';
-import { createSyncedStreak } from '$lib/stores/syncedStreak.svelte';
+import { browser } from '$app/env';
+import { localDateOffset, localDateStr } from '#lib/js/localDate.ts';
+import { createSyncedStreak } from '#lib/stores/syncedStreak.svelte.ts';
 
 const STORAGE_KEY = 'rosary_streak';
 const STREAK_WINDOW_MS = 48 * 60 * 60 * 1000; // 48 hours — covers dateline crossings

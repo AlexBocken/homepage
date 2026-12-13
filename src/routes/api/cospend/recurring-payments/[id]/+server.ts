@@ -1,14 +1,14 @@
 import type { RequestHandler } from './$types';
-import { RecurringPayment } from '$models/RecurringPayment';
-import { dbConnect } from '$utils/db';
+import { RecurringPayment } from '#models/RecurringPayment.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { calculateNextExecutionDate, validateCronExpression } from '$lib/utils/recurring';
-import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '$lib/js/cospendI18n';
-import { assertPersonalWithinTotal, isSplitMethod } from '$lib/server/cospendValidation';
+import { calculateNextExecutionDate, validateCronExpression } from '#lib/utils/recurring.ts';
+import { PAYMENT_CATEGORIES, RECURRING_FREQUENCIES } from '#lib/js/cospendI18n.ts';
+import { assertPersonalWithinTotal, isSplitMethod } from '#lib/server/cospendValidation.ts';
 import mongoose from 'mongoose';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { rethrowHttp } from '$lib/server/middleware/httpErrors';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { rethrowHttp } from '#lib/server/middleware/httpErrors.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
   await requireAuth(locals);

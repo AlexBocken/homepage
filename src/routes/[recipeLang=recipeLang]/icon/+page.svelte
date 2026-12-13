@@ -2,9 +2,9 @@
     import { resolve } from '$app/paths';
     import type { PageData } from './$types';
     let { data }: { data: PageData } = $props();
-    import Seo from '$lib/components/Seo.svelte';
+    import Seo from '#lib/components/Seo.svelte';
 
-    import { m, type RecipesLang } from '$lib/js/recipesI18n';
+    import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
     const lang = $derived(data.lang as RecipesLang);
     const t = $derived(m[lang]);
     const isEnglish = $derived(lang === 'en');

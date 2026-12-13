@@ -1,11 +1,11 @@
 import type { Actions, PageServerLoad } from './$types';
 import { redirect, fail } from '@sveltejs/kit';
-import { Recipe } from '$models/Recipe';
-import { markRecipesChanged } from '$lib/server/recipeChanges';
-import { dbConnect } from '$utils/db';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { loadReviewQueue, type ReviewQueue } from '$lib/server/nutritionReviewQueue';
-import { syncGlobalOverwrites } from '$lib/server/nutritionOverwriteSync';
+import { Recipe } from '#models/Recipe.ts';
+import { markRecipesChanged } from '#lib/server/recipeChanges.ts';
+import { dbConnect } from '#utils/db.ts';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { loadReviewQueue, type ReviewQueue } from '#lib/server/nutritionReviewQueue.ts';
+import { syncGlobalOverwrites } from '#lib/server/nutritionOverwriteSync.ts';
 
 /**
  * Where this recipe sits in the walk, and where "next" goes.

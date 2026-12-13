@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { catalogFilters } from '$lib/server/exerciseCatalog';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { catalogFilters } from '#lib/server/exerciseCatalog.ts';
 
 // GET /api/fitness/exercises/catalog/filters — body parts, equipment and
 // targets present in the static catalogue (the Mongo-backed

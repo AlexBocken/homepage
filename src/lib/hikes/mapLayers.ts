@@ -1,6 +1,6 @@
 import type * as Leaflet from 'leaflet';
-import { TILE_URL, TILE_ATTRIBUTION, tileLayerOptions } from '$lib/data/mapTiles';
-import { imageryLayer } from '$lib/hikes/imageryLayer';
+import { TILE_URL, TILE_ATTRIBUTION, tileLayerOptions } from '#lib/data/mapTiles.ts';
+import { imageryLayer } from '#lib/hikes/imageryLayer.ts';
 
 /**
  * The base layers the hikes maps offer, and switching between them.

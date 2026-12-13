@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ImageEditor from '$lib/components/recipes/ImageEditor.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
+	import ImageEditor from '#lib/components/recipes/ImageEditor.svelte';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 	import Camera from '@lucide/svelte/icons/camera';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -14,7 +14,7 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { m } from '$lib/js/commonI18n';
+	import { m } from '#lib/js/commonI18n.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

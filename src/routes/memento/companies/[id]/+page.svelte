@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import Markdown from '$lib/components/memento/Markdown.svelte';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import Markdown from '#lib/components/memento/Markdown.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import PersonPrint from '$lib/components/memento/PersonPrint.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import CompanyOrgSection from '$lib/components/memento/CompanyOrgSection.svelte';
-	import CompanyNews from '$lib/components/memento/CompanyNews.svelte';
-	import CompanyReports from '$lib/components/memento/CompanyReports.svelte';
+	import PersonPrint from '#lib/components/memento/PersonPrint.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import CompanyOrgSection from '#lib/components/memento/CompanyOrgSection.svelte';
+	import CompanyNews from '#lib/components/memento/CompanyNews.svelte';
+	import CompanyReports from '#lib/components/memento/CompanyReports.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { compareFuzzyDesc, formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { contactName, photoUrl, primaryPhoto, tagStyle, type CompanyMediaSlot, type ContactDTO } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { contactName, photoUrl, primaryPhoto, tagStyle, type CompanyMediaSlot, type ContactDTO } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -56,7 +56,7 @@
 		try {
 			await api(`/companies/${co._id}`, 'PUT', { ...form, aliases: split(form.aliases), tags: split(form.tags) });
 			editing = false;
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		} finally {
@@ -84,7 +84,7 @@
 			body.set('slot', slot);
 			const res = await fetch(`/api/memento/companies/${co._id}/media`, { method: 'POST', body });
 			if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? t.error_generic);
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		} finally {
@@ -94,7 +94,7 @@
 	async function clearMedia(slot: CompanyMediaSlot) {
 		try {
 			await api(`/companies/${co._id}/media/${slot}`, 'DELETE');
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		}
@@ -104,7 +104,7 @@
 		if (!(await confirm(t.confirm_delete_company, { destructive: true, confirmText: t.delete, cancelText: t.cancel }))) return;
 		try {
 			await api(`/companies/${co._id}`, 'DELETE');
-			await goto(resolve('/memento'), { invalidateAll: true });
+			await goto(resolve('/memento'), { refreshAll: true });
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : t.error_generic;
 		}

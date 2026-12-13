@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error } from '@sveltejs/kit';
-import { FINANCE_SERVICE_URL } from '$env/static/private';
-import { requireFinanceOwner } from '$lib/server/middleware/auth';
+import { FINANCE_SERVICE_URL } from '$app/env/private';
+import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
 
 // Internal beancount JSON API. Bound to localhost on the server; never exposed
 // publicly. Inlined at build time from .env, like OCR_SERVICE_URL. This route is

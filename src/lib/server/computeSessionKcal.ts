@@ -3,12 +3,12 @@
  * Uses the best available method: GPS track > distance+duration > flat rate.
  * Fetches user demographics from DB for strength estimation.
  */
-import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '$lib/data/kcalEstimate';
-import { estimateCardioKcal } from '$lib/data/cardioKcalEstimate';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import type { IKcalEstimate, ICompletedExercise } from '$models/WorkoutSession';
+import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '#lib/data/kcalEstimate.ts';
+import { estimateCardioKcal } from '#lib/data/cardioKcalEstimate.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import type { IKcalEstimate, ICompletedExercise } from '#models/WorkoutSession.ts';
 
 export async function computeSessionKcal(
 	exercises: ICompletedExercise[],

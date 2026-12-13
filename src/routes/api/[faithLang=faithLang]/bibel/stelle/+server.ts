@@ -1,6 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveReference } from '$lib/server/bibleBooks';
+import { resolveReference } from '#lib/server/bibleBooks.ts';
 
 // GET /api/glaube/bibel/stelle?ref=Gen%201,1 — a footnote cross-reference as a
 // short passage, for the reader's hover peek and the phone's reference sheet.

@@ -1,14 +1,14 @@
 <script>
-	import { createNutritionCalculator } from '$lib/js/nutrition.svelte';
-	import RingGraph from '$lib/components/fitness/RingGraph.svelte';
-	import NutrientRow from '$lib/components/fitness/NutrientRow.svelte';
-	import DriSourceInfo from '$lib/components/fitness/DriSourceInfo.svelte';
-	import { NUTRIENT_META, getDRI, REFERENCE_ENERGY } from '$lib/data/dailyReferenceIntake';
-	import { nutrientRows } from '$lib/fitness/nutrientRows';
-	import { MINERAL_ORDER, VITAMIN_ORDER } from '$lib/fitness/nutrientOrder';
-	import { m } from '$lib/js/recipesI18n';
+	import { createNutritionCalculator } from '#lib/js/nutrition.svelte.ts';
+	import RingGraph from '#lib/components/fitness/RingGraph.svelte';
+	import NutrientRow from '#lib/components/fitness/NutrientRow.svelte';
+	import DriSourceInfo from '#lib/components/fitness/DriSourceInfo.svelte';
+	import { NUTRIENT_META, getDRI, REFERENCE_ENERGY } from '#lib/data/dailyReferenceIntake.ts';
+	import { nutrientRows } from '#lib/fitness/nutrientRows.ts';
+	import { MINERAL_ORDER, VITAMIN_ORDER } from '#lib/fitness/nutrientOrder.ts';
+	import { m } from '#lib/js/recipesI18n.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+	/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 
 	let { flatIngredients, nutritionMappings, sectionNames, referencedNutrition, multiplier, portions, isEnglish, actions } = $props();
 	const lang = $derived(/** @type {RecipesLang} */ (isEnglish ? 'en' : 'de'));

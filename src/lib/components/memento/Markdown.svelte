@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { renderMarkdown } from '$lib/memento/markdown';
+	import { renderMarkdown } from '#lib/memento/markdown.ts';
 
 	/** Notes as light Markdown (escaped first — see markdown.ts — so {@html} is safe). */
 	let { text, class: cls = '' }: { text: string; class?: string } = $props();

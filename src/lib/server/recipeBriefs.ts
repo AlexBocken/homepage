@@ -1,7 +1,7 @@
-import { Recipe } from '$models/Recipe';
-import { dbConnect } from '$utils/db';
-import type { BriefRecipeType } from '$types/types';
-import { briefQueryConfig, toBrief } from '$lib/server/recipeHelpers';
+import { Recipe } from '#models/Recipe.ts';
+import { dbConnect } from '#utils/db.ts';
+import type { BriefRecipeType } from '#types/types.ts';
+import { briefQueryConfig, toBrief } from '#lib/server/recipeHelpers.ts';
 
 /**
  * Cache budget for brief recipe lists (category / tag / icon / month).

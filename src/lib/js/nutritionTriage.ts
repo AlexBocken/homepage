@@ -14,11 +14,11 @@
  *
  * **How much of the dish is accounted for** — weighted by grams, not by row
  * count. "12 of 14 mapped" does not tell you those two are 40% of the pot. This
- * is the same principle `$lib/fitness/microCoverage` already applies to the food
+ * is the same principle `#lib/fitness/microCoverage.ts` already applies to the food
  * diary, where coverage is weighted by calories rather than by entries.
  */
-import { ingredientGrams, parseAmount } from '$lib/js/ingredientAmount';
-import { parseAnchorRecipeRef } from '$lib/js/recipeRefs';
+import { ingredientGrams, parseAmount } from '#lib/js/ingredientAmount.ts';
+import { parseAnchorRecipeRef } from '#lib/js/recipeRefs.ts';
 
 /** Below this, an automatic match is a guess worth confirming. */
 export const UNSURE_CONFIDENCE = 0.6;

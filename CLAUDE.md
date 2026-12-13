@@ -122,7 +122,7 @@ variable.
 
 ## Chart.js theme reactivity
 Charts, canvases and map tiles can't read CSS variables. Use
-`$lib/js/darkMode.svelte`:
+`#lib/js/darkMode.svelte.ts`:
 - `isDarkTheme()` — whether the page is dark right now (`data-theme`, else the
   OS preference).
 - `onThemeChange(cb)` — calls `cb` when either changes; returns the unsubscribe.
@@ -130,7 +130,7 @@ Charts, canvases and map tiles can't read CSS variables. Use
 - `createDarkMode()` — reactive `.dark` flag for a component (call during init).
 
 ```js
-import { isDarkTheme, onThemeChange } from '$lib/js/darkMode.svelte';
+import { isDarkTheme, onThemeChange } from '#lib/js/darkMode.svelte.ts';
 const textColor = isDarkTheme() ? '#D8DEE9' : '#2E3440';
 $effect(() => onThemeChange(rebuildChart));
 ```
@@ -240,7 +240,7 @@ those, and they would only apply with `css.transformer: 'lightningcss'`, which
 this repo doesn't set. Writing both by hand makes it dedupe them down to **only** the
 `-webkit-` property, silently dropping the standard one and breaking blur in
 Firefox. The sole exception is the offline page's inline CSS string in
-`service-worker.ts`, which never passes through Lightning CSS.
+`src/service-worker/index.ts`, which never passes through Lightning CSS.
 
 ## Typography
 - Font stack: Helvetica, Arial, "Noto Sans", sans-serif
@@ -259,7 +259,7 @@ Prefer these existing components over rolling your own or reaching for a library
 Most take `$bindable` props and small callbacks; check the source for the exact
 prop list before using.
 
-## Shared (`$lib/components/`)
+## Shared (`#lib/components/`)
 - `DatePicker.svelte` — themed date picker. `bind:value` (YYYY-MM-DD), `lang`,
   `min`/`max` (YYYY-MM-DD strings), `fontSize`, `onchange()`. Use this for ALL
   date inputs — never a raw `<input type="date">`.
@@ -268,7 +268,7 @@ prop list before using.
   `:global(.search)` when embedding inline.
 - `Toggle.svelte` — iOS-style switch. Use instead of a raw checkbox for
   user-facing booleans.
-- `confirm()` from `$lib/js/confirmDialog.svelte` — themed confirm dialog.
+- `confirm()` from `#lib/js/confirmDialog.svelte` — themed confirm dialog.
   `await confirm(message, { title?, confirmText?, cancelText?, destructive? })`
   returns `Promise<boolean>`. Use this for ALL confirmations — never the native
   `confirm()`/`alert()`/`prompt()`. The `<ConfirmDialog />` host is already
@@ -283,7 +283,7 @@ prop list before using.
   bars over the track), `oncommit()` (fires on drag-end / key, not every move).
   Generic despite its folder — reused outside hikes.
 
-## Cospend (`$lib/components/cospend/`)
+## Cospend (`#lib/components/cospend/`)
 - `ProfilePicture.svelte` — user avatar from `bocken.org/static/user/...`,
   initials fallback. `username`, `size`.
 - `CospendFilterBar.svelte` — collapsible search + filter panel (category/payer
@@ -296,10 +296,10 @@ prop list before using.
 - `SplitMethodSelector.svelte` — split-method cards + live per-person ledger.
 
 ## Conventions
-- Receipt image URL: build with `receiptUrl()` from `$lib/utils/cospendImage`
+- Receipt image URL: build with `receiptUrl()` from `#lib/utils/cospendImage`
   (never reference the stored filename directly).
-- Cospend categories/colours: `$lib/js/cospendI18n` (`PAYMENT_CATEGORIES`,
-  `getCategoryOptionsI18n`) and `$lib/utils/receiptColors` (`penColor`).
+- Cospend categories/colours: `#lib/js/cospendI18n` (`PAYMENT_CATEGORIES`,
+  `getCategoryOptionsI18n`) and `#lib/utils/receiptColors` (`penColor`).
 
 # End-to-End Tests (Playwright)
 

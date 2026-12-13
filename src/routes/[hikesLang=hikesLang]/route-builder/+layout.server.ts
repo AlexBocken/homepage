@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { clientSession } from '$lib/server/session';
+import { clientSession } from '#lib/server/session.ts';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const session = locals.session ?? (await locals.auth());

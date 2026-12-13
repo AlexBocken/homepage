@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { baseRecipeShortName, mergeRefs } from '$lib/js/translationRefs';
+import { baseRecipeShortName, mergeRefs } from '#lib/js/translationRefs.ts';
 
 const names = new Map([['teig', { enName: 'Dough' }]]);
 

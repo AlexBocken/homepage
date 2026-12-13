@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import ContactForm from '$lib/components/memento/ContactForm.svelte';
-import { emptyContactInput, type ContactInput } from '$lib/memento/types';
+import ContactForm from '#lib/components/memento/ContactForm.svelte';
+import { emptyContactInput, type ContactInput } from '#lib/memento/types.ts';
 
 const people = [
 	{ _id: 'ben', name: 'Ben Huber', photo: null },

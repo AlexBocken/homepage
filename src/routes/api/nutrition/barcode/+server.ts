@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { OpenFoodFact } from '$models/OpenFoodFact';
-import { offPortions } from '$lib/server/offPortions';
-import { fetchFromOffApi, cacheOffProduct } from '$lib/server/offLookup';
-import { offPer100gToAppUnits } from '$lib/fitness/offUnits';
-import { resolveBarcodeOverride } from '$lib/server/barcodeOverrides';
+import { dbConnect } from '#utils/db.ts';
+import { OpenFoodFact } from '#models/OpenFoodFact.ts';
+import { offPortions } from '#lib/server/offPortions.ts';
+import { fetchFromOffApi, cacheOffProduct } from '#lib/server/offLookup.ts';
+import { offPer100gToAppUnits } from '#lib/fitness/offUnits.ts';
+import { resolveBarcodeOverride } from '#lib/server/barcodeOverrides.ts';
 
 /** GET /api/nutrition/barcode?code=3017620422003 */
 export const GET: RequestHandler = async ({ url }) => {

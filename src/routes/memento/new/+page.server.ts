@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { mementoUser } from '$lib/server/memento/auth';
-import { contactLites, findContactByLinkedin, listAttributes, listCompanies, listProjects, listTags } from '$lib/server/memento/repo';
-import { parseQuickAdd } from '$lib/memento/quickadd';
+import { mementoUser } from '#lib/server/memento/auth.ts';
+import { contactLites, findContactByLinkedin, listAttributes, listCompanies, listProjects, listTags } from '#lib/server/memento/repo.ts';
+import { parseQuickAdd } from '#lib/memento/quickadd.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = await mementoUser(locals);

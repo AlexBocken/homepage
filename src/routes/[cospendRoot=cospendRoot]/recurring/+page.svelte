@@ -1,15 +1,15 @@
 <script>
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
-  import { getCategoryEmoji } from '$lib/utils/categories';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import { toast } from '$lib/js/toast.svelte';
-  import { confirm } from '$lib/js/confirmDialog.svelte';
-  import AddButton from '$lib/components/AddButton.svelte';
-  import { formatCurrency } from '$lib/utils/formatters';
-  import Toggle from '$lib/components/Toggle.svelte';
+  import { getCategoryEmoji } from '#lib/utils/categories.ts';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import { toast } from '#lib/js/toast.svelte.ts';
+  import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+  import AddButton from '#lib/components/AddButton.svelte';
+  import { formatCurrency } from '#lib/utils/formatters.ts';
+  import Toggle from '#lib/components/Toggle.svelte';
   import { page } from '$app/state';
-  import { detectCospendLang, cospendRoot, locale, paymentCategoryName, frequencyDescription, formatNextExecutionI18n, m } from '$lib/js/cospendI18n';
+  import { detectCospendLang, cospendRoot, locale, paymentCategoryName, frequencyDescription, formatNextExecutionI18n, m } from '#lib/js/cospendI18n.ts';
 
   let { data } = $props();
 

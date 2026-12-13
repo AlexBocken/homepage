@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import QuickAdd from '$lib/components/memento/QuickAdd.svelte';
+	import QuickAdd from '#lib/components/memento/QuickAdd.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import QueryInput from '$lib/components/memento/QueryInput.svelte';
-	import CompanyMark from '$lib/components/memento/CompanyMark.svelte';
-	import EventEditor from '$lib/components/memento/EventEditor.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { compareFuzzyDesc, formatFuzzy } from '$lib/memento/fuzzyDate';
-	import { parseQuery, rank } from '$lib/memento/query';
-	import { EVENT_SCHEMA, buildEventSubjects, buildVocab } from '$lib/memento/schemas';
-	import { attrSlug } from '$lib/memento/search';
-	import { contactName, primaryPhoto, tagUsage, type EventDTO } from '$lib/memento/types';
+	import QueryInput from '#lib/components/memento/QueryInput.svelte';
+	import CompanyMark from '#lib/components/memento/CompanyMark.svelte';
+	import EventEditor from '#lib/components/memento/EventEditor.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { compareFuzzyDesc, formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import { parseQuery, rank } from '#lib/memento/query.ts';
+	import { EVENT_SCHEMA, buildEventSubjects, buildVocab } from '#lib/memento/schemas.ts';
+	import { attrSlug } from '#lib/memento/search.ts';
+	import { contactName, primaryPhoto, tagUsage, type EventDTO } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -65,7 +65,7 @@
 	});
 
 	async function created(ev: EventDTO) {
-		await goto(resolve('/memento/events/[id]', { id: ev._id }), { invalidateAll: true });
+		await goto(resolve('/memento/events/[id]', { id: ev._id }), { refreshAll: true });
 	}
 	const who = (ev: EventDTO) => {
 		const names = ev.contactIds.map((id) => nameById.get(id) ?? '?');

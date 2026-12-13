@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 
 	let { data }: { data: PageData } = $props();
 	const t = $derived(m[data.lang as RecipesLang]);

@@ -1,11 +1,11 @@
 import type { PageServerLoad } from './$types';
-import type { PantryIndex } from '$lib/js/pantryMatch';
-import type { BriefRecipeType } from '$types/types';
-import { getUserFavorites, addFavoriteStatusToRecipes } from '$lib/server/favorites';
+import type { PantryIndex } from '#lib/js/pantryMatch.ts';
+import type { BriefRecipeType } from '#types/types.ts';
+import { getUserFavorites, addFavoriteStatusToRecipes } from '#lib/server/favorites.ts';
 
 /**
  * "Was kann ich kochen?" — ships the pantry index and the recipe cards; the page
- * does the matching itself ($lib/js/pantryMatch), so every chip toggled updates
+ * does the matching itself (#lib/js/pantryMatch), so every chip toggled updates
  * the results without a round trip. `?have=` carries the picked ingredients as
  * German keys, which makes a link work on both language pages.
  */

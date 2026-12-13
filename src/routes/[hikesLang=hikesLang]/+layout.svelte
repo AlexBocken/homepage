@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Header from '$lib/components/Header.svelte';
-	import UserHeader from '$lib/components/UserHeader.svelte';
-	import LanguageSelector from '$lib/components/LanguageSelector.svelte';
+	import Header from '#lib/components/Header.svelte';
+	import UserHeader from '#lib/components/UserHeader.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector.svelte';
 	import MapIcon from '@lucide/svelte/icons/map';
 	import Compass from '@lucide/svelte/icons/compass';
-	import { convertHikesPath, m, type HikesLang } from '$lib/js/hikesI18n';
+	import { convertHikesPath, m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	let { data, children } = $props();
 	let user = $derived(data.session?.user);

@@ -8,8 +8,8 @@
 	 * only ever about the mappings.
 	 */
 	import PencilLine from '@lucide/svelte/icons/pencil-line';
-	import NutritionReviewForm from '$lib/components/recipes/NutritionReviewForm.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import NutritionReviewForm from '#lib/components/recipes/NutritionReviewForm.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	let { data, form } = $props();
 

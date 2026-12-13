@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { queryWords, scoreName, foldText, searchBlsUsda } from '$lib/server/nutritionSearchIndex';
-import { BLS_DB } from '$lib/data/blsDb';
+import { queryWords, scoreName, foldText, searchBlsUsda } from '#lib/server/nutritionSearchIndex.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
 
 describe('queryWords', () => {
 	it('splits on whitespace', () => {
@@ -80,7 +80,7 @@ describe('German queries after the Swiss renaming', () => {
 
 	// The food tables display Swiss High German (Rüebli, Poulet, Rahm). Nobody who
 	// learned these foods in Germany types that, so the index carries the German
-	// wording as an invisible shadow — see germanSynonyms in $lib/data/helvetisms.
+	// wording as an invisible shadow — see germanSynonyms in #lib/data/helvetisms.
 	it('finds a food that no longer contains the word typed', () => {
 		expect(topBls('karotte')).toMatch(/Rüebli/);
 		expect(topBls('möhre')).toMatch(/Rüebli/);

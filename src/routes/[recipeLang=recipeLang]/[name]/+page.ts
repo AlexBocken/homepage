@@ -1,10 +1,10 @@
-import { browser } from '$app/environment';
-import { generateRecipeJsonLd } from '$lib/js/recipeJsonLd';
-import { generateBreadcrumbJsonLd } from '$lib/js/breadcrumbJsonLd';
-import { m as recipesM } from '$lib/js/recipesI18n';
-import { isOffline, canUseOfflineData } from '$lib/offline/helpers';
-import { getFullRecipe, isOfflineDataAvailable } from '$lib/offline/db';
-import { stripHtmlTags } from '$lib/js/stripHtmlTags';
+import { browser } from '$app/env';
+import { generateRecipeJsonLd } from '#lib/js/recipeJsonLd.ts';
+import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
+import { m as recipesM } from '#lib/js/recipesI18n.ts';
+import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
+import { getFullRecipe, isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params, url, data }) => {

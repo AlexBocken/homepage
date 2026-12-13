@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
-import { MINDFULNESS_USERS } from '$lib/config/users';
-import { resolveTrack } from '$lib/server/mindfulness';
+import { MINDFULNESS_USERS } from '#lib/config/users.ts';
+import { resolveTrack } from '#lib/server/mindfulness.ts';
 import type { RequestHandler } from './$types';
 
 /**

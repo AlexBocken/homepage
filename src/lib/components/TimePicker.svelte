@@ -2,11 +2,11 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Clock from '@lucide/svelte/icons/clock';
-	import { m } from '$lib/js/commonI18n';
-	import type { CommonLang } from '$lib/js/commonI18n';
-	import { clampToViewport } from '$lib/js/clampToViewport';
-	import { clickOutside } from '$lib/js/clickOutside';
-	import { pad2 } from '$lib/js/localDate';
+	import { m } from '#lib/js/commonI18n.ts';
+	import type { CommonLang } from '#lib/js/commonI18n.ts';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
+	import { pad2 } from '#lib/js/localDate.ts';
 
 	/**
 	 * Pill-styled time picker, sibling to `DatePicker.svelte` (date) and

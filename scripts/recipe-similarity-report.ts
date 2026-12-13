@@ -1,6 +1,6 @@
 /**
  * Tuning report for "Ähnliche Rezepte" — runs the live metric
- * ($lib/server/recipeSimilarity) over the whole collection and prints, per
+ * (#lib/server/recipeSimilarity) over the whole collection and prints, per
  * recipe, the closest matches with each score's parts, plus the timings and
  * the distribution the weights should be judged by.
  *

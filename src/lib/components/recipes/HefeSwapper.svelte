@@ -1,10 +1,10 @@
 <script>
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 
-	import { m } from '$lib/js/recipesI18n';
-	/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+	import { m } from '#lib/js/recipesI18n.ts';
+	/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 
 	let { item, multiplier = 1, yeastId = 0, lang = 'de' } = $props();
 

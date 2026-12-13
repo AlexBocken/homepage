@@ -1,14 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { runMapToken } from '$lib/server/runMapShare';
-import { detectFitnessLang } from '$lib/js/fitnessI18n';
-import { extractId, isQueuedId, sessionParam } from '$lib/fitness/prettyUrl';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { runMapToken } from '#lib/server/runMapShare.ts';
+import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
+import { extractId, isQueuedId, sessionParam } from '#lib/fitness/prettyUrl.ts';
 
 export const load: PageServerLoad = async ({ params, fetch, url }) => {
 	// The route param is `<slug>-<id>`, but only the trailing id is real — see
-	// $lib/fitness/prettyUrl. Everything below keys off the extracted id: the API
+	// #lib/fitness/prettyUrl. Everything below keys off the extracted id: the API
 	// lookup, the share token, and the share/card URLs.
 	const id = extractId(params.id);
 

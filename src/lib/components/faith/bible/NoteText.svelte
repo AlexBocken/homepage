@@ -2,7 +2,7 @@
 	// A footnote's text with its cross-references and "V. 12" verse links
 	// turned into interactive spans. The reader decides what a click or hover
 	// does (peek on desktop, sheet on a phone); this component only marks up.
-	import { noteSegments } from '$lib/faith/bibleText';
+	import { noteSegments } from '#lib/faith/bibleText.ts';
 
 	interface Props {
 		text: string;

@@ -8,14 +8,14 @@
  * The "agent" is deliberately a bounded pipeline: an 8–9B model on an 8 GB GPU
  * is reliable at one structured task per call, not at long tool loops.
  */
-import { RESEARCH_DRY_RUN, RESEARCH_MODEL, SEARXNG_URL } from '$env/static/private';
-import { dbConnect } from '$utils/db';
-import { MementoNewsItem } from '$models/MementoNewsItem';
-import { MementoResearchRun } from '$models/MementoResearchRun';
-import { getIndex } from '$lib/server/memento/repo';
-import { currentJobsAt } from '$lib/memento/org';
-import { compareFuzzyDesc } from '$lib/memento/fuzzyDate';
-import { contactName, type CompanyDTO, type ContactDTO, type MementoIndex } from '$lib/memento/types';
+import { RESEARCH_DRY_RUN, RESEARCH_MODEL, SEARXNG_URL } from '$app/env/private';
+import { dbConnect } from '#utils/db.ts';
+import { MementoNewsItem } from '#models/MementoNewsItem.ts';
+import { MementoResearchRun } from '#models/MementoResearchRun.ts';
+import { getIndex } from '#lib/server/memento/repo.ts';
+import { currentJobsAt } from '#lib/memento/org.ts';
+import { compareFuzzyDesc } from '#lib/memento/fuzzyDate.ts';
+import { contactName, type CompanyDTO, type ContactDTO, type MementoIndex } from '#lib/memento/types.ts';
 import { dedupe, searchNews, type Found } from './sources';
 import { fetchArticleText } from './extract';
 import { classifyArticle, dryRunLlm, ollamaLlm, talkingPoint, type Llm } from './llm';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { projectCycles, type PeriodInput } from '$lib/js/cycleProjection';
+import { projectCycles, type PeriodInput } from '#lib/js/cycleProjection.ts';
 
 // Unit tests for the period analysis. projectCycles is the pure core behind the
 // PeriodTracker's cycle/period averages, variability, last-cycle stats and

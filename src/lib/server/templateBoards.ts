@@ -17,10 +17,10 @@
  * sessions and there is no opt-out to honour.
  */
 
-import { WorkoutSession } from '$models/WorkoutSession';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { activitiesForKind, type ActivityKind } from '$lib/server/bestEffortsBackfill';
-import { cardioDistanceKm, cardioMinutes, cardioPace } from '$lib/fitness/cardioSession';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { activitiesForKind, type ActivityKind } from '#lib/server/bestEffortsBackfill.ts';
+import { cardioDistanceKm, cardioMinutes, cardioPace } from '#lib/fitness/cardioSession.ts';
 import mongoose from 'mongoose';
 
 /** One recorded run/ride of a template. */

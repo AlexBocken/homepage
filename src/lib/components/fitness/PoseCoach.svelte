@@ -17,10 +17,10 @@
 		hasFormConfig,
 		jointAngle,
 		upperArmElevation
-	} from '$lib/js/poseCoach';
-	import { playSetCompleteSound, playRepWarningSound } from '$lib/js/fitnessSounds';
-	import { loadPoseLandmarker, isPoseModelReady } from '$lib/js/poseLandmarker';
-	import { m } from '$lib/js/fitnessI18n';
+	} from '#lib/js/poseCoach.ts';
+	import { playSetCompleteSound, playRepWarningSound } from '#lib/js/fitnessSounds.ts';
+	import { loadPoseLandmarker, isPoseModelReady } from '#lib/js/poseLandmarker.ts';
+	import { m } from '#lib/js/fitnessI18n.ts';
 	import CameraOff from '@lucide/svelte/icons/camera-off';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
@@ -51,7 +51,7 @@
 	 *     this filters compact spurious detections that still clear the visibility
 	 *     gate. Lying/reclined ('wide') lifts (bench, hip-thrust) are exempt: the
 	 *     body is horizontal, so a height span would wrongly reject them.
-	 * @param {import('$lib/js/poseCoach').Landmark[] | undefined} raw
+	 * @param {import('#lib/js/poseCoach.ts').Landmark[] | undefined} raw
 	 */
 	function poseConfident(raw) {
 		if (!raw) return false;
@@ -138,10 +138,10 @@
 	// Live readout
 	let reps = $state(0);
 	let phase = $state(/** @type {string} */ ('top'));
-	let cue = $state(/** @type {import('$lib/js/fitnessI18n').FitnessKey | null} */ (null));
-	let cueKind = $state(/** @type {import('$lib/js/poseCoach').CueKind} */ (null));
+	let cue = $state(/** @type {import('#lib/js/fitnessI18n.ts').FitnessKey | null} */ (null));
+	let cueKind = $state(/** @type {import('#lib/js/poseCoach.ts').CueKind} */ (null));
 	let angle = $state(/** @type {number | null} */ (null));
-	let faults = $state(/** @type {import('$lib/js/fitnessI18n').FitnessKey[]} */ ([]));
+	let faults = $state(/** @type {import('#lib/js/fitnessI18n.ts').FitnessKey[]} */ ([]));
 
 	// Debug readout: live joint angles drawn on the feed.
 	let dbgKnee = $state(/** @type {number | null} */ (null));
@@ -208,7 +208,7 @@
 	let landmarker = null;
 	/** @type {ExerciseCoach | null} */
 	let coach = null;
-	/** EMA-smoothed copy of the latest landmarks (null until first frame / when tracking is lost). @type {import('$lib/js/poseCoach').Landmark[] | null} */
+	/** EMA-smoothed copy of the latest landmarks (null until first frame / when tracking is lost). @type {import('#lib/js/poseCoach.ts').Landmark[] | null} */
 	let smoothedLms = null;
 	let rafId = 0;
 	let stopped = false;
@@ -347,7 +347,7 @@
 	 * EMA-smooth the raw landmarks so both the drawn skeleton and the angles fed to
 	 * the coach stop jittering. Returns the smoothed array (or undefined when there's
 	 * no person), and resets when tracking drops so we don't ease from stale points.
-	 * @param {import('$lib/js/poseCoach').Landmark[] | undefined} raw
+	 * @param {import('#lib/js/poseCoach.ts').Landmark[] | undefined} raw
 	 */
 	function smoothLandmarks(raw) {
 		if (!raw) {
@@ -370,7 +370,7 @@
 		return smoothedLms;
 	}
 
-	function drawOverlay(/** @type {import('$lib/js/poseCoach').Landmark[] | undefined} */ lms) {
+	function drawOverlay(/** @type {import('#lib/js/poseCoach.ts').Landmark[] | undefined} */ lms) {
 		if (!canvasEl || !videoEl) return;
 		const w = videoEl.videoWidth;
 		const h = videoEl.videoHeight;
@@ -413,7 +413,7 @@
 		Math.min(hi, Math.max(lo, v));
 
 	/** Torso-weighted centre of the tracked person in normalized [0,1] coords, or null. */
-	function personCenter(/** @type {import('$lib/js/poseCoach').Landmark[]} */ lms) {
+	function personCenter(/** @type {import('#lib/js/poseCoach.ts').Landmark[]} */ lms) {
 		// Prefer the torso (shoulders + hips) for a stable centre; fall back to all points.
 		const torso = [11, 12, 23, 24].map((i) => lms[i]).filter((p) => p && (p.visibility ?? 0) >= 0.5);
 		const pts = torso.length >= 2 ? torso : lms.filter((p) => (p.visibility ?? 0) >= 0.5);
@@ -448,7 +448,7 @@
 		return { tx, ty };
 	}
 
-	function trackPerson(/** @type {import('$lib/js/poseCoach').Landmark[] | undefined} */ lms) {
+	function trackPerson(/** @type {import('#lib/js/poseCoach.ts').Landmark[] | undefined} */ lms) {
 		const c = lms ? personCenter(lms) : null;
 		const target = c ? coverObjectPosition(c.x, c.y) : { tx: 50, ty: 50 };
 		// Ease toward the target so the pan stays smooth; recentre slowly when lost.

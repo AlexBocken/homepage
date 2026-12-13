@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { bookmarkletHref } from '$lib/memento/bookmarklet';
-	import { invalidateAll } from '$app/navigation';
+	import { bookmarkletHref } from '#lib/memento/bookmarklet.ts';
+	import { refreshAll } from '$app/navigation';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import { page } from '$app/state';
 	import Download from '@lucide/svelte/icons/download';
 	import Upload from '@lucide/svelte/icons/upload';
-	import { parseVCards, type ParsedCard } from '$lib/memento/vcard';
-	import { emptyContactInput } from '$lib/memento/types';
-	import { linkedinFromText } from '$lib/memento/quickadd';
-	import { disablePush, enablePush, pushState, type PushState } from '$lib/memento/push';
-	import { clearOffline, lastOfflineSync, offlineEnabled, setOfflineEnabled, syncOffline } from '$lib/memento/offline';
+	import { parseVCards, type ParsedCard } from '#lib/memento/vcard.ts';
+	import { emptyContactInput } from '#lib/memento/types.ts';
+	import { linkedinFromText } from '#lib/memento/quickadd.ts';
+	import { disablePush, enablePush, pushState, type PushState } from '#lib/memento/push.ts';
+	import { clearOffline, lastOfflineSync, offlineEnabled, setOfflineEnabled, syncOffline } from '#lib/memento/offline.ts';
 	import { onMount } from 'svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, enumLabel, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { ATTRIBUTE_KINDS, type AttributeDefDTO, type AttributeKind } from '$lib/memento/types';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, enumLabel, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { ATTRIBUTE_KINDS, type AttributeDefDTO, type AttributeKind } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));
@@ -109,7 +109,7 @@
 		}
 		importing = false;
 		cards = [];
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	// Offline on this device (opt-in: private data on the device).
@@ -178,7 +178,7 @@
 		errorMsg = '';
 		try {
 			await fn();
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}

@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { ActiveWorkout } from '$models/ActiveWorkout';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { broadcast } from '$lib/server/sseManager';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { ActiveWorkout } from '#models/ActiveWorkout.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { broadcast } from '#lib/server/sseManager.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/fitness/workout/active — fetch current active workout
 export const GET: RequestHandler = async ({ locals }) => {

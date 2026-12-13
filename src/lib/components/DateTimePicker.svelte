@@ -3,11 +3,11 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import X from '@lucide/svelte/icons/x';
-	import { m } from '$lib/js/commonI18n';
-	import type { CommonLang } from '$lib/js/commonI18n';
-	import { localDateStr, monthGrid, pad2 } from '$lib/js/localDate';
-	import { clickOutside } from '$lib/js/clickOutside';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { m } from '#lib/js/commonI18n.ts';
+	import type { CommonLang } from '#lib/js/commonI18n.ts';
+	import { localDateStr, monthGrid, pad2 } from '#lib/js/localDate.ts';
+	import { clickOutside } from '#lib/js/clickOutside.ts';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	/**
 	 * Pill-styled date + (optional) time picker. Built to share the look of

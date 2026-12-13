@@ -11,7 +11,7 @@
  * Pure: no Svelte, no database, no locale beyond picking one of the two stored labels.
  */
 
-import { NUTRIENT_META, RELATIVE_TO, type DRI, type ExtraNutrientKey } from '$lib/data/dailyReferenceIntake';
+import { NUTRIENT_META, RELATIVE_TO, type DRI, type ExtraNutrientKey } from '#lib/data/dailyReferenceIntake.ts';
 
 export type NutrientRow = {
 	key: string;

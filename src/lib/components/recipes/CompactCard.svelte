@@ -1,7 +1,7 @@
 <script lang="ts">
-	import "$lib/css/shake.css";
+	import "#lib/css/shake.css";
 	import Heart from '@lucide/svelte/icons/heart';
-	import { isRecipeInSeason } from '$lib/js/seasonRange';
+	import { isRecipeInSeason } from '#lib/js/seasonRange.ts';
 
 	let {
 		recipe,
@@ -21,7 +21,7 @@
 		recipe.images?.[0]?.alt || recipe.name
 	);
 
-	// Blurred stand-in painted until the thumbnail decodes — see $lib/server/lqip.
+	// Blurred stand-in painted until the thumbnail decodes — see #lib/server/lqip.
 	const img_blur = $derived(recipe.images?.[0]?.blur || '');
 
 	const isInSeason = $derived(icon_override || isRecipeInSeason(recipe));

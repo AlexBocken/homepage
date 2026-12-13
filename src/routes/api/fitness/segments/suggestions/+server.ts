@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { suggestSegments, suggestSegmentsForRun } from '$lib/server/segmentSuggest';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { suggestSegments, suggestSegmentsForRun } from '#lib/server/segmentSuggest.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 import mongoose from 'mongoose';
 
 // GET /api/fitness/segments/suggestions — auto-detected segment candidates from

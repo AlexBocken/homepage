@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { requireFinanceOwner } from '$lib/server/middleware/auth';
-import { getOverview } from '$lib/server/caseMath';
-import { buildDailySet } from '$lib/js/caseMath/adaptive';
-import { mulberry32, newSeed } from '$lib/js/caseMath/rng';
+import { requireFinanceOwner } from '#lib/server/middleware/auth.ts';
+import { getOverview } from '#lib/server/caseMath.ts';
+import { buildDailySet } from '#lib/js/caseMath/adaptive.ts';
+import { mulberry32, newSeed } from '#lib/js/caseMath/rng.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = await requireFinanceOwner(locals);

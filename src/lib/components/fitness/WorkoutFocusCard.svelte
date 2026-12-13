@@ -1,8 +1,8 @@
 <script>
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Video from '@lucide/svelte/icons/video';
-	import ExerciseName from '$lib/components/fitness/ExerciseName.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
+	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 
 	/** @type {{
 	 *   exerciseId: string,

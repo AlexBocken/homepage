@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { IntervalTemplate, validateIntervalEntries } from '$models/IntervalTemplate';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { IntervalTemplate, validateIntervalEntries } from '#models/IntervalTemplate.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
   const user = await requireAuth(locals);

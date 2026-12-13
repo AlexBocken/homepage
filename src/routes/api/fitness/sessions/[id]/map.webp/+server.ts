@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { promises as fs } from 'node:fs';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession } from '$models/WorkoutSession';
-import { ensureRunMapImage, runMapPath } from '$lib/server/runMapImage';
-import { verifyRunMapToken } from '$lib/server/runMapShare';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession } from '#models/WorkoutSession.ts';
+import { ensureRunMapImage, runMapPath } from '#lib/server/runMapImage.ts';
+import { verifyRunMapToken } from '#lib/server/runMapShare.ts';
 import type { RequestHandler } from './$types';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 /**
  * Serves the static route-map image for a GPS-tracked workout, generating it

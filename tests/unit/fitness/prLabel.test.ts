@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPr, prTypeLongLabel, prValueLabel } from '$lib/fitness/prLabel';
+import { formatPr, prTypeLongLabel, prValueLabel } from '#lib/fitness/prLabel.ts';
 
 // Pins the labels the workout-complete summary, the history detail and the run
 // detail rendered before they shared this module.

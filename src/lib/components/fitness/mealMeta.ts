@@ -1,7 +1,7 @@
 /**
  * How a meal type looks: its icon and its colour.
  *
- * Split out of `$lib/fitness/meals` rather than added to it, because that module is
+ * Split out of `#lib/fitness/meals.ts` rather than added to it, because that module is
  * imported by the food-log endpoint and would drag the icon library into the server
  * bundle for the sake of four glyphs.
  *
@@ -14,7 +14,7 @@ import Coffee from '@lucide/svelte/icons/coffee';
 import Sun from '@lucide/svelte/icons/sun';
 import Moon from '@lucide/svelte/icons/moon';
 import Cookie from '@lucide/svelte/icons/cookie';
-import type { MealType } from '$lib/fitness/meals';
+import type { MealType } from '#lib/fitness/meals.ts';
 
 export type MealVisual = { icon: typeof Coffee; color: string };
 

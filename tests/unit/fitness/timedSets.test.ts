@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { formatSetDuration } from '$lib/fitness/segmentFormat';
-import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '$lib/data/exercises';
-import { bestSetLabel } from '$lib/fitness/setSummary';
+import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '#lib/data/exercises.ts';
+import { bestSetLabel } from '#lib/fitness/setSummary.ts';
 
 describe('formatSetDuration', () => {
 	// Stored unit is minutes; timed holds are entered in seconds and stored as raw/60,

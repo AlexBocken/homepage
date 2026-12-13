@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
-	import { foldUmlauts } from '$lib/faith/bibleCanon';
+	import Seo from '#lib/components/Seo.svelte';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
+	import { foldUmlauts } from '#lib/faith/bibleCanon.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

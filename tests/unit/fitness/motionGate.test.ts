@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gateLogits, softmax, MotionGate, type GateWeights } from '$lib/js/motionGate';
+import { gateLogits, softmax, MotionGate, type GateWeights } from '#lib/js/motionGate.ts';
 import fixture from './motion-gate-fixture.json';
 
 // The fixture is produced by scripts/motion-gate/train.py --fixture: a seeded

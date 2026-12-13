@@ -143,8 +143,8 @@ if [[ -z "${SKIP_TRANSLATE_CHECK:-}" ]]; then
     fi
 fi
 
-# Build against production env, NOT the dev .env. SvelteKit's
-# `$env/static/private` (IMAGE_DIR, DB creds, …) is inlined at BUILD time, so a
+# Build against production env, NOT the dev .env. The `static` variables in
+# src/env.ts (IMAGE_DIR, DB creds, …) are inlined at BUILD time, so a
 # build that picks up the dev .env ships dev values to prod — e.g. the relative
 # IMAGE_DIR="./imgs/" that resolves under the service's dist/ cwd instead of the
 # real served image dir. We export .env_prod into the environment; real env vars

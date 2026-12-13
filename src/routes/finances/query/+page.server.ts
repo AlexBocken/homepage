@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import type { FinanceMeta } from '$lib/utils/finance';
+import type { FinanceMeta } from '#lib/utils/finance.ts';
 
 interface SavedQuery {
 	id: string;

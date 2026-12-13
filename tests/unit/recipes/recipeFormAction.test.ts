@@ -7,7 +7,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { redirect, isRedirect } from '@sveltejs/kit';
 
 const processAndSaveRecipeImage = vi.fn();
-vi.mock('$utils/imageProcessing', () => ({
+vi.mock('#utils/imageProcessing.ts', () => ({
 	processAndSaveRecipeImage: (...args: unknown[]) => processAndSaveRecipeImage(...args)
 }));
 
@@ -20,8 +20,8 @@ import {
 	saveUploadedImage,
 	dbFailure,
 	unexpectedFailure
-} from '$lib/server/recipeFormAction';
-import type { RecipeFormData } from '$utils/recipeFormHelpers';
+} from '#lib/server/recipeFormAction.ts';
+import type { RecipeFormData } from '#utils/recipeFormHelpers.ts';
 
 function form(values: Record<string, string> = { name: 'Brot', short_name: 'brot' }) {
 	const fd = new FormData();

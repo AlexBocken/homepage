@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { canonSlug, canonEntry } from '$lib/faith/bibleCanon';
-import { chapterCount } from '$lib/faith/readingPlan';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { authorChapters, chapterText, fatherFor, verseExcerpts, type Entry } from '$lib/server/commentary';
-import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '$lib/faith/biblePrefs';
+import { canonSlug, canonEntry } from '#lib/faith/bibleCanon.ts';
+import { chapterCount } from '#lib/faith/readingPlan.ts';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { authorChapters, chapterText, fatherFor, verseExcerpts, type Entry } from '#lib/server/commentary.ts';
+import { PREFS_COOKIE, defaultPrefs, parsePrefs } from '#lib/faith/biblePrefs.ts';
 
 /**
  * One commentator's text on one chapter: a homily or exposition (NPNF),

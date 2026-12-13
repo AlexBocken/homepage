@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Cross from '$lib/assets/icons/Cross.svelte';
-	import ImageEditor from '$lib/components/recipes/ImageEditor.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import Cross from '#lib/assets/icons/Cross.svelte';
+	import ImageEditor from '#lib/components/recipes/ImageEditor.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	type CardData = {

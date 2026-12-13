@@ -16,10 +16,10 @@
 	import Flag from '@lucide/svelte/icons/flag';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import X from '@lucide/svelte/icons/x';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { m } from '$lib/js/fitnessI18n';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { m } from '#lib/js/fitnessI18n.ts';
 
-	/** @typedef {import('$lib/fitness/goalForecast').GoalReport} GoalReport */
+	/** @typedef {import('#lib/fitness/goalForecast.ts').GoalReport} GoalReport */
 
 	let {
 		label = '',

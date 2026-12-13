@@ -4,7 +4,7 @@
  * Saved to server on finish via POST /api/fitness/sessions.
  */
 
-import { getExerciseById } from '$lib/data/exercises';
+import { getExerciseById } from '#lib/data/exercises.ts';
 
 export interface WorkoutSet {
 	reps: number | null;

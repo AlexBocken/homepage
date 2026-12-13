@@ -17,7 +17,7 @@ let {
 	children?: Snippet;
 } = $props();
 
-import "$lib/css/action_button.css";
+import "#lib/css/action_button.css";
 </script>
 
 {#if href}

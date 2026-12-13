@@ -13,7 +13,7 @@
  * Unlike the hike page — which has exactly one map + one chart and can use a
  * module singleton — a workout can render several independent GPS exercises, so
  * this is a factory: create one store per exercise to keep their cursors apart.
- * The hikes singleton (`$lib/components/hikes/hoverStore`) is built on top of it.
+ * The hikes singleton (`#lib/components/hikes/hoverStore.svelte.ts`) is built on top of it.
  */
 
 export type TrackHoverSource = string | null;

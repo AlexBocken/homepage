@@ -8,7 +8,7 @@
  *
  * `undefined`: not asked yet or in flight. `null`: the catalogue has no such id.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 type Lang = 'en' | 'de';
 

@@ -17,8 +17,8 @@
  */
 
 import { hubById, type Hub } from './hubs';
-import { fmt, m, type HikesLang } from '$lib/js/hikesI18n';
-import type { HikeTravelEndpoint, HikeTravelLeg, HikeTravelTable, HubId } from '$types/hikes';
+import { fmt, m, type HikesLang } from '#lib/js/hikesI18n.ts';
+import type { HikeTravelEndpoint, HikeTravelLeg, HikeTravelTable, HubId } from '#types/hikes.ts';
 
 export type TravelDirection = 'toStart' | 'fromEnd';
 

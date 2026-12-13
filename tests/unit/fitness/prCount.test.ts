@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { prCount } from '$lib/fitness/prCount';
+import { prCount } from '#lib/fitness/prCount.ts';
 
 // prCount sums the three independently-computed record kinds a run can earn:
 // strength/cardio PRs (`prs`), new distance PRs (`bestEffortPrs`), and segment

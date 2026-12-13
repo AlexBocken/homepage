@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { errorWithVerse } from '$lib/server/errorQuote';
-import { document } from '$lib/server/council';
-import { parseRange, type CouncilLang } from '$lib/faith/councilTypes';
+import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { document } from '#lib/server/council.ts';
+import { parseRange, type CouncilLang } from '#lib/faith/councilTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, fetch, parent }) => {
 	const { lang } = await parent();

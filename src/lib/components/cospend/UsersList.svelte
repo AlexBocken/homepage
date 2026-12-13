@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProfilePicture from './ProfilePicture.svelte';
-  import { m, type CospendLang } from '$lib/js/cospendI18n';
+  import { m, type CospendLang } from '#lib/js/cospendI18n.ts';
 
   let {
     users = $bindable([]),

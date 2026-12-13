@@ -1,12 +1,12 @@
 <script>
 import { goto } from '$app/navigation';
-import { formatElapsed as formatRest } from '$lib/fitness/segmentFormat';
+import { formatElapsed as formatRest } from '#lib/fitness/segmentFormat.ts';
 import Play from '@lucide/svelte/icons/play';
 import Pause from '@lucide/svelte/icons/pause';
 import ChevronRight from '@lucide/svelte/icons/chevron-right';
-import SyncIndicator from '$lib/components/fitness/SyncIndicator.svelte';
+import SyncIndicator from '#lib/components/fitness/SyncIndicator.svelte';
 import { page } from '$app/state';
-import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 const lang = $derived(detectFitnessLang(page.url.pathname));
 const t = $derived(m[lang]);

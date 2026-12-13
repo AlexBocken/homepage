@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { BarcodeNutritionOverride } from '$models/BarcodeNutritionOverride';
-import { buildOverrideFood, validateTarget } from '$lib/server/barcodeOverrides';
-import { optionalAuth } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import { BarcodeNutritionOverride } from '#models/BarcodeNutritionOverride.ts';
+import { buildOverrideFood, validateTarget } from '#lib/server/barcodeOverrides.ts';
+import { optionalAuth } from '#lib/server/middleware/auth.ts';
 
 /**
  * Barcode → BLS/USDA mappings. Global and shared: any logged-in user may set or

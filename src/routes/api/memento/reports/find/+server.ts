@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { getCompany, getReport } from '$lib/server/memento/repo';
-import { findReportNow } from '$lib/server/memento/research/report';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { getCompany, getReport } from '#lib/server/memento/repo.ts';
+import { findReportNow } from '#lib/server/memento/research/report.ts';
 
 /** { companyId } — search for its latest annual report now; the suggestion (or null). */
 export const POST: RequestHandler = async ({ locals, request }) => {

@@ -1,6 +1,6 @@
 /**
  * Corrections to what the pantry search infers from ingredient names (see
- * `$lib/server/pantryIndex`), plus the basics it starts out assuming.
+ * `#lib/server/pantryIndex.ts`), plus the basics it starts out assuming.
  *
  * The inference is "Puderzucker ends with Zucker and its translation ends with
  * sugar, so having Puderzucker covers a recipe that asks for Zucker". That is
@@ -8,7 +8,7 @@
  * different food. Review `pnpm exec vite-node scripts/pantry-vocabulary-report.ts`
  * after adding recipes and add a pair here when a link is wrong.
  *
- * Keys are the cleaned, lowercase German names ($lib/js/pantryNames).
+ * Keys are the cleaned, lowercase German names (#lib/js/pantryNames).
  */
 
 /** `[have, needed]`: having the first must NOT count as having the second. */

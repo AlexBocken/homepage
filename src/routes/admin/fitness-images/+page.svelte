@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';

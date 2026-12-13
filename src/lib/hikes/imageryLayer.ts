@@ -2,7 +2,7 @@ import type * as Leaflet from 'leaflet';
 // MapLibre builds its worker URL at runtime, which Vite can't see — so bundle
 // the worker ourselves and hand MapLibre its URL.
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { TILE_URL } from '$lib/data/mapTiles';
+import { TILE_URL } from '#lib/data/mapTiles.ts';
 
 /**
  * The "Luftbild" base layer: aerial imagery with vector labels, paths and

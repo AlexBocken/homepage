@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { cleanIngredientLine, englishHead } from '$lib/js/pantryNames';
-import { matchRecipes, compareMatches, type PantryIndex } from '$lib/js/pantryMatch';
-import { buildPantryIndex, type PantrySource } from '$lib/server/pantryVocabulary';
+import { cleanIngredientLine, englishHead } from '#lib/js/pantryNames.ts';
+import { matchRecipes, compareMatches, type PantryIndex } from '#lib/js/pantryMatch.ts';
+import { buildPantryIndex, type PantrySource } from '#lib/server/pantryVocabulary.ts';
 
 const de = (raw: string) => cleanIngredientLine(raw, 'de');
 

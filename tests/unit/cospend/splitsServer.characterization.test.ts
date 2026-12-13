@@ -19,10 +19,10 @@ const h = vi.hoisted(() => ({
 	convertToCHF: vi.fn()
 }));
 
-vi.mock('$utils/db', () => ({ dbConnect: vi.fn(async () => {}) }));
-vi.mock('$models/Payment', () => ({ Payment: { create: h.paymentCreate } }));
-vi.mock('$models/PaymentSplit', () => ({ PaymentSplit: { create: h.splitCreate } }));
-vi.mock('$models/RecurringPayment', () => ({
+vi.mock('#utils/db.ts', () => ({ dbConnect: vi.fn(async () => {}) }));
+vi.mock('#models/Payment.ts', () => ({ Payment: { create: h.paymentCreate } }));
+vi.mock('#models/PaymentSplit.ts', () => ({ PaymentSplit: { create: h.splitCreate } }));
+vi.mock('#models/RecurringPayment.ts', () => ({
 	RecurringPayment: {
 		create: h.recurringCreate,
 		findById: h.recurringFindById,
@@ -30,7 +30,7 @@ vi.mock('$models/RecurringPayment', () => ({
 		find: h.recurringFind
 	}
 }));
-vi.mock('$lib/utils/currency', () => ({
+vi.mock('#lib/utils/currency.ts', () => ({
 	convertToCHF: h.convertToCHF,
 	isValidCurrencyCode: (c: string) => /^[A-Z]{3}$/.test(c)
 }));
@@ -86,6 +86,7 @@ beforeEach(() => {
 	h.recurringCreate.mockImplementation(async (doc: Any) => ({ _id: 'rec1', ...doc }));
 });
 
+// SvelteKit 3: an `error(…)` body always carries its `status` next to `message`.
 describe('POST /api/cospend/payments — validation', () => {
 	it('401 when logged out', async () => {
 		expect((await call(createPayment, event(base, { auth: false }))).status).toBe(401);
@@ -99,17 +100,17 @@ describe('POST /api/cospend/payments — validation', () => {
 		['splits', { splits: undefined }]
 	])('400 Missing required fields: %s', async (_n, patch) => {
 		const r = await call(createPayment, event({ ...base, ...patch }));
-		expect(r).toEqual({ status: 400, body: { message: 'Missing required fields' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Missing required fields' } });
 	});
 
 	it('400 Amount must be positive for negative amounts', async () => {
 		const r = await call(createPayment, event({ ...base, amount: -5 }));
-		expect(r).toEqual({ status: 400, body: { message: 'Amount must be positive' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Amount must be positive' } });
 	});
 
 	it('400 Invalid split method', async () => {
 		const r = await call(createPayment, event({ ...base, splitMethod: 'weird' }));
-		expect(r).toEqual({ status: 400, body: { message: 'Invalid split method' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Invalid split method' } });
 	});
 
 	it.each(['equal', 'full', 'proportional', 'personal_equal'])('accepts split method %s', async (m) => {
@@ -134,7 +135,7 @@ describe('POST /api/cospend/payments — validation', () => {
 				]
 			})
 		);
-		expect(r).toEqual({ status: 400, body: { message: 'Personal amounts cannot exceed total payment amount' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Personal amounts cannot exceed total payment amount' } });
 		expect(h.paymentCreate).not.toHaveBeenCalled();
 	});
 
@@ -265,13 +266,13 @@ describe('POST /api/cospend/payments — persisted splits', () => {
 	it('foreign currency conversion failure → 400, nothing stored', async () => {
 		h.convertToCHF.mockRejectedValue(new Error('no rate'));
 		const r = await call(createPayment, event({ ...base, currency: 'USD' }));
-		expect(r).toEqual({ status: 400, body: { message: 'Failed to convert USD to CHF: no rate' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Failed to convert USD to CHF: no rate' } });
 		expect(h.paymentCreate).not.toHaveBeenCalled();
 	});
 
 	it('invalid currency code → 400', async () => {
 		const r = await call(createPayment, event({ ...base, currency: 'EURO' }));
-		expect(r).toEqual({ status: 400, body: { message: 'Invalid currency code' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Invalid currency code' } });
 	});
 });
 
@@ -299,7 +300,7 @@ describe('POST /api/cospend/recurring-payments', () => {
 
 	it('invalid split method → 400', async () => {
 		const r = await call(createRecurring, event({ ...recurringBase, splitMethod: 'weird' }));
-		expect(r).toEqual({ status: 400, body: { message: 'Invalid split method' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Invalid split method' } });
 	});
 
 	it('personal_equal exceeding amount → 400', async () => {
@@ -314,7 +315,7 @@ describe('POST /api/cospend/recurring-payments', () => {
 				]
 			})
 		);
-		expect(r).toEqual({ status: 400, body: { message: 'Personal amounts cannot exceed total payment amount' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Personal amounts cannot exceed total payment amount' } });
 	});
 });
 
@@ -350,7 +351,7 @@ describe('PUT /api/cospend/recurring-payments/[id]', () => {
 				{ params: { id } }
 			)
 		);
-		expect(r).toEqual({ status: 400, body: { message: 'Personal amounts cannot exceed total payment amount' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Personal amounts cannot exceed total payment amount' } });
 		expect(h.recurringFindByIdAndUpdate).not.toHaveBeenCalled();
 	});
 
@@ -370,7 +371,7 @@ describe('PUT /api/cospend/recurring-payments/[id]', () => {
 
 	it('invalid split method → 400', async () => {
 		const r = await call(updateRecurring, event({ splitMethod: 'weird' }, { params: { id } }));
-		expect(r).toEqual({ status: 400, body: { message: 'Invalid split method' } });
+		expect(r).toEqual({ status: 400, body: { status: 400, message: 'Invalid split method' } });
 	});
 });
 

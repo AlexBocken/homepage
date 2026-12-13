@@ -2,11 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import { money, percent, units as fmtUnits, gainClass } from '$lib/utils/finance';
-	import type { Holding, Investments } from '$lib/utils/finance';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m as financesM, financesLang } from '$lib/js/financesI18n';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import { money, percent, units as fmtUnits, gainClass } from '#lib/utils/finance.ts';
+	import type { Holding, Investments } from '#lib/utils/finance.ts';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m as financesM, financesLang } from '#lib/js/financesI18n.ts';
 	import type { PageData } from './$types';
 
 	import TrendingUp from '@lucide/svelte/icons/trending-up';

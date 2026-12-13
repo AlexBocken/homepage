@@ -1,4 +1,4 @@
-import { DEEPL_API_KEY, DEEPL_API_URL } from '$env/static/private';
+import { DEEPL_API_KEY, DEEPL_API_URL } from '$app/env/private';
 import type {
 	RecipeModelType,
 	TranslatedRecipeType,
@@ -8,7 +8,7 @@ import type {
 	InstructionItem,
 	InstructionSection,
 	InstructionReference,
-} from '$types/types';
+} from '#types/types.ts';
 
 // Category translation dictionary for consistency
 const CATEGORY_TRANSLATIONS: Record<string, string> = {

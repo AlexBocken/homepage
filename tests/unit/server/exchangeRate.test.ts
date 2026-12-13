@@ -6,10 +6,10 @@ const h = vi.hoisted(() => ({
 	create: vi.fn(async () => ({}))
 }));
 
-vi.mock('$utils/db', () => ({ dbConnect: h.dbConnect }));
-vi.mock('$models/ExchangeRate', () => ({ ExchangeRate: { findOne: h.findOne, create: h.create } }));
+vi.mock('#utils/db.ts', () => ({ dbConnect: h.dbConnect }));
+vi.mock('#models/ExchangeRate.ts', () => ({ ExchangeRate: { findOne: h.findOne, create: h.create } }));
 
-import { getExchangeRate } from '$lib/utils/currency';
+import { getExchangeRate } from '#lib/utils/currency.ts';
 
 describe('getExchangeRate', () => {
 	const fetchMock = vi.fn();

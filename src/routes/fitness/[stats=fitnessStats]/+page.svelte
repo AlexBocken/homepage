@@ -1,11 +1,11 @@
 <script>
 	import { resolve } from '$app/paths';
-	import { createDarkMode } from '$lib/js/darkMode.svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { createDarkMode } from '#lib/js/darkMode.svelte.ts';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
-	import MuscleHeatmap from '$lib/components/fitness/MuscleHeatmap.svelte';
-	import SegmentCard from '$lib/components/fitness/SegmentCard.svelte';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import MuscleHeatmap from '#lib/components/fitness/MuscleHeatmap.svelte';
+	import SegmentCard from '#lib/components/fitness/SegmentCard.svelte';
 	import Dumbbell from '@lucide/svelte/icons/dumbbell';
 	import Route from '@lucide/svelte/icons/route';
 	import Flame from '@lucide/svelte/icons/flame';
@@ -28,25 +28,25 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import X from '@lucide/svelte/icons/x';
-	import { formatElapsed, formatPaceKm, formatEffortRate } from '$lib/fitness/segmentFormat';
-	import { activityKindOf } from '$lib/fitness/bestEffortDistances';
-	import { projectTrack, svgPath } from '$lib/fitness/trackSvg';
-	import { revealOnLoad } from '$lib/js/imgReveal';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
-	import FitnessStreakAura from '$lib/components/fitness/FitnessStreakAura.svelte';
-	import BodyDeltaTile from '$lib/components/fitness/BodyDeltaTile.svelte';
-	import DatePicker from '$lib/components/DatePicker.svelte';
-	import { weightDelta, bodyFatDelta } from '$lib/fitness/bodyDelta';
-	import { localDateStr } from '$lib/js/localDate';
-	import PeriodTracker from '$lib/components/fitness/PeriodTracker.svelte';
+	import { formatElapsed, formatPaceKm, formatEffortRate } from '#lib/fitness/segmentFormat.ts';
+	import { activityKindOf } from '#lib/fitness/bestEffortDistances.ts';
+	import { projectTrack, svgPath } from '#lib/fitness/trackSvg.ts';
+	import { revealOnLoad } from '#lib/js/imgReveal.ts';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
+	import FitnessStreakAura from '#lib/components/fitness/FitnessStreakAura.svelte';
+	import BodyDeltaTile from '#lib/components/fitness/BodyDeltaTile.svelte';
+	import DatePicker from '#lib/components/DatePicker.svelte';
+	import { weightDelta, bodyFatDelta } from '#lib/fitness/bodyDelta.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import PeriodTracker from '#lib/components/fitness/PeriodTracker.svelte';
 	import { untrack } from 'svelte';
-	import { buildSegStat } from '$lib/fitness/segmentStat';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
-	import StatsRingGraph from '$lib/components/fitness/StatsRingGraph.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { BODY_PART_CARDS, bodyPartSlug, bodyPartAccent } from '$lib/js/fitnessBodyParts';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { buildSegStat } from '#lib/fitness/segmentStat.ts';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import StatsRingGraph from '#lib/components/fitness/StatsRingGraph.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { BODY_PART_CARDS, bodyPartSlug, bodyPartAccent } from '#lib/js/fitnessBodyParts.ts';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
@@ -68,7 +68,7 @@
 
 	const latestBp = $derived(data.latest?.measurements?.value ?? {});
 
-	/** @param {import('$lib/js/fitnessBodyParts').BodyPartCard} c */
+	/** @param {import('#lib/js/fitnessBodyParts.ts').BodyPartCard} c */
 	function currentValue(c) {
 		if (c.paired) {
 			const l = /** @type {number|undefined} */ (latestBp[c.dbLeft]);
@@ -79,7 +79,7 @@
 		return { value: v ?? null };
 	}
 
-	/** @param {import('$lib/js/fitnessBodyParts').BodyPartCard} c */
+	/** @param {import('#lib/js/fitnessBodyParts.ts').BodyPartCard} c */
 	function hasAny(c) {
 		const v = currentValue(c);
 		if (c.paired) return v.left != null || v.right != null;
@@ -257,7 +257,7 @@
 			});
 			if (res.ok) {
 				dashEditing = false;
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				toast.error(t.dash_save_failed);
 			}
@@ -298,7 +298,7 @@
 				body: JSON.stringify({ weeklyWorkouts: goalInput })
 			});
 			if (res.ok) {
-				await invalidateAll();
+				await refreshAll();
 				goalEditing = false;
 			} else {
 				const err = await res.json().catch(() => null);

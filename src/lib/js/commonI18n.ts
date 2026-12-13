@@ -2,16 +2,16 @@
  * Shared/top-level UI strings used across the site (homepage, auth header,
  * offline sync button, date picker, error view).
  *
- * Per-locale tables live in `$lib/i18n/common/{de,en}.ts`. Use
+ * Per-locale tables live in `#lib/i18n/common/{de,en}.ts`. Use
  * `m[lang].key` (or `m[lang][expr]` for dynamic keys) directly:
  *
- *   import { m } from '$lib/js/commonI18n';
+ *   import { m } from '#lib/js/commonI18n.ts';
  *   const t = $derived(m[lang]);
  *   ... t.login ...
  */
 
-import { de } from '$lib/i18n/common/de';
-import { en } from '$lib/i18n/common/en';
+import { de } from '#lib/i18n/common/de.ts';
+import { en } from '#lib/i18n/common/en.ts';
 
 export const m = { de, en } as const;
 

@@ -2,7 +2,7 @@
 // projected cycles (period, fertile window, ovulation, luteal phase). Used by the
 // period-tracker ICS subscription feed.
 
-import { projectCycles, type PeriodInput } from '$lib/js/cycleProjection';
+import { projectCycles, type PeriodInput } from '#lib/js/cycleProjection.ts';
 import type { ICSEvent } from './ics';
 
 const uidNs = '@bocken.org';

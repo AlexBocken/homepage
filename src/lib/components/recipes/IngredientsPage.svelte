@@ -1,13 +1,13 @@
 <script>
 import { onMount } from 'svelte';
 import { onNavigate } from "$app/navigation";
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { page } from '$app/state';
 import HefeSwapper from './HefeSwapper.svelte';
 import NutritionSummary from './NutritionSummary.svelte';
 import AddToFoodLogButton from './AddToFoodLogButton.svelte';
-import { m } from '$lib/js/recipesI18n';
-/** @typedef {import('$lib/js/recipesI18n').RecipesLang} RecipesLang */
+import { m } from '#lib/js/recipesI18n.ts';
+/** @typedef {import('#lib/js/recipesI18n.ts').RecipesLang} RecipesLang */
 let { data } = $props();
 const isLoggedIn = $derived(!!data.session?.user);
 const hasNutrition = $derived(!!data.nutritionMappings?.length);

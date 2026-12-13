@@ -2,7 +2,7 @@
  * Utility functions for handling user favorites on the server side
  */
 
-import type { BriefRecipeType } from '$types/types';
+import type { BriefRecipeType } from '#types/types.ts';
 import type { Session } from '@auth/sveltekit';
 
 type BriefRecipeWithFavorite = BriefRecipeType & { isFavorite: boolean };

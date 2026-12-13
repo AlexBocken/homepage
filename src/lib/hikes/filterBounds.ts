@@ -1,4 +1,4 @@
-import type { HikeManifestEntry, HikeTravelTable, HubId } from '$types/hikes';
+import type { HikeManifestEntry, HikeTravelTable, HubId } from '#types/hikes.ts';
 import { DEFAULT_HUB_ID } from './hubs';
 import { travelEstimate } from './travel';
 

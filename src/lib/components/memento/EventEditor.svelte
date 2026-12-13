@@ -2,10 +2,10 @@
 	import FuzzyDateInput from './FuzzyDateInput.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
 	import TopicInput from './TopicInput.svelte';
-	import { api } from '$lib/memento/api';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { EVENT_TYPES, type CompanyDTO, type EventDTO, type EventType, type ProjectDTO } from '$lib/memento/types';
-	import { todayIso, type FuzzyDate } from '$lib/memento/fuzzyDate';
+	import { api } from '#lib/memento/api.ts';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { EVENT_TYPES, type CompanyDTO, type EventDTO, type EventType, type ProjectDTO } from '#lib/memento/types.ts';
+	import { todayIso, type FuzzyDate } from '#lib/memento/fuzzyDate.ts';
 
 	let {
 		event = null,

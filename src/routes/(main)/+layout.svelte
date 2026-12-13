@@ -1,9 +1,9 @@
 <script>
-import Header from '$lib/components/Header.svelte'
-import UserHeader from '$lib/components/UserHeader.svelte';
-import LanguageSelector from '$lib/components/LanguageSelector.svelte';
-import OfflineSyncIndicator from '$lib/components/OfflineSyncIndicator.svelte';
-import { languageStore } from '$lib/stores/language.svelte';
+import Header from '#lib/components/Header.svelte'
+import UserHeader from '#lib/components/UserHeader.svelte';
+import LanguageSelector from '#lib/components/LanguageSelector.svelte';
+import OfflineSyncIndicator from '#lib/components/OfflineSyncIndicator.svelte';
+import { languageStore } from '#lib/stores/language.svelte.ts';
 let { data, children } = $props();
 
 let user = $derived(data.session?.user);

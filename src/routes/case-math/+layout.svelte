@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Header from '$lib/components/Header.svelte';
-	import UserHeader from '$lib/components/UserHeader.svelte';
+	import Header from '#lib/components/Header.svelte';
+	import UserHeader from '#lib/components/UserHeader.svelte';
 	import Calculator from '@lucide/svelte/icons/calculator';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChartLine from '@lucide/svelte/icons/chart-line';

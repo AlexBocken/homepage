@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { requireSelf, getUser } from '$lib/server/authentik';
-import { sendGroupRequest } from '$lib/server/mailer';
-import { isRequestable, groupLabel } from '$lib/server/groups';
+import { requireSelf, getUser } from '#lib/server/authentik.ts';
+import { sendGroupRequest } from '#lib/server/mailer.ts';
+import { isRequestable, groupLabel } from '#lib/server/groups.ts';
 
 const MAX_NOTE = 1000;
 

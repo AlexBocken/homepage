@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { isStandaloneDisplay } from '$lib/js/standalone';
+import { browser } from '$app/env';
+import { isStandaloneDisplay } from '#lib/js/standalone.ts';
 
 /** How often the installed app checks whether it is back online. */
 const RECONNECT_POLL_MS = 30000;

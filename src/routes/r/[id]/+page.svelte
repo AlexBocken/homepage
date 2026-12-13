@@ -1,7 +1,7 @@
 <script>
 	import 'leaflet/dist/leaflet.css';
 	import { resolve } from '$app/paths';
-	import RunDetailView from '$lib/components/fitness/RunDetailView.svelte';
+	import RunDetailView from '#lib/components/fitness/RunDetailView.svelte';
 
 	let { data } = $props();
 	const session = $derived(data.session);
@@ -56,7 +56,7 @@
 
 	<RunDetailView {session} lang="en" showPrs={false} />
 
-	<a class="brand" href={resolve('/')}>bocken.org</a>
+	<a class="brand" href={resolve('')}>bocken.org</a>
 </main>
 
 <style>

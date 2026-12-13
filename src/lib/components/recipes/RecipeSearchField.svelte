@@ -7,8 +7,8 @@
 	 * and the page filters live as you type, never submitting.
 	 */
 	import { resolve } from '$app/paths';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
-	import type { RecipeBrowse } from '$lib/js/recipeBrowse.svelte';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
+	import type { RecipeBrowse } from '#lib/js/recipeBrowse.svelte.ts';
 
 	interface Props {
 		browse: RecipeBrowse;

@@ -2,11 +2,11 @@ import path from 'path';
 import { mkdir, writeFile } from 'fs/promises';
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { IMAGE_DIR } from '$env/static/private';
+import { IMAGE_DIR } from '$app/env/private';
 import sharp from 'sharp';
-import { generateImageHashFromBuffer } from '$utils/imageHash';
-import { validateImageBuffer } from '$utils/imageValidation';
-import { requireSelf, getUser, patchUser } from '$lib/server/authentik';
+import { generateImageHashFromBuffer } from '#utils/imageHash.ts';
+import { validateImageBuffer } from '#utils/imageValidation.ts';
+import { requireSelf, getUser, patchUser } from '#lib/server/authentik.ts';
 
 // Avatars are written under IMAGE_DIR/user/{full,thumb}/{nickname}.webp, which
 // nginx already serves publicly at this origin. The absolute URL is what other

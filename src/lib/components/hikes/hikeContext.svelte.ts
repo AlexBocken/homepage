@@ -17,7 +17,7 @@
  */
 
 import { getContext, setContext } from 'svelte';
-import type { HikeStage, HikeTrackPoint, ImagePoint, NamedHikeImage } from '$types/hikes';
+import type { HikeStage, HikeTrackPoint, ImagePoint, NamedHikeImage } from '#types/hikes.ts';
 
 const KEY = Symbol('hike-context');
 

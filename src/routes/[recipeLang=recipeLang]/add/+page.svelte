@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { ActionData, PageData } from './$types';
-	import SaveFab from '$lib/components/SaveFab.svelte';
-	import TranslationApproval from '$lib/components/recipes/TranslationApproval.svelte';
-	import RecipeForm from '$lib/components/recipes/RecipeForm.svelte';
-	import { toast } from '$lib/js/toast.svelte';
+	import SaveFab from '#lib/components/SaveFab.svelte';
+	import TranslationApproval from '#lib/components/recipes/TranslationApproval.svelte';
+	import RecipeForm from '#lib/components/recipes/RecipeForm.svelte';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -19,7 +19,7 @@
 	let translationData: any = $state(null);
 
 	// Season ranges (controlled by SeasonSelect via bind:ranges)
-	import type { SeasonRange } from '$types/types';
+	import type { SeasonRange } from '#types/types.ts';
 
 	let season_local = $state<SeasonRange[]>([]);
 

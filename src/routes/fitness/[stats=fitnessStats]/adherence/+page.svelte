@@ -1,7 +1,7 @@
 <script>
 	import { page } from '$app/state';
-	import ActivityGrid from '$lib/components/fitness/ActivityGrid.svelte';
-	import { detectFitnessLang, m } from '$lib/js/fitnessI18n';
+	import ActivityGrid from '#lib/components/fitness/ActivityGrid.svelte';
+	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
 	let { data } = $props();
 

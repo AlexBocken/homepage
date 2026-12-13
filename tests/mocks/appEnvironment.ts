@@ -1,5 +1,5 @@
 /**
- * Stand-in for SvelteKit's `$app/environment` under Vitest (aliased in
+ * Stand-in for SvelteKit's `$app/env` under Vitest (aliased in
  * `vitest.config.ts`). Unit tests run in jsdom, so `browser` defaults to true;
  * a test that needs the server path vi.mock()s this module with its own value.
  */

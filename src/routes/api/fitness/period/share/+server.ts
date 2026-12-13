@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { PeriodShare } from '$models/PeriodShare';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { PeriodShare } from '#models/PeriodShare.ts';
 
 /** GET: Get current share settings */
 export const GET: RequestHandler = async ({ locals }) => {

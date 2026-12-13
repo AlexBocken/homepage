@@ -17,19 +17,19 @@
 	import Timer from '@lucide/svelte/icons/timer';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Check from '@lucide/svelte/icons/check';
-	import { getWorkout } from '$lib/js/workout.svelte';
-	import { getWorkoutSync } from '$lib/js/workoutSync.svelte';
-	import { flattenIntervals } from '$lib/js/gps.svelte';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { toast } from '$lib/js/toast.svelte';
+	import { getWorkout } from '#lib/js/workout.svelte.ts';
+	import { getWorkoutSync } from '#lib/js/workoutSync.svelte.ts';
+	import { flattenIntervals } from '#lib/js/gps.svelte.ts';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
 
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const sl = $derived(fitnessSlugs(lang));
-	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '$lib/data/exercises';
-	import { formatSetDuration } from '$lib/fitness/segmentFormat';
-	import TemplateCard from '$lib/components/fitness/TemplateCard.svelte';
-	import ExercisePicker from '$lib/components/fitness/ExercisePicker.svelte';
+	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
+	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+	import TemplateCard from '#lib/components/fitness/TemplateCard.svelte';
+	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
 
 	let { data } = $props();
 
@@ -121,7 +121,7 @@
 	 * so only the filled ones are rendered; RPE is left out to keep the preview
 	 * readable. Timed sets carry their own unit ("45 s" / "1:30").
 	 * @param {Record<string, any>} set
-	 * @param {import('$lib/data/exercises').MetricField[]} metrics
+	 * @param {import('#lib/data/exercises.ts').MetricField[]} metrics
 	 */
 	function formatTemplateSet(set, metrics) {
 		const timed = isTimedMetrics(metrics);

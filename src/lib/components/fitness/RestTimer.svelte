@@ -1,5 +1,5 @@
 <script>
-	import { formatElapsed as formatTime } from '$lib/fitness/segmentFormat';
+	import { formatElapsed as formatTime } from '#lib/fitness/segmentFormat.ts';
 
 	/**
 	 * @type {{

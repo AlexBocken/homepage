@@ -23,7 +23,7 @@
  * to lose one.
  */
 
-import { conditionFromWmoCode, trackAverage, type SessionWeather, type TrackPointLike } from '$lib/fitness/weather';
+import { conditionFromWmoCode, trackAverage, type SessionWeather, type TrackPointLike } from '#lib/fitness/weather.ts';
 
 const SOURCE = 'open-meteo';
 const HOURLY = 'temperature_2m,relative_humidity_2m,weather_code';

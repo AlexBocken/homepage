@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Toggle from '$lib/components/Toggle.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
 	import FuzzyDateInput from './FuzzyDateInput.svelte';
 	import TopicInput from './TopicInput.svelte';
 	import EntityPicker, { type PickItem } from './EntityPicker.svelte';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
 	import {
 		AGE_RANGES,
 		BUILDS,
@@ -21,8 +21,8 @@
 		type ContactInput,
 		type ProjectDTO,
 		type ProjectSide
-	} from '$lib/memento/types';
-	import type { FuzzyDate } from '$lib/memento/fuzzyDate';
+	} from '#lib/memento/types.ts';
+	import type { FuzzyDate } from '#lib/memento/fuzzyDate.ts';
 
 	let {
 		initial,

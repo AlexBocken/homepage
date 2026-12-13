@@ -1,5 +1,5 @@
 <script>
-  import { getRarityColor, stickerUrl } from '$lib/utils/stickers';
+  import { getRarityColor, stickerUrl } from '#lib/utils/stickers.ts';
   import StickerOutline from './StickerOutline.svelte';
 
   let { sticker, count = 0, owned = false, onpick } = $props();

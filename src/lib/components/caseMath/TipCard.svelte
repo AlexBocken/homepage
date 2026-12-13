@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Tip } from '$lib/js/caseMath/tips';
+	import type { Tip } from '#lib/js/caseMath/tips.ts';
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 
 	let {

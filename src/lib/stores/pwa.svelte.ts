@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
-import { isStandalone } from '$lib/js/standalone';
-import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '$lib/offline/db';
-import { downloadAllRecipes, type SyncResult, type SyncProgress } from '$lib/offline/sync';
+import { browser } from '$app/env';
+import { isStandalone } from '#lib/js/standalone.ts';
+import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
+import { downloadAllRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
 
 const AUTO_SYNC_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 1 week
 const LAST_SYNC_KEY = 'bocken-last-sync-time';

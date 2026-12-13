@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
-	import FatherAvatar from '$lib/components/faith/bible/FatherAvatar.svelte';
-	import { fatherLabel, portraitUrl } from '$lib/faith/fathers';
-	import { bookName } from '$lib/faith/bibleCanon';
-	import { m, type FaithLang } from '$lib/js/faithI18n';
+	import Seo from '#lib/components/Seo.svelte';
+	import FatherAvatar from '#lib/components/faith/bible/FatherAvatar.svelte';
+	import { fatherLabel, portraitUrl } from '#lib/faith/fathers.ts';
+	import { bookName } from '#lib/faith/bibleCanon.ts';
+	import { m, type FaithLang } from '#lib/js/faithI18n.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

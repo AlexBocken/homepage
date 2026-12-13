@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { tick } from 'svelte';
-	import CatechismFrieze from '$lib/components/faith/ccc/CatechismFrieze.svelte';
-	import CatechismContents from '$lib/components/faith/ccc/CatechismContents.svelte';
-	import { canonSlug, councilSlug, m, magisteriumSlug, type FaithLang } from '$lib/js/faithI18n';
+	import CatechismFrieze from '#lib/components/faith/ccc/CatechismFrieze.svelte';
+	import CatechismContents from '#lib/components/faith/ccc/CatechismContents.svelte';
+	import { canonSlug, councilSlug, m, magisteriumSlug, type FaithLang } from '#lib/js/faithI18n.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

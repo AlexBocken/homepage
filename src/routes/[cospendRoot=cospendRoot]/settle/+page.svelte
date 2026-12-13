@@ -3,11 +3,11 @@
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
-  import ProfilePicture from '$lib/components/cospend/ProfilePicture.svelte';
-  import { PREDEFINED_USERS, isPredefinedUsersMode } from '$lib/config/users';
-  import { detectCospendLang, cospendRoot, locale, m } from '$lib/js/cospendI18n';
+  import ProfilePicture from '#lib/components/cospend/ProfilePicture.svelte';
+  import { PREDEFINED_USERS, isPredefinedUsersMode } from '#lib/config/users.ts';
+  import { detectCospendLang, cospendRoot, locale, m } from '#lib/js/cospendI18n.ts';
 
-  import { formatCurrency } from '$lib/utils/formatters';
+  import { formatCurrency } from '#lib/utils/formatters.ts';
 
   let { data, form } = $props();
 

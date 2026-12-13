@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { requireGroup } from '$lib/server/middleware/auth';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
 
 export const MEMENTO_GROUP = 'memento_users';
 

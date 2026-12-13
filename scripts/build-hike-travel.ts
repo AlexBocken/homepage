@@ -3,7 +3,7 @@
  *
  * Why precompute at all: the honest answer to "how far away is this hike?" is a
  * timetable query, and there is no version of that which a listing page can do
- * per visitor. So the country is reduced to eleven departure hubs (`$lib/hikes/hubs`),
+ * per visitor. So the country is reduced to eleven departure hubs (`#lib/hikes/hubs.ts`),
  * the leg from each hub to each trailhead is fetched once, here, and the
  * reader's own leg to their hub is a flat `Hub.accessMin`.
  *

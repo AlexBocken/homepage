@@ -2,21 +2,21 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { detectCospendLang, cospendRoot, locale, m } from '$lib/js/cospendI18n';
-  import { computeShares, rescaleProportional } from '$lib/utils/cospendSplits';
-  import { confirm } from '$lib/js/confirmDialog.svelte';
-  import FormSection from '$lib/components/FormSection.svelte';
-  import ImageUpload from '$lib/components/ImageUpload.svelte';
-  import SaveFab from '$lib/components/SaveFab.svelte';
-  import DatePicker from '$lib/components/DatePicker.svelte';
-  import CategoryPills from '$lib/components/cospend/CategoryPills.svelte';
-  import PayerPills from '$lib/components/cospend/PayerPills.svelte';
-  import { receiptUrl } from '$lib/utils/cospendImage';
-  import AmountCurrencyField from '$lib/components/cospend/AmountCurrencyField.svelte';
-  import { createExchangeRate } from '$lib/js/exchangeRate.svelte';
+  import { detectCospendLang, cospendRoot, locale, m } from '#lib/js/cospendI18n.ts';
+  import { computeShares, rescaleProportional } from '#lib/utils/cospendSplits.ts';
+  import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+  import FormSection from '#lib/components/FormSection.svelte';
+  import ImageUpload from '#lib/components/ImageUpload.svelte';
+  import SaveFab from '#lib/components/SaveFab.svelte';
+  import DatePicker from '#lib/components/DatePicker.svelte';
+  import CategoryPills from '#lib/components/cospend/CategoryPills.svelte';
+  import PayerPills from '#lib/components/cospend/PayerPills.svelte';
+  import { receiptUrl } from '#lib/utils/cospendImage.ts';
+  import AmountCurrencyField from '#lib/components/cospend/AmountCurrencyField.svelte';
+  import { createExchangeRate } from '#lib/js/exchangeRate.svelte.ts';
 
   /**
-   * @typedef {import('$models/Payment').IPayment & {splits?: import('$models/PaymentSplit').IPaymentSplit[]}} PaymentWithSplits
+   * @typedef {import('#models/Payment.ts').IPayment & {splits?: import('#models/PaymentSplit.ts').IPaymentSplit[]}} PaymentWithSplits
    */
 
   let { data } = $props();

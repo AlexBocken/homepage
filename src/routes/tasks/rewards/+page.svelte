@@ -1,5 +1,5 @@
 <script>
-  import { STICKERS, getDropChance, ALWAYS_CATEGORIES, getTagsForCategory } from '$lib/utils/stickers';
+  import { STICKERS, getDropChance, ALWAYS_CATEGORIES, getTagsForCategory } from '#lib/utils/stickers.ts';
   import { format } from 'date-fns';
   import { de } from 'date-fns/locale';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -15,12 +15,12 @@
   import Flower2 from '@lucide/svelte/icons/flower-2';
   import Leaf from '@lucide/svelte/icons/leaf';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
-  import VinylSticker from '$lib/components/tasks/VinylSticker.svelte';
-  import VinylStickerCard from '$lib/components/tasks/VinylStickerCard.svelte';
+  import VinylSticker from '#lib/components/tasks/VinylSticker.svelte';
+  import VinylStickerCard from '#lib/components/tasks/VinylStickerCard.svelte';
 
   let { data } = $props();
 
-  /** @type {import('$lib/utils/stickers').Sticker | null} */
+  /** @type {import('#lib/utils/stickers.ts').Sticker | null} */
   let selected = $state(null);
 
   let stats = $derived(data.stats || { userStats: [], userStickers: [], recentCompletions: [] });

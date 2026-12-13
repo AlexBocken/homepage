@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { searchBlsUsda } from '$lib/server/nutritionSearchIndex';
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { usdaDisplayName, usdaNameDe } from '$lib/data/usdaNamesDe';
+import { searchBlsUsda } from '#lib/server/nutritionSearchIndex.ts';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { usdaDisplayName, usdaNameDe } from '#lib/data/usdaNamesDe.ts';
 
 /** Top USDA hits for a query, as the bilingual strings the search endpoint returns. */
 function usdaHits(query: string, limit = 10): string[] {

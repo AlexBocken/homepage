@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { isTauri, isStandaloneDisplay } from '$lib/js/standalone';
+import { browser } from '$app/env';
+import { isTauri, isStandaloneDisplay } from '#lib/js/standalone.ts';
 
 /**
  * Hand a URL to the real system browser.

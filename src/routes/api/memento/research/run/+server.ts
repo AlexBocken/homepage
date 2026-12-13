@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { getCompany } from '$lib/server/memento/repo';
-import { startResearch } from '$lib/server/memento/research/run';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { getCompany } from '#lib/server/memento/repo.ts';
+import { startResearch } from '#lib/server/memento/research/run.ts';
 
 /**
  * Start research now: { companyId } for one company (any of mine), or {} for

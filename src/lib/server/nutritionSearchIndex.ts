@@ -13,11 +13,11 @@
  * usdaNamesDe. A German query therefore reaches USDA foods too.
  */
 
-import { NUTRITION_DB } from '$lib/data/nutritionDb';
-import { usdaNameDe } from '$lib/data/usdaNamesDe';
-import { BLS_DB } from '$lib/data/blsDb';
-import { germanSynonyms } from '$lib/data/helvetisms';
-import { fuzzyScore } from '$lib/js/fuzzy';
+import { NUTRITION_DB } from '#lib/data/nutritionDb.ts';
+import { usdaNameDe } from '#lib/data/usdaNamesDe.ts';
+import { BLS_DB } from '#lib/data/blsDb.ts';
+import { germanSynonyms } from '#lib/data/helvetisms.ts';
+import { fuzzyScore } from '#lib/js/fuzzy.ts';
 
 /** Per-character penalty applied to a match's score by name length, so shorter
  *  names rank above longer ones that match equally well. Small enough that it

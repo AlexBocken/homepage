@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
+	import { slugParam } from '#lib/memento/slug.ts';
 	import { goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import QuickAdd from '$lib/components/memento/QuickAdd.svelte';
+	import QuickAdd from '#lib/components/memento/QuickAdd.svelte';
 	import { resolve } from '$app/paths';
-	import Avatar from '$lib/components/memento/Avatar.svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, mementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
+	import Avatar from '#lib/components/memento/Avatar.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, mementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
 	import { page } from '$app/state';
-	import QueryInput from '$lib/components/memento/QueryInput.svelte';
-	import { attrSlug } from '$lib/memento/search';
-	import { parseQuery, rank } from '$lib/memento/query';
-	import { COMPANY_SCHEMA, buildCompanySubjects, buildVocab } from '$lib/memento/schemas';
-	import { theme } from '$lib/memento/theme.svelte';
-	import { photoUrl, type CompanyDTO } from '$lib/memento/types';
+	import QueryInput from '#lib/components/memento/QueryInput.svelte';
+	import { attrSlug } from '#lib/memento/search.ts';
+	import { parseQuery, rank } from '#lib/memento/query.ts';
+	import { COMPANY_SCHEMA, buildCompanySubjects, buildVocab } from '#lib/memento/schemas.ts';
+	import { theme } from '#lib/memento/theme.svelte.ts';
+	import { photoUrl, type CompanyDTO } from '#lib/memento/types.ts';
 
 	let { data } = $props();
 	const lang = $derived(mementoLang(languageStore.value));

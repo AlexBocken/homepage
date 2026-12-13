@@ -1,5 +1,5 @@
 <script>
-	import BlurImage from '$lib/components/BlurImage.svelte';
+	import BlurImage from '#lib/components/BlurImage.svelte';
 
 	let { images, isEnglish } = $props();
 </script>

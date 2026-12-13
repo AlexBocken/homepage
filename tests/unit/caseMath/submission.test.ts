@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSubmission } from '$lib/server/caseMath';
+import { parseSubmission } from '#lib/server/caseMath.ts';
 
 const ok = { mode: 'daily', date: '2026-10-25', durationMs: 60_000, attempts: [{ skill: 'squares', level: 2, seed: 5, given: '625', ms: 3000 }] };
 

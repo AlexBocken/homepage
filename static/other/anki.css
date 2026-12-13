@@ -23,7 +23,7 @@ as its author wrote it. See "Cards" in anki-web/README.md.
 
 Both backdrop-filter spellings are written out by hand: this file is served straight from
 static/ and never passes through Lightning CSS, so nothing auto-prefixes it. Same exception
-as the offline page in src/service-worker.ts.
+as the offline page in src/service-worker/index.ts.
 */
 
 /* ══════════════════════════════════════════════════════════════════════════════

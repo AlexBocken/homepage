@@ -11,8 +11,8 @@
  * directions through that.
  */
 
-import { TILE_URL, ROUTE_COLOR, ROUTE_CASING, tileLayerOptions } from '$lib/data/mapTiles';
-import type { TrackHoverStore } from '$lib/stores/trackHover.svelte';
+import { TILE_URL, ROUTE_COLOR, ROUTE_CASING, tileLayerOptions } from '#lib/data/mapTiles.ts';
+import type { TrackHoverStore } from '#lib/stores/trackHover.svelte.ts';
 import type { Attachment } from 'svelte/attachments';
 
 interface TrackPoint {

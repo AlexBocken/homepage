@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { languageStore } from '$lib/stores/language.svelte';
-	import { m, financesLang } from '$lib/js/financesI18n';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
+	import { languageStore } from '#lib/stores/language.svelte.ts';
+	import { m, financesLang } from '#lib/js/financesI18n.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 
 	const t = $derived(m[financesLang(languageStore.value)]);
 

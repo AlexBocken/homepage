@@ -12,8 +12,8 @@
 	 * every row gets the same three chips. A missing type is still rendered as a
 	 * gap rather than guessed at — see the classification note in data/exercises.ts.
 	 */
-	import { exerciseTypeKey } from '$lib/data/exerciseType';
-	import { m } from '$lib/js/fitnessI18n';
+	import { exerciseTypeKey } from '#lib/data/exerciseType.ts';
+	import { m } from '#lib/js/fitnessI18n.ts';
 
 	/**
 	 * `lang` is a prop rather than sniffed off the URL: both call sites already have

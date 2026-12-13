@@ -3,13 +3,13 @@
  * `scripts/import-commentary.ts` fills. The reader's language is asked for
  * first and English answers where no translation exists yet, entry by entry.
  */
-import { dbConnect } from '$utils/db';
-import { Commentary, type ICommentary } from '$models/Commentary';
-import { fatherById, derivedFather, isMajor, type Father, type FatherGroup } from '$lib/faith/fathers';
-import { canonEntry } from '$lib/faith/bibleCanon';
-import { trimCatenaPreface } from '$lib/faith/commentaryText';
+import { dbConnect } from '#utils/db.ts';
+import { Commentary, type ICommentary } from '#models/Commentary.ts';
+import { fatherById, derivedFather, isMajor, type Father, type FatherGroup } from '#lib/faith/fathers.ts';
+import { canonEntry } from '#lib/faith/bibleCanon.ts';
+import { trimCatenaPreface } from '#lib/faith/commentaryText.ts';
 
-import { COMMENTARY_LANGS, type CommentaryLang } from '$lib/faith/biblePrefs';
+import { COMMENTARY_LANGS, type CommentaryLang } from '#lib/faith/biblePrefs.ts';
 export type { CommentaryLang };
 
 export type VerseAuthor = { id: string; name: string; n: number; group: FatherGroup; major: boolean; /** The language the author is shown in here. */ lang: CommentaryLang };

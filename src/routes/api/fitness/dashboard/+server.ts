@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { FitnessDashboard, DASHBOARD_KEYS } from '$models/FitnessDashboard';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { FitnessDashboard, DASHBOARD_KEYS } from '#models/FitnessDashboard.ts';
 
 const defaults = () => Object.fromEntries(DASHBOARD_KEYS.map((k) => [k, true]));
 

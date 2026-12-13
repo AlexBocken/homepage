@@ -1,7 +1,7 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -22,48 +22,48 @@
 	import Beef from '@lucide/svelte/icons/beef';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import Wheat from '@lucide/svelte/icons/wheat';
-	import { detectFitnessLang, fitnessSlugs, m } from '$lib/js/fitnessI18n';
-	import { localDateStr } from '$lib/js/localDate';
-	import { computeBmr, activityMultiplier } from '$lib/fitness/energy';
-	import { entryCalories, energySources, macroCaloriePercent, scaleFromPer100g, formatGrams as fmt, formatKcal as fmtCal } from '$lib/fitness/nutritionMath';
-	import { macroGoalGrams } from '$lib/fitness/macroGoals';
-	import { MEAL_TYPES, defaultMealType } from '$lib/fitness/meals';
-	import { cupRowChange } from '$lib/fitness/cupRow';
+	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { localDateStr } from '#lib/js/localDate.ts';
+	import { computeBmr, activityMultiplier } from '#lib/fitness/energy.ts';
+	import { entryCalories, energySources, macroCaloriePercent, scaleFromPer100g, formatGrams as fmt, formatKcal as fmtCal } from '#lib/fitness/nutritionMath.ts';
+	import { macroGoalGrams } from '#lib/fitness/macroGoals.ts';
+	import { MEAL_TYPES, defaultMealType } from '#lib/fitness/meals.ts';
+	import { cupRowChange } from '#lib/fitness/cupRow.ts';
 	import {
 		HOT_DRINKS, HOT_DRINK_ML, HOT_DRINK_GROUP_LABELS, HOT_DRINK_GROUPS,
 		DEFAULT_HOT_DRINK_CODE, resolveHotDrink, isHotDrinkRef,
 		hotDrinkLabel, hotDrinkLogName,
 		HOT_DRINK_ENABLED_COOKIE, HOT_DRINK_CODE_COOKIE, HOT_DRINK_COOKIE_MAX_AGE,
-	} from '$lib/fitness/hotDrinks';
-	import AddButton from '$lib/components/AddButton.svelte';
-	import Toggle from '$lib/components/Toggle.svelte';
-	import { formatAmountLabel } from '$lib/fitness/portions';
-	import FoodSearch from '$lib/components/fitness/FoodSearch.svelte';
-	import PortionAmountInput from '$lib/components/fitness/PortionAmountInput.svelte';
-	import MacroBreakdown from '$lib/components/fitness/MacroBreakdown.svelte';
-	import NutrientRow from '$lib/components/fitness/NutrientRow.svelte';
-	import { nutrientRows } from '$lib/fitness/nutrientRows';
-	import MealTypePicker from '$lib/components/fitness/MealTypePicker.svelte';
-	import { MEAL_META } from '$lib/components/fitness/mealMeta';
-	import NudgeCard from '$lib/components/fitness/NudgeCard.svelte';
+	} from '#lib/fitness/hotDrinks.ts';
+	import AddButton from '#lib/components/AddButton.svelte';
+	import Toggle from '#lib/components/Toggle.svelte';
+	import { formatAmountLabel } from '#lib/fitness/portions.ts';
+	import FoodSearch from '#lib/components/fitness/FoodSearch.svelte';
+	import PortionAmountInput from '#lib/components/fitness/PortionAmountInput.svelte';
+	import MacroBreakdown from '#lib/components/fitness/MacroBreakdown.svelte';
+	import NutrientRow from '#lib/components/fitness/NutrientRow.svelte';
+	import { nutrientRows } from '#lib/fitness/nutrientRows.ts';
+	import MealTypePicker from '#lib/components/fitness/MealTypePicker.svelte';
+	import { MEAL_META } from '#lib/components/fitness/mealMeta.ts';
+	import NudgeCard from '#lib/components/fitness/NudgeCard.svelte';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
-	import { toast } from '$lib/js/toast.svelte';
-	import { confirm } from '$lib/js/confirmDialog.svelte';
-	import { getDRI, NUTRIENT_META, RELATIVE_TO, aminoDri, AMINO_DRI_REFERENCE_WEIGHT, REFERENCE_ENERGY } from '$lib/data/dailyReferenceIntake';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { getDRI, NUTRIENT_META, RELATIVE_TO, aminoDri, AMINO_DRI_REFERENCE_WEIGHT, REFERENCE_ENERGY } from '#lib/data/dailyReferenceIntake.ts';
 	import {
 		fatSplit, carbSplit, epaDha as epaDhaOf, omegaTotals as omegaTotalsOf,
 		FAT_GROUP_KEYS, ACID_KEYS,
-	} from '$lib/fitness/fattyAcids';
-	import { fatCompositionRows, fatCompositionNote } from '$lib/fitness/fatComposition';
-	import CompositionBar from '$lib/components/fitness/CompositionBar.svelte';
-	import DriSourceInfo from '$lib/components/fitness/DriSourceInfo.svelte';
-	import { microCoverage } from '$lib/fitness/microCoverage';
-	import { TRACE_MINERAL_KEYS, traceTotals, traceCoverageNote } from '$lib/fitness/traceMinerals';
-	import { DRINK_PATTERNS, aggregateMealPer100g, mealTotalGrams, mealTotalCal, mealPreview } from '$lib/fitness/customMeal';
-	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, CARB_DETAIL_ORDER } from '$lib/fitness/nutrientOrder';
+	} from '#lib/fitness/fattyAcids.ts';
+	import { fatCompositionRows, fatCompositionNote } from '#lib/fitness/fatComposition.ts';
+	import CompositionBar from '#lib/components/fitness/CompositionBar.svelte';
+	import DriSourceInfo from '#lib/components/fitness/DriSourceInfo.svelte';
+	import { microCoverage } from '#lib/fitness/microCoverage.ts';
+	import { TRACE_MINERAL_KEYS, traceTotals, traceCoverageNote } from '#lib/fitness/traceMinerals.ts';
+	import { DRINK_PATTERNS, aggregateMealPer100g, mealTotalGrams, mealTotalCal, mealPreview } from '#lib/fitness/customMeal.ts';
+	import { MINERAL_ORDER, VITAMIN_ORDER, OTHER_ORDER, CARB_DETAIL_ORDER } from '#lib/fitness/nutrientOrder.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { clampToViewport } from '$lib/js/clampToViewport';
+	import { clampToViewport } from '#lib/js/clampToViewport.ts';
 
 	/**
 	 * @typedef {{ description: string, grams: number }} Portion
@@ -135,15 +135,15 @@
 	const nextDate = $derived(dateOffset(1));
 	const prevHref = $derived(
 		prevDate === todayStr
-			? resolve('/fitness/[nutrition=fitnessNutrition]', { nutrition: s.nutrition })
+			? resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition })
 			: resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition, date: prevDate })
 	);
 	const nextHref = $derived(
 		nextDate === todayStr
-			? resolve('/fitness/[nutrition=fitnessNutrition]', { nutrition: s.nutrition })
+			? resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition })
 			: resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition, date: nextDate })
 	);
-	const todayHref = $derived(resolve('/fitness/[nutrition=fitnessNutrition]', { nutrition: s.nutrition }));
+	const todayHref = $derived(resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition }));
 
 	// --- Entries ---
 	// svelte-ignore state_referenced_locally
@@ -177,7 +177,7 @@
 		currentDate = data.date;
 		goalCalories = data.dayCalorieGoal ?? data.goal?.dailyCalories ?? null;
 		currentGoalCalories = data.goal?.dailyCalories ?? null;
-		// A new day (or an invalidateAll after applying one) brings its own suggestions.
+		// A new day (or a refreshAll after applying one) brings its own suggestions.
 		nudges = data.nudges ?? [];
 	});
 
@@ -873,7 +873,7 @@
 	const effectiveCalorieGoal = $derived(goalCalories ? goalCalories + effectiveBurned : null);
 
 	// Macro targets in grams. Shared with the server, which builds the "finish your
-	// day" nudges from what is left of them (see $lib/fitness/macroGoals): protein is
+	// day" nudges from what is left of them (see #lib/fitness/macroGoals): protein is
 	// body-weight-based and unaffected by exercise, so extra exercise calories flow
 	// into fat and carbs.
 	// The weight a per-kg protein goal is read against: the *trend* on the viewed
@@ -978,7 +978,7 @@
 				return;
 			}
 			copiedIds = d.ids ?? [];
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			toast.error(isEn ? 'Could not copy yesterday' : 'Kopieren fehlgeschlagen');
 		} finally {
@@ -991,7 +991,7 @@
 		try {
 			await Promise.all(copiedIds.map(id => fetch(`/api/fitness/food-log/${id}`, { method: 'DELETE' })));
 			copiedIds = [];
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			toast.error(isEn ? 'Could not undo the copy' : 'Rückgängig machen fehlgeschlagen');
 		} finally {
@@ -1089,7 +1089,7 @@
 	const showFabModal = $derived(page.url.searchParams.has('add'));
 	let fabMealType = $state('lunch');
 
-	const fabHref = $derived(`${resolve('/fitness/[nutrition=fitnessNutrition]', { nutrition: s.nutrition })}?add`);
+	const fabHref = $derived(`${resolve('/fitness/[nutrition=fitnessNutrition]/[[date=fitnessDate]]', { nutrition: s.nutrition })}?add`);
 
 	// Reset modal state when it opens
 	$effect(() => {
@@ -1103,7 +1103,7 @@
 
 	function closeFabModal() {
 		selectedCmMeal = null;
-		goto(`/fitness/${s.nutrition}`, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(`/fitness/${s.nutrition}`, { replace: true, reset: false });
 	}
 
 	/**
@@ -2017,7 +2017,7 @@
 		{isEn}
 		defaultMealType={defaultMealType()}
 		onapplied={() => {
-			invalidateAll();
+			refreshAll();
 		}}
 	/>
 {/snippet}
@@ -2087,18 +2087,18 @@
 <div class="nutrition-page">
 	<!-- Date Navigator -->
 	<div class="date-nav">
-		<a class="date-btn" href={prevHref} aria-label="Previous day" data-sveltekit-replacestate data-sveltekit-noscroll>
+		<a class="date-btn" href={prevHref} aria-label="Previous day" data-sveltekit-replacestate data-sveltekit-reset="false">
 			<ChevronLeft size={20} />
 		</a>
 		<span class="date-display" class:is-today={isToday}>
 			{displayDate}
 			{#if isToday}<span class="today-badge">{t.today}</span>{/if}
 		</span>
-		<a class="date-btn" href={nextHref} aria-label="Next day" data-sveltekit-replacestate data-sveltekit-noscroll>
+		<a class="date-btn" href={nextHref} aria-label="Next day" data-sveltekit-replacestate data-sveltekit-reset="false">
 			<ChevronRight size={20} />
 		</a>
 		{#if !isToday}
-			<a class="go-today-btn" href={todayHref} data-sveltekit-replacestate data-sveltekit-noscroll>{t.today}</a>
+			<a class="go-today-btn" href={todayHref} data-sveltekit-replacestate data-sveltekit-reset="false">{t.today}</a>
 		{/if}
 	</div>
 

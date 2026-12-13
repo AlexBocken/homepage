@@ -4,12 +4,12 @@
 	import Crown from '@lucide/svelte/icons/crown';
 	import Users from '@lucide/svelte/icons/users';
 	import { resolve } from '$app/paths';
-	import { m, fitnessSlugs, type FitnessLang } from '$lib/js/fitnessI18n';
-	import { projectTrack, svgPath } from '$lib/fitness/trackSvg';
-	import { formatElapsed } from '$lib/fitness/segmentFormat';
-	import { segmentParam } from '$lib/fitness/prettyUrl';
-	import ActivityIcon from '$lib/components/fitness/ActivityIcon.svelte';
-	import { revealOnLoad } from '$lib/js/imgReveal';
+	import { m, fitnessSlugs, type FitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { projectTrack, svgPath } from '#lib/fitness/trackSvg.ts';
+	import { formatElapsed } from '#lib/fitness/segmentFormat.ts';
+	import { segmentParam } from '#lib/fitness/prettyUrl.ts';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
+	import { revealOnLoad } from '#lib/js/imgReveal.ts';
 
 	interface SegmentSummary {
 		_id: string;

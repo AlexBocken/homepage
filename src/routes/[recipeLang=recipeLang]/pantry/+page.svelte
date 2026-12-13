@@ -2,12 +2,12 @@
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import ChipTypeahead from '$lib/components/hikes/ChipTypeahead.svelte';
-	import CompactCard from '$lib/components/recipes/CompactCard.svelte';
-	import RecipeBrowse from '$lib/components/recipes/RecipeBrowse.svelte';
-	import { m, type RecipesLang } from '$lib/js/recipesI18n';
-	import { createRecipeBrowse, type BrowseRecipe } from '$lib/js/recipeBrowse.svelte';
-	import { compareMatches, matchRecipes, type PantryMatch } from '$lib/js/pantryMatch';
+	import ChipTypeahead from '#lib/components/hikes/ChipTypeahead.svelte';
+	import CompactCard from '#lib/components/recipes/CompactCard.svelte';
+	import RecipeBrowse from '#lib/components/recipes/RecipeBrowse.svelte';
+	import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
+	import { createRecipeBrowse, type BrowseRecipe } from '#lib/js/recipeBrowse.svelte.ts';
+	import { compareMatches, matchRecipes, type PantryMatch } from '#lib/js/pantryMatch.ts';
 
 	let { data }: { data: PageData } = $props();
 

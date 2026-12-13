@@ -1,9 +1,9 @@
 <script lang="ts">
     import type { PageData } from './$types';
-    import RecipeBrowse from '$lib/components/recipes/RecipeBrowse.svelte';
-    import RecipeSearchField from '$lib/components/recipes/RecipeSearchField.svelte';
-    import { createRecipeBrowse, seedRecipeBrowseFrom } from '$lib/js/recipeBrowse.svelte';
-    import { m, type RecipesLang } from '$lib/js/recipesI18n';
+    import RecipeBrowse from '#lib/components/recipes/RecipeBrowse.svelte';
+    import RecipeSearchField from '#lib/components/recipes/RecipeSearchField.svelte';
+    import { createRecipeBrowse, seedRecipeBrowseFrom } from '#lib/js/recipeBrowse.svelte.ts';
+    import { m, type RecipesLang } from '#lib/js/recipesI18n.ts';
 
     let { data }: { data: PageData } = $props();
 

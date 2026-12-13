@@ -1,6 +1,6 @@
 <script>
 	import Info from '@lucide/svelte/icons/info';
-	import InfoDialog from '$lib/components/InfoDialog.svelte';
+	import InfoDialog from '#lib/components/InfoDialog.svelte';
 
 	/**
 	 * Citation for the values behind the micronutrient bars — either the reference

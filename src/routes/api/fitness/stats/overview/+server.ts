@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { dbConnect } from '$utils/db';
-import { WorkoutSession, type IWorkoutSession } from '$models/WorkoutSession';
-import { BodyMeasurement } from '$models/BodyMeasurement';
-import { getExerciseById, getExerciseMetrics } from '$lib/data/exercises';
-import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '$lib/data/kcalEstimate';
-import { estimateCardioKcal, type CardioEstimateResult } from '$lib/data/cardioKcalEstimate';
-import { FitnessGoal } from '$models/FitnessGoal';
-import { isoWeek, isoWeekYear } from '$lib/fitness/dates';
-import { timeDecayedTrend } from '$lib/fitness/trend';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutSession, type IWorkoutSession } from '#models/WorkoutSession.ts';
+import { BodyMeasurement } from '#models/BodyMeasurement.ts';
+import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '#lib/data/kcalEstimate.ts';
+import { estimateCardioKcal, type CardioEstimateResult } from '#lib/data/cardioKcalEstimate.ts';
+import { FitnessGoal } from '#models/FitnessGoal.ts';
+import { isoWeek, isoWeekYear } from '#lib/fitness/dates.ts';
+import { timeDecayedTrend } from '#lib/fitness/trend.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const user = await requireAuth(locals);

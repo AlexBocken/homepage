@@ -30,3 +30,8 @@ overrides:
   # transformers, which still asks for ^0.34 — without the override it keeps a
   # vulnerable copy alive.
   "sharp@0": "^0.35.0"
+# @auth/sveltekit 1.11.3 targets kit ^1 || ^2. Under kit 3 it would fail to
+# import (`base` left $app/paths) and its server actions' redirects to the IdP
+# need `{ external: true }`. Drop the patch once a kit-3 release ships.
+patchedDependencies:
+  '@auth/sveltekit@1.11.3': patches/@auth__sveltekit@1.11.3.patch

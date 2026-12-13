@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { exerciseNames } from '$lib/server/exerciseCatalog';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { exerciseNames } from '#lib/server/exerciseCatalog.ts';
 
 const MAX_IDS = 200;
 

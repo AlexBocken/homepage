@@ -4,7 +4,7 @@
 	// while cups drain, and an index-keyed each with the add button placed after
 	// the last mug. Keep it in step with the real page — its whole job is to catch
 	// what a pure test of cupRowChange cannot.
-	import { cupRowChange } from '$lib/fitness/cupRow';
+	import { cupRowChange } from '#lib/fitness/cupRow.ts';
 
 	/** @typedef {{ kind: 'hot' | 'water', ml: number }} ProbeEntry */
 	/** @type {{ entries: ProbeEntry[] }} */

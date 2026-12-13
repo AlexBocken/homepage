@@ -10,7 +10,7 @@
  * File names carry the metadata: `<n> <Title> - <Speaker> [<note>].mp3`. The
  * leading number orders the list, the bracketed note is dropped.
  */
-import { env } from '$env/dynamic/private';
+import * as env from '$app/env/private';
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 

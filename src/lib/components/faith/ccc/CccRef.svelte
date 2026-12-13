@@ -8,9 +8,9 @@
 	 * /faith and "CEC 2095" under /fides; `n` may be a range, `2088-2089`.
 	 */
 	import { page } from '$app/state';
-	import { cccPath } from '$lib/faith/cccText';
-	import { cccLabel, parseCccRange, type CccLang } from '$lib/faith/cccTypes';
-	import { langFromFaithSlug } from '$lib/js/faithI18n';
+	import { cccPath } from '#lib/faith/cccText.ts';
+	import { cccLabel, parseCccRange, type CccLang } from '#lib/faith/cccTypes.ts';
+	import { langFromFaithSlug } from '#lib/js/faithI18n.ts';
 	import type { Snippet } from 'svelte';
 
 	interface Props {

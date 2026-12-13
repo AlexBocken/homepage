@@ -1,10 +1,10 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { jsonBody, mementoUser } from '$lib/server/memento/auth';
-import { createReport, getCompany, listReports } from '$lib/server/memento/repo';
-import { storeReportPdf } from '$lib/server/memento/reportFiles';
-import { startReportRead } from '$lib/server/memento/research/report';
-import { guessYear } from '$lib/server/memento/research/reportText';
-import { REPORT_KINDS, type ReportKind } from '$lib/memento/types';
+import { jsonBody, mementoUser } from '#lib/server/memento/auth.ts';
+import { createReport, getCompany, listReports } from '#lib/server/memento/repo.ts';
+import { storeReportPdf } from '#lib/server/memento/reportFiles.ts';
+import { startReportRead } from '#lib/server/memento/research/report.ts';
+import { guessYear } from '#lib/server/memento/research/reportText.ts';
+import { REPORT_KINDS, type ReportKind } from '#lib/memento/types.ts';
 
 /** ?companyId= — that company's reports. */
 export const GET: RequestHandler = async ({ locals, url }) => {

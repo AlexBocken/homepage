@@ -1,12 +1,12 @@
 <script>
-	import KatecheseArticle from '$lib/components/faith/KatecheseArticle.svelte';
-	import ScriptureRef from '$lib/components/faith/bible/ScriptureRef.svelte';
-	import CccRef from '$lib/components/faith/ccc/CccRef.svelte';
+	import KatecheseArticle from '#lib/components/faith/KatecheseArticle.svelte';
+	import ScriptureRef from '#lib/components/faith/bible/ScriptureRef.svelte';
+	import CccRef from '#lib/components/faith/ccc/CccRef.svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Cross from '@lucide/svelte/icons/cross';
 	import Anchor from '@lucide/svelte/icons/anchor';
 	import Heart from '@lucide/svelte/icons/heart';
-	import { ERSTES_GEBOT } from '$lib/components/faith/KatecheseSeries.svelte';
+	import { ERSTES_GEBOT } from '#lib/components/faith/KatecheseSeries.svelte';
 
 	/** @type {number | string | null} */
 	let expanded = $state(null);

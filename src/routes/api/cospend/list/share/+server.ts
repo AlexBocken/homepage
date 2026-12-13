@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createShareToken } from '$lib/server/shoppingAuth';
-import { ShoppingShareToken } from '$models/ShoppingShareToken';
-import { dbConnect } from '$utils/db';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { createShareToken } from '#lib/server/shoppingAuth.ts';
+import { ShoppingShareToken } from '#models/ShoppingShareToken.ts';
+import { dbConnect } from '#utils/db.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 // GET /api/cospend/list/share — list all active share tokens
 export const GET: RequestHandler = async ({ locals }) => {

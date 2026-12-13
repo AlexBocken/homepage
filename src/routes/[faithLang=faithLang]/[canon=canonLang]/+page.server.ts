@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { books } from '$lib/server/council';
-import { LAST_CANON, parseRange, type CouncilLang } from '$lib/faith/councilTypes';
+import { books } from '#lib/server/council.ts';
+import { LAST_CANON, parseRange, type CouncilLang } from '#lib/faith/councilTypes.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const { lang } = await parent();

@@ -17,12 +17,12 @@
  */
 import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers';
 import { read } from '$app/server';
-import { ShoppingItemCategory } from '$models/ShoppingItemCategory';
-import { dbConnect } from '$utils/db';
-import catalog from '$lib/data/shoppingCatalog.json';
-import iconCategoriesData from '$lib/data/shoppingIconCategories.json';
-import { ICON_ALIASES } from '$lib/data/shoppingIconAliases';
-import { baseTrainingItems } from '$lib/data/shoppingTraining';
+import { ShoppingItemCategory } from '#models/ShoppingItemCategory.ts';
+import { dbConnect } from '#utils/db.ts';
+import catalog from '#lib/data/shoppingCatalog.json';
+import iconCategoriesData from '#lib/data/shoppingIconCategories.json';
+import { ICON_ALIASES } from '#lib/data/shoppingIconAliases.ts';
+import { baseTrainingItems } from '#lib/data/shoppingTraining.ts';
 import {
   ShoppingClassifier,
   loadEmbeddingSpace,
@@ -30,8 +30,8 @@ import {
   type EmbeddingSpace,
   type TrainingSample
 } from './shoppingClassifier';
-import trainingEmbeddingsUrl from '$lib/data/shoppingTrainingEmbeddings.json?url';
-import iconEmbeddingsUrl from '$lib/data/shoppingIconEmbeddings.json?url';
+import trainingEmbeddingsUrl from '#lib/data/shoppingTrainingEmbeddings.json?url';
+import iconEmbeddingsUrl from '#lib/data/shoppingIconEmbeddings.json?url';
 
 const MODEL_NAME = 'Xenova/multilingual-e5-large';
 /** Cosine cut-off for the scoped icon search, tuned on the prod labels' icons for e5-large */

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { searchBible, searchBook } from '$lib/server/bibleBooks';
-import { foldUmlauts } from '$lib/faith/bibleCanon';
+import { searchBible, searchBook } from '#lib/server/bibleBooks.ts';
+import { foldUmlauts } from '#lib/faith/bibleCanon.ts';
 
 describe('Bible search by language', () => {
 	// The first search per language parses every book to build its index

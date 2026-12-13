@@ -5,8 +5,8 @@
 	import Pause from '@lucide/svelte/icons/pause';
 	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
-	import ExerciseName from '$lib/components/fitness/ExerciseName.svelte';
-	import SyncIndicator from '$lib/components/fitness/SyncIndicator.svelte';
+	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
+	import SyncIndicator from '#lib/components/fitness/SyncIndicator.svelte';
 
 	/**
 	 * @typedef {{ exerciseId: string, sets: Array<{ completed?: boolean }> }} RailExercise

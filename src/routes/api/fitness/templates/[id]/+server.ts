@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { dbConnect } from '$utils/db';
-import { WorkoutTemplate } from '$models/WorkoutTemplate';
-import { requireAuth } from '$lib/server/middleware/auth';
-import { assertObjectId } from '$lib/server/ownedResource';
+import { dbConnect } from '#utils/db.ts';
+import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
+import { assertObjectId } from '#lib/server/ownedResource.ts';
 
 // GET /api/fitness/templates/[id] - Get a specific workout template
 export const GET: RequestHandler = async ({ params, locals }) => {

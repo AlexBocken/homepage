@@ -3,7 +3,7 @@
 // O(Kmax · points), i.e. scales with run length, not run count) and cached on
 // the session, so the dashboard query is a trivial min over a stored field.
 
-import { haversineKm } from '$lib/gpx';
+import { haversineKm } from '#lib/gpx.ts';
 
 export interface BestEffort {
 	km: number;

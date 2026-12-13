@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SEGMENT_ACTIVITIES, type SegmentActivity } from '$lib/fitness/segmentActivities';
+import { SEGMENT_ACTIVITIES, type SegmentActivity } from '#lib/fitness/segmentActivities.ts';
 
 export interface ILatLng {
   lat: number;
@@ -50,7 +50,7 @@ const LatLngSchema = new mongoose.Schema(
 const SegmentSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
-    // Running and cycling only — see `$lib/fitness/segmentActivities`.
+    // Running and cycling only — see `#lib/fitness/segmentActivities.ts`.
     activityType: {
       type: String,
       enum: [...SEGMENT_ACTIVITIES],

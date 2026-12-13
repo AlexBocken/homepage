@@ -5,7 +5,7 @@
 	import Send from '@lucide/svelte/icons/send';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { m } from '$lib/js/commonI18n';
+	import { m } from '#lib/js/commonI18n.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

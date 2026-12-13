@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { PaymentSplit } from '$models/PaymentSplit';
-import type { IPayment } from '$models/Payment';
-import { dbConnect } from '$utils/db';
+import { PaymentSplit } from '#models/PaymentSplit.ts';
+import type { IPayment } from '#models/Payment.ts';
+import { dbConnect } from '#utils/db.ts';
 import { error, json } from '@sveltejs/kit';
-import { requireAuth } from '$lib/server/middleware/auth';
+import { requireAuth } from '#lib/server/middleware/auth.ts';
 
 type PopulatedPayment = IPayment & { _id: import('mongoose').Types.ObjectId };
 

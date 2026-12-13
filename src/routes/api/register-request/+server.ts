@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
-import { sendAccountRequest } from '$lib/server/mailer';
-import { isRequestable, groupLabel } from '$lib/server/groups';
-import { rateLimit } from '$lib/server/hikesRouting';
+import { sendAccountRequest } from '#lib/server/mailer.ts';
+import { isRequestable, groupLabel } from '#lib/server/groups.ts';
+import { rateLimit } from '#lib/server/hikesRouting.ts';
 
 // Pragmatic email check — the admin does the authoritative validation on creation.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

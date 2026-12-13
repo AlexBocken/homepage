@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
-import type { NutritionPer100g } from '$types/types';
+import type { NutritionPer100g } from '#types/types.ts';
 
 /**
  * A custom meal is a named list of *references* into the base tables. Each
  * ingredient carries a frozen amount and portion choice; its nutrition is resolved
- * live from bls/usda/off on read (see $lib/server/foodLogComponents), so fixing a
+ * live from bls/usda/off on read (see #lib/server/foodLogComponents), so fixing a
  * source entry updates the meal everywhere — the editor and every future log — while
  * the composition the user built stays put. Logging a meal decomposes it into these
  * same leaves at log time.

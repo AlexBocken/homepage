@@ -9,8 +9,8 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { error } from '@sveltejs/kit';
-import { IMAGE_DIR } from '$env/static/private';
-import { linkedinPhoto } from '$lib/memento/quickadd';
+import { IMAGE_DIR } from '$app/env/private';
+import { linkedinPhoto } from '#lib/memento/quickadd.ts';
 
 const FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
 const ACCEPTED = ['jpeg', 'png', 'webp', 'heif', 'avif'];

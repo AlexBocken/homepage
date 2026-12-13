@@ -1,12 +1,12 @@
 import type { LayoutServerLoad } from './$types';
-import { clientSession } from '$lib/server/session';
-import { HUB_COOKIE, resolveHub } from '$lib/server/geoip';
-import { langFromHikesSlug } from '$lib/js/hikesI18n';
+import { clientSession } from '#lib/server/session.ts';
+import { HUB_COOKIE, resolveHub } from '#lib/server/geoip.ts';
+import { langFromHikesSlug } from '#lib/js/hikesI18n.ts';
 
 export const load: LayoutServerLoad = async ({ locals, request, cookies, url, params }) => {
 	// Departure hub for the public-transport estimates on hike pages: the
 	// reader's own choice when they've made one, otherwise the nearest hub to
-	// what nginx's GeoIP2 lookup says (see `$lib/server/geoip`). Resolved here
+	// what nginx's GeoIP2 lookup says (see `#lib/server/geoip.ts`). Resolved here
 	// rather than in the browser so the estimate is in the first paint instead
 	// of arriving a beat later, and so the lookup asks the reader for nothing.
 	//
@@ -28,7 +28,7 @@ export const load: LayoutServerLoad = async ({ locals, request, cookies, url, pa
 		session: clientSession(locals.session ?? (await locals.auth())),
 		travelHub,
 		// The first path segment is the language: /hikes is English,
-		// /wanderungen German (see src/params/hikesLang.ts).
+		// /wanderungen German (see `hikesLang` in src/params.ts).
 		lang: langFromHikesSlug(params.hikesLang),
 		hikesLang: params.hikesLang
 	};

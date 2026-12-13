@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { slugParam } from '$lib/memento/slug';
-	import { invalidateAll } from '$app/navigation';
+	import { slugParam } from '#lib/memento/slug.ts';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
 	import CompanyMark from './CompanyMark.svelte';
@@ -9,10 +9,10 @@
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { m, enumLabel, type MementoLang } from '$lib/js/mementoI18n';
-	import { api } from '$lib/memento/api';
-	import { formatFuzzy } from '$lib/memento/fuzzyDate';
-	import type { CompanyDTO, NewsItemDTO } from '$lib/memento/types';
+	import { m, enumLabel, type MementoLang } from '#lib/js/mementoI18n.ts';
+	import { api } from '#lib/memento/api.ts';
+	import { formatFuzzy } from '#lib/memento/fuzzyDate.ts';
+	import type { CompanyDTO, NewsItemDTO } from '#lib/memento/types.ts';
 
 	/**
 	 * News from client research: headline (to the source), outlet and date,
@@ -45,7 +45,7 @@
 		errorMsg = '';
 		try {
 			await api(`/news/${n._id}`, 'PATCH', { status });
-			await invalidateAll();
+			await refreshAll();
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : t.error_generic;
 		}

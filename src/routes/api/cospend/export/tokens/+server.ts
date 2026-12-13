@@ -1,6 +1,6 @@
-import { requireGroup } from '$lib/server/middleware/auth';
-import { createApiTokenRoutes } from '$lib/server/apiTokenRoutes';
-import { CospendApiToken } from '$models/CospendApiToken';
+import { requireGroup } from '#lib/server/middleware/auth.ts';
+import { createApiTokenRoutes } from '#lib/server/apiTokenRoutes.ts';
+import { CospendApiToken } from '#models/CospendApiToken.ts';
 
 // Manage the caller's own cospend export tokens. Session + `cospend` group only
 // (enforced by requireGroup); the tokens themselves are used on /api/cospend/export.

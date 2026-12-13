@@ -2,22 +2,22 @@
  * Hikes section i18n — slug mapping, UI strings and the small helpers the
  * hike components share.
  *
- * Per-locale tables live in `$lib/i18n/hikes/{de,en}.ts`. Use `m[lang].key`
+ * Per-locale tables live in `#lib/i18n/hikes/{de,en}.ts`. Use `m[lang].key`
  * directly:
  *
- *   import { m } from '$lib/js/hikesI18n';
+ *   import { m } from '#lib/js/hikesI18n.ts';
  *   const t = $derived(m[lang]);
  *   ... t.distance ...
  *
  * The URL carries the language: `/wanderungen/…` is German, `/hikes/…` is
  * English. Both are one route tree behind the `hikesLang` param matcher.
  */
-import { de } from '$lib/i18n/hikes/de';
-import { en } from '$lib/i18n/hikes/en';
-import type { HikeManifestEntry } from '$types/hikes';
-import { SLUGS, slugFor } from '$lib/js/slugs';
+import { de } from '#lib/i18n/hikes/de.ts';
+import { en } from '#lib/i18n/hikes/en.ts';
+import type { HikeManifestEntry } from '#types/hikes.ts';
+import { SLUGS, slugFor } from '#lib/js/slugs.ts';
 
-export { tagLabel } from '$lib/i18n/hikes/tags';
+export { tagLabel } from '#lib/i18n/hikes/tags.ts';
 
 export const m = { de, en } as const;
 

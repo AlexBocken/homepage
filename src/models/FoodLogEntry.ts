@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 /**
  * A diary entry is a set of *references* into the base tables, not a snapshot of
  * their numbers. Each component is a leaf (bls/usda/off) with a frozen amount; the
- * per-100 g nutrition is resolved live on read (see $lib/server/foodLogComponents),
+ * per-100 g nutrition is resolved live on read (see #lib/server/foodLogComponents),
  * so a fix to a source entry reaches every day it was logged. Recipes and custom
  * meals are decomposed into their leaves at log time — `loggedAs` remembers what the
  * row should still display as, and its `refId` links back to that meal/recipe.

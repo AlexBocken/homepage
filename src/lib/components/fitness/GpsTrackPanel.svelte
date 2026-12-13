@@ -2,14 +2,14 @@
 	import Route from '@lucide/svelte/icons/route';
 	import Gauge from '@lucide/svelte/icons/gauge';
 	import Mountain from '@lucide/svelte/icons/mountain';
-	import { m } from '$lib/js/fitnessI18n';
-	import { createTrackHover } from '$lib/stores/trackHover.svelte';
-	import { createAxisWidthGroup } from '$lib/stores/axisWidthGroup.svelte';
-	import { attachTrackMap, onGraphHover, graphHoverIndex } from '$lib/fitness/gpsTrackHover.svelte';
-	import { buildGpsView, formatPaceTooltip, formatPaceAxis } from '$lib/fitness/gpsSeries';
-	import { computeBestEfforts } from '$lib/fitness/bestEfforts';
-	import { formatElapsed, formatEffortRate, formatPaceKm } from '$lib/fitness/segmentFormat';
-	import FitnessChart from '$lib/components/fitness/FitnessChart.svelte';
+	import { m } from '#lib/js/fitnessI18n.ts';
+	import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
+	import { createAxisWidthGroup } from '#lib/stores/axisWidthGroup.svelte.ts';
+	import { attachTrackMap, onGraphHover, graphHoverIndex } from '#lib/fitness/gpsTrackHover.svelte.ts';
+	import { buildGpsView, formatPaceTooltip, formatPaceAxis } from '#lib/fitness/gpsSeries.js';
+	import { computeBestEfforts } from '#lib/fitness/bestEfforts.ts';
+	import { formatElapsed, formatEffortRate, formatPaceKm } from '#lib/fitness/segmentFormat.ts';
+	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
 
 	/**
 	 * One GPS-tracked exercise of a saved session, read-only: distance/pace/elevation
@@ -26,7 +26,7 @@
 	 *   mapId: string,
 	 *   dark: boolean,
 	 *   lang?: 'en' | 'de',
-	 *   bestEfforts?: import('$lib/fitness/bestEfforts').BestEffort[] | null,
+	 *   bestEfforts?: import('#lib/fitness/bestEfforts.ts').BestEffort[] | null,
 	 *   effortKind?: 'running' | 'cycling',
 	 *   pinnedKm?: number | null,
 	 *   highlightOverride?: () => [number, number] | null,

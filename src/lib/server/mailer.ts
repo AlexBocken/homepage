@@ -1,13 +1,13 @@
 /**
  * Minimal SMTP mailer (server-only). Reuses the same SMTP relay as Authentik.
- * The SMTP_* connection config is inlined at build time ($env/static/private),
+ * The SMTP_* connection config is inlined at build time (`static` in src/env.ts),
  * so all SMTP_* keys must be present in the build env. GROUP_REQUEST_TO is an
  * optional recipient whose default is the intended one, so it stays a dynamic
  * read (undefined at runtime → falls back to admin@bocken.org).
  */
 import nodemailer, { type Transporter } from 'nodemailer';
-import { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM } from '$env/static/private';
-import { env } from '$env/dynamic/private';
+import { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM } from '$app/env/private';
+import * as env from '$app/env/private';
 
 let cached: Transporter | null = null;
 

@@ -10,9 +10,9 @@ heroAlt:
 ---
 
 <script>
-	import HikeImage from '$lib/components/hikes/HikeImage.svelte';
-	import JourneyPlanner from '$lib/components/hikes/JourneyPlanner.svelte';
-	import Private from '$lib/components/Private.svelte';
+	import HikeImage from '#lib/components/hikes/HikeImage.svelte';
+	import JourneyPlanner from '#lib/components/hikes/JourneyPlanner.svelte';
+	import Private from '#lib/components/Private.svelte';
 </script>
 
 ## Übersicht

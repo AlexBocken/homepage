@@ -1,7 +1,7 @@
 import type { PageLoad } from './$types';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { error } from '@sveltejs/kit';
-import { extractId, isQueuedId } from '$lib/fitness/prettyUrl';
+import { extractId, isQueuedId } from '#lib/fitness/prettyUrl.ts';
 
 /**
  * Build a detail-page session object from a queued (unsynced) POST body. The
@@ -36,7 +36,7 @@ export const load: PageLoad = async ({ params, data }) => {
 	// the outbox; the page renders a "device-only" notice until hydration.
 	if (!browser) return { ...data, session: null, unsynced: true };
 
-	const { getQueuedSessions } = await import('$lib/offline/fitnessQueue');
+	const { getQueuedSessions } = await import('#lib/offline/fitnessQueue.ts');
 	const qid = Number(id.slice('queued-'.length));
 	const entry = (await getQueuedSessions()).find((e) => e.id === qid);
 	if (!entry) error(404, 'Session not found');

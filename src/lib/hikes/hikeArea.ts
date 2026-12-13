@@ -1,6 +1,6 @@
-import { resolveCanton } from '$lib/data/cantons';
-import { resolveCountry } from '$lib/data/countries';
-import { resolveSubdivision } from '$lib/data/subdivisions';
+import { resolveCanton } from '#lib/data/cantons.ts';
+import { resolveCountry } from '#lib/data/countries.ts';
+import { resolveSubdivision } from '#lib/data/subdivisions.ts';
 
 /**
  * Geographic grouping for a hike, abstracted over the border: a Swiss hike is

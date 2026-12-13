@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { builder } from './builderStore.svelte';
-	import { haversineKm } from '$lib/gpx';
-	import { computeElevationStats, computeElevationRange } from '$lib/hikes/elevation';
+	import { haversineKm } from '#lib/gpx.ts';
+	import { computeElevationStats, computeElevationRange } from '#lib/hikes/elevation.ts';
 	import Route from '@lucide/svelte/icons/route';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import TrendingDown from '@lucide/svelte/icons/trending-down';
 	import ArrowUpToLine from '@lucide/svelte/icons/arrow-up-to-line';
 	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
 	import { page } from '$app/state';
-	import { m, type HikesLang } from '$lib/js/hikesI18n';
+	import { m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	interface Props {
 		/** True while the snap-to-route / elevation-enrichment pipeline is still

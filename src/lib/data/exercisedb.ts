@@ -10,7 +10,7 @@ import { edbMuscleToSimple, edbMusclesToGroups, edbBodyPartToSimple, edbEquipmen
 import rawData from './exercisedb-raw.json';
 import { edbTranslationsDe } from './exercisedb-translations-de';
 import { staticOverviews } from './static-overviews';
-import { fuzzyScore } from '$lib/js/fuzzy';
+import { fuzzyScore } from '#lib/js/fuzzy.ts';
 
 // Access static exercises via the exported map
 import { exercises as staticExercises } from './exercises';

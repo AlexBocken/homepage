@@ -79,7 +79,7 @@ export interface IWorkoutSession {
     isKOM: boolean;
   }[];
   // The weather this run was performed in, sampled once at its average location and
-  // mid-time (see $lib/server/weather). Stored rather than looked up on read: it is a
+  // mid-time (see #lib/server/weather). Stored rather than looked up on read: it is a
   // fact about a past hour, it must be readable offline, and re-asking would spend a
   // third-party call per page view to get the same answer.
   weather?: {

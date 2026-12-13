@@ -9,10 +9,10 @@
 		toggleStageBreak,
 		renameStage
 	} from './builderStore.svelte';
-	import { generateImageHashClient } from '$lib/imageHashClient';
+	import { generateImageHashClient } from '#lib/imageHashClient.ts';
 	import { readThumbnail } from './imageThumbnail';
 	import { dropFullImage, getFullImageUrl, setFullImage } from './fullImageCache.svelte';
-	import DateTimePicker from '$lib/components/DateTimePicker.svelte';
+	import DateTimePicker from '#lib/components/DateTimePicker.svelte';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
@@ -25,7 +25,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import Flag from '@lucide/svelte/icons/flag';
 	import { page } from '$app/state';
-	import { fmt, m, type HikesLang } from '$lib/js/hikesI18n';
+	import { fmt, m, type HikesLang } from '#lib/js/hikesI18n.ts';
 
 	const NUDGE_MINUTES = [-10, -5, 5, 10];
 

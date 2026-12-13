@@ -1,6 +1,6 @@
 <script>
 	import { resolve } from '$app/paths';
-	import { jumpTo } from '$lib/js/scrollSpy.svelte';
+	import { jumpTo } from '#lib/js/scrollSpy.svelte.ts';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -11,9 +11,9 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Scale from '@lucide/svelte/icons/scale';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { catechismSlug, m } from '$lib/js/faithI18n';
+	import { catechismSlug, m } from '#lib/js/faithI18n.ts';
 
-	/** @typedef {import('$lib/js/faithI18n').FaithLang} FaithLang */
+	/** @typedef {import('#lib/js/faithI18n.ts').FaithLang} FaithLang */
 	let { data } = $props();
 	const lang = $derived(/** @type {FaithLang} */ (data.lang));
 	const t = $derived(m[lang]);
@@ -106,7 +106,7 @@
 		</header>
 
 		{#if !isGerman}
-			<p class="lang-notice">{t.only_german_pre}<a href={resolve('/glaube/katechese')}>{t.only_german_link}</a>{t.only_german_post}</p>
+			<p class="lang-notice">{t.only_german_pre}<a href={resolve('glaube/katechese')}>{t.only_german_link}</a>{t.only_german_post}</p>
 		{/if}
 
 	<!-- Die zwei Tafeln -->

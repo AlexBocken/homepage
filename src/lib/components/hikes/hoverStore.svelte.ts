@@ -14,7 +14,7 @@
  * the per-exercise stores on workout GPS views).
  */
 
-import { createTrackHover } from '$lib/stores/trackHover.svelte';
+import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
 
 export type HoverSource = 'map' | 'chart' | 'image' | 'scroll' | null;
 

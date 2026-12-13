@@ -79,7 +79,7 @@ const NUTRIENT_MAP: Record<string, string> = {
 	'vitamin-b12_100g': 'vitaminB12',
 	'folates_100g': 'folate',
 	'cholesterol_100g': 'cholesterol',
-	// Fatty acids (g/100 g). See $lib/fitness/fattyAcids — the omega totals here are
+	// Fatty acids (g/100 g). See #lib/fitness/fattyAcids — the omega totals here are
 	// a fallback used only for products that declare no individual acids.
 	'monounsaturated-fat_100g': 'monounsaturatedFat',
 	'polyunsaturated-fat_100g': 'polyunsaturatedFat',
@@ -106,7 +106,7 @@ const NUTRIENT_MAP: Record<string, string> = {
 	// Ethanol. OFF is the one field it does *not* normalise to grams: the `alcohol`
 	// nutriment is stored in **% vol** (ml ethanol per 100 ml), the unit the label
 	// states. Converted on read like every other OFF unit mismatch — see
-	// OFF_UNIT_SCALE in $lib/fitness/offUnits.
+	// OFF_UNIT_SCALE in #lib/fitness/offUnits.
 	'alcohol_100g': 'alcohol',
 };
 

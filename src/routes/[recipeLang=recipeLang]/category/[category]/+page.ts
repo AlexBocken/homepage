@@ -1,6 +1,6 @@
-import { overlayOfflineData } from '$lib/offline/helpers';
-import { getAllBriefRecipes, getBriefRecipesByCategory } from '$lib/offline/db';
-import { rand_array } from '$lib/js/randomize';
+import { overlayOfflineData } from '#lib/offline/helpers.ts';
+import { getAllBriefRecipes, getBriefRecipesByCategory } from '#lib/offline/db.ts';
+import { rand_array } from '#lib/js/randomize.js';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ data, params }) => {

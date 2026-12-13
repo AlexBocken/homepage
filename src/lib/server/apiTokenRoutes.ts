@@ -7,9 +7,9 @@
  */
 import { json, type RequestHandler } from '@sveltejs/kit';
 import crypto from 'node:crypto';
-import { dbConnect } from '$utils/db';
-import type { ApiTokenModel } from '$models/apiToken';
-import type { AuthenticatedUser } from '$lib/server/middleware/auth';
+import { dbConnect } from '#utils/db.ts';
+import type { ApiTokenModel } from '#models/apiToken.ts';
+import type { AuthenticatedUser } from '#lib/server/middleware/auth.ts';
 
 type Authorize = (locals: App.Locals) => Promise<AuthenticatedUser>;
 

@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import type { HoldingDetail } from '$lib/utils/finance';
+import type { HoldingDetail } from '#lib/utils/finance.ts';
 
 export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	const commodity = params.commodity;
