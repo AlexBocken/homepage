@@ -9,6 +9,7 @@
 	import { page } from '$app/state';
 	import { getWorkout } from '#lib/js/workout.svelte.ts';
 	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
+	import { pathLang } from '#lib/js/slugs.ts';
 	import { attachWorkoutNotification } from '#lib/js/workoutNotification.svelte.ts';
 	let { children } = $props();
 
@@ -97,6 +98,15 @@
 	// gotoHydrated waits on it: before this, a click is a silent no-op.
 	onMount(() => {
 		document.documentElement.dataset.hydrated = '';
+	});
+
+	// The server writes <html lang> for the first page only. A client-side
+	// navigation — the language switch above all — has to carry it on, or screen
+	// readers and hyphenation keep reading the new page in the old language. The
+	// landing page follows a saved choice the server already applied.
+	$effect(() => {
+		const path = page.url.pathname;
+		if (path !== '/') document.documentElement.lang = pathLang(path);
 	});
 
 	/** Drive the native Android workout notification (persistent set card + rest
