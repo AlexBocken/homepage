@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.167.0",
+  "version": "2.167.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -91,7 +91,7 @@
     "file-type": "^21.3.4",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.15.0",
-    "mongoose": "^9.11.4",
+    "mongoose": "^9.13.4",
     "node-cron": "^4.6.0",
     "jsdom": "^27.4.0",
     "nodemailer": "^10.2.1",
