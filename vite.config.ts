@@ -198,23 +198,22 @@ export default defineConfig({
 	optimizeDeps: {
 		exclude: ['barcode-detector']
 	},
-	build: {
-		rolldownOptions: {
-			output: {
-				manualChunks: (id) => {
-					// Separate large dependencies into their own chunks
-					if (id.includes('node_modules')) {
-						if (id.includes('chart.js')) {
-							return 'chart';
-						}
-						if (id.includes('@auth/sveltekit')) {
-							return 'auth';
-						}
-						if (id.includes('barcode-detector') || id.includes('zxing-wasm')) {
-							return 'barcode';
-						}
-						if (id.includes('/leaflet/')) {
-							return 'leaflet';
+	// Split the large dependencies into their own chunks (browser bundle only).
+	// SvelteKit 3 sets `codeSplitting` on the client output itself, which makes
+	// rolldown ignore `manualChunks`; groups merge with SvelteKit's own instead.
+	// Scoped to `client`: the service worker is built as a single file.
+	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						codeSplitting: {
+							groups: [
+								{ name: 'chart', test: /node_modules[\\/].*chart\.js/ },
+								{ name: 'auth', test: /node_modules[\\/].*@auth[\\/]sveltekit/ },
+								{ name: 'barcode', test: /node_modules[\\/].*(barcode-detector|zxing-wasm)/ },
+								{ name: 'leaflet', test: /node_modules[\\/].*[\\/]leaflet[\\/]/ }
+							]
 						}
 					}
 				}
