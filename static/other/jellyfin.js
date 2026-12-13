@@ -378,6 +378,10 @@
 (function () {
   var NAV_CLASS = 'bocken-mui-nav';
 
+  /* Same symbol Jellyfin's own brand link shows on wide screens (that
+     file's name carries a build hash, so use the bocken.org copy). */
+  var LOGO_SRC = 'https://bocken.org/static/css/logos/logo_full_light.png';
+
   function makeLink(href, iconClass, label) {
     var a = document.createElement('a');
     a.href = href;
@@ -387,13 +391,29 @@
     return a;
   }
 
+  /* Home, shown as the logo: below md Jellyfin renders no brand link,
+     so without this the bar would lead with a generic home icon. */
+  function makeLogoLink() {
+    var a = document.createElement('a');
+    a.href = '#/home';
+    a.title = 'Home';
+    a.setAttribute('aria-label', 'Home');
+    a.className = 'bocken-mui-nav-logo';
+    var img = document.createElement('img');
+    img.src = LOGO_SRC;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    a.appendChild(img);
+    return a;
+  }
+
   function buildNav() {
     var libs = document.querySelectorAll('.mainDrawer .libraryMenuOptions a.lnkMediaFolder');
     if (!libs.length) return null;
 
     var nav = document.createElement('nav');
     nav.className = NAV_CLASS;
-    nav.appendChild(makeLink('#/home', 'home', 'Home'));
+    nav.appendChild(makeLogoLink());
     nav.appendChild(makeLink('#/home?tab=1', 'favorite', 'Favorites'));
     libs.forEach(function (lib) {
       var icon = lib.querySelector('.navMenuOptionIcon');

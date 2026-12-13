@@ -453,6 +453,16 @@ header.MuiAppBar-root > .MuiToolbar-root:has(.bocken-mui-nav) > .MuiIconButton-r
 .bocken-mui-nav .material-icons {
   font-size: 1.5rem;
 }
+/* Logo as the home link: 32px like the wide-screen brand link */
+.bocken-mui-nav a.bocken-mui-nav-logo {
+  width: auto;
+  padding: 0 0.5rem;
+}
+.bocken-mui-nav-logo img {
+  height: 32px;
+  width: auto;
+  display: block;
+}
 
 /* ── Header buttons ─────────────────────── */
 /* Contained buttons (Play All / Shuffle) keep their accent fill */
