@@ -5,10 +5,12 @@
  *   DEV_AUTH_GROUPS=memento_users,…       # optional; default: every known group
  *
  * Two locks keep it out of production: SvelteKit's `dev` flag (false in every
- * build, so `pnpm build`/preview/deploy never run it — the e2e suite included)
- * AND the env variable, which nothing sets by default. It replaces
- * `locals.auth()` after Auth.js has installed it, so every gate, load and API
- * that asks for the session sees the same fake user. A real login still wins:
+ * build, so `pnpm build`/preview/deploy never run it) AND the env variable,
+ * which nothing sets by default. The e2e suite runs `vite dev`, which reads
+ * .env too, so playwright.config.ts starts its server with DEV_AUTH_AS empty.
+ *
+ * It replaces `locals.auth()` after Auth.js has installed it, so every gate,
+ * load and API that asks for the session sees the same fake user. A real login still wins:
  * if a session cookie decodes, that session is used.
  */
 import type { Handle } from '@sveltejs/kit/hooks';

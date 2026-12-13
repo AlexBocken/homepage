@@ -92,7 +92,10 @@ export default defineConfig({
 	// dev server started by hand be reused during local iteration.
 	webServer: {
 		// Own deps cache, so it can run next to the everyday dev server (see vite.config.ts)
-		command: `VITE_CACHE_DIR=node_modules/.vite-e2e pnpm exec vite dev --port ${PORT} --host 127.0.0.1`,
+		// This is `vite dev`, which also reads the everyday .env: a DEV_AUTH_AS
+		// there would make every anonymous request act as that user and void the
+		// logged-out checks. A real (empty) env var outranks the file.
+		command: `DEV_AUTH_AS= VITE_CACHE_DIR=node_modules/.vite-e2e pnpm exec vite dev --port ${PORT} --host 127.0.0.1`,
 		url: BASE_URL,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,
