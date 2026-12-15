@@ -11,6 +11,7 @@
  * how a reload mid-run lost the whole workout.
  */
 
+import { browser } from '$app/env';
 import { stepKm, trackDistance } from '#lib/gpx.ts';
 
 export { trackDistance };
@@ -464,7 +465,13 @@ let _instance: ReturnType<typeof createGpsTracker> | null = null;
 
 export function getGpsTracker() {
 	if (!_instance) {
-		_instance = createGpsTracker();
+		// In a root of its own: distance, pace and position are derived, and would
+		// otherwise belong to the page that happened to ask first and freeze when
+		// that page is left, while the recording goes on.
+		const create = () => void (_instance = createGpsTracker());
+		// While rendering on the server an effect root does nothing.
+		if (browser) $effect.root(create);
+		else create();
 	}
-	return _instance;
+	return _instance!;
 }

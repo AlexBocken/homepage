@@ -119,5 +119,16 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 	);
 }
 
+/** The runner goes on: `steps` more fixes, 50 m apart. */
+export const fakeRun = (page: Page, steps: number) =>
+	page.evaluate((n) => {
+		const s = JSON.parse(sessionStorage.getItem('e2e_fake_gps')!);
+		for (let i = 0; i < n; i++) {
+			const last = s.points[s.points.length - 1];
+			s.points.push({ ...last, lat: last.lat + 0.00045, timestamp: last.timestamp + 15_000 });
+		}
+		sessionStorage.setItem('e2e_fake_gps', JSON.stringify(s));
+	}, steps);
+
 export const fakeState = (page: Page) =>
 	page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e_fake_gps') ?? 'null'));

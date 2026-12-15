@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from '../helpers/api';
 import { storageStateFor } from '../helpers/auth';
 import { gotoHydrated } from '../helpers/nav';
-import { installFakeApp, fakeState, POINTS } from '../helpers/fakeGps';
+import { installFakeApp, fakeRun, fakeState, POINTS } from '../helpers/fakeGps';
 
 /**
  * A GPS workout outlives the page that was showing it.
@@ -61,6 +61,31 @@ test('a reload mid-run keeps the route, and finishing saves all of it', async ({
 		expect(body.exercises[0].totalDistance).toBeGreaterThan(0.8);
 	} finally {
 		if (sessionId) await request.delete(`/api/fitness/sessions/${sessionId}`);
+		await request.delete('/api/fitness/workout/active');
+	}
+});
+
+test('the distance keeps growing after a reload and after moving between pages', async ({ page, request }) => {
+	await installFakeApp(page, { seedWorkout: true, paused: false });
+	const km = async () => Number((await distance(page).textContent())?.trim());
+	try {
+		await gotoHydrated(page, '/fitness/workout/active');
+		for (const [move, expected] of [
+			[async () => {}, 1.45],
+			[async () => void (await page.reload()), 1.95],
+			// Through another page of the section, without loading the app anew
+			[async () => {
+				await page.locator('a[href$="/fitness/stats"]').first().click();
+				await page.waitForURL(/\/fitness\/stats/);
+				await page.goBack();
+			}, 2.45]
+		] as const) {
+			await move();
+			await expect(distance(page)).toBeVisible();
+			await fakeRun(page, 10);
+			await expect.poll(km).toBeCloseTo(expected, 1);
+		}
+	} finally {
 		await request.delete('/api/fitness/workout/active');
 	}
 });
