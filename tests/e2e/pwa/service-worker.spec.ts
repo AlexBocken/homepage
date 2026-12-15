@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
-	asInstalledApp, buildCaches, cacheEntries, cacheNames, expect, fetchInPage, goOffline, hydrated,
+	asInstalledApp, storedBuilds, cacheEntries, cacheNames, expect, fetchInPage, goOffline, hydrated,
 	openWithWorker, test, type AppServer
 } from '../helpers/pwa';
 import { recipeDoc, withRecipes } from '../helpers/recipeDb';
@@ -13,6 +13,10 @@ const ASSETS = 'cache-assets-v1';
 const PAGES = 'cache-pages-v1';
 const IMAGES = 'cache-images-v1';
 const paths = (entries: string[] | null) => (entries ?? []).map((e) => e.split('?')[0]);
+
+/** The app's own files the worker has. */
+const appFiles = async (page: Page) =>
+	((await cacheEntries(page, 'cache-immutable-v1')) ?? []).filter((e) => e.startsWith('/_app/'));
 
 test.setTimeout(120_000);
 
@@ -62,7 +66,8 @@ test('a static file opened once works with the server down, another does not', a
 test('a deploy keeps unchanged files, replaces changed ones and clears the rest', async ({ page, app }) => {
 	await asInstalledApp(page);
 	await openWithWorker(page);
-	const [oldBuild] = await buildCaches(page);
+	const [oldBuild] = await storedBuilds(page);
+	const oldFiles = await appFiles(page);
 	for (const file of ['/pen.svg', '/plus.svg', '/favicon.svg']) await fetchInPage(page, file);
 	await expect.poll(async () => paths(await cacheEntries(page, ASSETS))).toEqual(
 		expect.arrayContaining(['/pen.svg', '/plus.svg', '/favicon.svg'])
@@ -80,9 +85,10 @@ test('a deploy keeps unchanged files, replaces changed ones and clears the rest'
 
 	await app.deploy('build-next');
 	await page.goto('/');
-	await expect.poll(() => buildCaches(page), { timeout: 60_000 }).not.toContain(oldBuild);
-	await expect.poll(() => buildCaches(page)).toHaveLength(1);
-	expect((await cacheNames(page)).filter((n) => n.startsWith('cache-static-'))).toEqual([]);
+	await expect.poll(() => storedBuilds(page), { timeout: 60_000 }).not.toContain(oldBuild);
+	await expect.poll(() => storedBuilds(page)).toHaveLength(1);
+	expect((await appFiles(page)).filter((f) => oldFiles.includes(f))).toEqual([]);
+	expect((await cacheNames(page)).filter((n) => /^cache-(static|build)-/.test(n))).toEqual([]);
 
 	await expect.poll(async () => paths(await cacheEntries(page, ASSETS))).not.toContain('/plus.svg');
 	const after = (await cacheEntries(page, ASSETS))!;
@@ -111,16 +117,17 @@ test('a page opened online works offline', async ({ page, app }) => {
 });
 
 /** Open a page, deploy, and let the new worker take over without opening it again. */
-async function openThenDeploy(page: Page, app: AppServer) {
+async function openThenDeploy(page: Page, app: AppServer): Promise<void> {
 	await asInstalledApp(page);
 	await openWithWorker(page);
-	const [oldBuild] = await buildCaches(page);
+	const [oldBuild] = await storedBuilds(page);
 	await page.goto('/glaube/gebete');
 	await expect.poll(() => cacheEntries(page, PAGES)).toContain('/glaube/gebete');
 
 	await app.deploy('build-next');
 	await page.goto('/');
-	await expect.poll(() => buildCaches(page), { timeout: 60_000 }).not.toContain(oldBuild);
+	await expect.poll(() => storedBuilds(page), { timeout: 60_000 }).toHaveLength(2);
+	expect(await storedBuilds(page)).toContain(oldBuild);
 }
 
 test('a page opened before a deploy works offline while the HTTP cache has its files', async ({ page, app }) => {
@@ -135,10 +142,6 @@ test('a page opened before a deploy works offline from the worker alone', async 
 	await goOffline(page, app);
 	await page.goto('/glaube/gebete');
 	await expect(page.getByRole('heading', { level: 1, name: 'Gebete' })).toBeVisible();
-	// Known bug: activating the new worker deletes the old build cache, but the
-	// cached HTML still asks for the old chunks, so the page never comes to life.
-	// Remove this line with the fix. Only what follows is expected to fail.
-	test.fail();
 	await expect(hydrated(page)).toBeAttached();
 });
 

@@ -123,9 +123,9 @@ export function cacheEntries(page: Page, name: string): Promise<string[] | null>
 
 export const cacheNames = (page: Page): Promise<string[]> => page.evaluate(() => caches.keys());
 
-/** The version the active worker was built as, from its build cache's name. */
-export async function buildCaches(page: Page): Promise<string[]> {
-	return (await cacheNames(page)).filter((n) => n.startsWith('cache-build-'));
+/** The builds whose files the worker has, by version. */
+export async function storedBuilds(page: Page): Promise<string[]> {
+	return ((await cacheEntries(page, 'cache-immutable-v1')) ?? []).filter((e) => e.startsWith('/__builds/'));
 }
 
 /** Open the app and wait until its worker has installed and controls the page. */

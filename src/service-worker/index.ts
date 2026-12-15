@@ -4,6 +4,7 @@ import { version } from '$app/env';
 import { immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { SLUGS } from '#lib/js/slugs.ts';
+import { installBuild, pruneBuilds } from '#lib/offline/buildFiles.ts';
 import { isStoredRecipeData, OFFLINE_RECIPE_DATA } from '#lib/offline/recipeData.ts';
 import { CACHE_IMAGES, CACHE_PAGES, type CacheAnswer, type CacheRequest } from '#lib/offline/workerCache.ts';
 import { createStaticAssets } from '#lib/offline/staticAssets.ts';
@@ -12,15 +13,16 @@ import staticHashes from 'virtual:static-hashes';
 // `$app/manifest` paths are relative to the base path; resolve them to the
 // absolute pathnames the fetch handler compares against `url.pathname`.
 const build = immutable.map((a) => resolve(a.path));
+const IMMUTABLE = '/_app/immutable/';
 
-// The build cache is version-suffixed because its entries are
-// hash-fingerprinted — old entries become dead weight after a deploy.
+// All caches have stable names and survive a deploy. The build cache drops an
+// older build's files once no cached page needs them; see buildFiles.ts.
 // The assets cache (files from static/) is stable and keyed by content hash, so
 // a deploy only re-fetches what changed; see staticAssets.ts.
 // Pages/images caches use stable names so user-visible content survives
 // SW updates; otherwise every deploy wipes the offline shell and forces a
 // re-sync before the user can open the app offline again.
-const CACHE_BUILD = `cache-build-${version}`;
+const CACHE_BUILD = `cache-immutable-v1`;
 const CACHE_ASSETS = `cache-assets-v1`;
 // CACHE_PAGES, CACHE_IMAGES: workerCache.ts, the pages use them too
 
@@ -64,14 +66,13 @@ const RECIPE_ROUTE = new RegExp(`^/(${RECIPES.join('|')})(/|$)`);
 const PRECACHE_FETCH: RequestInit = { credentials: 'same-origin', redirect: 'manual' };
 
 // Assets to precache
-const buildAssets = new Set(build);
 const staticAssets = createStaticAssets(staticHashes);
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
 		Promise.all([
 			// Cache build assets (JS, CSS)
-			caches.open(CACHE_BUILD).then((cache) => cache.addAll(build)),
+			caches.open(CACHE_BUILD).then((cache) => installBuild(cache, version, build)),
 			// Cache the few static files that must work offline from the start;
 			// the rest is cached on first use (see the fetch handler)
 			caches.open(CACHE_ASSETS).then((cache) => staticAssets.precache(cache)),
@@ -103,13 +104,9 @@ sw.addEventListener('activate', (event) => {
 			return Promise.all(
 				keys
 					.filter((key) => {
-						// Delete only stale build caches from prior versions.
-						// Stable pages/images caches are kept so offline data persists.
-						if (key === CACHE_BUILD) return false;
 						if (key === CACHE_IMAGES || key === CACHE_PAGES) return false;
-						return key.startsWith('cache-build-') ||
-							// Old per-version copies of all of static/, now CACHE_ASSETS
-							key.startsWith('cache-static-') ||
+						// Per-version caches of earlier workers, now CACHE_BUILD and CACHE_ASSETS
+						return key.startsWith('cache-build-') || key.startsWith('cache-static-') ||
 							// Old per-version pages/images caches from before stabilization
 							key.startsWith('cache-pages-') || key.startsWith('cache-images-');
 					})
@@ -122,6 +119,7 @@ sw.addEventListener('activate', (event) => {
 			for (const request of await pages.keys()) {
 				if (isStoredRecipeData(new URL(request.url).pathname)) await pages.delete(request);
 			}
+			await pruneBuilds(await caches.open(CACHE_BUILD), pages, version);
 		}).then(() => {
 			// Take control of all clients immediately
 			sw.clients.claim();
@@ -267,8 +265,8 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// For build assets - cache first
-	if (buildAssets.has(url.pathname)) {
+	// For build assets - cache first. Any build's: the page may be from an older one
+	if (url.pathname.startsWith(IMMUTABLE)) {
 		event.respondWith(
 			caches.match(event.request).then((cached) => {
 				return cached || fetch(event.request);
