@@ -1,6 +1,6 @@
 # bocken.org
 
-My personal homepage, [bocken.org](https://bocken.org): a SvelteKit 2 / Svelte 5
+My personal homepage, [bocken.org](https://bocken.org): a SvelteKit 3 / Svelte 5
 app with MongoDB, signed in through Authentik, plus a few small sidecar services
 and a Tauri Android shell. Most sections come in German and English; the faith
 section also comes in Latin.
