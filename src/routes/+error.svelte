@@ -25,7 +25,7 @@
   <title>{getErrorTitle(status, isEnglish)} — Alexander's Website</title>
 </svelte:head>
 
-<Header>
+<Header fullSymbol={true}>
   {#snippet links()}
     <ul class="site_header"></ul>
   {/snippet}

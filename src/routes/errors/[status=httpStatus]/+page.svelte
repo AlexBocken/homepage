@@ -33,7 +33,7 @@
   <meta name="robots" content="noindex" />
 </svelte:head>
 
-<Header>
+<Header fullSymbol={true}>
   {#snippet links()}
     <ul class="site_header"></ul>
   {/snippet}
