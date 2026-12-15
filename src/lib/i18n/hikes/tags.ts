@@ -37,6 +37,7 @@ export const TAG_LABELS_EN: Record<string, string> = {
 
 /** Tags that are proper nouns and read the same in both languages. */
 export const PLACE_NAME_TAGS = new Set([
+	'Aare',
 	'Walensee',
 	'Seealpsee',
 	'Flims',
