@@ -121,6 +121,8 @@ export const en = {
 	elevation_loss: "Loss",
 	cadence: "Cadence",
 	cadence_unit: "spm",
+	gps_denied: "Nothing can be recorded without access to your location. Allow it in the app's system settings.",
+	gps_start_failed: "GPS could not be started.",
 	cadence_permission_missing: "Cadence disabled — grant Activity Recognition in system settings",
 	gps_battery_hint: "Android may stop a long run in the background. Exempt Bocken from battery optimisation to keep tracking.",
 	gps_battery_allow: "Allow",

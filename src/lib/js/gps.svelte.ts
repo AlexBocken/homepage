@@ -181,6 +181,7 @@ export function createGpsTracker() {
 	let _debugMsg = $state('');
 	let _intervalState = $state<IntervalState | null>(null);
 	let _prestart = $state(false);
+	let _denied = $state(false);
 
 	/** Native's view of its session, or null in a browser / on an older app build. */
 	function nativeState(): NativeSessionState | null {
@@ -284,7 +285,8 @@ export function createGpsTracker() {
 				perms = await geo.requestPermissions(['location']);
 				_debugMsg = `after req: ${JSON.stringify(perms)}`;
 			}
-			if (perms.location !== 'granted') {
+			_denied = perms.location !== 'granted';
+			if (_denied) {
 				_debugMsg = `denied: ${JSON.stringify(perms)}`;
 				return false;
 			}
@@ -436,6 +438,8 @@ export function createGpsTracker() {
 		get isTracking() { return isTracking; },
 		/** Tracking only as the pre-start map preview — nothing recorded yet. */
 		get prestart() { return _prestart; },
+		/** The last start failed because the app may not use the location. */
+		get denied() { return _denied; },
 		nativeState,
 		attach,
 		discardNative,

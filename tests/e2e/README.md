@@ -97,6 +97,20 @@ build, so it doesn't cover code that changed behaviour between two versions, or
 chunks being split differently. Nor does any of this cover the native side of the
 Android app.
 
+## The Android app (`tests/android/`)
+
+`pnpm test:android:e2e` builds the app against the test server, starts an emulator
+and drives the real app: Playwright the page in its web view, `adb` the rest (GPS,
+killing the process, screen, notifications). `SHOW=1` opens the phone's window,
+`KEEP_UP=1` leaves it running, `E2E_REUSE_BUILD=1` skips both builds. It needs the
+packages `android-emulator` and `android-google-apis-x86-64-system-image`.
+
+Use the `phone` fixture (`tests/android/phone.ts`) and never wait for a page's `load`:
+the phone has no name lookup, so that it can't reach the real bocken.org, and map
+tiles stay pending. A failed test leaves `phone.png` and `phone.log` in
+`test-results/android/`. Not covered: GrapheneOS and its web engine, real GPS, the
+step sensor (the emulator has none) and whether speech is actually heard.
+
 ## Data strategy
 
 `clone-dev.mjs` copies **non-personal content** (recipes, to-try, shopping

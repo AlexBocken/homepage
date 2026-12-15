@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
@@ -24,6 +25,11 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // On the first page "back" used to finish the activity, and Tauri then ends the
+    // process: a run was interrupted until Android restarted the service. Go to the
+    // background instead. Registered before the web view's own handler, which comes
+    // first and only passes on what it has no history for.
+    onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
     captureRoute(intent)
   }
 

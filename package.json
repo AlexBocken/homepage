@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.177.1",
+  "version": "2.178.0",
   "private": true,
   "type": "module",
   "imports": {
@@ -24,6 +24,7 @@
     "test": "pnpm run test:units && pnpm run test:e2e",
     "test:units": "vitest run",
     "test:android": "bash scripts/android-test.sh",
+    "test:android:e2e": "NODE_OPTIONS='--disable-warning=DEP0205' bash scripts/e2e/android.sh",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",

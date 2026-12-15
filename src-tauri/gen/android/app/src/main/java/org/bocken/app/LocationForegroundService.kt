@@ -68,6 +68,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     // disk as it arrives and the counters to SharedPreferences, so the service can pick
     // a session back up and the page can re-read the whole route whenever it likes.
     private var trackWriter: BufferedWriter? = null
+    private var trackStream: FileOutputStream? = null
     private var wakeLock: PowerManager.WakeLock? = null
     // A session restored from disk must not greet the runner with "Workout started".
     private var resumedSession = false
@@ -585,6 +586,9 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             writer.write(point.toString())
             writer.newLine()
             writer.flush()
+            // Past the system's own buffer as well: an empty battery cost the last
+            // twenty seconds or so.
+            trackStream?.fd?.sync()
         } catch (e: Exception) {
             Log.w(TAG, "Could not persist GPS point", e)
         }
@@ -598,7 +602,9 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             it.seek(file.length() - 1)
             it.read() != '\n'.code
         }
-        return BufferedWriter(OutputStreamWriter(FileOutputStream(file, true), Charsets.UTF_8)).also {
+        val stream = FileOutputStream(file, true)
+        trackStream = stream
+        return BufferedWriter(OutputStreamWriter(stream, Charsets.UTF_8)).also {
             if (torn) it.newLine()
         }
     }
@@ -606,6 +612,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     private fun closeTrackWriter() {
         try { trackWriter?.close() } catch (_: Exception) {}
         trackWriter = null
+        trackStream = null
     }
 
     private fun enterForeground(notification: Notification): Boolean {

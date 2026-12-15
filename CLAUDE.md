@@ -328,6 +328,8 @@ its own tests in `src-tauri/android-tests/`: `pnpm test:android`, no device or T
 build needed. `tests/unit/android/bridge.test.ts` checks that the app, the site's
 `AndroidBridge` interfaces and the e2e fake agree; a method added to the bridge must
 be optional in the interface, since installed apps are older than the site.
+`pnpm test:android:e2e` tests the real app in an emulator (`tests/android/`); run it
+after changes to `src-tauri/` or the GPS and workout code.
 
 **When you add or change routes, update the tests in the same change:**
 - **New route / user-facing flow** → add an e2e spec under the matching

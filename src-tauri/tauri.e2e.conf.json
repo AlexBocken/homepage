@@ -1,0 +1,25 @@
+{
+  "build": {
+    "frontendDist": "http://localhost:4173"
+  },
+  "app": {
+    "security": {
+      "capabilities": [
+        "bocken-remote",
+        {
+          "identifier": "bocken-e2e",
+          "windows": ["main"],
+          "remote": { "urls": ["http://localhost:4173/*"] },
+          "permissions": [
+            "geolocation:allow-check-permissions",
+            "geolocation:allow-request-permissions",
+            "geolocation:allow-get-current-position",
+            "geolocation:allow-watch-position",
+            "geolocation:allow-clear-watch",
+            { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -945,6 +945,8 @@
 				useGps = true;
 				workout.resumeTimer();
 				maybeWarnCadence();
+			} else {
+				toast.error(gps.denied ? t.gps_denied : t.gps_start_failed);
 			}
 		} finally {
 			gpsStarting = false;

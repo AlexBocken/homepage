@@ -121,6 +121,8 @@ export const de = {
 	elevation_loss: "Abstieg",
 	cadence: "Kadenz",
 	cadence_unit: "spm",
+	gps_denied: "Ohne Zugriff auf den Standort lässt sich nichts aufzeichnen. Erlaube ihn in den Systemeinstellungen der App.",
+	gps_start_failed: "GPS konnte nicht gestartet werden.",
 	cadence_permission_missing: "Kadenz deaktiviert — Aktivitätserkennung in den Einstellungen erlauben",
 	gps_battery_hint: "Android kann einen langen Lauf im Hintergrund beenden. Nimm Bocken von der Akku-Optimierung aus, damit die Aufzeichnung weiterläuft.",
 	gps_battery_allow: "Erlauben",
