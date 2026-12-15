@@ -47,6 +47,8 @@ describe('createStaticAssets', () => {
 		await assets.precache(cache);
 		expect([...store.keys()]).toEqual(['/favicon.svg?v=a1']);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+		// Past the HTTP cache, or old bytes could be stored under the new hash.
+		expect(fetchMock).toHaveBeenCalledWith('/favicon.svg', { cache: 'no-cache' });
 	});
 
 	it('survives a failed precache download', async () => {
@@ -62,6 +64,7 @@ describe('createStaticAssets', () => {
 		const second = await assets.serve(cache, '/fitness/big.wasm');
 		expect(await second.text()).toBe('body of /fitness/big.wasm');
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(fetchMock).toHaveBeenCalledWith('/fitness/big.wasm', { cache: 'no-cache' });
 	});
 
 	it('does not cache errors', async () => {

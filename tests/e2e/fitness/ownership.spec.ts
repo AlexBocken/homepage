@@ -1,4 +1,5 @@
 import { test, expect, request as pw, type APIRequestContext } from '@playwright/test';
+import { SAME_ORIGIN } from '../helpers/api';
 import { storageStateFor } from '../helpers/auth';
 
 // Fitness is open to every logged-in user, but custom meals and workout templates
@@ -18,9 +19,11 @@ let mealId = '';
 let templateId = '';
 
 test.beforeAll(async () => {
-	owner = await pw.newContext({ baseURL: BASE, storageState: storageStateFor('fitness') });
-	other = await pw.newContext({ baseURL: BASE, storageState: storageStateFor('anna') });
-	anon = await pw.newContext({ baseURL: BASE });
+	// With an Origin for the other two as well: a refusal has to be about who is
+	// asking, not SvelteKit's cross-site check.
+	owner = await pw.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor('fitness') });
+	other = await pw.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor('anna') });
+	anon = await pw.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN });
 
 	const meal = await owner.post('/api/fitness/custom-meals', {
 		data: {
@@ -44,8 +47,8 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-	if (mealId) await owner.delete(`/api/fitness/custom-meals/${mealId}`);
-	if (templateId) await owner.delete(`/api/fitness/templates/${templateId}`);
+	if (mealId) expect((await owner.delete(`/api/fitness/custom-meals/${mealId}`)).status()).toBe(200);
+	if (templateId) expect((await owner.delete(`/api/fitness/templates/${templateId}`)).status()).toBe(200);
 	await Promise.all([owner.dispose(), other.dispose(), anon.dispose()]);
 });
 

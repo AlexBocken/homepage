@@ -6,8 +6,13 @@
 #   bash scripts/e2e/run.sh                 # full suite
 #   bash scripts/e2e/run.sh recipes/        # one folder
 #   KEEP_UP=1 bash scripts/e2e/run.sh       # leave the stack running afterwards
+#   E2E_REUSE_BUILD=1 bash …/run.sh         # test the last build again
+#   E2E_SERVER=dev bash …/run.sh            # against `vite dev`, without a build
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+
+# First, so that a broken build fails before the stack goes up.
+[[ "${E2E_SERVER:-build}" == "dev" ]] || bash scripts/e2e/build.sh
 
 COMPOSE="docker compose -f docker-compose.test.yml"
 

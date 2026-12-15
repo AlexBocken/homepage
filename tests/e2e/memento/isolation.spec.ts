@@ -1,5 +1,6 @@
 import { test, expect, request, type APIRequestContext } from '@playwright/test';
 import { storageStateFor } from '../helpers/auth';
+import { SAME_ORIGIN } from '../helpers/api';
 
 // Per-user isolation: two `memento_users` members (`full` and `anna`) share the
 // gate but must never see, touch or reference each other's records. Every
@@ -11,7 +12,7 @@ const BASE = 'http://localhost:4173';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 async function as(role: string): Promise<APIRequestContext> {
-	return request.newContext({ baseURL: BASE, storageState: storageStateFor(role) });
+	return request.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor(role) });
 }
 
 test.describe.configure({ mode: 'serial' });

@@ -1,4 +1,5 @@
 import { test, expect, request, type APIResponse } from '@playwright/test';
+import { SAME_ORIGIN } from '../helpers/api';
 import { storageStateFor } from '../helpers/auth';
 
 // Exhaustive authorization matrix for every permission-gated route. Each
@@ -18,6 +19,7 @@ const WRONG_ROLE: Record<string, string> = { rezepte_users: 'cospend', cospend: 
 async function fetchAs(role: string, path: string, method: 'get' | 'post' | 'patch' | 'put' | 'delete' = 'get', form = false): Promise<APIResponse> {
 	const ctx = await request.newContext({
 		baseURL: BASE,
+		extraHTTPHeaders: SAME_ORIGIN,
 		storageState: role === 'anon' ? undefined : storageStateFor(role)
 	});
 	try {

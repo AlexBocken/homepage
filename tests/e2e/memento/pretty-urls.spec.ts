@@ -1,5 +1,6 @@
 import { test, expect, request, type APIRequestContext } from '@playwright/test';
 import { storageStateFor } from '../helpers/auth';
+import { SAME_ORIGIN } from '../helpers/api';
 
 // Detail pages live at `/<name-slug>-<last 8 hex of the id>`. A bare full id, a
 // bare short id or a stale slug all redirect there; another user's record still
@@ -14,8 +15,8 @@ let b: APIRequestContext;
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-	a = await request.newContext({ baseURL: BASE, storageState: storageStateFor('full') });
-	b = await request.newContext({ baseURL: BASE, storageState: storageStateFor('anna') });
+	a = await request.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor('full') });
+	b = await request.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor('anna') });
 	const c = await a.post('/api/memento/contacts', { data: { name: { given: 'Johanna', family: `Peterson${stamp}` } } });
 	expect(c.status()).toBe(201);
 	ids.contact = (await c.json())._id;

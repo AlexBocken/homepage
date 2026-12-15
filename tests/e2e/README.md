@@ -4,10 +4,16 @@ Greenfield e2e suite that drives the app as a real user against a **fully isolat
 disposable stack** — a throwaway MongoDB and a real **Authentik** OIDC provider —
 so authentication and permission gating are exercised for real (no auth bypass).
 
+It tests a **production build** served by the Node adapter, not the dev server:
+the service worker, minified CSS, code splitting and every `if (dev)` branch only
+behave as deployed there.
+
 ## Quick start
 
 ```bash
-pnpm test:e2e            # up → provision → seed → run → tear down
+pnpm test:e2e            # build → up → provision → seed → run → tear down
+pnpm test:e2e:reuse      # same, on the last test build (when only tests changed)
+pnpm test:e2e:dev        # same, against `vite dev`: no build, no pwa project
 pnpm test:e2e:keep       # same, but leave the stack running (KEEP_UP=1)
 pnpm test:e2e:ui         # Playwright UI mode (keeps the stack up)
 
@@ -15,7 +21,11 @@ pnpm test:e2e:ui         # Playwright UI mode (keeps the stack up)
 pnpm e2e:up              # start Mongo+Authentik, provision, clone+seed
 pnpm e2e:seed            # re-run clone + overlay only
 pnpm e2e:down            # stop and wipe the stack (-v)
+pnpm e2e:build           # (re)build the app for the tests, nothing else
 ```
+
+With the stack up and a test build there, `pnpm exec playwright test <spec>` is
+enough; set `E2E_SERVER=dev` to run it against `vite dev`.
 
 Requires Docker. The stack uses shifted ports (Mongo `27018`, Authentik `9100`)
 and the compose project name `bocken-e2e`, so it never collides with a dev stack.
@@ -29,7 +39,11 @@ and the compose project name `bocken-e2e`, so it never collides with a dev stack
 | Authentik provisioning | `scripts/e2e/provision-authentik.mjs` | Groups, users, OIDC provider/app, scope mapping (nickname+groups) |
 | Realistic data | `scripts/e2e/clone-dev.mjs` | Clones non-personal content from the dev DB (graceful skip if absent) |
 | Deterministic overlay | `scripts/e2e/seed.mjs` | Upserts guaranteed fixtures tests key on |
-| Orchestration | `scripts/e2e/run.sh` | up → provision → clone → seed → `playwright test` → teardown |
+| Test build | `scripts/e2e/build.sh` | Production build into the gitignored `.e2e-build/`, from `.env.test` only |
+| App server | `scripts/e2e/serve.mjs` | That build's handler, plus what nginx does in production: hike images, `X-Accel-Redirect` |
+| bocken.org | `scripts/e2e/bocken-stand-in.mjs` | Answers for `https://bocken.org` (photos, stickers, icons, avatars) |
+| Next deploy | `scripts/e2e/next-deploy.mjs` | A second build derived from the first, for the service-worker tests |
+| Orchestration | `scripts/e2e/run.sh` | build → up → provision → clone → seed → `playwright test` → teardown |
 | Login + roles | `tests/e2e/helpers/auth.ts`, `auth.setup.ts` | Real Authentik login per role → saved storageState |
 | Users matrix | `tests/e2e/users.json` | The permission profiles (see below) |
 
@@ -53,6 +67,35 @@ Use a role in a test:
 import { storageStateFor, ANONYMOUS } from '../helpers/auth';
 test.use({ storageState: storageStateFor('full') }); // or ANONYMOUS for logged-out
 ```
+
+## The test build
+
+`.e2e-build/` is separate from `build/` and `.svelte-kit/`, so `deploy.sh` can't
+ship it and a running dev server isn't disturbed. It never reads `.env`: a
+variable missing from `.env.test` fails the build, so add new ones from
+`src/env.ts` there too. Services point nowhere.
+
+The prebuild and postbuild hooks of `pnpm build` don't run (they rewrite tracked
+files, download models and write into `build/`). The generated files they produce
+have to exist, as they do after any normal build. Not covered as a result: the
+standalone nginx error pages and the precompressed assets.
+
+Chromium resolves `bocken.org` to the stand-in, for pages and service workers
+alike, so no test reaches the real site. Recipe photos are a one-pixel image.
+
+## Service worker (`pwa/`)
+
+The `pwa` project fakes the installed app with `asInstalledApp()` (or a stub
+`window.__TAURI__`) and gives each test its own server on its own port
+(`helpers/pwa.ts`), which it can stop or replace for real. Go offline with
+`goOffline()`, not just `app.stop()`: the browser's HTTP cache holds the hashed
+chunks too, and would hide that the worker has lost them.
+
+`app.deploy('build-next')` serves the "next deploy": all chunks renamed, a new
+version, and one static file changed and one removed. It is derived from the same
+build, so it doesn't cover code that changed behaviour between two versions, or
+chunks being split differently. Nor does any of this cover the native side of the
+Android app.
 
 ## Data strategy
 
@@ -78,6 +121,9 @@ alone still yields a working DB.
 - SSR renders immediately but Svelte attaches handlers on hydration — use
   `gotoHydrated(page, url)` (`helpers/nav.ts`) before the first interaction, or a
   click may be a silent no-op.
+- For API calls that change something, import `test` from `helpers/api.ts` (or pass
+  `SAME_ORIGIN`). Without an `Origin` header the build refuses a `DELETE` or a form
+  `POST` with 403; `vite dev` lets it through.
 - Recipe card names live in the link's `aria-label`, not a text node.
 - Skip capabilities headless Chromium can't provide (GPS/Tauri workouts, the pose
   camera, barcode scanning) or mock their endpoints.

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { storageStateFor } from '../helpers/auth';
+import { SAME_ORIGIN } from '../helpers/api';
 import { gotoHydrated } from '../helpers/nav';
 
 // Logging a recipe straight from its page: the dialog uses the same meal buttons and
@@ -45,7 +46,7 @@ test('logs a portion of a recipe to the diary', async ({ page }) => {
 	try {
 		expect(logged.some((e: any) => e.mealType === 'breakfast')).toBe(true);
 	} finally {
-		for (const e of logged) await page.request.delete(`/api/fitness/food-log/${e._id}`);
+		for (const e of logged) await page.request.delete(`/api/fitness/food-log/${e._id}`, { headers: SAME_ORIGIN });
 	}
 });
 

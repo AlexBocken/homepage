@@ -118,6 +118,11 @@ function staticHashesPlugin(): Plugin {
 const appHtmlScriptHashes = [...readFileSync('src/app.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)]
 	.map(([, body]) => (`sha256-${createHash('sha256').update(body).digest('base64')}` as const));
 
+/** Test builds (scripts/e2e/build.sh) keep everything in a folder of their own,
+ *  so they can neither be deployed nor get in the way of the dev server, and
+ *  take no values from .env: `env` in there doesn't exist. */
+const e2eBuild = process.env.E2E_BUILD ? '.e2e-build' : null;
+
 /** SvelteKit + vite-plugin-svelte options (formerly svelte.config.js). */
 const svelteKitConfig: KitConfig = {
 	extensions: ['.svelte', '.svx'],
@@ -136,7 +141,9 @@ const svelteKitConfig: KitConfig = {
 	// and lost — the nav lit up only after hydration. The site lives at
 	// the root, so absolute paths cost nothing.
 	paths: { relative: false },
+	...(e2eBuild && { outDir: `${e2eBuild}/kit`, env: { dir: `${e2eBuild}/env` } }),
 	adapter: adapter({
+		out: e2eBuild ? `${e2eBuild}/build` : 'build',
 		// Precompression is handled by scripts/precompress.ts in postbuild.
 		// The adapter's own precompress is single-threaded and brotli-q11s every
 		// file in build/client — including ~90 MB of already-compressed media and
@@ -195,6 +202,7 @@ const svelteKitConfig: KitConfig = {
 };
 
 export default defineConfig({
+	...(e2eBuild && { envDir: `${e2eBuild}/env` }),
 	// A second dev server (the e2e one) must not share the pre-bundled deps with
 	// the everyday one on :5173: re-optimising rewrites the chunk hashes under
 	// the running server and blanks its pages. Playwright sets its own dir.
@@ -209,7 +217,9 @@ export default defineConfig({
 		}
 	},
 	server: {
-		allowedHosts: ["bocken.org"]
+		allowedHosts: ["bocken.org"],
+		// A test build finishing would otherwise reload every open page.
+		watch: { ignored: ["**/.e2e-build/**"] }
 	},
 	plugins: [hikeImagesDevPlugin(), faithRoutesPlugin(), staticHashesPlugin(), sveltekit(svelteKitConfig)],
 	resolve: {

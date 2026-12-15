@@ -1,5 +1,6 @@
 import { test, expect, request, type APIRequestContext } from '@playwright/test';
 import { storageStateFor } from '../helpers/auth';
+import { SAME_ORIGIN } from '../helpers/api';
 
 /**
  * Barcode → BLS/USDA mappings. These are global and shared, so each test owns a
@@ -20,7 +21,7 @@ const CODE_MAPPED = '0000000000101';
 const CODE_UNKNOWN = '0000000000102';
 
 async function ctxFor(role: string): Promise<APIRequestContext> {
-	return request.newContext({ baseURL: BASE, storageState: storageStateFor(role) });
+	return request.newContext({ baseURL: BASE, extraHTTPHeaders: SAME_ORIGIN, storageState: storageStateFor(role) });
 }
 
 async function unlink(ctx: APIRequestContext, code: string) {

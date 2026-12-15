@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../helpers/api';
 import { storageStateFor } from '../helpers/auth';
 
 test.use({ storageState: storageStateFor('fitness') });

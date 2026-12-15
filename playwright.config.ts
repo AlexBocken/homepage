@@ -26,9 +26,19 @@ function loadEnvTest() {
 loadEnvTest();
 
 const PORT = 4173;
+const STAND_IN_PORT = 4443;
+
+/** `E2E_SERVER=dev` runs against `vite dev` instead of the test build: no build
+ *  to wait for while writing a spec, but also not what gets deployed. */
+const DEV = process.env.E2E_SERVER === 'dev';
+
+/** Scratch specs of one's own live in the gitignored .tmp/. */
+const SCRATCH = /\/\.tmp\//;
 
 /** Specs that start, finish or discard e2e_fitness's active workout. */
 const ACTIVE_WORKOUT_SPECS = /fitness\/(workout|workout-edit|gps-reattach|snap-to-paths)\.spec\.ts$/;
+/** The service worker: needs the build, and a server of its own per test. */
+const PWA_SPECS = /\/pwa\/.*\.spec\.ts$/;
 const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -45,7 +55,17 @@ export default defineConfig({
 	use: {
 		baseURL: BASE_URL,
 		trace: 'on-first-retry',
-		screenshot: 'only-on-failure'
+		screenshot: 'only-on-failure',
+		launchOptions: {
+			args: [
+				// The app loads photos, stickers and avatars from https://bocken.org.
+				// Nothing in a test may reach the real site, so the name leads to
+				// scripts/e2e/bocken-stand-in.mjs. Unlike page.route(), this also
+				// holds for requests made by the service worker.
+				`--host-resolver-rules=MAP bocken.org 127.0.0.1:${STAND_IN_PORT}, MAP *.bocken.org ~NOTFOUND`,
+				'--ignore-certificate-errors'
+			]
+		}
 	},
 
 	projects: [
@@ -55,7 +75,7 @@ export default defineConfig({
 			name: 'chromium',
 			dependencies: ['setup'],
 			testMatch: /.*\.spec\.ts/,
-			testIgnore: ACTIVE_WORKOUT_SPECS,
+			testIgnore: [ACTIVE_WORKOUT_SPECS, PWA_SPECS, SCRATCH],
 			use: { ...devices['Desktop Chrome'] }
 		},
 		// The specs that drive e2e_fitness's one in-progress workout, one at a time:
@@ -65,9 +85,20 @@ export default defineConfig({
 			name: 'chromium-workout',
 			dependencies: ['setup'],
 			testMatch: ACTIVE_WORKOUT_SPECS,
+			testIgnore: SCRATCH,
 			workers: 1,
 			use: { ...devices['Desktop Chrome'] }
 		},
+		...(DEV
+			? []
+			: [
+					{
+						name: 'pwa',
+						testMatch: PWA_SPECS,
+						workers: 3,
+						use: { ...devices['Desktop Chrome'] }
+					}
+				]),
 		// Opt-in page-HTML snapshots (tests/e2e/snapshots/*.snap.ts), for "record a
 		// baseline before a refactor, compare after". Only defined when
 		// HTML_SNAPSHOT=1, so a normal run neither lists nor pays for it; the
@@ -88,18 +119,38 @@ export default defineConfig({
 	],
 
 	// The app under test. Requires the docker stack (Mongo + Authentik) already up
-	// and provisioned/seeded — see scripts/e2e/run.sh. reuseExistingServer lets a
-	// dev server started by hand be reused during local iteration.
-	webServer: {
-		// Own deps cache, so it can run next to the everyday dev server (see vite.config.ts)
-		// This is `vite dev`, which also reads the everyday .env: a DEV_AUTH_AS
-		// there would make every anonymous request act as that user and void the
-		// logged-out checks. A real (empty) env var outranks the file.
-		command: `DEV_AUTH_AS= VITE_CACHE_DIR=node_modules/.vite-e2e pnpm exec vite dev --port ${PORT} --host 127.0.0.1`,
-		url: BASE_URL,
-		reuseExistingServer: !process.env.CI,
-		timeout: 120_000,
-		stdout: 'ignore',
-		stderr: 'pipe'
-	}
+	// and provisioned/seeded — see scripts/e2e/run.sh.
+	webServer: [
+		{
+			name: 'bocken.org stand-in',
+			command: `PORT=${STAND_IN_PORT} node scripts/e2e/bocken-stand-in.mjs`,
+			port: STAND_IN_PORT,
+			reuseExistingServer: !process.env.CI
+		},
+		DEV
+			? {
+					name: 'vite dev',
+					// Own deps cache, so it can run next to the everyday dev server (see vite.config.ts)
+					// This also reads the everyday .env: a DEV_AUTH_AS there would make
+					// every anonymous request act as that user and void the logged-out
+					// checks. A real (empty) env var outranks the file.
+					command: `DEV_AUTH_AS= VITE_CACHE_DIR=node_modules/.vite-e2e pnpm exec vite dev --port ${PORT} --host 127.0.0.1`,
+					url: BASE_URL,
+					// Lets a dev server started by hand be reused during local iteration.
+					reuseExistingServer: !process.env.CI,
+					timeout: 120_000,
+					stdout: 'ignore' as const,
+					stderr: 'pipe' as const
+				}
+			: {
+					name: 'test build',
+					command: `PORT=${PORT} node scripts/e2e/serve.mjs`,
+					url: BASE_URL,
+					// Never reuse: it could be a dev server, or an older build.
+					reuseExistingServer: false,
+					timeout: 60_000,
+					stdout: 'ignore' as const,
+					stderr: 'pipe' as const
+				}
+	]
 });

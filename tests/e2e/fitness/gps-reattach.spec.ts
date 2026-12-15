@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../helpers/api';
 import { storageStateFor } from '../helpers/auth';
 import { gotoHydrated } from '../helpers/nav';
 import { installFakeApp, fakeState, POINTS } from '../helpers/fakeGps';

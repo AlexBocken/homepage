@@ -303,11 +303,14 @@ prop list before using.
 
 # End-to-End Tests (Playwright)
 
-The e2e suite lives in `tests/e2e/` and runs the app against a disposable stack
+The e2e suite lives in `tests/e2e/` and runs a **production build** of the app
+(into `.e2e-build/`, from `.env.test` only) against a disposable stack
 (throwaway Mongo + a real Authentik OIDC provider), so **auth and permissions are
-exercised for real — never bypass auth**. Run with `pnpm test:e2e` (up →
-provision → seed → run → teardown); `pnpm e2e:up` / `pnpm e2e:down` manage the
-stack for iterating. See `tests/e2e/README.md` for the full picture.
+exercised for real — never bypass auth**. Run with `pnpm test:e2e` (build → up →
+provision → seed → run → teardown), `pnpm test:e2e:reuse` when only tests changed
+since the last test build, or `pnpm test:e2e:dev` against `vite dev` while writing
+a spec; `pnpm e2e:up` / `pnpm e2e:down` manage the stack for iterating. A new
+variable in `src/env.ts` also needs a value in `.env.test`, or the test build fails. See `tests/e2e/README.md` for the full picture.
 
 Key pieces: seven test users in `tests/e2e/users.json` (`full`, `none`,
 `recipes`, `cospend`, `tasks`, `fitness`, `anna`) whose saved logins are picked
@@ -316,6 +319,9 @@ with `storageStateFor('<role>')` (or `ANONYMOUS`) from `helpers/auth.ts`; use
 before hydration is a silent no-op). Realistic content is cloned from the dev DB
 (`scripts/e2e/clone-dev.mjs`); deterministic fixtures tests key on are upserted
 by `scripts/e2e/seed.mjs`.
+
+Service-worker and offline behaviour is tested in `tests/e2e/pwa/` (project `pwa`,
+build only). Update it when changing `src/service-worker/` or `src/lib/offline/`.
 
 **When you add or change routes, update the tests in the same change:**
 - **New route / user-facing flow** → add an e2e spec under the matching

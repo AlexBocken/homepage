@@ -85,6 +85,7 @@ src/content/hikes/*/track_old.gpx
 /playwright-report/
 /tests/e2e/.auth/
 /tests/e2e/.tmp/
+/.e2e-build/
 
 # Written by `pnpm ccc:import --list-refs`, for checking the citations by hand.
 ccc-references.tsv
