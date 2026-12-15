@@ -69,7 +69,7 @@ export async function syncOffline(): Promise<{ people: number; images: number } 
 	const idx = (await res.json()) as MementoIndex;
 	const { data, images } = offlineUrls(idx);
 	const failed = [
-		...((await precacheShells(LISTS)) ?? []),
+		...((await precacheShells(LISTS, 0)) ?? []),
 		...(await cacheUrls(worker, CACHE_PAGES, data)),
 		...(await cacheUrls(worker, CACHE_IMAGES, images))
 	];

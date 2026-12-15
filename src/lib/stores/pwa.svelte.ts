@@ -3,7 +3,7 @@ import { isStandalone } from '#lib/js/standalone.ts';
 import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
 import { forgetFullSync, lastFullSync } from '#lib/offline/fullSync.ts';
 import { registerWorker } from '#lib/offline/workerCache.ts';
-import { downloadAllRecipes, refreshRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
+import { clearSyncedFiles, downloadAllRecipes, refreshRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
 
 const AUTO_SYNC_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 1 week
 
@@ -204,6 +204,7 @@ function createPWAStore() {
 				state.error = null;
 				// So that the next sync happens immediately
 				await forgetFullSync();
+				await clearSyncedFiles();
 			} catch (error) {
 				console.error('Failed to clear offline data:', error);
 				state.error = error instanceof Error ? error.message : 'Failed to clear data';

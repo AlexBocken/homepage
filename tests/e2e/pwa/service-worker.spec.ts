@@ -147,12 +147,12 @@ test('a page opened before a deploy works offline from the worker alone', async 
 
 /** What a sync must have left behind for the two fixture recipes. */
 async function expectRecipesOffline(page: Page) {
-	await page.goto('/rezepte/schokokuchen');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Schokokuchen');
-	await expect(page.getByText('Bei 180°C 40 Minuten backen.')).toBeVisible();
-	await page.goto('/recipes/chocolate-cake');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Chocolate Cake');
-	await expect(page.getByText('Bake at 180°C for 40 minutes.')).toBeVisible();
+	await page.goto('/rezepte/e2e_pwa_kuchen');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('E2E Offlinekuchen');
+	await expect(page.getByText('Offline bei 180°C backen.')).toBeVisible();
+	await page.goto('/recipes/e2e_pwa_cake');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('E2E Offline Cake');
+	await expect(page.getByText('Bake offline at 180°C.')).toBeVisible();
 }
 /** Slugs of the recipes in IndexedDB. */
 const storedSlugs = (page: Page): Promise<string[]> =>
@@ -188,10 +188,10 @@ async function syncWithWorker(page: Page) {
 /** Listings come from the synced recipes too, under the names of their language. */
 async function expectListingsOffline(page: Page) {
 	for (const [url, recipe] of [
-		['/rezepte/category/Kuchen', 'schokokuchen'],
-		['/rezepte/tag/schokolade', 'schokokuchen'],
-		['/recipes/category/Cake', 'chocolate-cake'],
-		['/recipes/tag/chocolate', 'chocolate-cake']
+		['/rezepte/category/Kuchen', 'e2e_pwa_kuchen'],
+		['/rezepte/tag/e2e-offline', 'e2e_pwa_kuchen'],
+		['/recipes/category/Cake', 'e2e_pwa_cake'],
+		['/recipes/tag/e2e-offline-en', 'e2e_pwa_cake']
 	]) {
 		await page.goto(url);
 		await expect(page.getByRole('heading', { level: 1 })).toContainText(url.split('/').pop()!);
@@ -231,9 +231,9 @@ test('a recipe opened online is read from the synced copy offline, not from an o
 	test.setTimeout(240_000);
 	await syncWithWorker(page);
 	// By a link, so the page's data is fetched on its own.
-	await page.goto('/rezepte/tag/schokolade');
-	await page.locator('a[href$="/schokokuchen"]').first().click();
-	await expect(page.getByText('Bei 180°C 40 Minuten backen.')).toBeVisible();
+	await page.goto('/rezepte/tag/e2e-offline');
+	await page.locator('a[href$="/e2e_pwa_kuchen"]').first().click();
+	await expect(page.getByText('Offline bei 180°C backen.')).toBeVisible();
 	await page.evaluate(async () => {
 		const done = <T>(r: IDBRequest<T>) =>
 			new Promise<T>((resolve, reject) => {
@@ -242,14 +242,14 @@ test('a recipe opened online is read from the synced copy offline, not from an o
 			});
 		const db = await done(indexedDB.open('bocken-recipes'));
 		const recipes = db.transaction('recipes_full', 'readwrite').objectStore('recipes_full');
-		const recipe = await done(recipes.get('schokokuchen'));
+		const recipe = await done(recipes.get('e2e_pwa_kuchen'));
 		recipe.instructions[0].steps[0] = 'Schritt aus IndexedDB.';
 		await done(recipes.put(recipe));
 		db.close();
 	});
-	await page.goto('/rezepte/tag/schokolade');
+	await page.goto('/rezepte/tag/e2e-offline');
 	await goOffline(page, app);
-	await page.locator('a[href$="/schokokuchen"]').first().click();
+	await page.locator('a[href$="/e2e_pwa_kuchen"]').first().click();
 	await expect(page.getByText('Schritt aus IndexedDB.')).toBeVisible();
 });
 
@@ -269,12 +269,17 @@ test('starting the app again picks up edited, renamed and deleted recipes, and f
 
 			// The full sync is not due; this is only the check on every start.
 			const before = await syncedAt(page);
+			const orphan = '/static/rezepte/thumb/e2e-no-recipe.webp';
+			await page.evaluate(async ([name, url]) => (await caches.open(name)).put(url, new Response('x')), [IMAGES, orphan]);
 			const answer = page.waitForResponse((r) => r.url().endsWith('/offline-db') && r.request().method() === 'POST');
 			await page.goto('/glaube');
 			const changes = await (await answer).json();
 			expect(changes.full.length).toBeLessThan(Object.keys(changes.hashes).length / 2);
 			await expect.poll(() => storedSlugs(page)).toContain(`${slug}_neu`);
 			expect(await syncedAt(page)).toBe(before);
+			// Images no recipe has any more go, the others stay.
+			await expect.poll(() => cacheEntries(page, IMAGES)).not.toContain(orphan);
+			expect((await cacheEntries(page, IMAGES))!.length).toBeGreaterThan(0);
 			const stored = await storedSlugs(page);
 			expect(stored).not.toContain(`${slug}_b`);
 			expect(stored).not.toContain(`${slug}_c`);

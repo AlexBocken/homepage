@@ -127,11 +127,34 @@ sw.addEventListener('activate', (event) => {
 	);
 });
 
+async function clearPrivate() {
+	await caches.delete(CACHE_PAGES);
+	await caches.delete(MEMENTO_OFFLINE_FLAG);
+	const images = await caches.open(CACHE_IMAGES);
+	for (const request of await images.keys()) {
+		if (new URL(request.url).pathname.startsWith('/api/')) await images.delete(request);
+	}
+}
+
 sw.addEventListener('fetch', (event) => {
 	const url = new URL(event.request.url);
 
 	// Only handle same-origin requests
 	if (url.origin !== location.origin) return;
+
+	// Logging out: whatever is cached may show who was logged in, prayers included.
+	// The app syncs the public pages again right after.
+	if (url.pathname === '/logout' && event.request.mode === 'navigate') {
+		event.respondWith(
+			(async () => {
+				const response = await fetch(event.request);
+				// The answer is a redirect, which a navigation sees as opaque
+				if (response.type === 'opaqueredirect' || response.ok) await clearPrivate();
+				return response;
+			})()
+		);
+		return;
+	}
 
 	// Memento photos: private but immutable (random file names), so cache-first.
 	// Filled as they're viewed and by Memento's "available offline" sync; a

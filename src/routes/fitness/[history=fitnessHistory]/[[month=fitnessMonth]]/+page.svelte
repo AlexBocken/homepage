@@ -184,7 +184,7 @@
 	let queuedSessions = $state([]);
 	async function loadQueued() {
 		try {
-			const entries = await getQueuedSessions();
+			const entries = await getQueuedSessions(data.session?.user?.nickname);
 			queuedSessions = entries.map((e) => {
 				const d = /** @type {any} */ (e.data);
 				const duration =
@@ -213,7 +213,7 @@
 		syncFailed = false;
 		const before = queuedSessions.length;
 		try {
-			const synced = await flushQueue();
+			const synced = await flushQueue(data.session?.user?.nickname);
 			await loadQueued();
 			// Refresh the server-paged list so newly-synced sessions appear as synced.
 			await refilter();

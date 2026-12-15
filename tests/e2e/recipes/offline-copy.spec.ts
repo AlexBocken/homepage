@@ -69,3 +69,12 @@ test('still answers apps that ask for the whole collection, and refuses nonsense
 	const res = await request.post('/api/rezepte/offline-db', { data: { known: { [unknown]: ['a', 'b'] } } });
 	expect((await res.json()).removed).toContain(unknown);
 });
+
+test('a synced recipe has everything the online page gets', async ({ request }) => {
+	const all = await (await request.get('/api/rezepte/offline-db')).json();
+	const online = await (await request.get('/api/rezepte/items/e2e_pwa_kuchen')).json();
+	const stored = all.full.find((r: { _id: string }) => r._id === online._id);
+	// Only these may be missing: caches for listings and Mongo's own counter.
+	const missing = Object.keys(online).filter((k) => JSON.stringify(stored[k]) !== JSON.stringify(online[k]));
+	expect(missing.filter((k) => !['cachedPer100g', 'cachedTotalGrams', '__v'].includes(k))).toEqual([]);
+});

@@ -94,7 +94,26 @@ export async function refreshRecipes(): Promise<{ recipeCount: number }> {
 	const recipes = await getAllBriefRecipes('rezepte');
 	const worker = changed && (await activeWorker());
 	if (worker) await cacheUrls(worker, CACHE_IMAGES, thumbnailUrls(recipes));
+	if (changed) await dropOldThumbnails(recipes);
 	return { recipeCount: recipes.length };
+}
+
+/** Remove thumbnails no recipe uses any more; a new image gets a new name. */
+async function dropOldThumbnails(recipes: BriefRecipeType[]): Promise<void> {
+	if (typeof caches === 'undefined') return;
+	const current = new Set(thumbnailUrls(recipes).map((u) => new URL(u).pathname));
+	const cache = await caches.open(CACHE_IMAGES);
+	for (const request of await cache.keys()) {
+		const { pathname } = new URL(request.url);
+		if (pathname.startsWith('/static/rezepte/thumb/') && !current.has(pathname)) await cache.delete(request);
+	}
+}
+
+/** Delete what a sync stored besides the recipes themselves. */
+export async function clearSyncedFiles(): Promise<void> {
+	if (typeof caches === 'undefined') return;
+	await caches.delete(CACHE_PAGES);
+	await dropOldThumbnails([]);
 }
 
 /**
@@ -141,6 +160,7 @@ export async function downloadAllRecipes(
 			console.warn(`[PWA] ${failed.length} files missing after the sync`, failed.slice(0, 5));
 			return { success: false, recipeCount, error: 'incomplete' };
 		}
+		await dropOldThumbnails(recipes);
 		await completeFullSync();
 		return { success: true, recipeCount };
 	} catch (error) {

@@ -21,12 +21,12 @@ function openDB(): Promise<IDBDatabase> {
 	});
 }
 
-/** Queue a session for later upload; returns its outbox id. */
-export async function queueSession(sessionData: unknown): Promise<number | null> {
+/** Queue a session `owner` recorded for later upload; returns its outbox id. */
+export async function queueSession(sessionData: unknown, owner: string | undefined): Promise<number | null> {
 	const db = await openDB();
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction(STORE, 'readwrite');
-		const req = tx.objectStore(STORE).add({ data: sessionData, queuedAt: Date.now() });
+		const req = tx.objectStore(STORE).add({ data: sessionData, queuedAt: Date.now(), owner });
 		tx.oncomplete = () => resolve(typeof req.result === 'number' ? req.result : null);
 		tx.onerror = () => reject(tx.error);
 	});
@@ -56,7 +56,15 @@ export async function updateQueuedSession(id: number, sessionData: unknown): Pro
 	});
 }
 
-export async function getQueuedSessions(): Promise<Array<{ id: number; data: unknown; queuedAt: number }>> {
+export type QueuedSession = {
+	id: number;
+	data: unknown;
+	queuedAt: number;
+	/** Nickname of who recorded it. Missing on entries from before there were owners. */
+	owner?: string;
+};
+
+async function allQueued(): Promise<QueuedSession[]> {
 	const db = await openDB();
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction(STORE, 'readonly');
@@ -64,6 +72,35 @@ export async function getQueuedSessions(): Promise<Array<{ id: number; data: unk
 		req.onsuccess = () => resolve(req.result);
 		req.onerror = () => reject(req.error);
 	});
+}
+
+/** Give entries without an owner to `owner`, so nobody who logs in later gets them. */
+async function claimUnowned(owner: string): Promise<void> {
+	if (!(await allQueued()).some((e) => !e.owner)) return;
+	const db = await openDB();
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE, 'readwrite');
+		const cursor = tx.objectStore(STORE).openCursor();
+		cursor.onsuccess = () => {
+			const row = cursor.result;
+			if (!row) return;
+			if (!row.value.owner) row.update({ ...row.value, owner });
+			row.continue();
+		};
+		tx.oncomplete = () => resolve();
+		tx.onerror = () => reject(tx.error);
+	});
+}
+
+/** The sessions `owner` recorded that are not uploaded yet. */
+export async function getQueuedSessions(owner: string | undefined): Promise<QueuedSession[]> {
+	if (!owner) return [];
+	await claimUnowned(owner);
+	return (await allQueued()).filter((e) => e.owner === owner);
+}
+
+export async function deleteQueuedSessions(owner: string): Promise<void> {
+	for (const entry of await getQueuedSessions(owner)) await removeQueuedSession(entry.id);
 }
 
 /** Drop a queued session from the outbox (e.g. user deleted it before it synced). */
@@ -77,9 +114,19 @@ export async function removeQueuedSession(id: number): Promise<void> {
 	});
 }
 
-/** Try POSTing all queued sessions. Returns count of successfully synced. */
-export async function flushQueue(): Promise<number> {
-	const sessions = await getQueuedSessions();
+let flushing: Promise<number> | null = null;
+
+/**
+ * Try POSTing the sessions `owner` (who has to be the one logged in) recorded.
+ * Returns count of successfully synced. One run at a time: two would upload the
+ * same workout twice.
+ */
+export function flushQueue(owner: string | undefined): Promise<number> {
+	return (flushing ??= flush(owner).finally(() => (flushing = null)));
+}
+
+async function flush(owner: string | undefined): Promise<number> {
+	const sessions = await getQueuedSessions(owner);
 	if (sessions.length === 0) return 0;
 
 	let synced = 0;

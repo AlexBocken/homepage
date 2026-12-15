@@ -232,6 +232,24 @@ const RECIPES = [
 			instructions: [steps('', ['Mix everything.', 'Bake at 180°C for 40 minutes.'])]
 		}
 	}),
+	// Owned by tests/e2e/pwa: edit.spec changes schokokuchen, which takes its
+	// English version off the listings until the translation is approved again.
+	recipe({
+		short_name: 'e2e_pwa_kuchen',
+		name: 'E2E Offlinekuchen',
+		category: 'Kuchen',
+		icon: '🍫',
+		description: 'Fixture für die Offline-Tests.',
+		tags: ['e2e-offline'],
+		ingredients: [section('Teig', [{ name: 'Mehl', unit: 'g', amount: '250' }])],
+		instructions: [steps('', ['Offline bei 180°C backen.'])],
+		en: {
+			short_name: 'e2e_pwa_cake', name: 'E2E Offline Cake', description: 'Fixture for the offline tests.',
+			category: 'Cake', tags: ['e2e-offline-en'],
+			ingredients: [section('Batter', [{ name: 'Flour', unit: 'g', amount: '250' }])],
+			instructions: [steps('', ['Bake offline at 180°C.'])]
+		}
+	}),
 	recipe({
 		short_name: 'pfannkuchen',
 		name: 'Pfannkuchen',

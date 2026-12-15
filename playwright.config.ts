@@ -94,6 +94,7 @@ export default defineConfig({
 			: [
 					{
 						name: 'pwa',
+						dependencies: ['setup'], // logout.spec.ts
 						testMatch: PWA_SPECS,
 						workers: 3,
 						use: { ...devices['Desktop Chrome'] }

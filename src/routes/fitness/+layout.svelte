@@ -33,7 +33,7 @@
 	const labels = $derived(fitnessLabels(lang));
 
 	function onOnline() {
-		flushQueue();
+		flushQueue(user?.nickname);
 		// Refresh the offline shells with the now-reachable server data.
 		precacheShells(fitnessShellPages);
 	}
@@ -90,7 +90,7 @@
 		workout.onChange(() => sync.notifyChange());
 		await sync.init();
 		adoptOrphanGpsSession();
-		flushQueue();
+		flushQueue(user?.nickname);
 		precacheShells(fitnessShellPages);
 		window.addEventListener('online', onOnline);
 	});

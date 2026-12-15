@@ -25,7 +25,7 @@ function buildQueuedSession(entry: { id: number; data: any }) {
 	return { ...d, _id: `queued-${entry.id}`, duration, totalVolume: totalVolume || undefined };
 }
 
-export const load: PageLoad = async ({ params, data }) => {
+export const load: PageLoad = async ({ params, data, parent }) => {
 	// Queued ids are never slugged (there's no server-side record to name them
 	// after), so the raw param is the id — but go through extractId so this can't
 	// drift from the server load's notion of what the param means.
@@ -38,7 +38,8 @@ export const load: PageLoad = async ({ params, data }) => {
 
 	const { getQueuedSessions } = await import('#lib/offline/fitnessQueue.ts');
 	const qid = Number(id.slice('queued-'.length));
-	const entry = (await getQueuedSessions()).find((e) => e.id === qid);
+	const user = (await parent()).session?.user;
+	const entry = (await getQueuedSessions(user?.nickname)).find((e) => e.id === qid);
 	if (!entry) error(404, 'Session not found');
 
 	return { ...data, session: buildQueuedSession(entry), unsynced: true };

@@ -64,9 +64,8 @@ async function build(): Promise<Map<string, Entry>> {
 	for (const doc of fulls) {
 		const brief = briefById.get(String(doc._id));
 		if (!brief) continue; // added between the two queries
-		// The nutrition cache is for the listings' macros, which the card has; the
-		// bookkeeping fields change without anything on the page changing.
-		const { cachedPer100g: _p, cachedTotalGrams: _g, updatedAt: _u, __v, ...recipe } = await recipeDetail(doc);
+		// The nutrition cache is for the listings' macros, which the card has.
+		const { cachedPer100g: _p, cachedTotalGrams: _g, __v, ...recipe } = await recipeDetail(doc);
 		copy.set(String(doc._id), {
 			brief: part(await offlineBrief(brief)),
 			full: part(dropRepeatedRefs(recipe))

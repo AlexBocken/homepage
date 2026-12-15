@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ImageEditor from '#lib/components/recipes/ImageEditor.svelte';
+	import { forgetUser } from '#lib/offline/logout.ts';
 	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
 	import Camera from '@lucide/svelte/icons/camera';
 	import KeyRound from '@lucide/svelte/icons/key-round';
@@ -160,6 +161,7 @@
 				body: JSON.stringify({ confirm: true })
 			});
 			if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || t.settings_err_deactivate);
+			await forgetUser(account.username);
 			window.location.href = '/logout';
 		} catch (err) {
 			deactivateStatus = { kind: 'error', msg: err instanceof Error ? err.message : String(err) };

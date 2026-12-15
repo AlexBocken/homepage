@@ -1077,7 +1077,7 @@
 	/** Park a session in the outbox, keeping hold of it so its note stays editable. */
 	async function queueLocally(/** @type {any} */ sessionData) {
 		queuedSessionData = sessionData;
-		queuedSessionId = await queueSession(sessionData);
+		queuedSessionId = await queueSession(sessionData, page.data.session?.user?.nickname);
 		offlineQueued = true;
 	}
 

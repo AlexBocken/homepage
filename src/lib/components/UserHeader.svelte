@@ -5,6 +5,9 @@
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import { m, type CommonLang } from '#lib/js/commonI18n.ts';
 	import { pwaStore } from '#lib/stores/pwa.svelte.ts';
+	import { confirm } from '#lib/js/confirmDialog.svelte.ts';
+	import { toast } from '#lib/js/toast.svelte.ts';
+	import { prepareLogout } from '#lib/offline/logout.ts';
 	import { clickOutside } from '#lib/js/clickOutside.ts';
 
 	let { user, recipeLang = 'rezepte', lang = 'de' } = $props();
@@ -26,6 +29,22 @@
 	}
 	async function handleClear() {
 		await pwaStore.clearOfflineData();
+	}
+
+	/** The link works without this; with it, nothing of the user stays on the device. */
+	async function handleLogout(e: MouseEvent) {
+		e.preventDefault();
+		const { href } = e.currentTarget as HTMLAnchorElement;
+		const result = await prepareLogout(user.nickname, (n) =>
+			confirm(t.logout_loses_workouts.replace('{n}', String(n)), {
+				title: t.logout_loses_workouts_title,
+				confirmText: t.logout_anyway,
+				cancelText: t.action_cancel,
+				destructive: true
+			})
+		);
+		if (result === 'ready') window.location.href = href;
+		else if (result === 'offline') toast.error(t.logout_offline);
 	}
 
 	let toggleEl: HTMLInputElement | undefined = $state();
@@ -230,7 +249,7 @@
 						{/if}
 						<li class="menu-divider" aria-hidden="true"></li>
 					{/if}
-					<li><a href={`${resolve('/logout')}?callbackUrl=${encodeURIComponent(page.url.pathname)}`}>Log Out</a></li>
+					<li><a href={`${resolve('/logout')}?callbackUrl=${encodeURIComponent(page.url.pathname)}`} onclick={handleLogout}>Log Out</a></li>
 				</ul>
 			</div>
 		</div>
