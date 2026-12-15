@@ -227,6 +227,16 @@ async function build(): Promise<void> {
 }
 
 /**
+ * Which snapshot the related recipes come from, for caches built on them. Waits
+ * for the first one: the cold-start answers would be replaced a moment later.
+ */
+export async function similarityVersion(): Promise<string> {
+	maybeCheckFingerprint();
+	if (!snapshot) await requestBuild();
+	return snapshot?.fingerprint ?? 'none';
+}
+
+/**
  * The related recipes' ids for the recipe at `slug`, manual picks first, then
  * automatic suggestions up to `RELATED_MAX`. English lists only recipes with an
  * approved translation; base recipes are suggested only for base recipes.

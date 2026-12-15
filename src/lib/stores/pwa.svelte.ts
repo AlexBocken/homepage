@@ -1,7 +1,7 @@
 import { browser } from '$app/env';
 import { isStandalone } from '#lib/js/standalone.ts';
 import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
-import { downloadAllRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
+import { downloadAllRecipes, refreshRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
 
 const AUTO_SYNC_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 1 week
 const LAST_SYNC_KEY = 'bocken-last-sync-time';
@@ -29,6 +29,7 @@ function createPWAStore() {
 		syncProgress: null
 	});
 
+	let initializing: Promise<void> | null = null;
 	let autoSyncInterval: ReturnType<typeof setInterval> | null = null;
 
 	// Check if we should auto-sync (online and enough time has passed)
@@ -50,13 +51,28 @@ function createPWAStore() {
 		}
 	}
 
-	// Auto-sync if conditions are met
+	// Full sync if it is due, otherwise just the recipes that changed
 	async function autoSync() {
 		if (!navigator.onLine || state.isSyncing) return;
 
 		if (shouldAutoSync()) {
-			console.log('[PWA] Auto-syncing recipes...');
+			console.log('[PWA] Auto-syncing...');
 			await store.syncForOffline();
+			return;
+		}
+
+		// Not due for the pages and images, but recipes are cheap to check.
+		state.isSyncing = true;
+		try {
+			const { recipeCount } = await refreshRecipes();
+			state.isOfflineAvailable = recipeCount > 0;
+			state.recipeCount = recipeCount;
+			state.lastSyncDate = new Date().toISOString();
+		} catch (error) {
+			// Tried again on the next start, reconnect or hour.
+			console.warn('[PWA] Recipe check failed:', error);
+		} finally {
+			state.isSyncing = false;
 		}
 	}
 
@@ -86,8 +102,13 @@ function createPWAStore() {
 			return state.syncProgress;
 		},
 
-		async initialize() {
-			if (!browser || state.isInitialized) return;
+		/** Called by the root layout and by every component that shows the state. */
+		initialize(): Promise<void> {
+			return (initializing ??= this.start());
+		},
+
+		async start() {
+			if (!browser) return;
 
 			state.isStandalone = isStandalone();
 			await this.checkAvailability();
@@ -113,18 +134,12 @@ function createPWAStore() {
 			// Start auto-sync if in standalone mode
 			if (state.isStandalone) {
 				this.startAutoSync();
-
-				// Do initial sync if needed
-				if (shouldAutoSync()) {
-					this.syncForOffline();
-				}
+				autoSync();
 			}
 
 			// Listen for online/offline events
 			window.addEventListener('online', () => {
-				if (state.isStandalone && shouldAutoSync()) {
-					autoSync();
-				}
+				if (state.isStandalone) autoSync();
 			});
 
 			state.isInitialized = true;
@@ -133,13 +148,13 @@ function createPWAStore() {
 		startAutoSync() {
 			if (autoSyncInterval) return; // Already running
 
-			// Check hourly if we should sync — actual sync only fires once
-			// AUTO_SYNC_INTERVAL has elapsed since the last sync.
+			// Hourly: changed recipes, and everything else once AUTO_SYNC_INTERVAL
+			// has elapsed since the last full sync.
 			autoSyncInterval = setInterval(() => {
 				autoSync();
 			}, 60 * 60 * 1000);
 
-			console.log('[PWA] Auto-sync enabled (weekly)');
+			console.log('[PWA] Auto-sync enabled');
 		},
 
 		stopAutoSync() {

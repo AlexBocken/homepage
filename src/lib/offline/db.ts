@@ -1,4 +1,5 @@
 import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import type { OfflineHashes, RecipeChanges } from './recipeDiff';
 import { isEnglish, toBrief, toEnglishRecipe } from '#lib/js/recipeShapes.ts';
 import { isRecipeInSeason, recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
 
@@ -175,39 +176,65 @@ export async function getAllIcons(lang: RecipeLang): Promise<string[]> {
 	return distinct((await getAllBriefRecipes(lang)).map((r) => r.icon));
 }
 
-export async function saveAllRecipes(
-	briefRecipes: OfflineBrief[],
-	fullRecipes: RecipeModelType[]
-): Promise<void> {
-	const db = await openDB();
+function getMeta<T>(key: string): Promise<T | undefined> {
+	return openDB().then(
+		(db) =>
+			new Promise((resolve, reject) => {
+				const request = db.transaction(STORE_META, 'readonly').objectStore(STORE_META).get(key);
+				request.onerror = () => reject(request.error);
+				request.onsuccess = () => resolve(request.result);
+			})
+	);
+}
 
-	// Clear existing data and save new data in a transaction
+/** Hashes of the recipes on this device; empty if there are none, or from before there were hashes. */
+export async function getRecipeHashes(): Promise<OfflineHashes> {
+	return (await getMeta<{ value: OfflineHashes }>('hashes'))?.value ?? {};
+}
+
+/**
+ * Apply the answer for `known`, all of it or nothing. With nothing known it is
+ * the whole collection and replaces what is stored.
+ */
+export async function saveRecipeChanges(changes: RecipeChanges, known: OfflineHashes): Promise<void> {
+	const db = await openDB();
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction([STORE_BRIEF, STORE_FULL, STORE_META], 'readwrite');
-
 		tx.onerror = () => reject(tx.error);
+		tx.onabort = () => reject(tx.error);
 		tx.oncomplete = () => resolve();
 
-		// Clear and repopulate brief recipes
-		const briefStore = tx.objectStore(STORE_BRIEF);
-		briefStore.clear();
-		for (const recipe of briefRecipes) {
-			briefStore.put(recipe);
-		}
+		const replaceRows = (name: string, rows: { _id: string }[]) => {
+			const store = tx.objectStore(name);
+			if (Object.keys(known).length === 0) {
+				store.clear();
+				for (const row of rows) store.put(row);
+				return;
+			}
+			// Rows are keyed by slug, and the slug may be what changed: drop the old
+			// row by id before writing the new one.
+			const stale = new Set([...changes.removed, ...rows.map((r) => r._id)]);
+			if (stale.size === 0) return;
+			const cursor = store.openCursor();
+			cursor.onsuccess = () => {
+				const row = cursor.result;
+				if (row) {
+					if (stale.has(row.value._id)) row.delete();
+					row.continue();
+				} else {
+					for (const r of rows) store.put(r);
+				}
+			};
+		};
+		replaceRows(STORE_BRIEF, changes.brief);
+		replaceRows(STORE_FULL, changes.full);
 
-		// Clear and repopulate full recipes
-		const fullStore = tx.objectStore(STORE_FULL);
-		fullStore.clear();
-		for (const recipe of fullRecipes) {
-			fullStore.put(recipe);
-		}
-
-		// Update sync metadata
-		const metaStore = tx.objectStore(STORE_META);
-		metaStore.put({
+		const meta = tx.objectStore(STORE_META);
+		meta.put({ key: 'hashes', value: changes.hashes });
+		meta.put({
 			key: 'lastSync',
 			value: new Date().toISOString(),
-			recipeCount: briefRecipes.length
+			recipeCount: Object.keys(changes.hashes).length
 		});
 	});
 }

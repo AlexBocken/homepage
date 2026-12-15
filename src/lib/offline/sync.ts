@@ -1,5 +1,6 @@
-import { saveAllRecipes, type OfflineBrief } from './db';
-import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { getAllBriefRecipes, getRecipeHashes, saveRecipeChanges } from './db';
+import type { RecipeChanges } from './recipeDiff';
+import type { BriefRecipeType } from '#types/types.ts';
 import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
 import { fitnessShellPages, fitnessShellData } from './fitnessShells';
 import { SLUGS } from '#lib/js/slugs.ts';
@@ -62,6 +63,31 @@ export type SyncResult = {
 
 export type SyncProgressCallback = (progress: SyncProgress) => void;
 
+/** Bring the recipes in IndexedDB up to date; returns whether anything changed. */
+export async function syncRecipes(fetchFn: typeof fetch = fetch): Promise<boolean> {
+	const known = await getRecipeHashes();
+	const response = await fetchFn('/api/rezepte/offline-db', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ known })
+	});
+	if (!response.ok) throw new Error(`Failed to fetch recipes: ${response.status}`);
+	const changes: RecipeChanges = await response.json();
+	await saveRecipeChanges(changes, known);
+	return changes.brief.length + changes.full.length + changes.removed.length > 0;
+}
+
+/**
+ * The cheap part of a sync, for every start of the app: only recipes that
+ * changed, and their thumbnails.
+ */
+export async function refreshRecipes(): Promise<{ recipeCount: number }> {
+	const changed = await syncRecipes();
+	const recipes = await getAllBriefRecipes('rezepte');
+	if (changed) await precacheThumbnails(recipes);
+	return { recipeCount: recipes.length };
+}
+
 export async function downloadAllRecipes(
 	fetchFn: typeof fetch = fetch,
 	onProgress?: SyncProgressCallback
@@ -69,31 +95,18 @@ export async function downloadAllRecipes(
 	try {
 		// Phase 1: Download recipe data
 		onProgress?.({ phase: 'recipes', message: 'Downloading recipes...' });
-
-		const response = await fetchFn('/api/rezepte/offline-db');
-
-		if (!response.ok) {
-			throw new Error(`Failed to fetch recipes: ${response.status}`);
-		}
-
-		const data: {
-			brief: OfflineBrief[];
-			full: RecipeModelType[];
-			syncedAt: string;
-		} = await response.json();
-
-		// Save to IndexedDB
-		await saveAllRecipes(data.brief, data.full);
-		onProgress?.({ phase: 'recipes', message: `Saved ${data.brief.length} recipes` });
+		await syncRecipes(fetchFn);
+		const recipes = await getAllBriefRecipes('rezepte');
+		onProgress?.({ phase: 'recipes', message: `Saved ${recipes.length} recipes` });
 
 		// Phase 2: Pre-cache the main pages HTML
 		onProgress?.({ phase: 'pages', message: 'Caching pages...' });
 		await precacheMainPages(fetchFn);
 
 		// Phase 3: Pre-cache thumbnail images via service worker
-		onProgress?.({ phase: 'images', message: 'Caching images...', imageProgress: { completed: 0, total: data.brief.length } });
+		onProgress?.({ phase: 'images', message: 'Caching images...', imageProgress: { completed: 0, total: recipes.length } });
 
-		await precacheThumbnails(data.brief, (imgProgress) => {
+		await precacheThumbnails(recipes, (imgProgress) => {
 			onProgress?.({
 				phase: 'images',
 				message: `Caching images (${imgProgress.completed}/${imgProgress.total})...`,
@@ -106,7 +119,7 @@ export async function downloadAllRecipes(
 
 		return {
 			success: true,
-			recipeCount: data.brief.length
+			recipeCount: recipes.length
 		};
 	} catch (error) {
 		console.error('Offline sync failed:', error);

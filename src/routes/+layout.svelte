@@ -11,6 +11,7 @@
 	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
 	import { pathLang } from '#lib/js/slugs.ts';
 	import { attachWorkoutNotification } from '#lib/js/workoutNotification.svelte.ts';
+	import { pwaStore } from '#lib/stores/pwa.svelte.ts';
 	let { children } = $props();
 
 	const websiteJsonLd = {
@@ -78,6 +79,7 @@
 		if (isApp) {
 			// SvelteKit 3 bundles the service worker as an ES module.
 			if (!dev) navigator.serviceWorker.register('/service-worker.js', { type: 'module' });
+			pwaStore.initialize();
 		} else {
 			navigator.serviceWorker.getRegistrations().then((regs) => {
 				for (const reg of regs) reg.unregister();

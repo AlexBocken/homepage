@@ -3,6 +3,7 @@ import {
 	asInstalledApp, buildCaches, cacheEntries, cacheNames, expect, fetchInPage, goOffline, hydrated,
 	openWithWorker, test, type AppServer
 } from '../helpers/pwa';
+import { recipeDoc, withRecipes } from '../helpers/recipeDb';
 
 // The service worker only exists in a production build and is only registered in
 // the installed app, so nothing else in the suite touches it. Every test has a
@@ -150,6 +151,23 @@ async function expectRecipesOffline(page: Page) {
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Chocolate Cake');
 	await expect(page.getByText('Bake at 180°C for 40 minutes.')).toBeVisible();
 }
+/** Slugs of the recipes in IndexedDB. */
+const storedSlugs = (page: Page): Promise<string[]> =>
+	page.evaluate(
+		() =>
+			new Promise((resolve, reject) => {
+				const open = indexedDB.open('bocken-recipes');
+				open.onerror = () => reject(open.error);
+				open.onsuccess = () => {
+					const keys = open.result.transaction('recipes_full').objectStore('recipes_full').getAllKeys();
+					keys.onerror = () => reject(keys.error);
+					keys.onsuccess = () => {
+						open.result.close();
+						resolve(keys.result as string[]);
+					};
+				};
+			})
+	);
 const syncedAt = (page: Page) => page.evaluate(() => localStorage.getItem('bocken-last-sync-time'));
 
 /** Sync with the worker in place: forget the last one and start the app again. */
@@ -227,6 +245,42 @@ test('a recipe opened online is read from the synced copy offline, not from an o
 	await goOffline(page, app);
 	await page.locator('a[href$="/schokokuchen"]').first().click();
 	await expect(page.getByText('Schritt aus IndexedDB.')).toBeVisible();
+});
+
+test('starting the app again picks up edited, renamed and deleted recipes, and fetches no others', async ({ page, app }) => {
+	test.setTimeout(240_000);
+	const slug = `e2e_pwa_${Date.now()}`;
+	const [edited, renamed, deleted] = ['a', 'b', 'c'].map((s) => recipeDoc(`${slug}_${s}`, `Alt ${s}.`));
+	const docs = [edited, renamed, deleted];
+	await withRecipes(async (recipes) => {
+		try {
+			await recipes.insertMany(docs);
+			await syncWithWorker(page);
+
+			await recipes.updateOne({ _id: edited._id }, { $set: { 'instructions.0.steps.0': 'Neu a.', updatedAt: new Date() } });
+			await recipes.updateOne({ _id: renamed._id }, { $set: { short_name: `${slug}_neu`, updatedAt: new Date() } });
+			await recipes.deleteOne({ _id: deleted._id });
+
+			// The full sync is not due; this is only the check on every start.
+			const before = await syncedAt(page);
+			const answer = page.waitForResponse((r) => r.url().endsWith('/offline-db') && r.request().method() === 'POST');
+			await page.goto('/glaube');
+			const changes = await (await answer).json();
+			expect(changes.full.length).toBeLessThan(Object.keys(changes.hashes).length / 2);
+			await expect.poll(() => storedSlugs(page)).toContain(`${slug}_neu`);
+			expect(await syncedAt(page)).toBe(before);
+			const stored = await storedSlugs(page);
+			expect(stored).not.toContain(`${slug}_b`);
+			expect(stored).not.toContain(`${slug}_c`);
+		} finally {
+			await recipes.deleteMany({ _id: { $in: docs.map((d) => d._id) } });
+		}
+	});
+	await goOffline(page, app);
+	await page.goto(`/rezepte/${slug}_a`);
+	await expect(page.getByText('Neu a.')).toBeVisible();
+	await page.goto(`/rezepte/${slug}_neu`);
+	await expect(page.getByText('Alt b.')).toBeVisible();
 });
 
 test('a recipe that is not on the device says so', async ({ page, app }) => {
