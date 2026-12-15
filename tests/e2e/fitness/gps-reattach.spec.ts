@@ -164,3 +164,24 @@ test('a ride during a pause is in neither the live distance nor the saved run', 
 		await request.delete('/api/fitness/workout/active');
 	}
 });
+
+test('a paused strength workout keeps the whole route of its run', async ({ page, request }) => {
+	let sessionId: string | null = null;
+	await installFakeApp(page, { seedWorkout: true, paused: false, strength: true });
+	try {
+		await gotoHydrated(page, '/fitness/workout/active');
+		const posted = page.waitForResponse(
+			(r) => r.url().endsWith('/api/fitness/sessions') && r.request().method() === 'POST'
+		);
+		await page.getByRole('button', { name: /^FINISH$/i }).click();
+		const res = await posted;
+		expect(res.status()).toBe(201);
+		sessionId = (await res.json()).session._id;
+		const run = res.request().postDataJSON().exercises[0];
+		expect(run.gpsTrack).toHaveLength(POINTS);
+		expect(run.totalDistance).toBeGreaterThan(0.8);
+	} finally {
+		if (sessionId) await request.delete(`/api/fitness/sessions/${sessionId}`);
+		await request.delete('/api/fitness/workout/active');
+	}
+});

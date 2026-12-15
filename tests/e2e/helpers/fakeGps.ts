@@ -12,11 +12,18 @@ import type { Page } from '@playwright/test';
 export const POINTS = 20;
 
 /** `pauseGap`: halfway the run was paused for a 5 km ride, marked as the app does. */
-export type FakeOptions = { seedWorkout: boolean; paused: boolean; pauseGap?: boolean };
+export type FakeOptions = {
+	seedWorkout: boolean;
+	paused: boolean;
+	pauseGap?: boolean;
+	/** Instead of a GPS workout: a strength workout that includes the run. It began with
+	 *  the recording ten minutes ago and was paused for five of them. */
+	strength?: boolean;
+};
 
 export async function installFakeApp(page: Page, opts: FakeOptions) {
 	await page.addInitScript(
-		({ count, seedWorkout, paused, pauseGap }) => {
+		({ count, seedWorkout, paused, pauseGap, strength }) => {
 			const KEY = 'e2e_fake_gps';
 			const read = () => JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
 			const write = (s: unknown) => sessionStorage.setItem(KEY, JSON.stringify(s));
@@ -59,6 +66,14 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 							restTotal: 0,
 							restExerciseIdx: -1,
 							restSetIdx: -1,
+							...(strength && {
+								mode: 'manual',
+								activityType: null,
+								name: 'E2E Strength',
+								startedAt: start,
+								elapsed: 300,
+								exercises: [{ exerciseId: 'running', sets: [{ reps: null, weight: null, rpe: null, distance: 1, duration: 5, completed: true }], restTime: 60 }],
+							}),
 						})
 					);
 				}
@@ -115,7 +130,7 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 				consumePendingRoute: () => '',
 			};
 		},
-		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused, pauseGap: !!opts.pauseGap }
+		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused, pauseGap: !!opts.pauseGap, strength: !!opts.strength }
 	);
 }
 

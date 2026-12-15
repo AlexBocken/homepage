@@ -1003,6 +1003,7 @@
 		const gpsTrack = smoothTrackAltitudes(recorded.track);
 		const wasGpsMode = workout.mode === 'gps';
 		const actType = workout.activityType;
+		const startedAt = workout.startedAt ?? 0;
 
 		const sessionData = workout.finish();
 
@@ -1038,8 +1039,9 @@
 			return;
 		} else {
 			// Manual workout: attach GPS to cardio exercises
-			const workoutStart = new Date(sessionData.startTime).getTime();
-			const filteredTrack = gpsTrack.filter((/** @type {any} */ p) => p.timestamp >= workoutStart);
+			// Not sessionData.startTime: that is later than the real start by as long as
+			// the workout was paused, and cut off the beginning of the route.
+			const filteredTrack = gpsTrack.filter((/** @type {any} */ p) => p.timestamp >= startedAt);
 			const filteredDistance = Math.round(trackDistance(filteredTrack) * 100) / 100;
 
 			if (filteredTrack.length > 0) {

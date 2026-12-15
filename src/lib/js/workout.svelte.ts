@@ -48,6 +48,7 @@ export interface StoredState {
 	intervalTemplateId: string | null;
 	exercises: WorkoutExercise[];
 	elapsed: number; // total elapsed seconds at time of save
+	startedAt?: number | null; // Date.now() when the workout began, pauses included since
 	savedAt: number; // Date.now() at time of save
 	restStartedAt: number | null; // Date.now() when rest timer started
 	restTotal: number; // total rest duration in seconds
@@ -116,6 +117,9 @@ export function createWorkout() {
 	let templateId: string | null = $state(null);
 	let intervalTemplateId: string | null = $state(null);
 	let exercises = $state<WorkoutExercise[]>([]);
+	// By the clock on the wall. `startTime` only counts the stretch since the last
+	// resume, and the saved start is worked out from the active time.
+	let _startedAt: number | null = null;
 	let startTime: Date | null = $state(null);
 	let _pausedElapsed = $state(0); // seconds accumulated before current run
 	let _elapsed = $state(0);
@@ -162,6 +166,7 @@ export function createWorkout() {
 			intervalTemplateId,
 			exercises: JSON.parse(JSON.stringify(exercises)),
 			elapsed: _elapsed,
+			startedAt: _startedAt,
 			savedAt: Date.now(),
 			restStartedAt: _restActive ? _restStartedAt : null,
 			restTotal: _restTotal,
@@ -326,6 +331,7 @@ export function createWorkout() {
 		templateId = stored.templateId;
 		intervalTemplateId = stored.intervalTemplateId ?? null;
 		exercises = stored.exercises;
+		_startedAt = stored.startedAt ?? null;
 
 		if (stored.paused) {
 			// Was paused: elapsed is exactly what was saved
@@ -402,6 +408,7 @@ export function createWorkout() {
 		_elapsed = 0;
 		paused = false;
 		active = true;
+		_startedAt = Date.now();
 		_startTimer();
 		_persist();
 	}
@@ -417,6 +424,7 @@ export function createWorkout() {
 		_elapsed = 0;
 		paused = false;
 		active = true;
+		_startedAt = Date.now();
 		_startTimer();
 		_persist();
 	}
@@ -443,6 +451,7 @@ export function createWorkout() {
 		_elapsed = initialElapsed;
 		paused = true;
 		active = true;
+		_startedAt = Date.now();
 		_persist();
 	}
 
@@ -458,6 +467,7 @@ export function createWorkout() {
 		_elapsed = 0;
 		paused = true;
 		active = true;
+		_startedAt = Date.now();
 		_persist();
 	}
 
@@ -695,6 +705,7 @@ export function createWorkout() {
 		intervalTemplateId = null;
 		exercises = [];
 		startTime = null;
+		_startedAt = null;
 		_pausedElapsed = 0;
 		_elapsed = 0;
 		clearStorage();
@@ -716,6 +727,8 @@ export function createWorkout() {
 		templateId = remote.templateId;
 		intervalTemplateId = remote.intervalTemplateId ?? null;
 		exercises = remote.exercises;
+		// Not shared between devices, and only of use to the one recording.
+		if (!active) _startedAt = null;
 
 		if (remote.paused) {
 			_stopTimer();
@@ -826,6 +839,8 @@ export function createWorkout() {
 		get exercises() { return exercises; },
 		get startTime() { return startTime; },
 		get elapsedSeconds() { return _elapsed; },
+		/** When the workout began, or null if this device doesn't know. */
+		get startedAt() { return _startedAt; },
 		get restTimerSeconds() { return _restSeconds; },
 		get restTimerTotal() { return _restTotal; },
 		get restTimerActive() { return _restActive; },
