@@ -298,9 +298,8 @@ body {
 	overflow-x: hidden;
 }
 
-/* Status bar drop shadow for edge-to-edge Android/Tauri.
-   Covers the status-bar area; the bottom third fades out
-   to create a soft shadow at the boundary. */
+/* Dark fade behind the status bar, for the edge-to-edge app and PWA: keeps its white
+   icons readable over photos. Only in dark mode; in light mode the icons are dark. */
 body::before {
 	content: '';
 	position: fixed;
@@ -309,10 +308,10 @@ body::before {
 	right: 0;
 	height: calc(env(safe-area-inset-top, 0px) * 1.2);
 	background: linear-gradient(to bottom,
-		rgba(0, 0, 0, 0.4) 50%,
-		rgba(0, 0, 0, 0.32) 62%,
-		rgba(0, 0, 0, 0.2) 75%,
-		rgba(0, 0, 0, 0.1) 87%,
+		light-dark(transparent, rgba(0, 0, 0, 0.4)) 50%,
+		light-dark(transparent, rgba(0, 0, 0, 0.32)) 62%,
+		light-dark(transparent, rgba(0, 0, 0, 0.2)) 75%,
+		light-dark(transparent, rgba(0, 0, 0, 0.1)) 87%,
 		transparent);
 	z-index: 9999;
 	pointer-events: none;
