@@ -114,6 +114,12 @@ export class Phone {
 			.filter((r) => r.includes(`pkg=${APP}`))
 			.map((r) => ['title', 'text'].map((k) => r.match(new RegExp(`android\\.${k}=\\w+ \\((.*)\\)`))?.[1] ?? '').join(' | '));
 	}
+	/** Screen on, no lock screen in front of the app. */
+	wake(): void {
+		this.shell('input', 'keyevent', 'KEYCODE_WAKEUP');
+		this.shell('wm', 'dismiss-keyguard');
+	}
+
 	/** Press a button in a notification. */
 	async pressInNotification(text: string): Promise<void> {
 		this.shell('cmd', 'statusbar', 'expand-notifications');
@@ -155,7 +161,7 @@ export const test = base.extend<{ phone: Phone; api: APIRequestContext }, { devi
 			);
 		}
 		phone.serverReachable(true);
-		phone.shell('input', 'keyevent', 'KEYCODE_WAKEUP');
+		phone.wake();
 		phone.shell('am', 'force-stop', APP);
 	},
 	/** The fitness user outside the phone, to look at what was saved. */

@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -225,5 +226,32 @@ class LocationForegroundServiceTest {
         rig.move(10.0)
         assertEquals(1, rig.points.size)
         assertNull(LocationForegroundService.instance)
+    }
+
+    // --- The spoken summary ---
+
+    private val spoken = """{"enabled":true,"triggerType":"distance","triggerValue":10,"metrics":["totalDistance"]}"""
+
+    @Test fun `finishing without speech ends the service at once`() {
+        val rig = TrackingRig().start()
+        repeat(5) { rig.move(10.0) }
+        LocationForegroundService.markStopped(rig.app)
+        rig.service.finish()
+        assertTrue(shadowOf(rig.service).isStoppedBySelf)
+    }
+
+    @Test fun `a new run started while the last summary is spoken is not ended with it`() {
+        val rig = TrackingRig().start(spoken)
+        rig.service.onInit(android.speech.tts.TextToSpeech.SUCCESS)
+        repeat(5) { rig.move(10.0) }
+        LocationForegroundService.markStopped(rig.app)
+        rig.service.finish()
+        assertFalse(rig.state.getBoolean("tracking"))
+
+        rig.service.onStartCommand(android.content.Intent(), 0, 2)
+        rig.pass(60)
+        assertTrue(rig.state.getBoolean("tracking"))
+        rig.move(10.0)
+        assertEquals(1, rig.points.size)
     }
 }

@@ -171,6 +171,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         // Not 1005: that is the strength workout's, and starting a run clears this one.
         const val INTERRUPTED_NOTIFICATION_ID = 1006
         const val EXTRA_RESUME = "resume"
+        private const val FINISH_TIMEOUT_MS = 30_000L
         const val PREFS = "gps_session"
         private const val TRACK_DIR = "gps"
         private const val TRACK_FILE = "track.jsonl"
@@ -340,6 +341,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        dropSummary()
         // A null intent is the system restarting us (START_STICKY) after it killed the
         // process. That used to fall through the reset below and leave a zombie service
         // counting from 0:00 with the route gone.
@@ -1238,21 +1240,78 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         return parts.joinToString(". ")
     }
 
-    override fun onDestroy() {
-        // Snapshot summary text while stats are still valid
-        val summaryText = buildFinishSummaryText()
-        val config = ttsConfig
+    // --- Ending ---
 
+    private val finishHandler = Handler(Looper.getMainLooper())
+    /** The engine still speaking the summary of a run that is over. */
+    private var finishTts: TextToSpeech? = null
+
+    /**
+     * End the run because the user asked for it (see markStopped). The service stays
+     * until the summary is spoken: since Android 17 an app that is neither visible
+     * nor running one is silenced, which cut the summary off as soon as the phone
+     * went back into the pocket. Call on the main thread.
+     */
+    fun finish() {
+        val summary = buildFinishSummaryText()
+        val speaker = tts.takeIf { ttsReady }
+        val config = ttsConfig
+        if (summary == null || speaker == null || config == null) {
+            stopSelf()
+            return
+        }
+        // Not stopTracking()'s to shut down any more
+        tts = null
+        stopTracking()
+        notificationManager?.notify(NOTIFICATION_ID, buildNotification("Workout finished", "", ""))
+
+        Log.d(TAG, "Finish summary: $summary")
+        finishTts = speaker
+        val focus = if (config.audioDuck && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                .setOnAudioFocusChangeListener { }
+                .build()
+        } else null
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val done = Runnable {
+            if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.abandonAudioFocusRequest(focus)
+            stopSelf()
+        }
+        if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.requestAudioFocus(focus)
+        speaker.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) { finishHandler.post(done) }
+            @Deprecated("Deprecated in Java")
+            override fun onError(id: String?) { finishHandler.post(done) }
+        })
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, config.ttsVolume) }
+        // An engine that never answers must not keep the service for good.
+        finishHandler.postDelayed(done, FINISH_TIMEOUT_MS)
+        if (speaker.speak(summary, TextToSpeech.QUEUE_FLUSH, params, "workout_finished") != TextToSpeech.SUCCESS) done.run()
+    }
+
+    /** A new run begins, or the service ends: no more waiting for the last summary. */
+    private fun dropSummary() {
+        finishHandler.removeCallbacksAndMessages(null)
+        finishTts?.setOnUtteranceProgressListener(null)
+        finishTts?.shutdown()
+        finishTts = null
+    }
+
+    /** Let go of everything that records. The persisted session is left alone on
+     *  purpose — see markStopped(). */
+    private fun stopTracking() {
         intervalHandler.removeCallbacksAndMessages(null)
-        // Stop time-based TTS triggers
         ttsTimeRunnable?.let { ttsTimeHandler?.removeCallbacks(it) }
         ttsTimeHandler = null
         ttsTimeRunnable = null
-
-        // Hand off the existing TTS instance for the finish summary.
-        // We do NOT call tts?.stop() or tts?.shutdown() here — the utterance
-        // listener will clean up after the summary finishes speaking.
-        val finishTts = tts
+        tts?.shutdown()
         tts = null
         ttsReady = false
 
@@ -1267,52 +1326,13 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         stepDetector = null
         stepTimestamps.clear()
         abandonAudioFocus()
-        // The persisted session is left alone on purpose — see markStopped().
         closeTrackWriter()
         releaseWakeLock()
+    }
 
-        // Speak finish summary using the handed-off TTS instance (already initialized)
-        if (summaryText != null && finishTts != null && config != null) {
-            Log.d(TAG, "Finish summary: $summaryText")
-
-            // Audio focus for ducking
-            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            var focusReq: AudioFocusRequest? = null
-            if (config.audioDuck && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                focusReq = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build()
-                    )
-                    .setOnAudioFocusChangeListener { }
-                    .build()
-                am.requestAudioFocus(focusReq)
-            }
-
-            finishTts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { cleanup() }
-                @Deprecated("Deprecated in Java")
-                override fun onError(id: String?) { cleanup() }
-
-                private fun cleanup() {
-                    if (focusReq != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        am.abandonAudioFocusRequest(focusReq)
-                    }
-                    finishTts.shutdown()
-                }
-            })
-
-            val params = Bundle().apply {
-                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, config.ttsVolume)
-            }
-            finishTts.speak(summaryText, TextToSpeech.QUEUE_FLUSH, params, "workout_finished")
-        } else {
-            finishTts?.shutdown()
-        }
-
+    override fun onDestroy() {
+        stopTracking()
+        dropSummary()
         super.onDestroy()
     }
 

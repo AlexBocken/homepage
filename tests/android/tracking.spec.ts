@@ -202,3 +202,59 @@ test('a set ticked off in the notification counts in the app', async ({ phone })
 	const back = await phone.open();
 	await expect(back.locator('tr.completed')).toHaveCount(1);
 });
+
+/** Android 17 silences background sound without telling the app. With this switch its
+ *  strictest rules hold, and what it silences is in the log. */
+async function withStrictAudio(phone: Phone, run: (silenced: () => string[]) => Promise<void>) {
+	phone.shell('cmd', 'audio', 'set-enable-hardening', 'enable');
+	try {
+		await run(() => phone.shell('logcat', '-d').split('\n').filter((l) => /AudioHardening/.test(l) && l.includes(APP)));
+	} finally {
+		phone.wake();
+		phone.shell('cmd', 'audio', 'set-enable-hardening', 'disable');
+	}
+}
+
+test('splits are spoken with the screen off, and the summary at the end', async ({ phone, api }) => {
+	const page = await startRun(phone);
+	await withStrictAudio(phone, async (silenced) => {
+		expect(await page.evaluate(() => (window as any).AndroidBridge.hasTtsEngine()), 'a speech engine on the phone').toBe(true);
+		// The same run again, with a split every 100 m
+		await page.evaluate(() => {
+			const bridge = (window as any).AndroidBridge;
+			bridge.stopLocationService();
+			bridge.startLocationService(JSON.stringify({ enabled: true, triggerType: 'distance', triggerValue: 0.1, metrics: ['totalDistance'], language: 'en', audioDuck: true }), false);
+		});
+		phone.shell('input', 'keyevent', 'KEYCODE_SLEEP');
+		await phone.walk(9);
+		expect(phone.shell('logcat', '-d')).toMatch(/speakWithConfig\(workout_announcement\) result=0/);
+		expect(silenced()).toEqual([]);
+
+		phone.wake();
+		await finish(page, api);
+		// Phone back in the pocket while it is still speaking
+		phone.shell('input', 'keyevent', 'KEYCODE_SLEEP');
+		await page.waitForTimeout(9_000);
+		expect(phone.shell('logcat', '-d')).toContain('Finish summary');
+		expect(silenced()).toEqual([]);
+	});
+});
+
+test('the end of a rest is heard with the screen off', async ({ phone }) => {
+	const page = await phone.reset('fitness');
+	await withStrictAudio(phone, async (silenced) => {
+		await page.evaluate(() => {
+			const set = (i: number) => ({ exerciseIdx: 0, setIdx: i, exerciseName: 'Squat', setLabel: `Set ${i + 1} of 2`, weight: 60, reps: 8, isDuration: false, holdSecs: 0, restSecs: 8 });
+			const bridge = (window as any).AndroidBridge;
+			bridge.startWorkoutService(JSON.stringify({ sets: [set(0), set(1)] }));
+			bridge.startWorkoutRest(String(Date.now() + 8_000), 8);
+		});
+		await expect.poll(() => phone.notifications().join('\n')).toContain('Rest');
+		phone.shell('input', 'keyevent', 'KEYCODE_SLEEP');
+		await expect.poll(() => phone.notifications().join('\n'), { timeout: 20_000 }).not.toContain('Rest |');
+		await page.waitForTimeout(1_500);
+		expect(silenced()).toEqual([]);
+		phone.wake();
+		await page.evaluate(() => (window as any).AndroidBridge.stopWorkoutService());
+	});
+});

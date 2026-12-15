@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.os.VibrationAttributes
@@ -59,8 +61,11 @@ class AndroidBridge(private val context: Context) {
         // Only a stop asked for here ends the persisted session; the service's own
         // onDestroy never does, so a system teardown stays recoverable.
         LocationForegroundService.markStopped(context)
-        val intent = Intent(context, LocationForegroundService::class.java)
-        context.stopService(intent)
+        // It speaks the summary first, if there is one, and then ends itself.
+        Handler(Looper.getMainLooper()).post {
+            LocationForegroundService.instance?.finish()
+                ?: context.stopService(Intent(context, LocationForegroundService::class.java))
+        }
     }
 
     /** Legacy destructive read — kept for an older cached page. */
