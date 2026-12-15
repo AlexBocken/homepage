@@ -406,6 +406,7 @@ export const en = {
 	offline_sync_now: 'Refresh now',
 	offline_last: 'Last:',
 	offline_synced: '{n} people with their pages and photos are being saved.',
+	offline_incomplete: 'Not everything could be saved. Please try again.',
 	offline_unavailable: 'Offline storage is not available here (no service worker, e.g. in development).',
 	offline_removed: 'Offline data removed from this device ({n} entries).',
 	face_title: 'Tag a face',

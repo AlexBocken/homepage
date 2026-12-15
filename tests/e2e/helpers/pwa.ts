@@ -70,17 +70,20 @@ export { expect };
  *  home-screen app, an Android or desktop PWA, the Tauri shell. */
 export type AppKind = 'ios' | 'standalone' | 'tauri';
 
+/** Pages whose test is about the sync. */
+const syncing = new WeakSet<Page>();
+
 /**
  * Look like the installed app: the site registers its worker only there.
  *
  * The installed app also syncs all recipes on its first start, which stores
- * pages in the same caches a test may be looking at. So the last sync is dated
- * to now, unless the test is about syncing (`autoSync: true`).
+ * pages in the same caches a test may be looking at. So `openWithWorker` marks
+ * it as done first, unless the test is about syncing (`autoSync: true`).
  */
 export async function asInstalledApp(page: Page, kind: AppKind = 'ios', { autoSync = false } = {}): Promise<void> {
+	if (autoSync) syncing.add(page);
 	await page.addInitScript(
-		({ kind, autoSync }) => {
-			if (!autoSync) localStorage.setItem('bocken-last-sync-time', String(Date.now()));
+		({ kind }) => {
 			if (kind === 'tauri') (window as any).__TAURI__ = {};
 			else if (kind === 'ios') Object.defineProperty(navigator, 'standalone', { value: true });
 			else {
@@ -92,7 +95,7 @@ export async function asInstalledApp(page: Page, kind: AppKind = 'ios', { autoSy
 				};
 			}
 		},
-		{ kind, autoSync }
+		{ kind }
 	);
 }
 
@@ -127,6 +130,14 @@ export async function buildCaches(page: Page): Promise<string[]> {
 
 /** Open the app and wait until its worker has installed and controls the page. */
 export async function openWithWorker(page: Page, url = '/'): Promise<void> {
+	if (!syncing.has(page)) {
+		// From a page without the app's scripts, so it is there before they run.
+		await page.goto('/favicon.svg');
+		await page.evaluate(async () => {
+			const pages = await caches.open('cache-pages-v1');
+			await pages.put('/__full-sync', new Response(String(Date.now())));
+		});
+	}
 	await page.goto(url);
 	await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60_000 });
 }

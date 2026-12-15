@@ -1,7 +1,6 @@
 <script>
 	import '../app.css';
 	import { onNavigate, refreshAll } from '$app/navigation';
-	import { dev } from '$app/env';
 	import { onMount } from 'svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -11,6 +10,7 @@
 	import { detectFitnessLang } from '#lib/js/fitnessI18n.ts';
 	import { pathLang } from '#lib/js/slugs.ts';
 	import { attachWorkoutNotification } from '#lib/js/workoutNotification.svelte.ts';
+	import { registerWorker } from '#lib/offline/workerCache.ts';
 	import { pwaStore } from '#lib/stores/pwa.svelte.ts';
 	let { children } = $props();
 
@@ -77,8 +77,7 @@
 			'__TAURI__' in window ||
 			/** @type {any} */ (navigator).standalone === true;
 		if (isApp) {
-			// SvelteKit 3 bundles the service worker as an ES module.
-			if (!dev) navigator.serviceWorker.register('/service-worker.js', { type: 'module' });
+			registerWorker();
 			pwaStore.initialize();
 		} else {
 			navigator.serviceWorker.getRegistrations().then((regs) => {

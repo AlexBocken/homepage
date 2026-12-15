@@ -26,6 +26,7 @@ export const de = {
 	last_sync: 'Letzte Sync',
 	recipes_word: 'Rezepte',
 	sync_now: 'Jetzt synchronisieren',
+	sync_incomplete: 'Noch nicht alles gespeichert. Die App versucht es beim nächsten Start weiter.',
 	clear_offline_data: 'Offline-Daten löschen',
 	offline_banner_title: 'Rezepte für die Küche speichern',
 	offline_banner_body: 'Lade alle Rezepte auf dein Gerät, damit sie auch ohne Internet verfügbar sind — ideal beim Kochen.',

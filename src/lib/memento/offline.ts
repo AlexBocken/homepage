@@ -6,6 +6,7 @@
  * them; search runs on the cached index as usual.
  */
 import { precacheShells } from '#lib/offline/precacheShells.ts';
+import { activeWorker, cacheUrls, CACHE_IMAGES, CACHE_PAGES } from '#lib/offline/workerCache.ts';
 import { contactName, photoUrl, type MementoIndex } from './types';
 import { slugParam } from './slug';
 
@@ -43,13 +44,6 @@ export async function setOfflineEnabled(on: boolean): Promise<void> {
 	else await caches.delete(SW_FLAG);
 }
 
-async function activeSW(): Promise<ServiceWorker | null> {
-	if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
-	if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
-	const reg = await Promise.race([navigator.serviceWorker.ready, new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
-	return reg?.active ?? null;
-}
-
 /** Everything to cache for one user's Memento. */
 export function offlineUrls(idx: MementoIndex): { data: string[]; images: string[] } {
 	const data = [
@@ -66,17 +60,20 @@ export function offlineUrls(idx: MementoIndex): { data: string[]; images: string
 	return { data, images: [...files] };
 }
 
-/** Refresh the offline copy now. Returns how much was queued, or null without a service worker. */
+/** Refresh the offline copy now. Returns how much is stored, null without a service worker; throws if part of it failed. */
 export async function syncOffline(): Promise<{ people: number; images: number } | null> {
-	const sw = await activeSW();
-	if (!sw) return null;
+	const worker = await activeWorker();
+	if (!worker) return null;
 	const res = await fetch('/api/memento/index', { credentials: 'same-origin' });
 	if (!res.ok) return null;
 	const idx = (await res.json()) as MementoIndex;
 	const { data, images } = offlineUrls(idx);
-	await precacheShells(LISTS);
-	sw.postMessage({ type: 'CACHE_DATA', urls: data });
-	sw.postMessage({ type: 'CACHE_IMAGES', urls: images, requestId: `memento-${Date.now()}` });
+	const failed = [
+		...((await precacheShells(LISTS)) ?? []),
+		...(await cacheUrls(worker, CACHE_PAGES, data)),
+		...(await cacheUrls(worker, CACHE_IMAGES, images))
+	];
+	if (failed.length > 0) throw new Error(`${failed.length} files could not be stored`);
 	store()?.setItem(KEY_AT, String(Date.now()));
 	return { people: idx.contacts.length, images: images.length };
 }
@@ -84,8 +81,11 @@ export async function syncOffline(): Promise<{ people: number; images: number } 
 /** On a Memento page while online: refresh if it's on and the copy is over an hour old. */
 export async function maybeSyncOffline(): Promise<void> {
 	if (!offlineEnabled() || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+	// The caches may have been deleted from a normal tab, and this switch with them.
+	const intact = typeof caches === 'undefined' || (await caches.has(SW_FLAG));
+	if (!intact) await caches.open(SW_FLAG);
 	const at = lastOfflineSync();
-	if (at && Date.now() - at < HOUR) return;
+	if (intact && at && Date.now() - at < HOUR) return;
 	await syncOffline().catch(() => {});
 }
 

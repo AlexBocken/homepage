@@ -146,10 +146,14 @@
 	async function offlineSync() {
 		offlineBusy = true;
 		offlineMsg = '';
-		const r = await syncOffline().catch(() => null);
+		let failed = false;
+		const r = await syncOffline().catch(() => {
+			failed = true;
+			return null;
+		});
 		offlineBusy = false;
 		offlineAt = lastOfflineSync();
-		offlineMsg = r ? t.offline_synced.replace('{n}', String(r.people)) : t.offline_unavailable;
+		offlineMsg = r ? t.offline_synced.replace('{n}', String(r.people)) : failed ? t.offline_incomplete : t.offline_unavailable;
 	}
 	async function offlineToggle(on: boolean) {
 		offlineMsg = '';

@@ -1,5 +1,8 @@
 import { getAllBriefRecipes, getRecipeHashes, saveRecipeChanges } from './db';
 import type { RecipeChanges } from './recipeDiff';
+import { beginFullSync, completeFullSync } from './fullSync';
+import { activeWorker, cacheUrls, CACHE_IMAGES, CACHE_PAGES } from './workerCache';
+import { dev } from '$app/env';
 import type { BriefRecipeType } from '#types/types.ts';
 import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
 import { fitnessShellPages, fitnessShellData } from './fitnessShells';
@@ -46,6 +49,9 @@ for (const slug of validPrayerSlugs) {
 	}
 }
 
+/** Installing means downloading the whole app, which takes a while on a slow line. */
+const WORKER_TIMEOUT = 3 * 60_000;
+
 export type SyncProgress = {
 	phase: 'recipes' | 'pages' | 'images';
 	message: string;
@@ -57,7 +63,9 @@ export type SyncProgress = {
 
 export type SyncResult = {
 	success: boolean;
+	/** Recipes on the device, also when the rest of the sync failed. */
 	recipeCount: number;
+	/** 'incomplete': recipes are there, some pages or images are not. */
 	error?: string;
 };
 
@@ -84,62 +92,69 @@ export async function syncRecipes(fetchFn: typeof fetch = fetch): Promise<boolea
 export async function refreshRecipes(): Promise<{ recipeCount: number }> {
 	const changed = await syncRecipes();
 	const recipes = await getAllBriefRecipes('rezepte');
-	if (changed) await precacheThumbnails(recipes);
+	const worker = changed && (await activeWorker());
+	if (worker) await cacheUrls(worker, CACHE_IMAGES, thumbnailUrls(recipes));
 	return { recipeCount: recipes.length };
 }
 
+/**
+ * The full sync: recipes, pages and thumbnails. It only counts as done when all
+ * of it is stored; otherwise the next start resumes it.
+ */
 export async function downloadAllRecipes(
 	fetchFn: typeof fetch = fetch,
 	onProgress?: SyncProgressCallback
 ): Promise<SyncResult> {
+	let recipeCount = 0;
 	try {
 		// Phase 1: Download recipe data
 		onProgress?.({ phase: 'recipes', message: 'Downloading recipes...' });
 		await syncRecipes(fetchFn);
 		const recipes = await getAllBriefRecipes('rezepte');
-		onProgress?.({ phase: 'recipes', message: `Saved ${recipes.length} recipes` });
+		recipeCount = recipes.length;
+		onProgress?.({ phase: 'recipes', message: `Saved ${recipeCount} recipes` });
 
-		// Phase 2: Pre-cache the main pages HTML
+		// There is no worker in development, and nothing more to do.
+		if (dev) return { success: true, recipeCount };
+
+		// On the very first start the worker is still installing.
 		onProgress?.({ phase: 'pages', message: 'Caching pages...' });
-		await precacheMainPages(fetchFn);
+		const worker = await activeWorker(WORKER_TIMEOUT);
+		if (!worker) return { success: false, recipeCount, error: 'incomplete' };
 
-		// Phase 3: Pre-cache thumbnail images via service worker
-		onProgress?.({ phase: 'images', message: 'Caching images...', imageProgress: { completed: 0, total: recipes.length } });
+		// Phase 2: Pages
+		const newerThan = beginFullSync();
+		const failed = await cacheUrls(worker, CACHE_PAGES, mainPages(), { newerThan });
 
-		await precacheThumbnails(recipes, (imgProgress) => {
+		// Phase 3: Thumbnails, skipping those already there
+		const thumbs = thumbnailUrls(recipes);
+		const images = (completed: number) =>
 			onProgress?.({
 				phase: 'images',
-				message: `Caching images (${imgProgress.completed}/${imgProgress.total})...`,
-				imageProgress: {
-					completed: imgProgress.completed,
-					total: imgProgress.total
-				}
+				message: `Caching images (${completed}/${thumbs.length})...`,
+				imageProgress: { completed, total: thumbs.length }
 			});
-		});
+		images(0);
+		failed.push(...(await cacheUrls(worker, CACHE_IMAGES, thumbs, { onProgress: images })));
 
-		return {
-			success: true,
-			recipeCount: recipes.length
-		};
+		if (failed.length > 0) {
+			console.warn(`[PWA] ${failed.length} files missing after the sync`, failed.slice(0, 5));
+			return { success: false, recipeCount, error: 'incomplete' };
+		}
+		await completeFullSync();
+		return { success: true, recipeCount };
 	} catch (error) {
 		console.error('Offline sync failed:', error);
 		return {
 			success: false,
-			recipeCount: 0,
+			recipeCount,
 			error: error instanceof Error ? error.message : 'Unknown error'
 		};
 	}
 }
 
-async function precacheMainPages(_fetchFn: typeof fetch): Promise<void> {
-	// Only attempt if service worker is available and controlling the page.
-	// `serviceWorker.ready` would hang forever in environments where no SW is
-	// registered (e.g. `vite dev`), so gate on `controller` first.
-	if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
-
-	const registration = await navigator.serviceWorker.ready;
-	if (!registration.active) return;
-
+/** Pages every installed app keeps: recipe shells, the faith section, fitness. */
+function mainPages(): string[] {
 	// Build list of pages to cache
 	const pagesToCache: string[] = [
 		// Root page
@@ -177,81 +192,10 @@ async function precacheMainPages(_fetchFn: typeof fetch): Promise<void> {
 	// is only reachable while online+authenticated, so fold it into the sync.
 	pagesToCache.push(...fitnessShellPages, ...fitnessShellData);
 
-	// Send message to service worker to cache all pages
-	registration.active.postMessage({
-		type: 'CACHE_PAGES',
-		urls: pagesToCache
-	});
+	return pagesToCache;
 }
 
-type ImageCacheProgress = {
-	completed: number;
-	total: number;
-	done: boolean;
-};
-
-type ProgressCallback = (progress: ImageCacheProgress) => void;
-
-async function precacheThumbnails(
-	recipes: BriefRecipeType[],
-	onProgress?: ProgressCallback
-): Promise<void> {
-	// Only attempt if service worker is available and controlling the page.
-	// `serviceWorker.ready` would hang forever in environments where no SW is
-	// registered (e.g. `vite dev`), so gate on `controller` first.
-	if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
-
-	const registration = await navigator.serviceWorker.ready;
-	if (!registration.active) return;
-
-	// Collect all thumbnail URLs using mediapath (includes hash for cache busting).
-	// Absolute origin so dev/preview servers — which don't host /static/rezepte —
-	// fetch directly from production instead of 404ing on themselves.
-	const thumbnailUrls: string[] = [];
-	for (const recipe of recipes) {
-		if (recipe.images && recipe.images.length > 0) {
-			const mediapath = recipe.images[0].mediapath;
-			thumbnailUrls.push(`https://bocken.org/static/rezepte/thumb/${mediapath}`);
-		}
-	}
-
-	if (thumbnailUrls.length === 0) return;
-
-	// Generate unique request ID
-	const requestId = `img-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-	// Create a promise that resolves when caching is complete
-	return new Promise((resolve) => {
-		function handleMessage(event: MessageEvent) {
-			if (event.data?.type === 'CACHE_IMAGES_PROGRESS' && event.data.requestId === requestId) {
-				if (onProgress) {
-					onProgress({
-						completed: event.data.completed,
-						total: event.data.total,
-						done: event.data.done
-					});
-				}
-
-				if (event.data.done) {
-					navigator.serviceWorker.removeEventListener('message', handleMessage);
-					resolve();
-				}
-			}
-		}
-
-		navigator.serviceWorker.addEventListener('message', handleMessage);
-
-		// Send message to service worker to cache these URLs
-		registration.active!.postMessage({
-			type: 'CACHE_IMAGES',
-			urls: thumbnailUrls,
-			requestId
-		});
-
-		// Timeout fallback in case messages don't arrive
-		setTimeout(() => {
-			navigator.serviceWorker.removeEventListener('message', handleMessage);
-			resolve();
-		}, 5 * 60 * 1000); // 5 minute timeout
-	});
-}
+// Absolute origin so dev/preview servers — which don't host /static/rezepte —
+// fetch directly from production instead of 404ing on themselves.
+const thumbnailUrls = (recipes: BriefRecipeType[]): string[] =>
+	recipes.filter((r) => r.images?.length).map((r) => `https://bocken.org/static/rezepte/thumb/${r.images![0].mediapath}`);

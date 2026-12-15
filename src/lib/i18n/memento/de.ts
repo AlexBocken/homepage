@@ -413,6 +413,7 @@ export const de = {
 	offline_sync_now: 'Jetzt auffrischen',
 	offline_last: 'Zuletzt:',
 	offline_synced: '{n} Personen samt Seiten und Fotos werden gespeichert.',
+	offline_incomplete: 'Nicht alles konnte gespeichert werden. Bitte noch einmal versuchen.',
 	offline_unavailable: 'Offline-Speicher ist hier nicht verfügbar (kein Service Worker, z. B. im Entwicklungsmodus).',
 	offline_removed: 'Offline-Daten von diesem Gerät entfernt ({n} Einträge).',
 	face_title: 'Gesicht zuordnen',

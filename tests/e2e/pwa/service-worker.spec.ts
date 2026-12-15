@@ -168,14 +168,17 @@ const storedSlugs = (page: Page): Promise<string[]> =>
 				};
 			})
 	);
-const syncedAt = (page: Page) => page.evaluate(() => localStorage.getItem('bocken-last-sync-time'));
+/** When the last sync completed, as the app remembers it. */
+const syncedAt = (page: Page): Promise<string | null> =>
+	page.evaluate(async () => {
+		const mark = await (await caches.open('cache-pages-v1')).match('/__full-sync');
+		return mark ? mark.text() : null;
+	});
 
-/** Sync with the worker in place: forget the last one and start the app again. */
+/** Start the app for the first time and let its sync finish. */
 async function syncWithWorker(page: Page) {
 	await asInstalledApp(page, 'ios', { autoSync: true });
 	await openWithWorker(page);
-	await page.evaluate(() => localStorage.removeItem('bocken-last-sync-time'));
-	await page.reload();
 	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
 }
 
@@ -336,26 +339,55 @@ test('recipes synced by the previous app version survive the update', async ({ p
 	await expect(page.locator('a[href$="/old-cake"]').first()).toBeAttached();
 });
 
-test('the sync on the very first start is enough to open recipes offline', async ({ page, app }) => {
+test('the sync on the very first start is complete once it says so', async ({ page }) => {
 	test.setTimeout(240_000);
-	await asInstalledApp(page, 'ios', { autoSync: true });
-	await openWithWorker(page);
-	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
-	await goOffline(page, app);
-	await expectRecipesOffline(page);
+	await syncWithWorker(page);
+	const pages = (await cacheEntries(page, PAGES))!;
+	expect(pages).toEqual(expect.arrayContaining(['/glaube/gebete', '/faith/prayers/__data.json', '/rezepte/tag', '/recipes/season']));
+	const wanted = await page.evaluate(
+		() =>
+			new Promise<number>((resolve) => {
+				const open = indexedDB.open('bocken-recipes');
+				open.onsuccess = () => {
+					const rows = open.result.transaction('recipes_brief').objectStore('recipes_brief').getAll();
+					rows.onsuccess = () => {
+						open.result.close();
+						resolve(new Set(rows.result.filter((r) => r.images?.length).map((r) => r.images[0].mediapath)).size);
+					};
+				};
+			})
+	);
+	expect(wanted).toBeGreaterThan(0);
+	expect((await cacheEntries(page, IMAGES))!.filter((p) => p.startsWith('/static/rezepte/thumb/'))).toHaveLength(wanted);
 });
 
-test('the sync on the very first start stores the images', async ({ page }) => {
+test('a sync cut short is not taken for done, and the next start completes it', async ({ page, app }) => {
 	test.setTimeout(240_000);
 	await asInstalledApp(page, 'ios', { autoSync: true });
 	await openWithWorker(page);
+	await expect.poll(async () => (await storedSlugs(page)).length, { timeout: 60_000 }).toBeGreaterThan(0);
+	await app.stop();
+	// The store says so where the sync state is shown.
+	await expect(page.getByText(/Noch nicht alles gespeichert|Not everything is saved/)).toBeAttached({ timeout: 90_000 });
+	expect(await syncedAt(page)).toBeNull();
+
+	await app.start();
+	await page.goto('/');
 	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
-	// Known bug: this sync runs before the worker controls the page, and sync.ts
-	// skips pages and images without one (`navigator.serviceWorker.controller`)
-	// but still reports success, so nothing tries again for a week. Remove this
-	// line with the fix. Only what follows is expected to fail.
-	test.fail();
-	await expect.poll(async () => (await cacheEntries(page, IMAGES))?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
+});
+
+test('the app notices that a normal tab deleted its caches, and syncs again', async ({ page, context }) => {
+	test.setTimeout(240_000);
+	await syncWithWorker(page);
+	await page.goto('about:blank');
+	const tab = await context.newPage();
+	await tab.goto('/');
+	await expect.poll(() => cacheNames(tab)).toEqual([]);
+	await tab.close();
+
+	await openWithWorker(page);
+	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
+	expect((await cacheEntries(page, IMAGES))!.length).toBeGreaterThan(0);
 });
 
 test('the sync takes thumbnails from the bocken.org stand-in, never the real site', async ({ page }) => {

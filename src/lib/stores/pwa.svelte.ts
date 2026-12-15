@@ -1,10 +1,11 @@
 import { browser } from '$app/env';
 import { isStandalone } from '#lib/js/standalone.ts';
 import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
+import { forgetFullSync, lastFullSync } from '#lib/offline/fullSync.ts';
+import { registerWorker } from '#lib/offline/workerCache.ts';
 import { downloadAllRecipes, refreshRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
 
 const AUTO_SYNC_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 1 week
-const LAST_SYNC_KEY = 'bocken-last-sync-time';
 
 type PWAState = {
 	isOfflineAvailable: boolean;
@@ -32,36 +33,24 @@ function createPWAStore() {
 	let initializing: Promise<void> | null = null;
 	let autoSyncInterval: ReturnType<typeof setInterval> | null = null;
 
-	// Check if we should auto-sync (online and enough time has passed)
-	function shouldAutoSync(): boolean {
-		if (!browser || !navigator.onLine) return false;
-
-		const lastSync = localStorage.getItem(LAST_SYNC_KEY);
-		if (!lastSync) return true; // Never synced, should sync
-
-		const lastSyncTime = parseInt(lastSync, 10);
-		const now = Date.now();
-		return now - lastSyncTime >= AUTO_SYNC_INTERVAL;
-	}
-
-	// Record sync time
-	function recordSyncTime() {
-		if (browser) {
-			localStorage.setItem(LAST_SYNC_KEY, Date.now().toString());
-		}
+	/** Is a full sync due: never completed, its caches gone, or a week old? */
+	async function fullSyncDue(): Promise<boolean> {
+		const last = await lastFullSync().catch(() => null);
+		return !last || Date.now() - last >= AUTO_SYNC_INTERVAL;
 	}
 
 	// Full sync if it is due, otherwise just the recipes that changed
 	async function autoSync() {
 		if (!navigator.onLine || state.isSyncing) return;
 
-		if (shouldAutoSync()) {
+		if (await fullSyncDue()) {
 			console.log('[PWA] Auto-syncing...');
 			await store.syncForOffline();
 			return;
 		}
 
 		// Not due for the pages and images, but recipes are cheap to check.
+		if (state.isSyncing) return;
 		state.isSyncing = true;
 		try {
 			const { recipeCount } = await refreshRecipes();
@@ -120,15 +109,10 @@ function createPWAStore() {
 				if (e.matches) {
 					// Just became standalone (installed), trigger initial sync
 					console.log('[PWA] App installed, starting initial sync...');
+					registerWorker();
+					this.startAutoSync();
 					this.syncForOffline();
 				}
-			});
-
-			// Listen for app installed event
-			window.addEventListener('appinstalled', () => {
-				console.log('[PWA] App installed event received');
-				state.isStandalone = true;
-				this.syncForOffline();
 			});
 
 			// Start auto-sync if in standalone mode
@@ -197,14 +181,12 @@ function createPWAStore() {
 					state.syncProgress = progress;
 				});
 
-				if (result.success) {
+				if (result.recipeCount > 0) {
 					state.isOfflineAvailable = true;
-					state.lastSyncDate = new Date().toISOString();
 					state.recipeCount = result.recipeCount;
-					recordSyncTime();
-				} else {
-					state.error = result.error || 'Sync failed';
 				}
+				if (result.success) state.lastSyncDate = new Date().toISOString();
+				else state.error = result.error || 'Sync failed';
 
 				return result;
 			} finally {
@@ -220,10 +202,8 @@ function createPWAStore() {
 				state.lastSyncDate = null;
 				state.recipeCount = 0;
 				state.error = null;
-				// Clear sync time so next sync happens immediately
-				if (browser) {
-					localStorage.removeItem(LAST_SYNC_KEY);
-				}
+				// So that the next sync happens immediately
+				await forgetFullSync();
 			} catch (error) {
 				console.error('Failed to clear offline data:', error);
 				state.error = error instanceof Error ? error.message : 'Failed to clear data';

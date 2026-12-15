@@ -5,6 +5,7 @@ import { immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { SLUGS } from '#lib/js/slugs.ts';
 import { isStoredRecipeData, OFFLINE_RECIPE_DATA } from '#lib/offline/recipeData.ts';
+import { CACHE_IMAGES, CACHE_PAGES, type CacheAnswer, type CacheRequest } from '#lib/offline/workerCache.ts';
 import { createStaticAssets } from '#lib/offline/staticAssets.ts';
 import staticHashes from 'virtual:static-hashes';
 
@@ -21,8 +22,7 @@ const build = immutable.map((a) => resolve(a.path));
 // re-sync before the user can open the app offline again.
 const CACHE_BUILD = `cache-build-${version}`;
 const CACHE_ASSETS = `cache-assets-v1`;
-const CACHE_IMAGES = `cache-images-v1`;
-const CACHE_PAGES = `cache-pages-v1`;
+// CACHE_PAGES, CACHE_IMAGES: workerCache.ts, the pages use them too
 
 // Shells precached on install so a fresh user (or one whose pages cache was
 // just wiped pre-stabilization) can open the app offline at start_url and
@@ -392,125 +392,34 @@ p{color:#aaa}
 	}
 });
 
-// Handle messages from the app
+// Cache what a page asks for and report what couldn't be (see workerCache.ts).
+// `waitUntil` keeps the worker alive until the batch is stored.
 sw.addEventListener('message', (event) => {
-	if (event.data?.type === 'CACHE_PAGES') {
-		const urls: string[] = event.data.urls;
-		caches.open(CACHE_PAGES).then((cache) => {
-			Promise.all(
-				urls.map((url) =>
-					fetch(url, PRECACHE_FETCH)
-						.then((response) => {
-							if (response.ok) {
-								return cache.put(url, response);
-							}
-						})
-						.catch(() => {
-							// Ignore failed page fetches
-						})
-				)
-			);
-		});
-	}
-
-	if (event.data?.type === 'CACHE_IMAGES') {
-		const urls: string[] = event.data.urls;
-		const requestId = event.data.requestId;
-
-		caches.open(CACHE_IMAGES).then(async (cache) => {
-			// Cache images in batches to avoid overwhelming the network
-			const batchSize = 10;
-			const total = urls.length;
-			let completed = 0;
-
-			// Report progress to all clients
-			async function reportProgress(done: boolean = false) {
-				const clients = await sw.clients.matchAll();
-				for (const client of clients) {
-					client.postMessage({
-						type: 'CACHE_IMAGES_PROGRESS',
-						requestId,
-						completed,
-						total,
-						done
-					});
-				}
-			}
-
-			// Report initial state
-			await reportProgress();
-
-			for (let i = 0; i < urls.length; i += batchSize) {
-				const batch = urls.slice(i, i + batchSize);
-
-				await Promise.all(
-					batch.map(async (url) => {
-						try {
-							// Recipe image URLs embed a content hash
-							// (e.g. /static/rezepte/thumb/<slug>.<hash>.webp), so a cache
-							// hit on the exact URL guarantees the bytes haven't changed.
-							// Skip the network round-trip when already cached.
-							const cached = await cache.match(url);
-							if (cached) return;
-							const response = await fetch(url);
-							if (response.ok) await cache.put(url, response);
-						} catch {
-							// Ignore failed image fetches
-						} finally {
-							completed++;
-						}
-					})
-				);
-
-				// Report progress after each batch
-				await reportProgress();
-
-				// Small delay between batches
-				if (i + batchSize < urls.length) {
-					await new Promise((resolve) => setTimeout(resolve, 100));
-				}
-			}
-
-			// Report completion
-			await reportProgress(true);
-		});
-	}
-
-	if (event.data?.type === 'CACHE_DATA') {
-		const urls: string[] = event.data.urls;
-		caches.open(CACHE_PAGES).then((cache) => {
-			// Cache __data.json files in batches to avoid overwhelming the network
-			const batchSize = 20;
-			let index = 0;
-
-			function cacheBatch() {
-				const batch = urls.slice(index, index + batchSize);
-				if (batch.length === 0) return;
-
-				Promise.all(
-					batch.map((url) =>
-						fetch(url, PRECACHE_FETCH)
-							.then((response) => {
-								if (response.ok) {
-									return cache.put(url, response);
-								}
-							})
-							.catch(() => {
-								// Ignore failed fetches
-							})
-					)
-				).then(() => {
-					index += batchSize;
-					if (index < urls.length) {
-						// Small delay between batches
-						setTimeout(cacheBatch, 50);
+	if (event.data?.type !== 'CACHE_URLS') return;
+	const { cache: name, urls, newerThan } = event.data as CacheRequest;
+	event.waitUntil(
+		(async () => {
+			const cache = await caches.open(name);
+			const failed: string[] = [];
+			await Promise.all(
+				urls.map(async (url) => {
+					try {
+						const cached = await cache.match(url);
+						// Image URLs contain a content hash or a random name: what is
+						// stored under one never changes.
+						if (cached && name === CACHE_IMAGES) return;
+						if (cached && newerThan && Date.parse(cached.headers.get('date') ?? '') >= newerThan) return;
+						const response = await fetch(url, name === CACHE_IMAGES ? undefined : PRECACHE_FETCH);
+						if (response.ok) await cache.put(url, response);
+						else if (response.status >= 500) failed.push(url);
+					} catch {
+						failed.push(url);
 					}
-				});
-			}
-
-			cacheBatch();
-		});
-	}
+				})
+			);
+			event.ports[0]?.postMessage({ failed } satisfies CacheAnswer);
+		})()
+	);
 });
 
 // Push notifications (Memento: news about people you know after the nightly

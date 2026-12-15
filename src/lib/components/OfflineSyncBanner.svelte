@@ -244,7 +244,7 @@
 		{/if}
 
 		{#if pwaStore.error}
-			<div class="error">{pwaStore.error}</div>
+			<div class="error">{pwaStore.error === 'incomplete' ? t.sync_incomplete : pwaStore.error}</div>
 		{/if}
 	</aside>
 {/if}
