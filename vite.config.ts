@@ -83,6 +83,34 @@ function faithRoutesPlugin(): Plugin {
 	};
 }
 
+/** `virtual:static-hashes`: URL pathname → content hash of every file in
+ *  `static/`, so the service worker can tell across deploys which ones changed.
+ *  `$app/manifest` only lists the paths. */
+function staticHashesPlugin(): Plugin {
+	const ID = 'virtual:static-hashes';
+	const RESOLVED = '\0' + ID;
+	const DIR = path.resolve('static');
+	return {
+		name: 'static-hashes',
+		resolveId: (id) => (id === ID ? RESOLVED : undefined),
+		async load(id) {
+			if (id !== RESOLVED) return;
+			const entries = await fs.readdir(DIR, { recursive: true, withFileTypes: true });
+			const hashes: Record<string, string> = {};
+			for (const entry of entries) {
+				if (!entry.isFile()) continue;
+				const file = path.join(entry.parentPath, entry.name);
+				const segments = path.relative(DIR, file).split(path.sep);
+				if (segments.some((s) => s.startsWith('.'))) continue;
+				// Encoded the way `url.pathname` spells it in the fetch handler.
+				const { pathname } = new URL(`/${segments.join('/')}`, 'http://localhost');
+				hashes[pathname] = createHash('sha256').update(await fs.readFile(file)).digest('hex').slice(0, 12);
+			}
+			return `export default ${JSON.stringify(hashes)};`;
+		}
+	};
+}
+
 /** sha256 CSP sources for the inline <script>s in app.html (the no-flash theme
  *  setter). SvelteKit nonces/hashes only its own inline scripts, so these are
  *  allowed by hash — computed here so editing the script can't silently leave a
@@ -183,7 +211,7 @@ export default defineConfig({
 	server: {
 		allowedHosts: ["bocken.org"]
 	},
-	plugins: [hikeImagesDevPlugin(), faithRoutesPlugin(), sveltekit(svelteKitConfig)],
+	plugins: [hikeImagesDevPlugin(), faithRoutesPlugin(), staticHashesPlugin(), sveltekit(svelteKitConfig)],
 	resolve: {
 		alias: {
 			// romcal ships the 1969 bundles inside its workspace dir but does not

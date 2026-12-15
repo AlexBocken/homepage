@@ -1,21 +1,25 @@
+/// <reference path="../virtual.d.ts" />
 import { self as sw } from '$app/service-worker';
 import { version } from '$app/env';
-import { immutable, assets } from '$app/manifest';
+import { immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { SLUGS } from '#lib/js/slugs.ts';
+import { createStaticAssets } from '#lib/offline/staticAssets.ts';
+import staticHashes from 'virtual:static-hashes';
 
 // `$app/manifest` paths are relative to the base path; resolve them to the
 // absolute pathnames the fetch handler compares against `url.pathname`.
 const build = immutable.map((a) => resolve(a.path));
-const files = assets.map((a) => resolve(a.path));
 
-// Build/static caches are version-suffixed because their entries are
+// The build cache is version-suffixed because its entries are
 // hash-fingerprinted — old entries become dead weight after a deploy.
+// The assets cache (files from static/) is stable and keyed by content hash, so
+// a deploy only re-fetches what changed; see staticAssets.ts.
 // Pages/images caches use stable names so user-visible content survives
 // SW updates; otherwise every deploy wipes the offline shell and forces a
 // re-sync before the user can open the app offline again.
 const CACHE_BUILD = `cache-build-${version}`;
-const CACHE_STATIC = `cache-static-${version}`;
+const CACHE_ASSETS = `cache-assets-v1`;
 const CACHE_IMAGES = `cache-images-v1`;
 const CACHE_PAGES = `cache-pages-v1`;
 
@@ -60,22 +64,16 @@ const PRECACHE_FETCH: RequestInit = { credentials: 'same-origin', redirect: 'man
 
 // Assets to precache
 const buildAssets = new Set(build);
-const staticAssets = new Set(files);
+const staticAssets = createStaticAssets(staticHashes);
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
 		Promise.all([
 			// Cache build assets (JS, CSS)
 			caches.open(CACHE_BUILD).then((cache) => cache.addAll(build)),
-			// Cache static assets (fonts, etc.) - filter out large files
-			caches.open(CACHE_STATIC).then((cache) => {
-				const smallStaticFiles = files.filter(
-					(file) =>
-						!file.endsWith('.json') ||
-						file === '/manifest.json'
-				);
-				return cache.addAll(smallStaticFiles);
-			}),
+			// Cache the few static files that must work offline from the start;
+			// the rest is cached on first use (see the fetch handler)
+			caches.open(CACHE_ASSETS).then((cache) => staticAssets.precache(cache)),
 			// Best-effort precache of shell pages — individual failures are
 			// non-fatal so a single 5xx can't break SW install.
 			caches.open(CACHE_PAGES).then(async (cache) => {
@@ -104,16 +102,20 @@ sw.addEventListener('activate', (event) => {
 			return Promise.all(
 				keys
 					.filter((key) => {
-						// Delete only stale build/static caches from prior versions.
+						// Delete only stale build caches from prior versions.
 						// Stable pages/images caches are kept so offline data persists.
-						if (key === CACHE_BUILD || key === CACHE_STATIC) return false;
+						if (key === CACHE_BUILD) return false;
 						if (key === CACHE_IMAGES || key === CACHE_PAGES) return false;
-						return key.startsWith('cache-build-') || key.startsWith('cache-static-') ||
+						return key.startsWith('cache-build-') ||
+							// Old per-version copies of all of static/, now CACHE_ASSETS
+							key.startsWith('cache-static-') ||
 							// Old per-version pages/images caches from before stabilization
 							key.startsWith('cache-pages-') || key.startsWith('cache-images-');
 					})
 					.map((key) => caches.delete(key))
 			);
+		}).then(async () => {
+			await staticAssets.prune(await caches.open(CACHE_ASSETS));
 		}).then(() => {
 			// Take control of all clients immediately
 			sw.clients.claim();
@@ -257,12 +259,15 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// For static assets - cache first
-	if (staticAssets.has(url.pathname)) {
+	// For static assets - cache first, filled on first use. Range requests go to
+	// the network: a partial response can't be cached.
+	if (
+		event.request.method === 'GET' &&
+		!event.request.headers.has('range') &&
+		staticAssets.has(url.pathname)
+	) {
 		event.respondWith(
-			caches.match(event.request).then((cached) => {
-				return cached || fetch(event.request);
-			})
+			caches.open(CACHE_ASSETS).then((cache) => staticAssets.serve(cache, url.pathname))
 		);
 		return;
 	}

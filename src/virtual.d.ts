@@ -6,6 +6,12 @@ declare module 'virtual:faith-routes' {
 	export default paths;
 }
 
+declare module 'virtual:static-hashes' {
+	/** URL pathname → content hash of every file in `static/`. */
+	const hashes: Record<string, string>;
+	export default hashes;
+}
+
 // Untyped packages. chartjs-adapter-date-fns only registers itself with Chart.js
 // on import (FitnessChart loads it lazily); it has no exports to type.
 declare module 'chartjs-adapter-date-fns';
