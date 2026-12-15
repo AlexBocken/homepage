@@ -5,7 +5,7 @@ import { getAllIcons } from '#lib/offline/db.ts';
 export const load: PageLoad = async ({ fetch, params }) => {
     return loadWithOfflineFallback({
         label: 'icons',
-        offline: async () => ({ icons: await getAllIcons(), isOffline: true }),
+        offline: async () => ({ icons: await getAllIcons(params.recipeLang), isOffline: true }),
         online: async () => {
             const res = await fetch(`/api/${params.recipeLang}/items/icon`);
             const icons = await res.json();

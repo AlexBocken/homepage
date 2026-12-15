@@ -139,6 +139,11 @@ describe('overlayOfflineData', () => {
 		expect(res).toMatchObject({ recipes: [{ id: 2 }], isOffline: true });
 	});
 
+	it('server flagged offline without synced data: 503 instead of an empty page', async () => {
+		db.isOfflineDataAvailable.mockResolvedValue(false);
+		await expect(overlayOfflineData({ ...serverData, isOffline: true }, opts())).rejects.toMatchObject({ status: 503 });
+	});
+
 	it('empty server data: overlays IndexedDB data', async () => {
 		const res = await overlayOfflineData({ recipes: [] }, opts());
 		expect(res).toEqual({ recipes: [{ id: 2 }], isOffline: true });

@@ -1,4 +1,4 @@
-import { saveAllRecipes } from './db';
+import { saveAllRecipes, type OfflineBrief } from './db';
 import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
 import { validPrayerSlugs } from '#lib/data/prayerSlugs.ts';
 import { fitnessShellPages, fitnessShellData } from './fitnessShells';
@@ -46,7 +46,7 @@ for (const slug of validPrayerSlugs) {
 }
 
 export type SyncProgress = {
-	phase: 'recipes' | 'pages' | 'data' | 'images';
+	phase: 'recipes' | 'pages' | 'images';
 	message: string;
 	imageProgress?: {
 		completed: number;
@@ -77,7 +77,7 @@ export async function downloadAllRecipes(
 		}
 
 		const data: {
-			brief: BriefRecipeType[];
+			brief: OfflineBrief[];
 			full: RecipeModelType[];
 			syncedAt: string;
 		} = await response.json();
@@ -90,11 +90,7 @@ export async function downloadAllRecipes(
 		onProgress?.({ phase: 'pages', message: 'Caching pages...' });
 		await precacheMainPages(fetchFn);
 
-		// Phase 3: Pre-cache __data.json for all recipes
-		onProgress?.({ phase: 'data', message: 'Caching navigation data...' });
-		await precacheRecipeData(data.brief);
-
-		// Phase 4: Pre-cache thumbnail images via service worker
+		// Phase 3: Pre-cache thumbnail images via service worker
 		onProgress?.({ phase: 'images', message: 'Caching images...', imageProgress: { completed: 0, total: data.brief.length } });
 
 		await precacheThumbnails(data.brief, (imgProgress) => {
@@ -141,9 +137,6 @@ async function precacheMainPages(_fetchFn: typeof fetch): Promise<void> {
 		'/recipes',
 		'/rezepte/offline-shell',
 		'/recipes/offline-shell',
-		// Recipe main page data
-		'/rezepte/__data.json',
-		'/recipes/__data.json',
 		// Recipe list pages
 		'/rezepte/category',
 		'/rezepte/tag',
@@ -155,16 +148,8 @@ async function precacheMainPages(_fetchFn: typeof fetch): Promise<void> {
 		'/recipes/icon',
 		'/recipes/season',
 		'/recipes/favorites',
-		// Recipe list page data
-		'/rezepte/category/__data.json',
-		'/rezepte/tag/__data.json',
-		'/rezepte/icon/__data.json',
-		'/rezepte/season/__data.json',
+		// The other recipe pages either have no server data or read IndexedDB
 		'/rezepte/favorites/__data.json',
-		'/recipes/category/__data.json',
-		'/recipes/tag/__data.json',
-		'/recipes/icon/__data.json',
-		'/recipes/season/__data.json',
 		'/recipes/favorites/__data.json'
 	];
 
@@ -184,77 +169,6 @@ async function precacheMainPages(_fetchFn: typeof fetch): Promise<void> {
 		type: 'CACHE_PAGES',
 		urls: pagesToCache
 	});
-}
-
-async function precacheRecipeData(recipes: BriefRecipeType[]): Promise<void> {
-	// Only attempt if service worker is available and controlling the page.
-	// `serviceWorker.ready` would hang forever in environments where no SW is
-	// registered (e.g. `vite dev`), so gate on `controller` first.
-	if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
-
-	const registration = await navigator.serviceWorker.ready;
-	if (!registration.active) return;
-
-	// Collect __data.json URLs for all recipes (both German and English if translated)
-	const dataUrls: string[] = [];
-
-	// Collect unique categories, tags, and icons
-	const categories = new Set<string>();
-	const tags = new Set<string>();
-	const icons = new Set<string>();
-
-	for (const recipe of recipes) {
-		// German recipe data
-		dataUrls.push(`/rezepte/${recipe.short_name}/__data.json`);
-
-		// English recipe data (if translation exists)
-		if ((recipe as any).translations?.en?.short_name) {
-			dataUrls.push(`/recipes/${(recipe as any).translations.en.short_name}/__data.json`);
-		}
-
-		// Collect metadata for subroute caching
-		if (recipe.category) categories.add(recipe.category);
-		if (recipe.icon) icons.add(recipe.icon);
-		if (recipe.tags) {
-			for (const tag of recipe.tags) {
-				tags.add(tag);
-			}
-		}
-	}
-
-	// Add category subroute data
-	for (const category of categories) {
-		dataUrls.push(`/rezepte/category/${encodeURIComponent(category)}/__data.json`);
-		dataUrls.push(`/recipes/category/${encodeURIComponent(category)}/__data.json`);
-	}
-
-	// Add tag subroute data
-	for (const tag of tags) {
-		dataUrls.push(`/rezepte/tag/${encodeURIComponent(tag)}/__data.json`);
-		dataUrls.push(`/recipes/tag/${encodeURIComponent(tag)}/__data.json`);
-	}
-
-	// Add icon subroute data
-	for (const icon of icons) {
-		dataUrls.push(`/rezepte/icon/${encodeURIComponent(icon)}/__data.json`);
-		dataUrls.push(`/recipes/icon/${encodeURIComponent(icon)}/__data.json`);
-	}
-
-	// Add season subroute data (all 12 months + today's liturgical-aware view)
-	for (let month = 1; month <= 12; month++) {
-		dataUrls.push(`/rezepte/season/${month}/__data.json`);
-		dataUrls.push(`/recipes/season/${month}/__data.json`);
-	}
-	dataUrls.push(`/rezepte/season/__data.json`);
-	dataUrls.push(`/recipes/season/__data.json`);
-
-	// Send message to service worker to cache these URLs
-	if (dataUrls.length > 0) {
-		registration.active.postMessage({
-			type: 'CACHE_DATA',
-			urls: dataUrls
-		});
-	}
 }
 
 type ImageCacheProgress = {

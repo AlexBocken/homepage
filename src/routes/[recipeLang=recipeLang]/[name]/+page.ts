@@ -5,6 +5,7 @@ import { m as recipesM } from '#lib/js/recipesI18n.ts';
 import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
 import { getFullRecipe, isOfflineDataAvailable } from '#lib/offline/db.ts';
 import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params, url, data }) => {
@@ -22,43 +23,14 @@ export const load: PageLoad = async ({ fetch, params, url, data }) => {
         try {
             const hasOfflineData = await isOfflineDataAvailable();
             if (hasOfflineData) {
-                // For English routes, the name param is the English short_name
-                // We need to find the recipe by its translations.en.short_name or short_name
-                let recipe = await getFullRecipe(params.name);
-
-                if (recipe) {
-                    // Apply English translation if needed
-                    if (isEnglish && recipe.translations?.en) {
-                        const enTrans = recipe.translations.en;
-                        // Use type assertion to avoid tuple/array type mismatch
-                        const recipeAny = recipe as any;
-                        item = {
-                            ...recipeAny,
-                            name: enTrans.name || recipe.name,
-                            description: enTrans.description || recipe.description,
-                            preamble: enTrans.preamble || recipe.preamble,
-                            addendum: enTrans.addendum || recipe.addendum,
-                            note: enTrans.note,
-                            category: enTrans.category || recipe.category,
-                            tags: enTrans.tags || recipe.tags,
-                            portions: enTrans.portions || recipe.portions,
-                            preparation: enTrans.preparation || recipe.preparation,
-                            cooking: enTrans.cooking || recipe.cooking,
-                            total_time: enTrans.total_time || recipe.total_time,
-                            baking: enTrans.baking || recipe.baking,
-                            fermentation: enTrans.fermentation || recipe.fermentation,
-                            ingredients: enTrans.ingredients || recipe.ingredients,
-                            instructions: enTrans.instructions || recipe.instructions,
-                            germanShortName: recipe.short_name
-                        };
-                    } else {
-                        item = recipe;
-                    }
+                // Same shape as the API's answer, so everything below applies to both
+                item = await getFullRecipe(params.name, params.recipeLang);
+                if (item) {
                     isOfflineMode = true;
                 }
             }
-        } catch (error) {
-            console.error('Failed to load offline recipe:', error);
+        } catch (e) {
+            console.error('Failed to load offline recipe:', e);
         }
     }
 
@@ -67,13 +39,9 @@ export const load: PageLoad = async ({ fetch, params, url, data }) => {
         item = { ...data.item };
     }
 
-    // If still no item, we're offline without cached data - return error state
+    // If still no item, we're offline and this recipe isn't on the device
     if (!item) {
-        return {
-            ...data,
-            isOffline: true,
-            error: 'Recipe not available offline'
-        };
+        error(503, 'Recipe not available offline');
     }
 
     // Check if this recipe is favorited by the user

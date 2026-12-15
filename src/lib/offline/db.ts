@@ -1,12 +1,14 @@
 import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { isEnglish, toBrief, toEnglishRecipe } from '#lib/js/recipeShapes.ts';
 import { isRecipeInSeason, recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
 
 const DB_NAME = 'bocken-recipes';
-const DB_VERSION = 3; // v3: dropped multi-entry season index after migration to seasonRanges
+const DB_VERSION = 4; // v4: English slug index on the full recipes
 
 const STORE_BRIEF = 'recipes_brief';
 const STORE_FULL = 'recipes_full';
 const STORE_META = 'meta';
+const INDEX_EN = 'en_short_name';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -41,6 +43,13 @@ function openDB(): Promise<IDBDatabase> {
 		request.onupgradeneeded = (event) => {
 			const db = (event.target as IDBOpenDBRequest).result;
 
+			// Keep what v3 has: the app may be offline when it first starts after
+			// the update, and the recipes are all it can show.
+			if (event.oldVersion === 3) {
+				request.transaction!.objectStore(STORE_FULL).createIndex(INDEX_EN, 'translations.en.short_name');
+				return;
+			}
+
 			// Delete old stores if they exist (clean upgrade)
 			if (db.objectStoreNames.contains(STORE_BRIEF)) {
 				db.deleteObjectStore(STORE_BRIEF);
@@ -60,7 +69,8 @@ function openDB(): Promise<IDBDatabase> {
 			briefStore.createIndex('category', 'category', { unique: false });
 
 			// Full recipes store - keyed by short_name
-			db.createObjectStore(STORE_FULL, { keyPath: 'short_name' });
+			const fullStore = db.createObjectStore(STORE_FULL, { keyPath: 'short_name' });
+			fullStore.createIndex(INDEX_EN, 'translations.en.short_name');
 
 			// Metadata store for sync info
 			db.createObjectStore(STORE_META, { keyPath: 'key' });
@@ -70,100 +80,103 @@ function openDB(): Promise<IDBDatabase> {
 	return dbPromise;
 }
 
-export async function getAllBriefRecipes(): Promise<BriefRecipeType[]> {
+/** The recipe collection's language, as the `[recipeLang]` route param. */
+type RecipeLang = string;
+
+/** A listing row as the sync stores it: the German card with the English one in it. */
+export type OfflineBrief = BriefRecipeType & {
+	/** Null until the translation is approved. */
+	en?: BriefRecipeType | null;
+	/** Ids of the recipes suggested under each version. */
+	related?: { de: string[]; en: string[] };
+	/** Rows synced before v4 carry the whole translation instead of `en`. */
+	translations?: RecipeModelType['translations'];
+};
+
+function localBrief(row: OfflineBrief, lang: RecipeLang): BriefRecipeType | null {
+	if (!isEnglish(lang)) return row;
+	if (row.en !== undefined) return row.en;
+	if (row.translations?.en?.translationStatus !== 'approved') return null;
+	return { ...toBrief(row as unknown as RecipeModelType, lang), macros: row.macros };
+}
+
+async function getRows(): Promise<OfflineBrief[]> {
 	const db = await openDB();
 	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_BRIEF, 'readonly');
-		const store = tx.objectStore(STORE_BRIEF);
-		const request = store.getAll();
-
+		const request = db.transaction(STORE_BRIEF, 'readonly').objectStore(STORE_BRIEF).getAll();
 		request.onerror = () => reject(request.error);
 		request.onsuccess = () => resolve(request.result);
 	});
 }
 
-export async function getFullRecipe(shortName: string): Promise<RecipeModelType | undefined> {
-	const db = await openDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_FULL, 'readonly');
-		const store = tx.objectStore(STORE_FULL);
-		const request = store.get(shortName);
+export async function getAllBriefRecipes(lang: RecipeLang): Promise<BriefRecipeType[]> {
+	return (await getRows()).map((row) => localBrief(row, lang)).filter((r): r is BriefRecipeType => r !== null);
+}
 
+/**
+ * The recipe page's data for a slug of that language, related recipes included,
+ * or undefined if it isn't on the device.
+ */
+export async function getFullRecipe(
+	shortName: string,
+	lang: RecipeLang
+): Promise<(Record<string, unknown> & { related: BriefRecipeType[] }) | undefined> {
+	const db = await openDB();
+	const raw = await new Promise<RecipeModelType | undefined>((resolve, reject) => {
+		const store = db.transaction(STORE_FULL, 'readonly').objectStore(STORE_FULL);
+		const request = isEnglish(lang) ? store.index(INDEX_EN).get(shortName) : store.get(shortName);
 		request.onerror = () => reject(request.error);
 		request.onsuccess = () => resolve(request.result);
 	});
+	const recipe = raw && (isEnglish(lang) ? toEnglishRecipe(raw) : (raw as unknown as Record<string, unknown>));
+	if (!raw || !recipe) return undefined;
+
+	const rows = await getRows();
+	const ids = rows.find((r) => r._id === raw._id)?.related?.[isEnglish(lang) ? 'en' : 'de'] ?? [];
+	const related = ids
+		.map((id) => rows.find((r) => r._id === id))
+		.map((row) => (row ? localBrief(row, lang) : null))
+		.filter((r): r is BriefRecipeType => r !== null);
+	return { ...recipe, related };
 }
 
-export async function getBriefRecipesByCategory(category: string): Promise<BriefRecipeType[]> {
-	const db = await openDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_BRIEF, 'readonly');
-		const store = tx.objectStore(STORE_BRIEF);
-		const index = store.index('category');
-		const request = index.getAll(category);
-
-		request.onerror = () => reject(request.error);
-		request.onsuccess = () => resolve(request.result);
-	});
+export async function getBriefRecipesByCategory(category: string, lang: RecipeLang): Promise<BriefRecipeType[]> {
+	return (await getAllBriefRecipes(lang)).filter((r) => r.category === category);
 }
 
-export async function getBriefRecipesInSeasonOn(date: Date = new Date()): Promise<BriefRecipeType[]> {
-	const all = await getAllBriefRecipes();
-	return all.filter(r => isRecipeInSeason(r as any, date));
+export async function getBriefRecipesInSeasonOn(date: Date, lang: RecipeLang): Promise<BriefRecipeType[]> {
+	return (await getAllBriefRecipes(lang)).filter((r) => isRecipeInSeason(r as any, date));
 }
 
-export async function getBriefRecipesOverlappingMonth(month: number, year: number = new Date().getFullYear()): Promise<BriefRecipeType[]> {
-	const all = await getAllBriefRecipes();
-	return all.filter(r => recipeOverlapsMonth(r as any, month, year));
+export async function getBriefRecipesOverlappingMonth(month: number, lang: RecipeLang, year: number = new Date().getFullYear()): Promise<BriefRecipeType[]> {
+	return (await getAllBriefRecipes(lang)).filter((r) => recipeOverlapsMonth(r as any, month, year));
 }
 
-export async function getBriefRecipesByTag(tag: string): Promise<BriefRecipeType[]> {
-	const allRecipes = await getAllBriefRecipes();
-	return allRecipes.filter(recipe => recipe.tags?.includes(tag));
+export async function getBriefRecipesByTag(tag: string, lang: RecipeLang): Promise<BriefRecipeType[]> {
+	return (await getAllBriefRecipes(lang)).filter((r) => r.tags?.includes(tag));
 }
 
-export async function getBriefRecipesByIcon(icon: string): Promise<BriefRecipeType[]> {
-	const allRecipes = await getAllBriefRecipes();
-	return allRecipes.filter(recipe => recipe.icon === icon);
+export async function getBriefRecipesByIcon(icon: string, lang: RecipeLang): Promise<BriefRecipeType[]> {
+	return (await getAllBriefRecipes(lang)).filter((r) => r.icon === icon);
 }
 
-export async function getAllCategories(): Promise<string[]> {
-	const allRecipes = await getAllBriefRecipes();
-	const categories = new Set<string>();
-	for (const recipe of allRecipes) {
-		if (recipe.category) {
-			categories.add(recipe.category);
-		}
-	}
-	return Array.from(categories).sort();
+const distinct = (values: (string | undefined)[]): string[] =>
+	[...new Set(values.filter((v): v is string => !!v))].sort();
+
+export async function getAllCategories(lang: RecipeLang): Promise<string[]> {
+	return distinct((await getAllBriefRecipes(lang)).map((r) => r.category));
 }
 
-export async function getAllTags(): Promise<string[]> {
-	const allRecipes = await getAllBriefRecipes();
-	const tags = new Set<string>();
-	for (const recipe of allRecipes) {
-		if (recipe.tags) {
-			for (const tag of recipe.tags) {
-				tags.add(tag);
-			}
-		}
-	}
-	return Array.from(tags).sort();
+export async function getAllTags(lang: RecipeLang): Promise<string[]> {
+	return distinct((await getAllBriefRecipes(lang)).flatMap((r) => r.tags ?? []));
 }
 
-export async function getAllIcons(): Promise<string[]> {
-	const allRecipes = await getAllBriefRecipes();
-	const icons = new Set<string>();
-	for (const recipe of allRecipes) {
-		if (recipe.icon) {
-			icons.add(recipe.icon);
-		}
-	}
-	return Array.from(icons).sort();
+export async function getAllIcons(lang: RecipeLang): Promise<string[]> {
+	return distinct((await getAllBriefRecipes(lang)).map((r) => r.icon));
 }
 
 export async function saveAllRecipes(
-	briefRecipes: BriefRecipeType[],
+	briefRecipes: OfflineBrief[],
 	fullRecipes: RecipeModelType[]
 ): Promise<void> {
 	const db = await openDB();

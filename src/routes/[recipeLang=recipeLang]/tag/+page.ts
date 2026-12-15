@@ -5,7 +5,7 @@ import { getAllTags } from '#lib/offline/db.ts';
 export const load: PageLoad = async ({ fetch, params }) => {
     return loadWithOfflineFallback({
         label: 'tags',
-        offline: async () => ({ tags: await getAllTags(), isOffline: true }),
+        offline: async () => ({ tags: await getAllTags(params.recipeLang), isOffline: true }),
         online: async () => {
             const res = await fetch(`/api/${params.recipeLang}/items/tag`);
             const tags = await res.json();

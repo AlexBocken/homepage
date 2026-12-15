@@ -4,6 +4,7 @@ import { version } from '$app/env';
 import { immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { SLUGS } from '#lib/js/slugs.ts';
+import { isStoredRecipeData, OFFLINE_RECIPE_DATA } from '#lib/offline/recipeData.ts';
 import { createStaticAssets } from '#lib/offline/staticAssets.ts';
 import staticHashes from 'virtual:static-hashes';
 
@@ -116,6 +117,11 @@ sw.addEventListener('activate', (event) => {
 			);
 		}).then(async () => {
 			await staticAssets.prune(await caches.open(CACHE_ASSETS));
+			// Older versions cached the data of every recipe, category and tag page
+			const pages = await caches.open(CACHE_PAGES);
+			for (const request of await pages.keys()) {
+				if (isStoredRecipeData(new URL(request.url).pathname)) await pages.delete(request);
+			}
 		}).then(() => {
 			// Take control of all clients immediately
 			sw.clients.claim();
@@ -154,7 +160,19 @@ sw.addEventListener('fetch', (event) => {
 	// Skip API requests - let them go to network (IndexedDB handles offline)
 	if (url.pathname.startsWith('/api/')) return;
 
-	// Handle SvelteKit __data.json requests for cacheable routes (recipes, faith, root)
+	// Recipe pages read IndexedDB when the server can't be reached
+	if (isStoredRecipeData(url.pathname)) {
+		event.respondWith(
+			(async () => {
+				const response = await fetch(event.request).catch(() => null);
+				if (response && response.status < 500) return response;
+				return new Response(OFFLINE_RECIPE_DATA, { headers: { 'Content-Type': 'application/json' } });
+			})()
+		);
+		return;
+	}
+
+	// Handle SvelteKit __data.json requests for other cacheable routes (recipes, faith, root)
 	// Cache successful responses, serve from cache when offline
 	const isMementoData = url.pathname.includes('__data.json') && MEMENTO_ROUTE.test(url.pathname);
 	const isCacheableDataRoute = url.pathname.includes('__data.json') &&

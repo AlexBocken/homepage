@@ -16,9 +16,9 @@ function addFavoriteStatus<T extends { _id: unknown }>(
 	}));
 }
 
-async function loadFromIndexedDB(month: number) {
+async function loadFromIndexedDB(month: number, lang: string) {
 	if (!await isOfflineDataAvailable()) return null;
-	const recipes = await getBriefRecipesOverlappingMonth(month);
+	const recipes = await getBriefRecipesOverlappingMonth(month, lang);
 	return {
 		month,
 		season: rand_array(recipes),
@@ -36,7 +36,7 @@ export const load: PageLoad = async ({ params, fetch, parent }) => {
 	// Skip the network entirely when device is known offline.
 	if (canUseOffline && knownOffline) {
 		try {
-			const offline = await loadFromIndexedDB(month);
+			const offline = await loadFromIndexedDB(month, params.recipeLang);
 			if (offline) return offline;
 		} catch (e) {
 			console.error('Failed to load offline season data:', e);
@@ -63,7 +63,7 @@ export const load: PageLoad = async ({ params, fetch, parent }) => {
 	// back to IndexedDB so the cached PWA shell stays useful.
 	if (canUseOffline && !item_season.length) {
 		try {
-			const offline = await loadFromIndexedDB(month);
+			const offline = await loadFromIndexedDB(month, params.recipeLang);
 			if (offline) return offline;
 		} catch (e) {
 			console.error('Failed to load offline season data:', e);

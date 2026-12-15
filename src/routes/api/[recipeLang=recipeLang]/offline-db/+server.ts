@@ -1,91 +1,56 @@
 import { type RequestHandler } from '@sveltejs/kit';
-import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
 import { Recipe } from '#models/Recipe.ts';
 import { dbConnect } from '#utils/db.ts';
-import { recipeMacros } from '#lib/js/recipeMacros.ts';
+import { briefQueryConfig, toBrief } from '#lib/server/recipeHelpers.ts';
+import { POPULATE_DE, POPULATE_EN, recipeDetail } from '#lib/server/recipeDetail.ts';
+import { relatedRecipeIds } from '#lib/server/recipeSimilarityIndex.ts';
+import type { RecipeModelType } from '#types/types.ts';
 
+/** A populated base recipe is repeated in `resolvedRecipe`, which is what the
+ *  pages read; keep only its id next to it. */
+function dropRepeatedRefs(value: any): any {
+	if (Array.isArray(value)) return value.map(dropRepeatedRefs);
+	if (!value || typeof value !== 'object') return value;
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(value)) {
+		out[k] = k === 'baseRecipeRef' && value.resolvedRecipe ? (v as any)?._id : dropRepeatedRefs(v);
+	}
+	return out;
+}
+
+/** The listing card in both languages; `en` is null until the translation is approved. */
+async function offlineBrief(recipe: RecipeModelType) {
+	const { translations, ...de } = toBrief(recipe, 'rezepte') as any;
+	const en = translations?.en;
+	const [relatedDe, relatedEn] = await Promise.all([
+		relatedRecipeIds(recipe.short_name, 'de'),
+		en?.short_name ? relatedRecipeIds(en.short_name, 'en') : []
+	]);
+	return {
+		...de,
+		en: en?.translationStatus === 'approved' ? toBrief(recipe, 'recipes') : null,
+		related: { de: relatedDe, en: relatedEn }
+	};
+}
+
+/** The whole collection, for the copy the installed app keeps in IndexedDB. */
 export const GET: RequestHandler = async () => {
 	await dbConnect();
 
-	// Fetch brief and full recipes in parallel
-	const [briefRecipes, fullRecipes] = await Promise.all([
-		Recipe.find(
-			{},
-			'name short_name tags category icon description seasonRanges dateModified images translations portions cachedPer100g cachedTotalGrams'
-		).lean() as unknown as Promise<BriefRecipeType[]>,
-		Recipe.find({})
-		.populate({
-			path: 'ingredients.baseRecipeRef',
-			select: 'short_name name ingredients translations',
-			populate: {
-				path: 'ingredients.baseRecipeRef',
-				select: 'short_name name ingredients translations',
-				populate: {
-					path: 'ingredients.baseRecipeRef',
-					select: 'short_name name ingredients translations'
-				}
-			}
-		})
-		.populate({
-			path: 'instructions.baseRecipeRef',
-			select: 'short_name name instructions translations',
-			populate: {
-				path: 'instructions.baseRecipeRef',
-				select: 'short_name name instructions translations',
-				populate: {
-					path: 'instructions.baseRecipeRef',
-					select: 'short_name name instructions translations'
-				}
-			}
-		})
-		.lean() as unknown as Promise<RecipeModelType[]>
+	let fullQuery: any = Recipe.find({});
+	for (const p of [...POPULATE_DE, ...POPULATE_EN]) fullQuery = fullQuery.populate(p);
+	const [briefs, fulls] = await Promise.all([
+		Recipe.find({}, `${briefQueryConfig('rezepte').projection} translations dateModified`).lean<RecipeModelType[]>(),
+		fullQuery.lean()
 	]);
 
-	// Map populated refs to resolvedRecipe field (same as individual item endpoint)
-	function mapBaseRecipeRefs(items: any[]): any[] {
-		if (!items) return items;
-		return items.map((item: any) => {
-			if (item.type === 'reference' && item.baseRecipeRef) {
-				const resolvedRecipe = { ...item.baseRecipeRef };
-
-				if (resolvedRecipe.ingredients) {
-					resolvedRecipe.ingredients = mapBaseRecipeRefs(resolvedRecipe.ingredients);
-				}
-				if (resolvedRecipe.instructions) {
-					resolvedRecipe.instructions = mapBaseRecipeRefs(resolvedRecipe.instructions);
-				}
-
-				return { ...item, resolvedRecipe };
-			}
-			return item;
-		});
+	const brief = await Promise.all(briefs.map(offlineBrief));
+	const full = [];
+	for (const doc of fulls) {
+		// The nutrition cache is for the listings' macros, which `brief` has.
+		const { cachedPer100g: _p, cachedTotalGrams: _g, ...recipe } = await recipeDetail(doc);
+		full.push(dropRepeatedRefs(recipe));
 	}
 
-	const processedFullRecipes = fullRecipes.map((recipe) => {
-		const processed = { ...recipe };
-		if (processed.ingredients) {
-			processed.ingredients = mapBaseRecipeRefs(processed.ingredients);
-		}
-		if (processed.instructions) {
-			processed.instructions = mapBaseRecipeRefs(processed.instructions);
-		}
-		return processed;
-	});
-
-	// The cached nutrition table is a full micronutrient record per recipe; the
-	// listing only needs the macro split, so it is condensed here and the raw
-	// table left out of what gets mirrored into IndexedDB.
-	const briefWithMacros = briefRecipes.map((recipe) => {
-		const { cachedPer100g, cachedTotalGrams, ...rest } = recipe as BriefRecipeType & {
-			cachedPer100g?: Parameters<typeof recipeMacros>[0];
-			cachedTotalGrams?: number;
-		};
-		return { ...rest, macros: recipeMacros(cachedPer100g, cachedTotalGrams, recipe.portions) };
-	});
-
-	return Response.json({
-		brief: briefWithMacros,
-		full: processedFullRecipes,
-		syncedAt: new Date().toISOString()
-	});
+	return Response.json({ brief, full, syncedAt: new Date().toISOString() });
 };

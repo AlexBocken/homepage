@@ -1,3 +1,4 @@
+import { error as httpError } from '@sveltejs/kit';
 import { browser } from '$app/env';
 import { isOfflineDataAvailable } from '#lib/offline/db.ts';
 
@@ -63,7 +64,7 @@ export async function loadWithOfflineFallback<T>(opts: {
  * is offline, the server said it was offline, or `isEmpty(data)` holds.
  *
  * On the server, or when no synced data exists (or reading it fails), the
- * result is `{ ...data, isOffline: false }`; otherwise
+ * result is (503 if the server data itself says offline) `{ ...data, isOffline: false }`; otherwise
  * `{ ...data, ...await offline(), isOffline: true }`.
  */
 export async function overlayOfflineData<D extends object, O extends object>(
@@ -89,6 +90,8 @@ export async function overlayOfflineData<D extends object, O extends object>(
 			return { ...data, ...overlay, isOffline: true as const };
 		}
 	}
+	// The service worker's stand-in for an unreachable server: nothing to show.
+	if ((data as { isOffline?: unknown })?.isOffline) httpError(503, 'Not available offline');
 
 	return { ...data, isOffline: false as const };
 }

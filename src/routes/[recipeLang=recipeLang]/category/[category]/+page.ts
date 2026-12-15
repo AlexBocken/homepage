@@ -11,10 +11,10 @@ export const load: PageLoad = async ({ data, params }) => {
 			// The whole collection too, so the filter rail can be widened
 			// past this category without a network round trip.
 			const [recipes, allRecipes] = await Promise.all([
-				getBriefRecipesByCategory(params.category),
-				getAllBriefRecipes()
+				getBriefRecipesByCategory(params.category, params.recipeLang),
+				getAllBriefRecipes(params.recipeLang)
 			]);
-			return { recipes: rand_array(recipes), allRecipes };
+			return { category: params.category, recipes: rand_array(recipes), allRecipes };
 		}
 	});
 };

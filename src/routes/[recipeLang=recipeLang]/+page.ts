@@ -19,11 +19,11 @@ function addFavoriteStatus<T extends { _id: unknown }>(
 	}));
 }
 
-async function loadFromIndexedDB() {
+async function loadFromIndexedDB(lang: string) {
 	if (!await isOfflineDataAvailable()) return null;
 	const [allBrief, seasonRecipes] = await Promise.all([
-		getAllBriefRecipes(),
-		getBriefRecipesInSeasonOn(new Date())
+		getAllBriefRecipes(lang),
+		getBriefRecipesInSeasonOn(new Date(), lang)
 	]);
 	return {
 		all_brief: rand_array(allBrief),
@@ -51,7 +51,7 @@ export const load: PageLoad = async ({ params, url, fetch, parent }) => {
 	// Skip the network entirely when device is known offline.
 	if (canUseOffline && knownOffline) {
 		try {
-			const offline = await loadFromIndexedDB();
+			const offline = await loadFromIndexedDB(params.recipeLang);
 			if (offline) return offline;
 		} catch (e) {
 			console.error('Failed to load offline data:', e);
@@ -78,7 +78,7 @@ export const load: PageLoad = async ({ params, url, fetch, parent }) => {
 	// back to IndexedDB so the cached PWA shell stays useful.
 	if (canUseOffline && !all_brief.length) {
 		try {
-			const offline = await loadFromIndexedDB();
+			const offline = await loadFromIndexedDB(params.recipeLang);
 			if (offline) return offline;
 		} catch (e) {
 			console.error('Failed to load offline data:', e);

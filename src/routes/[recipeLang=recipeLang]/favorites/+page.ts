@@ -30,7 +30,7 @@ export const load: PageLoad = async ({ data, params }) => {
 
     // If we have server data, store the favorite IDs for offline use
     if (data?.favorites && Array.isArray(data.favorites) && data.favorites.length > 0) {
-        const favoriteIds = data.favorites.map((r: any) => r.short_name);
+        const favoriteIds = data.favorites.map((r: any) => r._id);
         storeFavorites(favoriteIds);
     }
 
@@ -54,9 +54,10 @@ export const load: PageLoad = async ({ data, params }) => {
                     };
                 }
 
-                const allRecipes = await getAllBriefRecipes();
+                const allRecipes = await getAllBriefRecipes(params.recipeLang);
                 const favorites = allRecipes
-                    .filter(recipe => storedFavoriteIds.includes(recipe.short_name))
+                    // Lists stored by older versions hold slugs
+                    .filter(recipe => storedFavoriteIds.includes(recipe._id) || storedFavoriteIds.includes(recipe.short_name))
                     .map(recipe => ({ ...recipe, isFavorite: true }));
 
                 return {

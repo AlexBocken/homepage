@@ -159,25 +159,57 @@ async function syncWithWorker(page: Page) {
 	await page.evaluate(() => localStorage.removeItem('bocken-last-sync-time'));
 	await page.reload();
 	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
-	// The sync reports success before the worker has stored the pages' data.
-	await expect.poll(() => cacheEntries(page, PAGES), { timeout: 90_000 }).toEqual(
-		expect.arrayContaining(['/rezepte/schokokuchen/__data.json', '/recipes/chocolate-cake/__data.json'])
-	);
 }
 
-test('after a sync, German and English recipes open with the server down', async ({ page, app }) => {
+/** Listings come from the synced recipes too, under the names of their language. */
+async function expectListingsOffline(page: Page) {
+	for (const [url, recipe] of [
+		['/rezepte/category/Kuchen', 'schokokuchen'],
+		['/rezepte/tag/schokolade', 'schokokuchen'],
+		['/recipes/category/Cake', 'chocolate-cake'],
+		['/recipes/tag/chocolate', 'chocolate-cake']
+	]) {
+		await page.goto(url);
+		await expect(page.getByRole('heading', { level: 1 })).toContainText(url.split('/').pop()!);
+		// Cards are added in batches while scrolling.
+		await expect(async () => {
+			await page.mouse.wheel(0, 5000);
+			await expect(page.locator(`a[href$="/${recipe}"]`).first()).toBeAttached({ timeout: 500 });
+		}).toPass({ timeout: 20_000 });
+	}
+}
+
+test('after a sync, recipes and listings open with the server down', async ({ page, app }) => {
+	test.setTimeout(240_000);
+	await syncWithWorker(page);
+	// None of it may come from cached page data: a sync that fetches that for
+	// every recipe, category and tag is 65 MB.
+	const data = (await cacheEntries(page, PAGES))!.filter((p) => /^\/(rezepte|recipes)\/.+__data\.json$/.test(p));
+	expect(data.filter((p) => !p.includes('/favorites/'))).toEqual([]);
+
+	await goOffline(page, app);
+	expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+	await expectRecipesOffline(page);
+	await expectListingsOffline(page);
+});
+
+test('after a sync, recipes and listings open with the device offline', async ({ page, app }) => {
 	test.setTimeout(240_000);
 	await syncWithWorker(page);
 	await goOffline(page, app);
+	await page.context().setOffline(true);
+	expect(await page.evaluate(() => navigator.onLine)).toBe(false);
 	await expectRecipesOffline(page);
+	await expectListingsOffline(page);
 });
 
-// Not the same path: a device that knows it is offline reads recipes from
-// IndexedDB, one that only can't reach the server uses the cached page data.
-test('after a sync, German and English recipes open with the device offline', async ({ page, app }) => {
+test('a recipe opened online is read from the synced copy offline, not from an older cached answer', async ({ page, app }) => {
 	test.setTimeout(240_000);
 	await syncWithWorker(page);
-	// Tell the two copies of the recipe apart.
+	// By a link, so the page's data is fetched on its own.
+	await page.goto('/rezepte/tag/schokolade');
+	await page.locator('a[href$="/schokokuchen"]').first().click();
+	await expect(page.getByText('Bei 180°C 40 Minuten backen.')).toBeVisible();
 	await page.evaluate(async () => {
 		const done = <T>(r: IDBRequest<T>) =>
 			new Promise<T>((resolve, reject) => {
@@ -191,13 +223,63 @@ test('after a sync, German and English recipes open with the device offline', as
 		await done(recipes.put(recipe));
 		db.close();
 	});
+	await page.goto('/rezepte/tag/schokolade');
 	await goOffline(page, app);
-	await page.context().setOffline(true);
-	expect(await page.evaluate(() => navigator.onLine)).toBe(false);
-
-	await expectRecipesOffline(page);
-	await page.goto('/rezepte/schokokuchen');
+	await page.locator('a[href$="/schokokuchen"]').first().click();
 	await expect(page.getByText('Schritt aus IndexedDB.')).toBeVisible();
+});
+
+test('a recipe that is not on the device says so', async ({ page, app }) => {
+	test.setTimeout(240_000);
+	await syncWithWorker(page);
+	await goOffline(page, app);
+	await page.goto('/rezepte/gibt-es-nicht');
+	await expect(page.getByText('503')).toBeVisible();
+});
+
+test('recipes synced by the previous app version survive the update', async ({ page, app }) => {
+	await asInstalledApp(page);
+	await openWithWorker(page);
+	// A page without the app's scripts, so nothing holds the database open.
+	await page.goto('/favicon.svg');
+	await page.evaluate(async () => {
+		await new Promise((resolve, reject) => {
+			const r = indexedDB.deleteDatabase('bocken-recipes');
+			r.onsuccess = resolve;
+			r.onerror = reject;
+		});
+		const steps = (text: string) => [{ name: '', steps: [text] }];
+		const common = { _id: '1', icon: '🍫', images: [], seasonRanges: [], macros: null, ingredients: [] };
+		const de = { ...common, short_name: 'altkuchen', name: 'Altkuchen', category: 'Kuchen', tags: ['alt'], description: '' };
+		const en = { short_name: 'old-cake', name: 'Old Cake', category: 'Cake', tags: ['old'], description: '', translationStatus: 'approved' };
+		const db = await new Promise<IDBDatabase>((resolve, reject) => {
+			const r = indexedDB.open('bocken-recipes', 3);
+			r.onupgradeneeded = () => {
+				r.result.createObjectStore('recipes_brief', { keyPath: 'short_name' }).createIndex('category', 'category');
+				r.result.createObjectStore('recipes_full', { keyPath: 'short_name' });
+				r.result.createObjectStore('meta', { keyPath: 'key' });
+			};
+			r.onsuccess = () => resolve(r.result);
+			r.onerror = () => reject(r.error);
+		});
+		const tx = db.transaction(['recipes_brief', 'recipes_full', 'meta'], 'readwrite');
+		tx.objectStore('recipes_brief').put({ ...de, translations: { en } });
+		tx.objectStore('recipes_full').put({
+			...de,
+			instructions: steps('Alter Schritt.'),
+			translations: { en: { ...en, ingredients: [], instructions: steps('Old step.') } }
+		});
+		tx.objectStore('meta').put({ key: 'lastSync', value: new Date().toISOString(), recipeCount: 1 });
+		await new Promise((resolve) => (tx.oncomplete = resolve));
+		db.close();
+	});
+	await goOffline(page, app);
+	await page.goto('/rezepte/altkuchen');
+	await expect(page.getByText('Alter Schritt.')).toBeVisible();
+	await page.goto('/recipes/old-cake');
+	await expect(page.getByText('Old step.')).toBeVisible();
+	await page.goto('/recipes/category/Cake');
+	await expect(page.locator('a[href$="/old-cake"]').first()).toBeAttached();
 });
 
 test('the sync on the very first start is enough to open recipes offline', async ({ page, app }) => {
@@ -205,16 +287,21 @@ test('the sync on the very first start is enough to open recipes offline', async
 	await asInstalledApp(page, 'ios', { autoSync: true });
 	await openWithWorker(page);
 	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
+	await goOffline(page, app);
+	await expectRecipesOffline(page);
+});
+
+test('the sync on the very first start stores the images', async ({ page }) => {
+	test.setTimeout(240_000);
+	await asInstalledApp(page, 'ios', { autoSync: true });
+	await openWithWorker(page);
+	await expect.poll(() => syncedAt(page), { timeout: 90_000 }).not.toBeNull();
 	// Known bug: this sync runs before the worker controls the page, and sync.ts
-	// skips pages, data and images without one (`navigator.serviceWorker.controller`)
+	// skips pages and images without one (`navigator.serviceWorker.controller`)
 	// but still reports success, so nothing tries again for a week. Remove this
 	// line with the fix. Only what follows is expected to fail.
 	test.fail();
-	await expect.poll(() => cacheEntries(page, PAGES), { timeout: 60_000 }).toEqual(
-		expect.arrayContaining(['/rezepte/schokokuchen/__data.json', '/recipes/chocolate-cake/__data.json'])
-	);
-	await goOffline(page, app);
-	await expectRecipesOffline(page);
+	await expect.poll(async () => (await cacheEntries(page, IMAGES))?.length ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
 });
 
 test('the sync takes thumbnails from the bocken.org stand-in, never the real site', async ({ page }) => {
