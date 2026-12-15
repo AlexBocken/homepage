@@ -161,7 +161,8 @@ test('progress shows the trend chart and per-skill table', async ({ page }) => {
 test('the rules of thumb page links each rule to its drill', async ({ page }) => {
 	await gotoHydrated(page, '/case-math/learn');
 	const fractions = page.locator('article#fractions');
-	await expect(fractions.getByText('1/7')).toBeVisible();
+	// The table's row, not the sentence about sevenths.
+	await expect(fractions.getByText('1/7', { exact: true })).toBeVisible();
 	await fractions.getByRole('link', { name: 'Practice this' }).click();
 	await expect(page).toHaveURL(/\/case-math\/drill\/fractions$/);
 });

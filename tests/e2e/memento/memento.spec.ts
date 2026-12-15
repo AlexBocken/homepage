@@ -23,7 +23,8 @@ test('homepage card shows for memento_users', async ({ page }) => {
 
 test('the corner + adds: a person on /memento, inline forms on the lists', async ({ page }) => {
 	await gotoHydrated(page, '/memento');
-	await page.getByRole('link', { name: /Kontakt hinzufügen|Add contact/ }).click();
+	// The +, not the same link on the empty page (there if no other spec added anyone).
+	await page.locator('a.action_button[href="/memento/new"]').click();
 	await page.waitForURL(/\/memento\/new$/);
 	for (const [path, name, field] of [
 		['/memento/companies', /Neue Firma|New company/, '#new-company-name'],
@@ -49,9 +50,9 @@ test('create → event → search → company → delete', async ({ page }) => {
 	await page.locator('#job-0-company').press('Enter');
 	await page.locator('.job-role').fill('Founder');
 	await page.locator('#met-place').fill('Lisbon');
-	await page.locator('button[type=submit]').click();
+	await page.getByRole('button', { name: /^(Erstellen|Create)$/ }).click();
 
-	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
+	await page.waitForURL(/\/memento\/c\/[a-z0-9-]+-[a-f0-9]{8}$/);
 	await expect(page.getByRole('heading', { level: 1, name: fullName })).toBeVisible();
 	await expect(page.getByRole('link', { name: company })).toBeVisible();
 
@@ -148,7 +149,10 @@ test('follow-ups: add on the person, tick off, log as event', async ({ page }) =
 	await gotoHydrated(page, '/memento/upcoming');
 	await expect(page.getByText(`Send the deck ${stamp}`)).toBeVisible();
 	await page.locator('.followups li', { hasText: `Send the deck ${stamp}` }).locator('.tick').click();
-	await page.getByRole('button', { name: /Festhalten|Log it/ }).click();
+	const logIt = page.getByRole('button', { name: /Festhalten|Log it/ });
+	await logIt.click();
+	// Gone once saved; leaving earlier would cancel the request.
+	await expect(logIt).toHaveCount(0);
 	await gotoHydrated(page, `/memento/events?q=${encodeURIComponent(`with:"${fullName}"`)}`);
 	await expect(page.getByRole('link', { name: `Send the deck ${stamp}` })).toBeVisible();
 });
@@ -171,17 +175,19 @@ test('quick add from a LinkedIn link, and vCard', async ({ page, request }) => {
 	await page.getByRole('button', { name: /Ausfüllen|Fill in/ }).click();
 	await expect(page.locator('#given')).toHaveValue('Quick');
 	await expect(page.locator('#family')).toHaveValue('Person');
-	await page.locator('button[type=submit]').last().click();
-	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
-	const id = new URL(page.url()).pathname.split('/').pop()!;
+	const created = page.waitForResponse((r) => r.url().endsWith('/api/memento/contacts') && r.request().method() === 'POST');
+	await page.getByRole('button', { name: /^(Erstellen|Create)$/ }).click();
+	const id = (await (await created).json())._id;
+	await page.waitForURL(/\/memento\/c\/[a-z0-9-]+-[a-f0-9]{8}$/);
+	const path = new URL(page.url()).pathname;
 	// Same link again opens the existing person.
 	await gotoHydrated(page, `/memento/new?linkedin=${encodeURIComponent(`https://www.linkedin.com/in/${slug}`)}`);
-	await page.waitForURL(new RegExp(`/memento/c/${id}\\?already=1$`));
+	await page.waitForURL(new RegExp(`${path}\\?already=1$`));
 	// vCard of one person.
 	const v = await (await request.get(`/api/memento/contacts/${id}/vcard`)).text();
 	expect(v).toContain('FN:Quick Person');
 	expect(v).toContain(`URL;TYPE=LinkedIn:https://www.linkedin.com/in/${slug}`);
-	await request.delete(`/api/memento/contacts/${id}`);
+	expect((await request.delete(`/api/memento/contacts/${id}`)).ok()).toBe(true);
 });
 
 test('companies and projects lists speak the query language', async ({ page }) => {
@@ -199,13 +205,15 @@ test('company page lists the person, then clean up', async ({ page }) => {
 	await gotoHydrated(page, '/memento/companies');
 	await page.locator('#memento-q').fill(`name:"${company}"`);
 	await page.getByRole('link', { name: new RegExp(company) }).click();
-	await page.waitForURL(/\/memento\/companies\/[a-f0-9]{24}$/);
+	await page.waitForURL(/\/memento\/companies\/[a-z0-9-]+-[a-f0-9]{8}$/);
 	await expect(page.getByRole('heading', { level: 1, name: company })).toBeVisible();
-	await expect(page.getByRole('link', { name: fullName })).toBeVisible();
+	// Her card under people; the org chart and the timeline link to her as well.
+	const person = page.locator('a.print').and(page.getByLabel(fullName, { exact: true }));
+	await expect(person).toBeVisible();
 	const companyUrl = page.url();
 
 	// Delete the contact
-	await page.getByRole('link', { name: fullName }).click();
+	await person.click();
 	await page.waitForURL(/\/memento\/c\//);
 	await page.getByRole('button', { name: /^(Löschen|Delete)$/ }).click();
 	await page.locator('button.confirm-btn.confirm').click();

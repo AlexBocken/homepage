@@ -28,7 +28,7 @@ test('create a project with a new client and topics', async ({ page }) => {
 	await page.locator('#project-topics').press('Enter');
 	await page.locator('.project-form button[type=submit]').click();
 
-	await page.waitForURL(/\/memento\/projects\/[a-f0-9]{24}$/);
+	await page.waitForURL(/\/memento\/projects\/[a-z0-9-]+-[a-f0-9]{8}$/);
 	projectPath = new URL(page.url()).pathname;
 	await expect(page.getByRole('heading', { level: 1, name: project })).toBeVisible();
 	await expect(page.getByRole('link', { name: client })).toBeVisible();
@@ -44,8 +44,8 @@ test('put a person on the project and find them by client and topic', async ({ p
 	await page.locator('#project-0').press('Enter');
 	await page.locator('.project-role').fill('Programme lead');
 	await page.locator('.project-side').getByRole('button', { name: /Mein Team|My team/ }).click();
-	await page.locator('button[type=submit]').click();
-	await page.waitForURL(/\/memento\/c\/[a-f0-9]{24}$/);
+	await page.getByRole('button', { name: /^(Erstellen|Create)$/ }).click();
+	await page.waitForURL(/\/memento\/c\/[a-z0-9-]+-[a-f0-9]{8}$/);
 	await expect(page.getByRole('link', { name: project })).toBeVisible();
 
 	// Free text across client and topic

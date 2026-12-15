@@ -31,7 +31,10 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(async ({ request }) => {
 	const idx = await (await request.get('/api/memento/index')).json();
-	const mine = (x: { name: { given: string; family: string } }) => x.name.family === `Org${stamp}` || x.name.given.includes(String(stamp));
+	// Only this file's people: another spec can have started in the same
+	// millisecond and use the same stamp.
+	const mine = (x: { name: { given: string; family: string } }) =>
+		x.name.family === `Org${stamp}` || `${x.name.given} ${x.name.family}`.startsWith(`Clara ${stamp}`);
 	for (const c of idx.contacts.filter(mine))
 		await request.delete(`/api/memento/contacts/${c._id}`);
 	await request.delete(`/api/memento/companies/${companyId}`);
@@ -63,7 +66,8 @@ test('set lines in the chart, with a placeholder manager', async ({ page }) => {
 test('reporting view and query fields', async ({ page }) => {
 	await gotoHydrated(page, `/memento/c/${ids.po}`);
 	const rep = page.locator('section.block', { hasText: /Berichtslinie|Reporting/ });
-	await expect(rep.getByRole('link', { name: /Hanna/ })).toBeVisible();
+	// Exactly: the chart next to it links to her too, with her role in the name.
+	await expect(rep.getByRole('link', { name: `Hanna Org${stamp}`, exact: true })).toBeVisible();
 	await expect(rep.getByRole('link', { name: /Erik/ })).toBeVisible(); // peer
 
 	await gotoHydrated(page, `/memento?q=${encodeURIComponent(`reports:hanna peer:erik`)}`);
