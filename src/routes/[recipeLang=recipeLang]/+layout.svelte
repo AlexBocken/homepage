@@ -2,8 +2,14 @@
 import { resolve } from '$app/paths';
 import '#lib/css/recipe-links.css';
 import { page } from '$app/state';
-import { onNavigate } from '$app/navigation';
+import { afterNavigate, onNavigate } from '$app/navigation';
+import { pwaStore } from '#lib/stores/pwa.svelte.ts';
 import Header from '#lib/components/Header.svelte'
+
+// The installed app shows the recipes it has; see whether there are newer ones.
+afterNavigate((navigation) => {
+	if (!navigation.shallow) pwaStore.recipesShown();
+});
 
 onNavigate((navigation) => {
 	if (!(/** @type {any} */ (document)).startViewTransition) return;

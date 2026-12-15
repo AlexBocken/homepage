@@ -1,6 +1,7 @@
 import { error as httpError } from '@sveltejs/kit';
 import { browser } from '$app/env';
-import { isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { areRecipesCurrent, isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { isStandalone } from '#lib/js/standalone.ts';
 
 export function isOffline(): boolean {
 	return browser && !navigator.onLine;
@@ -8,6 +9,16 @@ export function isOffline(): boolean {
 
 export function canUseOfflineData(): boolean {
 	return browser && typeof indexedDB !== 'undefined';
+}
+
+/**
+ * Should a recipe page show what is on the device without waiting for the server?
+ * Only the installed app, which checks for changes in the background
+ * (`pwaStore.recipesShown`) and updates the page if there are any.
+ */
+export async function showStoredFirst(): Promise<boolean> {
+	if (!isStandalone() || !canUseOfflineData()) return false;
+	return areRecipesCurrent().catch(() => false);
 }
 
 /**
@@ -28,8 +39,9 @@ async function tryOffline<T>(load: () => Promise<T>, label: string): Promise<T |
  * Client-side loader that prefers the network but keeps the PWA useful
  * without it:
  *
- * 1. Device known offline (and IndexedDB usable) → `offline()` if synced data
- *    exists; otherwise fall through to the network.
+ * 1. Device known offline (and IndexedDB usable), or the installed app with
+ *    current recipes → `offline()` if synced data exists; otherwise fall through
+ *    to the network.
  * 2. `online()` — the API fetch.
  * 3. `online()` threw (network error) → `offline()` if synced data exists,
  *    else the original error is rethrown.
@@ -42,7 +54,7 @@ export async function loadWithOfflineFallback<T>(opts: {
 }): Promise<T> {
 	const { online, offline, label } = opts;
 
-	if (browser && isOffline() && canUseOfflineData()) {
+	if (browser && canUseOfflineData() && (isOffline() || (await showStoredFirst()))) {
 		const result = await tryOffline(offline, label);
 		if (result !== null) return result;
 	}

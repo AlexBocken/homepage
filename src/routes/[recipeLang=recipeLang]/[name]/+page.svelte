@@ -332,6 +332,7 @@ h2{
 
 		<FavoriteButton
 			recipeId={data.germanShortName}
+			storedId={data._id}
 			isFavorite={data.isFavorite || false}
 			isLoggedIn={!!data.session?.user}
 		/>

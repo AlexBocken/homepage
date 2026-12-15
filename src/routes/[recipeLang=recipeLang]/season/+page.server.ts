@@ -1,7 +1,9 @@
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
 import type { PageServerLoad } from "./$types";
 import { getUserFavorites, addFavoriteStatusToRecipes } from "#lib/server/favorites.ts";
 
-export const load: PageServerLoad = async ({ fetch, locals, params }) => {
+export const load: PageServerLoad = async ({ fetch, locals, params, depends }) => {
+    depends(STORED_RECIPES);
     const apiBase = `/api/${params.recipeLang}`;
 
     const res_season = await fetch(`${apiBase}/items/in_season/today`);

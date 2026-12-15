@@ -114,8 +114,9 @@ uncategorised transactions can be categorised from the web.
 - **Progressive enhancement**: filters, check-ins, the Bible reader's settings,
   the header popovers and most forms work without JavaScript.
 - **PWA/offline**: a service worker caches app shells for recipes, faith,
-  fitness, tasks and cospend. Caching is limited to the installed PWA and the
-  app.
+  fitness, tasks and cospend. Recipes are kept in IndexedDB, shown from there
+  first and brought up to date in the background. Caching is limited to the
+  installed PWA and the app.
 - **Theming**: Nord palette, light/dark through `light-dark()` and semantic CSS
   variables, glassmorphism tokens (see `CLAUDE.md`).
 - **Images**: sharp, linked against the system libvips for HEIC

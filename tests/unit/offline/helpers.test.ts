@@ -7,7 +7,12 @@ vi.mock('$app/env', () => ({
 	}
 }));
 
-const db = vi.hoisted(() => ({ isOfflineDataAvailable: vi.fn<() => Promise<boolean>>() }));
+const db = vi.hoisted(() => ({
+	isOfflineDataAvailable: vi.fn<() => Promise<boolean>>(),
+	areRecipesCurrent: vi.fn<() => Promise<boolean>>()
+}));
+const app = vi.hoisted(() => ({ installed: false }));
+vi.mock('#lib/js/standalone.ts', () => ({ isStandalone: () => app.installed }));
 vi.mock('#lib/offline/db.ts', () => db);
 
 import { loadWithOfflineFallback, overlayOfflineData } from '#lib/offline/helpers.ts';
@@ -21,6 +26,8 @@ beforeEach(() => {
 	// jsdom has no IndexedDB; canUseOfflineData() only checks it exists.
 	vi.stubGlobal('indexedDB', {});
 	db.isOfflineDataAvailable.mockReset().mockResolvedValue(true);
+	db.areRecipesCurrent.mockReset().mockResolvedValue(true);
+	app.installed = false;
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -50,6 +57,21 @@ describe('loadWithOfflineFallback', () => {
 		const s = sources();
 		expect(await loadWithOfflineFallback(s)).toEqual({ items: ['idb'], isOffline: true });
 		expect(s.online).not.toHaveBeenCalled();
+	});
+
+	it('installed app: shows current recipes without trying the network', async () => {
+		app.installed = true;
+		const s = sources();
+		expect(await loadWithOfflineFallback(s)).toEqual({ items: ['idb'], isOffline: true });
+		expect(s.online).not.toHaveBeenCalled();
+	});
+
+	it('installed app with recipes that may be old: network', async () => {
+		app.installed = true;
+		db.areRecipesCurrent.mockResolvedValue(false);
+		const s = sources();
+		expect(await loadWithOfflineFallback(s)).toEqual({ items: ['net'], isOffline: false });
+		expect(s.offline).not.toHaveBeenCalled();
 	});
 
 	it('known offline without synced data: falls through to the network', async () => {

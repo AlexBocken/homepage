@@ -1,4 +1,5 @@
 import type { BriefRecipeType, RecipeModelType } from '#types/types.ts';
+import { getFavorites } from './favorites';
 import type { OfflineHashes, RecipeChanges } from './recipeDiff';
 import { isEnglish, toBrief, toEnglishRecipe } from '#lib/js/recipeShapes.ts';
 import { isRecipeInSeason, recipeOverlapsMonth } from '#lib/js/seasonRange.ts';
@@ -111,7 +112,11 @@ async function getRows(): Promise<OfflineBrief[]> {
 }
 
 export async function getAllBriefRecipes(lang: RecipeLang): Promise<BriefRecipeType[]> {
-	return (await getRows()).map((row) => localBrief(row, lang)).filter((r): r is BriefRecipeType => r !== null);
+	const favorites = new Set(getFavorites());
+	return (await getRows())
+		.map((row) => localBrief(row, lang))
+		.filter((r): r is BriefRecipeType => r !== null)
+		.map((r) => ({ ...r, isFavorite: favorites.has(r._id) }));
 }
 
 /**
@@ -192,11 +197,30 @@ export async function getRecipeHashes(): Promise<OfflineHashes> {
 	return (await getMeta<{ value: OfflineHashes }>('hashes'))?.value ?? {};
 }
 
+/** Note that a recipe may have been changed from this device just now. */
+export async function markRecipesStale(): Promise<void> {
+	const db = await openDB();
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE_META, 'readwrite');
+		tx.onerror = () => reject(tx.error);
+		tx.oncomplete = () => resolve();
+		tx.objectStore(STORE_META).put({ key: 'stale', value: Date.now() });
+	});
+}
+
+/** Can the recipes on this device be shown without asking the server first? */
+export async function areRecipesCurrent(): Promise<boolean> {
+	if (typeof indexedDB === 'undefined') return false;
+	if (await getMeta('stale')) return false;
+	return Object.keys(await getRecipeHashes()).length > 0;
+}
+
 /**
  * Apply the answer for `known`, all of it or nothing. With nothing known it is
- * the whole collection and replaces what is stored.
+ * the whole collection and replaces what is stored. `askedAt`: when the question
+ * was sent, so a change made since then still counts as missing.
  */
-export async function saveRecipeChanges(changes: RecipeChanges, known: OfflineHashes): Promise<void> {
+export async function saveRecipeChanges(changes: RecipeChanges, known: OfflineHashes, askedAt: number): Promise<void> {
 	const db = await openDB();
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction([STORE_BRIEF, STORE_FULL, STORE_META], 'readwrite');
@@ -230,6 +254,10 @@ export async function saveRecipeChanges(changes: RecipeChanges, known: OfflineHa
 		replaceRows(STORE_FULL, changes.full);
 
 		const meta = tx.objectStore(STORE_META);
+		const stale = meta.get('stale');
+		stale.onsuccess = () => {
+			if (stale.result && stale.result.value < askedAt) meta.delete('stale');
+		};
 		meta.put({ key: 'hashes', value: changes.hashes });
 		meta.put({
 			key: 'lastSync',

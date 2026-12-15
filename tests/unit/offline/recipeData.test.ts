@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isStoredRecipeData, RECIPE_PAGES } from '#lib/offline/recipeData.ts';
+import { isStoredRecipeData, mayChangeRecipes, RECIPE_PAGES } from '#lib/offline/recipeData.ts';
 
 describe('isStoredRecipeData', () => {
 	it.each([
@@ -28,4 +28,23 @@ describe('isStoredRecipeData', () => {
 			.map((d) => d.name);
 		expect([...RECIPE_PAGES].sort()).toEqual(dirs.sort());
 	});
+});
+
+describe('mayChangeRecipes', () => {
+	it.each([
+		['POST', '/rezepte/edit/schokokuchen', '', true],
+		['POST', '/rezepte/add', '', true],
+		['POST', '/rezepte/admin/nutrition/review/x', '', true],
+		['POST', '/api/rezepte/delete', '', true],
+		['POST', '/api/recipes/nutrition/generate/x', '', true],
+		['PATCH', '/api/rezepte/something-new', '', true],
+		['GET', '/rezepte/edit/schokokuchen', '', false],
+		['POST', '/api/rezepte/offline-db', '', false],
+		['DELETE', '/api/rezepte/favorites', '', false],
+		['POST', '/rezepte/schokokuchen', '?/toggleFavorite', false],
+		['POST', '/rezepte/schokokuchen', '?/swapYeast', false],
+		['POST', '/api/fitness/sessions', '', false]
+	])('%s %s%s → %s', (method, path, search, expected) =>
+		expect(mayChangeRecipes(method, path, search)).toBe(expected)
+	);
 });

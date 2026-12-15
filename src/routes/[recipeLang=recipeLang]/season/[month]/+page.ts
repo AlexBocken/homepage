@@ -1,7 +1,8 @@
 import { browser } from '$app/env';
-import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
+import { isOffline, canUseOfflineData, showStoredFirst } from '#lib/offline/helpers.ts';
 import { getBriefRecipesOverlappingMonth, isOfflineDataAvailable } from '#lib/offline/db.ts';
 import { rand_array } from '#lib/js/randomize.js';
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
 import type { PageLoad } from './$types';
 import type { BriefRecipeType } from '#types/types.ts';
 
@@ -26,15 +27,17 @@ async function loadFromIndexedDB(month: number, lang: string) {
 	};
 }
 
-export const load: PageLoad = async ({ params, fetch, parent }) => {
+export const load: PageLoad = async ({ params, fetch, parent, depends }) => {
+	depends(STORED_RECIPES);
 	const parentData = await parent();
 	const month = parseInt(params.month, 10);
 	const apiBase = `/api/${params.recipeLang}`;
 	const canUseOffline = browser && canUseOfflineData();
-	const knownOffline = browser && (isOffline() || parentData.isOffline);
+	const useStored = browser && (isOffline() || parentData.isOffline || (await showStoredFirst()));
 
-	// Skip the network entirely when device is known offline.
-	if (canUseOffline && knownOffline) {
+	// Skip the network when the device is known offline, or in the installed app,
+	// which checks for changes in the background.
+	if (canUseOffline && useStored) {
 		try {
 			const offline = await loadFromIndexedDB(month, params.recipeLang);
 			if (offline) return offline;

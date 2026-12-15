@@ -3,6 +3,7 @@
  */
 
 import type { BriefRecipeType } from '#types/types.ts';
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
 import type { Session } from '@auth/sveltekit';
 
 type BriefRecipeWithFavorite = BriefRecipeType & { isFavorite: boolean };
@@ -67,9 +68,10 @@ export async function loadRecipesWithFavorites(
  * `endpoint` is the path under `/api/<recipeLang>/items/`, e.g. `tag/Suppe`.
  */
 export async function loadFacetListing(
-    { fetch, locals, params }: { fetch: typeof globalThis.fetch; locals: App.Locals; params: { recipeLang: string } },
+    { fetch, locals, params, depends }: { fetch: typeof globalThis.fetch; locals: App.Locals; params: { recipeLang: string }; depends: (dep: `${string}:${string}`) => void },
     endpoint: string
 ) {
+    depends(STORED_RECIPES);
     const apiBase = `/api/${params.recipeLang}`;
 
     const session = locals.session ?? await locals.auth();

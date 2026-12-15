@@ -1,11 +1,15 @@
 import { browser } from '$app/env';
 import { isStandalone } from '#lib/js/standalone.ts';
-import { isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
+import { invalidate } from '$app/navigation';
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
+import { areRecipesCurrent, isOfflineDataAvailable, getLastSync, clearOfflineData } from '#lib/offline/db.ts';
 import { forgetFullSync, lastFullSync } from '#lib/offline/fullSync.ts';
 import { registerWorker } from '#lib/offline/workerCache.ts';
 import { clearSyncedFiles, downloadAllRecipes, refreshRecipes, type SyncResult, type SyncProgress } from '#lib/offline/sync.ts';
 
 const AUTO_SYNC_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 1 week
+/** Least time between two checks for changed recipes while browsing them. */
+const RECIPE_CHECK_GAP = 60 * 1000;
 
 type PWAState = {
 	isOfflineAvailable: boolean;
@@ -50,18 +54,29 @@ function createPWAStore() {
 		}
 
 		// Not due for the pages and images, but recipes are cheap to check.
-		if (state.isSyncing) return;
-		state.isSyncing = true;
+		await checkRecipes();
+	}
+
+	let checking = false;
+	let lastCheck = 0;
+
+	/** Get the recipes that changed, and have the open page show them. */
+	async function checkRecipes() {
+		if (checking || state.isSyncing || !navigator.onLine) return;
+		checking = true;
+		lastCheck = Date.now();
 		try {
-			const { recipeCount } = await refreshRecipes();
+			const { recipeCount } = await refreshRecipes((changed) => {
+				if (changed) invalidate(STORED_RECIPES);
+			});
 			state.isOfflineAvailable = recipeCount > 0;
 			state.recipeCount = recipeCount;
 			state.lastSyncDate = new Date().toISOString();
 		} catch (error) {
-			// Tried again on the next start, reconnect or hour.
+			// Tried again on the next start, reconnect, hour or recipe page.
 			console.warn('[PWA] Recipe check failed:', error);
 		} finally {
-			state.isSyncing = false;
+			checking = false;
 		}
 	}
 
@@ -89,6 +104,16 @@ function createPWAStore() {
 		},
 		get syncProgress() {
 			return state.syncProgress;
+		},
+
+		/**
+		 * For recipe pages, which show what is on the device without asking the
+		 * server: ask now, unless that was a moment ago and nothing was edited.
+		 */
+		async recipesShown() {
+			if (!state.isStandalone) return;
+			if (Date.now() - lastCheck < RECIPE_CHECK_GAP && (await areRecipesCurrent().catch(() => false))) return;
+			await checkRecipes();
 		},
 
 		/** Called by the root layout and by every component that shows the state. */

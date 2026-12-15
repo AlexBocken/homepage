@@ -4,11 +4,14 @@ import { generateBreadcrumbJsonLd } from '#lib/js/breadcrumbJsonLd.ts';
 import { m as recipesM } from '#lib/js/recipesI18n.ts';
 import { isOffline, canUseOfflineData } from '#lib/offline/helpers.ts';
 import { getFullRecipe, isOfflineDataAvailable } from '#lib/offline/db.ts';
+import { getFavorites } from '#lib/offline/favorites.ts';
 import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
 import { error } from '@sveltejs/kit';
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ fetch, params, url, data }) => {
+export const load: PageLoad = async ({ fetch, params, url, data, depends }) => {
+    depends(STORED_RECIPES);
     const isEnglish = params.recipeLang === 'recipes';
 
     // Check if we need to load from IndexedDB (offline mode)
@@ -39,14 +42,20 @@ export const load: PageLoad = async ({ fetch, params, url, data }) => {
         item = { ...data.item };
     }
 
-    // If still no item, we're offline and this recipe isn't on the device
+    // The service worker said to use the device's copy, but this recipe isn't in
+    // it: too new, or there is no server to ask.
     if (!item) {
-        error(503, 'Recipe not available offline');
+        const res = await fetch(`/api/${params.recipeLang}/items/${params.name}`).catch(() => null);
+        if (res?.status === 404) error(404, 'Recipe not found');
+        if (!res?.ok) error(503, 'Recipe not available offline');
+        item = await res.json();
+        isOfflineMode = true;
     }
 
     // Check if this recipe is favorited by the user
     let isFavorite = false;
-    try {
+    if (isOfflineMode) isFavorite = getFavorites().includes(item._id);
+    else try {
         const favRes = await fetch(`/api/${params.recipeLang}/favorites/check/${params.name}`);
         if (favRes.ok) {
             const favData = await favRes.json();

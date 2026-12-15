@@ -5,7 +5,8 @@ import { immutable } from '$app/manifest';
 import { resolve } from '$app/paths';
 import { SLUGS } from '#lib/js/slugs.ts';
 import { installBuild, pruneBuilds } from '#lib/offline/buildFiles.ts';
-import { isStoredRecipeData, OFFLINE_RECIPE_DATA } from '#lib/offline/recipeData.ts';
+import { areRecipesCurrent, markRecipesStale } from '#lib/offline/db.ts';
+import { isStoredRecipeData, mayChangeRecipes, OFFLINE_RECIPE_DATA } from '#lib/offline/recipeData.ts';
 import { CACHE_IMAGES, CACHE_PAGES, type CacheAnswer, type CacheRequest } from '#lib/offline/workerCache.ts';
 import { createStaticAssets } from '#lib/offline/staticAssets.ts';
 import staticHashes from 'virtual:static-hashes';
@@ -178,15 +179,32 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
+	// Saving a recipe: what is on the device is old until the next check. Noted
+	// before and after, as a check could run in between.
+	if (mayChangeRecipes(event.request.method, url.pathname, url.search)) {
+		event.respondWith(
+			(async () => {
+				await markRecipesStale().catch(() => {});
+				const response = await fetch(event.request);
+				await markRecipesStale().catch(() => {});
+				return response;
+			})()
+		);
+		return;
+	}
+
 	// Skip API requests - let them go to network (IndexedDB handles offline)
 	if (url.pathname.startsWith('/api/')) return;
 
-	// Recipe pages read IndexedDB when the server can't be reached
+	// Recipe pages read IndexedDB: at once if it is current (the page then has
+	// the app check for changes), otherwise when the server can't be reached
 	if (isStoredRecipeData(url.pathname)) {
 		event.respondWith(
 			(async () => {
-				const response = await fetch(event.request).catch(() => null);
-				if (response && response.status < 500) return response;
+				if (!(await areRecipesCurrent().catch(() => false))) {
+					const response = await fetch(event.request).catch(() => null);
+					if (response && response.status < 500) return response;
+				}
 				return new Response(OFFLINE_RECIPE_DATA, { headers: { 'Content-Type': 'application/json' } });
 			})()
 		);

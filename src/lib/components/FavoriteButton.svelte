@@ -2,9 +2,11 @@
   import { browser } from '$app/env';
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
+  import { changeFavorite } from '#lib/offline/favorites.ts';
   import Heart from '@lucide/svelte/icons/heart';
 
-  let { recipeId, isFavorite = $bindable(false), isLoggedIn = false }: { recipeId: string, isFavorite?: boolean, isLoggedIn?: boolean } = $props();
+  /** `recipeId` is the German slug, which the API takes; `storedId` the id in the device's own list. */
+  let { recipeId, storedId, isFavorite = $bindable(false), isLoggedIn = false }: { recipeId: string, storedId?: string, isFavorite?: boolean, isLoggedIn?: boolean } = $props();
 
   const recipeLang = $derived(page.url.pathname.split('/')[1] || 'rezepte');
 
@@ -31,6 +33,7 @@
         
         if (response.ok) {
           isFavorite = !isFavorite;
+          if (storedId) changeFavorite(storedId, isFavorite);
         }
       } catch (error) {
         console.error('Failed to toggle favorite:', error);

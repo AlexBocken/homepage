@@ -56,6 +56,7 @@
 			if (now - lastRefreshAt < REFRESH_MIN_GAP_MS) return;
 			lastRefreshAt = now;
 			refreshAll();
+			pwaStore.recipesShown();
 		};
 		document.addEventListener('visibilitychange', refresh);
 		window.addEventListener('focus', refresh);

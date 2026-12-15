@@ -1,4 +1,5 @@
 import { getAllBriefRecipes, getRecipeHashes, saveRecipeChanges } from './db';
+import { setFavorites } from './favorites';
 import type { RecipeChanges } from './recipeDiff';
 import { beginFullSync, completeFullSync } from './fullSync';
 import { activeWorker, cacheUrls, CACHE_IMAGES, CACHE_PAGES } from './workerCache';
@@ -74,6 +75,7 @@ export type SyncProgressCallback = (progress: SyncProgress) => void;
 /** Bring the recipes in IndexedDB up to date; returns whether anything changed. */
 export async function syncRecipes(fetchFn: typeof fetch = fetch): Promise<boolean> {
 	const known = await getRecipeHashes();
+	const askedAt = Date.now();
 	const response = await fetchFn('/api/rezepte/offline-db', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -81,16 +83,28 @@ export async function syncRecipes(fetchFn: typeof fetch = fetch): Promise<boolea
 	});
 	if (!response.ok) throw new Error(`Failed to fetch recipes: ${response.status}`);
 	const changes: RecipeChanges = await response.json();
-	await saveRecipeChanges(changes, known);
+	await saveRecipeChanges(changes, known, askedAt);
 	return changes.brief.length + changes.full.length + changes.removed.length > 0;
+}
+
+/** Returns whether they changed. Logged out or unreachable, they stay as they are. */
+async function refreshFavorites(): Promise<boolean> {
+	try {
+		const response = await fetch('/api/rezepte/favorites');
+		return response.ok && setFavorites((await response.json()).favorites ?? []);
+	} catch {
+		return false;
+	}
 }
 
 /**
  * The cheap part of a sync, for every start of the app: only recipes that
- * changed, and their thumbnails.
+ * changed, their thumbnails, and the favourites. `onRecipes` is told as soon as
+ * the recipes are stored, before the images are.
  */
-export async function refreshRecipes(): Promise<{ recipeCount: number }> {
-	const changed = await syncRecipes();
+export async function refreshRecipes(onRecipes: (changed: boolean) => void): Promise<{ recipeCount: number }> {
+	const [changed, favoritesChanged] = await Promise.all([syncRecipes(), refreshFavorites()]);
+	onRecipes(changed || favoritesChanged);
 	const recipes = await getAllBriefRecipes('rezepte');
 	const worker = changed && (await activeWorker());
 	if (worker) await cacheUrls(worker, CACHE_IMAGES, thumbnailUrls(recipes));
@@ -128,7 +142,7 @@ export async function downloadAllRecipes(
 	try {
 		// Phase 1: Download recipe data
 		onProgress?.({ phase: 'recipes', message: 'Downloading recipes...' });
-		await syncRecipes(fetchFn);
+		await Promise.all([syncRecipes(fetchFn), refreshFavorites()]);
 		const recipes = await getAllBriefRecipes('rezepte');
 		recipeCount = recipes.length;
 		onProgress?.({ phase: 'recipes', message: `Saved ${recipeCount} recipes` });

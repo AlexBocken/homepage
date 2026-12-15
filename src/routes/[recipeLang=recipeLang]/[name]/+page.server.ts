@@ -1,10 +1,12 @@
 import { redirect, error } from '@sveltejs/kit';
+import { STORED_RECIPES } from '#lib/offline/recipeData.ts';
 import type { PageServerLoad, Actions } from './$types';
 import { stripHtmlTags } from '#lib/js/stripHtmlTags.ts';
 import { errorWithVerse } from '#lib/server/errorQuote.ts';
 import { relatedRecipeBriefs } from '#lib/server/recipeSimilarityIndex.ts';
 
-export const load: PageServerLoad = async ({ fetch, params, locals, url, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch, params, locals, url, setHeaders, depends }) => {
+    depends(STORED_RECIPES);
     const isEnglish = params.recipeLang === 'recipes';
     const apiBase = `/api/${params.recipeLang}`;
 
