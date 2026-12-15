@@ -323,6 +323,12 @@ by `scripts/e2e/seed.mjs`.
 Service-worker and offline behaviour is tested in `tests/e2e/pwa/` (project `pwa`,
 build only). Update it when changing `src/service-worker/` or `src/lib/offline/`.
 
+The Android app's Kotlin code (GPS tracking, workout notification, permissions) has
+its own tests in `src-tauri/android-tests/`: `pnpm test:android`, no device or Tauri
+build needed. `tests/unit/android/bridge.test.ts` checks that the app, the site's
+`AndroidBridge` interfaces and the e2e fake agree; a method added to the bridge must
+be optional in the interface, since installed apps are older than the site.
+
 **When you add or change routes, update the tests in the same change:**
 - **New route / user-facing flow** → add an e2e spec under the matching
   `tests/e2e/<domain>/` covering its real interactions (prefer stable ids /

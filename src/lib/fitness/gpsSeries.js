@@ -7,7 +7,7 @@
  */
 
 import { computeElevationStats } from '#lib/hikes/elevation.ts';
-import { haversineKm as haversine, trackDistance } from '#lib/gpx.ts';
+import { haversineKm as haversine, stepKm, trackDistance } from '#lib/gpx.ts';
 import { formatMinSec } from '#lib/fitness/segmentFormat.ts';
 
 // One haversine for the whole app lives in `#lib/gpx.ts`; re-exported under the
@@ -36,7 +36,7 @@ export function computeSplits(track) {
 	let cumDist = 0;
 	let splitStartTime = track[0].timestamp;
 	for (let i = 1; i < track.length; i++) {
-		cumDist += haversine(track[i - 1], track[i]);
+		cumDist += stepKm(track[i - 1], track[i]);
 		const currentKm = Math.floor(cumDist);
 		const prevKm = splits.length;
 		if (currentKm > prevKm) {
@@ -208,7 +208,7 @@ export function buildGpsView(track, { dark, elevationLabel, cadenceLabel }) {
 
 	// Cumulative distance per track point.
 	const cumDist = new Array(n).fill(0);
-	for (let i = 1; i < n; i++) cumDist[i] = cumDist[i - 1] + haversine(track[i - 1], track[i]);
+	for (let i = 1; i < n; i++) cumDist[i] = cumDist[i - 1] + stepKm(track[i - 1], track[i]);
 	const totalDist = n > 0 ? cumDist[n - 1] : 0;
 
 	// Rolling pace (min/km) per point over a 200 m trailing window; null where
@@ -219,7 +219,7 @@ export function buildGpsView(track, { dark, elevationLabel, cadenceLabel }) {
 	for (let i = 1; i < n; i++) {
 		let backDist = 0;
 		let j = i;
-		while (j > 0 && backDist < windowDist) { backDist += haversine(track[j - 1], track[j]); j--; }
+		while (j > 0 && backDist < windowDist) { backDist += stepKm(track[j - 1], track[j]); j--; }
 		if (backDist < 0.05) continue;
 		const dt = (track[i].timestamp - track[j].timestamp) / 60000;
 		const pace = dt / backDist;

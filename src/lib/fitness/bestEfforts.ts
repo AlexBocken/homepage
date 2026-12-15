@@ -3,7 +3,7 @@
 // O(Kmax · points), i.e. scales with run length, not run count) and cached on
 // the session, so the dashboard query is a trivial min over a stored field.
 
-import { haversineKm } from '#lib/gpx.ts';
+import { stepKm, type TrackPointLike } from '#lib/gpx.ts';
 
 export interface BestEffort {
 	km: number;
@@ -12,9 +12,7 @@ export interface BestEffort {
 	endIdx: number;
 }
 
-interface TrackPoint {
-	lat: number;
-	lng: number;
+interface TrackPoint extends TrackPointLike {
 	timestamp: number; // epoch ms
 }
 
@@ -49,7 +47,7 @@ export function computeBestEfforts(track: TrackPoint[]): BestEffort[] {
 	const cumT = new Float64Array(n);
 	const t0 = track[0].timestamp;
 	for (let i = 1; i < n; i++) {
-		cumD[i] = cumD[i - 1] + haversineKm(track[i - 1], track[i]);
+		cumD[i] = cumD[i - 1] + stepKm(track[i - 1], track[i]);
 		// Clamp non-monotonic timestamps so elapsed never goes backwards.
 		cumT[i] = Math.max(cumT[i - 1], (track[i].timestamp - t0) / 1000);
 	}

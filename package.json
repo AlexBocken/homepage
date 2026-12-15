@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.176.2",
+  "version": "2.177.0",
   "private": true,
   "type": "module",
   "imports": {
@@ -23,6 +23,7 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "pnpm run test:units && pnpm run test:e2e",
     "test:units": "vitest run",
+    "test:android": "bash scripts/android-test.sh",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",

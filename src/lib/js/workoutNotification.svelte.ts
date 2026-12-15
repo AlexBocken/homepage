@@ -28,12 +28,13 @@ interface WorkoutBridge {
 	updateWorkoutState(stateJson: string): void;
 	startWorkoutRest(restEndsAt: string, restTotalSecs: number): void;
 	stopWorkoutRest(): void;
-	startWorkoutHold(holdEndsAt: string, holdTotalSecs: number): void;
-	stopWorkoutHold(): void;
 	stopWorkoutService(): void;
 	isWorkoutServiceRunning(): boolean;
 	drainWorkoutActions(): string;
 	consumePendingRoute(): string;
+	// Newer than the rest, so an installed app may lack them.
+	startWorkoutHold?: (holdEndsAt: string, holdTotalSecs: number) => void;
+	stopWorkoutHold?: () => void;
 }
 
 type NativeEvent =

@@ -106,3 +106,36 @@ test('declining the recovery asks once more before deleting the route', async ({
 		await request.delete('/api/fitness/workout/active');
 	}
 });
+
+test('a ride during a pause is in neither the live distance nor the saved run', async ({ page, request }) => {
+	let sessionId: string | null = null;
+	await installFakeApp(page, { seedWorkout: true, paused: false, pauseGap: true });
+	try {
+		await gotoHydrated(page, '/fitness/workout/active');
+		await expect(distance(page)).toBeVisible();
+		// 18 steps of 50 m: the one across the pause is missing, and so are the 5 km.
+		expect(Number((await distance(page).textContent())?.trim())).toBeCloseTo(0.9, 1);
+
+		const posted = page.waitForResponse(
+			(r) => r.url().endsWith('/api/fitness/sessions') && r.request().method() === 'POST'
+		);
+		await page.locator('.gps-overlay-finish').click();
+		sessionId = (await (await posted).json()).session._id;
+
+		const { session } = await (await request.get(`/api/fitness/sessions/${sessionId}`)).json();
+		const run = session.exercises[0];
+		expect(run.totalDistance).toBeCloseTo(0.9, 1);
+		expect(session.bestEfforts ?? []).toEqual([]); // not a kilometre in seconds
+		expect(run.gpsTrack).toHaveLength(POINTS);
+		expect(run.gpsTrack.filter((p: { gap?: boolean }) => p.gap)).toHaveLength(1);
+
+		// Working it out again from the stored track must not bring the ride back.
+		const again = await request.post(`/api/fitness/sessions/${sessionId}/recalculate`);
+		expect(again.ok()).toBe(true);
+		const after = (await (await request.get(`/api/fitness/sessions/${sessionId}`)).json()).session;
+		expect(after.exercises[0].totalDistance).toBeCloseTo(0.9, 1);
+	} finally {
+		if (sessionId) await request.delete(`/api/fitness/sessions/${sessionId}`);
+		await request.delete('/api/fitness/workout/active');
+	}
+});

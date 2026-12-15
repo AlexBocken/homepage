@@ -11,6 +11,10 @@
  * how a reload mid-run lost the whole workout.
  */
 
+import { stepKm, trackDistance } from '#lib/gpx.ts';
+
+export { trackDistance };
+
 export interface GpsPoint {
 	lat: number;
 	lng: number;
@@ -18,6 +22,10 @@ export interface GpsPoint {
 	speed?: number;
 	cadence?: number; // steps per minute, from step detector sensor
 	timestamp: number;
+	/** Recorded while paused: drawn, but not part of the distance. */
+	paused?: boolean;
+	/** First point after a pause or an interrupted recording. */
+	gap?: boolean;
 }
 
 export interface IntervalStep {
@@ -123,28 +131,26 @@ function getAndroidBridge(): AndroidBridge | null {
 }
 
 
-/** Haversine distance in km between two points */
-function haversine(a: GpsPoint, b: GpsPoint): number {
-	const R = 6371;
-	const dLat = ((b.lat - a.lat) * Math.PI) / 180;
-	const dLng = ((b.lng - a.lng) * Math.PI) / 180;
-	const sinLat = Math.sin(dLat / 2);
-	const sinLng = Math.sin(dLng / 2);
-	const h =
-		sinLat * sinLat +
-		Math.cos((a.lat * Math.PI) / 180) *
-			Math.cos((b.lat * Math.PI) / 180) *
-			sinLng * sinLng;
-	return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-/** Compute total distance from a track */
-export function trackDistance(track: GpsPoint[]): number {
-	let total = 0;
-	for (let i = 1; i < track.length; i++) {
-		total += haversine(track[i - 1], track[i]);
+/**
+ * The recorded route as it is saved: without what was recorded during pauses, and
+ * the minutes it took without them. Older app versions don't mark anything, and
+ * then it is simply the whole track.
+ */
+export function activeRoute(track: GpsPoint[]): { track: GpsPoint[]; minutes: number } {
+	const active = track.filter((p) => !p.paused);
+	if (active.length < 2) return { track: active, minutes: 0 };
+	let ms = active[active.length - 1].timestamp - active[0].timestamp;
+	let lastActive: GpsPoint | null = null;
+	let inPause = false;
+	for (const p of track) {
+		if (p.paused) inPause = true;
+		else {
+			if (inPause && lastActive) ms -= p.timestamp - lastActive.timestamp;
+			inPause = false;
+			lastActive = p;
+		}
 	}
-	return total;
+	return { track: active, minutes: ms / 60000 };
 }
 
 const POLL_INTERVAL_MS = 3000;
@@ -162,7 +168,7 @@ export function createGpsTracker() {
 		if (track.length < 2) return 0;
 		const a = track[track.length - 2];
 		const b = track[track.length - 1];
-		const d = haversine(a, b);
+		const d = stepKm(a, b);
 		const dt = (b.timestamp - a.timestamp) / 60000;
 		if (d < 0.001) return 0;
 		return dt / d;

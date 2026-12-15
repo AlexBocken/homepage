@@ -17,6 +17,7 @@ export interface IGpsPoint {
   speed?: number;
   cadence?: number; // steps per minute, from step detector sensor
   timestamp: number;
+  gap?: boolean; // first point after a pause or interruption; see stepKm in #lib/gpx.ts
 }
 
 export interface ICompletedExercise {
@@ -141,7 +142,8 @@ const GpsPointSchema = new mongoose.Schema({
   altitude: Number,
   speed: Number,
   cadence: Number,
-  timestamp: { type: Number, required: true }
+  timestamp: { type: Number, required: true },
+  gap: Boolean
 }, { _id: false });
 
 const CompletedExerciseSchema = new mongoose.Schema({

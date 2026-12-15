@@ -37,11 +37,25 @@ export function haversineKm<A extends LatLngLike, B extends LatLngLike>(a: A, b:
 	return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Sum of consecutive haversine distances in km. */
-export function trackDistance(track: LatLngLike[]): number {
+/** A recorded point, which may say that the way to it was not part of the workout. */
+export type TrackPointLike = LatLngLike & {
+	/** Recorded while the workout was paused. */
+	paused?: boolean;
+	/** First point after a pause or an interrupted recording. */
+	gap?: boolean;
+};
+
+/** Distance in km that going from `a` to `b` adds to a workout: none across a pause
+ *  or an interruption. The Android service counts the same way. */
+export function stepKm(a: TrackPointLike, b: TrackPointLike): number {
+	return b.gap || b.paused ? 0 : haversineKm(a, b);
+}
+
+/** Sum of consecutive steps in km. */
+export function trackDistance(track: TrackPointLike[]): number {
 	let total = 0;
 	for (let i = 1; i < track.length; i++) {
-		total += haversineKm(track[i - 1], track[i]);
+		total += stepKm(track[i - 1], track[i]);
 	}
 	return total;
 }

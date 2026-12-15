@@ -14,7 +14,8 @@ test('log a full workout: start → log a PR set → finish → PR summary → h
 	// Squat has prior history (best 120 kg); 500 kg is a guaranteed PR.
 	await page.getByRole('button', { name: /ADD EXERCISE/i }).first().click();
 	await page.getByPlaceholder(/Search exercises/i).fill('Squat (Barbell)');
-	await page.locator('.exercise-item').first().click();
+	// By name: the list is still the unfiltered one for a moment.
+	await page.locator('.exercise-item', { hasText: 'Squat (Barbell)' }).first().click();
 	await page.locator('input[placeholder="0"]').nth(0).fill('500');
 	await page.locator('input[placeholder="0"]').nth(1).fill('5');
 	await page.locator('button[aria-label="Mark set complete"]').first().click();

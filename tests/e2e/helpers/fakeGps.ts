@@ -11,11 +11,12 @@ import type { Page } from '@playwright/test';
 /** How many fixes the fake service holds. */
 export const POINTS = 20;
 
-export type FakeOptions = { seedWorkout: boolean; paused: boolean };
+/** `pauseGap`: halfway the run was paused for a 5 km ride, marked as the app does. */
+export type FakeOptions = { seedWorkout: boolean; paused: boolean; pauseGap?: boolean };
 
 export async function installFakeApp(page: Page, opts: FakeOptions) {
 	await page.addInitScript(
-		({ count, seedWorkout, paused }) => {
+		({ count, seedWorkout, paused, pauseGap }) => {
 			const KEY = 'e2e_fake_gps';
 			const read = () => JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
 			const write = (s: unknown) => sessionStorage.setItem(KEY, JSON.stringify(s));
@@ -30,6 +31,14 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 					speed: 3.3,
 					timestamp: start + i * 15_000,
 				}));
+				if (pauseGap) {
+					const half = count / 2;
+					for (let i = half; i < count; i++) points[i].lat += 0.045;
+					Object.assign(points[half], { gap: true });
+					const ride = { ...points[half], lat: points[half].lat - 0.02, timestamp: points[half].timestamp - 5000, paused: true };
+					delete (ride as any).gap;
+					points.splice(half, 0, ride);
+				}
 				write({ tracking: true, paused, startTimeMs: start, points, starts: 0, resumes: 0 });
 				if (seedWorkout) {
 					localStorage.setItem(
@@ -106,7 +115,7 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 				consumePendingRoute: () => '',
 			};
 		},
-		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused }
+		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused, pauseGap: !!opts.pauseGap }
 	);
 }
 

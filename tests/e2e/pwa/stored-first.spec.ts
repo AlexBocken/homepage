@@ -30,7 +30,9 @@ async function list(page: Page, slug: string) {
 	await page.goto(`/rezepte/tag/${tag(slug)}`);
 	await expect(card(page, slug)).toBeVisible();
 }
-const card = (page: Page, slug: string) => page.locator('main').locator(`a[href$="/${slug}"]`).first();
+/** A listing's link to the recipe; not the edit button of the recipe page, whose
+ *  address ends the same. */
+const card = (page: Page, slug: string) => page.locator('main').locator(`a[href="/rezepte/${slug}"]`).first();
 
 /** Resolves with the next check for changed recipes, once it is answered. */
 const nextCheck = (page: Page) =>

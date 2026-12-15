@@ -34,6 +34,7 @@ import java.io.BufferedWriter
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
+import java.io.RandomAccessFile
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -95,6 +96,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     private var intervalAccumulatedDistanceKm: Double = 0.0
     private var intervalStartTimeMs: Long = 0L
     private var intervalsComplete: Boolean = false
+    private val intervalHandler = Handler(Looper.getMainLooper())
 
     // Audio focus / ducking
     private var audioManager: AudioManager? = null
@@ -165,7 +167,8 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         const val MIN_TIME_MS = 3000L
         const val MIN_DISTANCE_M = 0f
 
-        const val INTERRUPTED_NOTIFICATION_ID = 1005
+        // Not 1005: that is the strength workout's, and starting a run clears this one.
+        const val INTERRUPTED_NOTIFICATION_ID = 1006
         const val EXTRA_RESUME = "resume"
         const val PREFS = "gps_session"
         private const val TRACK_DIR = "gps"
@@ -263,7 +266,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
                     }
                     "time" -> {
                         val target = step.durationValue * 1000.0
-                        if (target > 0) ((System.currentTimeMillis() - svc.intervalStartTimeMs) / target).coerceIn(0.0, 1.0) else 0.0
+                        if (target > 0) (svc.intervalElapsedMs() / target).coerceIn(0.0, 1.0) else 0.0
                     }
                     else -> 0.0
                 }
@@ -403,6 +406,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         startStepDetector()
         tracking = true
         instance = this
+        scheduleIntervalEnd()
         if (!prestart) {
             acquireWakeLock()
             persistState()
@@ -577,14 +581,25 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     private fun appendPointToDisk(point: JSONObject) {
         if (prestart || stopRequested) return
         try {
-            val writer = trackWriter ?: BufferedWriter(
-                OutputStreamWriter(FileOutputStream(trackFile(this), true), Charsets.UTF_8)
-            ).also { trackWriter = it }
+            val writer = trackWriter ?: openTrackWriter().also { trackWriter = it }
             writer.write(point.toString())
             writer.newLine()
             writer.flush()
         } catch (e: Exception) {
             Log.w(TAG, "Could not persist GPS point", e)
+        }
+    }
+
+    private fun openTrackWriter(): BufferedWriter {
+        val file = trackFile(this)
+        // After a kill mid-write the file ends in half a line. Finish that line, or the
+        // next point would be glued to it and lost along with it.
+        val torn = file.length() > 0 && RandomAccessFile(file, "r").use {
+            it.seek(file.length() - 1)
+            it.read() != '\n'.code
+        }
+        return BufferedWriter(OutputStreamWriter(FileOutputStream(file, true), Charsets.UTF_8)).also {
+            if (torn) it.newLine()
         }
     }
 
@@ -795,6 +810,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         if (paused) return
         paused = true
         pausedSinceMs = System.currentTimeMillis()
+        scheduleIntervalEnd() // paused: cancels it
         Log.d(TAG, "Tracking paused")
 
         // Pause TTS time trigger
@@ -809,9 +825,12 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
     fun doResume() {
         if (!paused) return
         // Accumulate paused duration
-        pausedAccumulatedMs += System.currentTimeMillis() - pausedSinceMs
+        val pausedMs = System.currentTimeMillis() - pausedSinceMs
+        pausedAccumulatedMs += pausedMs
+        intervalStartTimeMs += pausedMs
         pausedSinceMs = 0L
         paused = false
+        scheduleIntervalEnd()
         Log.d(TAG, "Tracking resumed (total paused: ${pausedAccumulatedMs / 1000}s)")
 
         if (prestart) {
@@ -864,7 +883,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
                 intervalAccumulatedDistanceKm >= step.durationValue / 1000.0
             }
             "time" -> {
-                (now - intervalStartTimeMs) >= step.durationValue * 1000
+                intervalElapsedMs() >= step.durationValue * 1000
             }
             else -> false
         }
@@ -895,8 +914,24 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
                 Log.d(TAG, "Interval transition: step ${currentIntervalIdx}/${intervalSteps.size} — ${next.label} $durationText")
                 announceIntervalTransition("${next.label}. $durationText")
             }
+            scheduleIntervalEnd()
+            persistState()
             updateNotification()
         }
+    }
+
+    /** How long the current interval has run, pauses left out. */
+    private fun intervalElapsedMs(): Long =
+        (if (pausedSinceMs > 0) pausedSinceMs else System.currentTimeMillis()) - intervalStartTimeMs
+
+    /** End a timed interval on time even when no fix arrives, as in a tunnel. */
+    private fun scheduleIntervalEnd() {
+        intervalHandler.removeCallbacksAndMessages(null)
+        if (paused || intervalsComplete) return
+        val step = intervalSteps.getOrNull(currentIntervalIdx) ?: return
+        if (step.durationType != "time") return
+        val left = (step.durationValue * 1000).toLong() - intervalElapsedMs()
+        intervalHandler.postDelayed({ checkIntervalProgress(0.0) }, left.coerceAtLeast(0))
     }
 
     private fun announceIntervalTransition(text: String) {
@@ -1101,7 +1136,10 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             val lng = location.longitude
             val now = location.time
 
-            // Always buffer GPS points (for track drawing) even when paused
+            // Always buffer GPS points (for track drawing) even when paused. They are
+            // marked, and so is the first one after any interruption: the page must not
+            // count the way there either (see stepKm in src/lib/gpx.ts).
+            val gap = !paused && lastLat.isNaN() && allPoints.isNotEmpty()
             val cadence = computeCadence()
             val point = JSONObject().apply {
                 put("lat", lat)
@@ -1110,6 +1148,8 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
                 if (location.hasSpeed()) put("speed", location.speed.toDouble())
                 if (cadence != null) put("cadence", cadence)
                 put("timestamp", location.time)
+                if (paused) put("paused", true)
+                if (gap) put("gap", true)
             }
             // One lock for "add to the route" and "write to disk", shared with the
             // pre-start hand-over in doResume(), so no point is written twice or skipped.
@@ -1196,6 +1236,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         val summaryText = buildFinishSummaryText()
         val config = ttsConfig
 
+        intervalHandler.removeCallbacksAndMessages(null)
         // Stop time-based TTS triggers
         ttsTimeRunnable?.let { ttsTimeHandler?.removeCallbacks(it) }
         ttsTimeHandler = null

@@ -42,7 +42,7 @@
 	const sl = $derived(fitnessSlugs(lang));
 	import { getWorkout } from '#lib/js/workout.svelte.ts';
 	import { getWorkoutSync } from '#lib/js/workoutSync.svelte.ts';
-	import { getGpsTracker, trackDistance, flattenIntervals } from '#lib/js/gps.svelte.ts';
+	import { activeRoute, getGpsTracker, trackDistance, flattenIntervals } from '#lib/js/gps.svelte.ts';
 	import { smoothTrackAltitudes } from '#lib/hikes/elevation.ts';
 	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
 	import { formatPr } from '#lib/fitness/prLabel.ts';
@@ -997,7 +997,8 @@
 		// still in flight) gets one more chance to adopt it — the alternative below is
 		// throwing the workout away as "no track data".
 		if (!gps.isTracking && workout.mode === 'gps') gps.attach();
-		const gpsTrack = gps.isTracking ? smoothTrackAltitudes(await gps.stop()) : [];
+		const recorded = activeRoute(gps.isTracking ? await gps.stop() : []);
+		const gpsTrack = smoothTrackAltitudes(recorded.track);
 		const wasGpsMode = workout.mode === 'gps';
 		const actType = workout.activityType;
 
@@ -1007,7 +1008,7 @@
 			// GPS workout: create a cardio exercise entry with the track attached,
 			// just like a manually-added workout with GPX upload
 			const filteredDistance = Math.round(trackDistance(gpsTrack) * 100) / 100;
-			const durationMin = (gpsTrack[gpsTrack.length - 1].timestamp - gpsTrack[0].timestamp) / 60000;
+			const durationMin = recorded.minutes;
 			const exerciseId = ACTIVITY_EXERCISE_MAP[actType ?? 'running'] ?? 'running';
 			const exerciseName = getExerciseById(exerciseId)?.name ?? exerciseId;
 

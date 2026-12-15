@@ -24,53 +24,12 @@ import java.util.Locale
 class AndroidBridge(private val context: Context) {
 
     companion object {
-        const val REQ_BACKGROUND_LOCATION = 1002
         const val REQ_NOTIFICATIONS = 1003
-        const val REQ_ACTIVITY_RECOGNITION = 1004
     }
 
     @JavascriptInterface
     fun startLocationService(ttsConfigJson: String, startPaused: Boolean) {
-        if (context is Activity) {
-            // Request notification permission on Android 13+ (required for foreground service notification)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    ActivityCompat.requestPermissions(
-                        context,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        REQ_NOTIFICATIONS
-                    )
-                }
-            }
-
-            // Request background location on Android 10+ (required for screen-off GPS)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    ActivityCompat.requestPermissions(
-                        context,
-                        arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
-                        REQ_BACKGROUND_LOCATION
-                    )
-                }
-            }
-
-            // Request activity recognition on Android 10+ (required for step detector / cadence)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACTIVITY_RECOGNITION)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    ActivityCompat.requestPermissions(
-                        context,
-                        arrayOf(Manifest.permission.ACTIVITY_RECOGNITION),
-                        REQ_ACTIVITY_RECOGNITION
-                    )
-                }
-            }
-        }
+        (context as? Activity)?.let { it.runOnUiThread { TrackingPermissions.ask(it) } }
 
         val intent = Intent(context, LocationForegroundService::class.java).apply {
             putExtra("ttsConfig", ttsConfigJson)
