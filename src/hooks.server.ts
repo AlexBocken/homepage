@@ -11,6 +11,7 @@ import { pathLang } from "#lib/js/slugs.ts"
 import { FINANCE_OWNER, MINDFULNESS_USERS } from "#lib/config/users.ts"
 import { warmLiturgicalCache } from "#lib/server/liturgicalCalendar.ts"
 import { devAuth } from "#lib/server/devAuth.ts"
+import { staticFetch } from "#lib/server/staticFetch.ts"
 
 async function htmlLang({ event, resolve }: Parameters<Handle>[0]) {
 	// Pages without a language slug follow the visitor's saved choice.
@@ -455,6 +456,8 @@ export const handleError: HandleServerError = async ({ kind, error, event }) => 
   const bibleQuote = await getRandomVerse(event.fetch, pathname);
   return { bibleQuote, lang: errorLang(pathname) };
 };
+
+export const handleFetch = staticFetch;
 
 export const handle: Handle = sequence(
 	htmlLang,
