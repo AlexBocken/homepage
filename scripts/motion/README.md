@@ -103,6 +103,8 @@ there: `virtual:exercise-motion` (vite.config.ts) lists the folder with content 
 loop gets a new URL and no list has to be kept. After a fresh clone, `pnpm motion publish` fills the folder
 again from `motion-assets/authored/`. WebKit gets the MP4s, everyone else the WebM
 (`src/lib/fitness/exerciseMotion.ts`).
+The icons go there as one file, `icons.svg`: `publish` traces them (needs `potrace`), so a list of all exercises asks for one
+small file instead of hundreds, and the server writes the first rows' outlines into the page itself.
 
 **Derived loops.** Those made with `_derived` in `lib/choreo.py` vary another exercise's motion
 by hand, with no footage behind them. Their videos carry the label "ARTIFICIAL MOTION - NEEDS

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogParams, catalogQueryFromParams } from '../../../src/lib/fitness/exerciseCatalog';
-import { catalogFilters, exerciseNames, searchCatalog, toSummary } from '../../../src/lib/server/exerciseCatalog';
+import { catalogFilters, exerciseNames, searchCatalog, toSummary, withIcons } from '../../../src/lib/server/exerciseCatalog';
 import { getEnrichedExerciseById } from '../../../src/lib/data/exercisedb';
 
 describe('catalog query encoding', () => {
@@ -39,8 +39,15 @@ describe('server catalogue', () => {
 	it('has a thumbnail only where there is an animation', () => {
 		const all = searchCatalog({}, 'en');
 		expect(all.filter((e) => e.thumbnail).map((e) => [e.id, e.thumbnail])).toEqual([
-			['squat-barbell', '/fitness/motion/squat-barbell.webp?v=abc']
+			['squat-barbell', '/fitness/motion/icons.svg?v=abc#squat-barbell']
 		]);
+	});
+
+	it('writes out the icons of the first ones only', () => {
+		const squat = searchCatalog({}, 'en').filter((e) => e.thumbnail);
+		expect(squat.length).toBe(1);
+		expect(withIcons(squat)[0].icon).toEqual({ figure: 'M0 0z', gear: 'M1 1z' });
+		expect(withIcons(squat, 0)[0]).not.toHaveProperty('icon');
 	});
 
 	it('keeps the strength tab free of cardio and the cardio tab to cardio', () => {

@@ -1,2 +1,2 @@
-const hashes: Record<string, string> = { '/fitness/motion/squat-barbell.webp': 'abc' };
+const hashes: Record<string, string> = { '/fitness/motion/icons.svg': 'abc' };
 export default hashes;

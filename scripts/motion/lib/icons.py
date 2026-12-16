@@ -4,13 +4,15 @@ blender/icon.py renders which part every pixel shows and how deep it lies. Here 
 something stands clear in front of something else: that is what makes a flat figure readable. The gap
 follows the depth, so it swells and runs out by itself.
 
-The result is a sprite of two masks side by side, figure and equipment, which the site fills with
-its own colours (ExerciseThumbnail.svelte), so one file serves the light and the dark theme.
+The result is a sprite of two masks side by side, figure and equipment. For the site they are traced (potrace)
+and go into one SVG, which the page fills with its own colours (ExerciseThumbnail.svelte), so it serves the light
+and the dark theme.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -401,3 +403,30 @@ def draw(slug: str, out: Path, loop: Path, **tools) -> list[str]:
 	alpha = (np.hstack(small) * 255).round().astype(np.uint8)
 	cv2.imwrite(str(out), np.dstack([np.zeros((*alpha.shape, 3), np.uint8), alpha]), [cv2.IMWRITE_WEBP_QUALITY, 101])
 	return [x for x in check(scene, *masks) if not x.startswith(tuple(ICONS[slug].get('ok', ())) or ('\0',))]
+
+
+TRACED = 512  # the square that the traced outlines are drawn in: whole numbers are fine enough there
+
+
+def trace(sprite: Path) -> tuple[str, str]:
+	"""The figure and its equipment as SVG path data, from the sprite of draw(). Outlines are sharp at any size and a fifth as big."""
+	alpha = cv2.imread(str(sprite), cv2.IMREAD_UNCHANGED)[..., 3]
+	found = []
+	for half in (alpha[:, :SPRITE], alpha[:, SPRITE:]):
+		big = cv2.resize(half, (2 * TRACED, 2 * TRACED), interpolation=cv2.INTER_CUBIC)
+		# potrace reads black as ink and puts y upwards: handed over upside down, it comes out the right way round.
+		ink = np.flipud(np.where(big > 127, 0, 255).astype(np.uint8))
+		bitmap = f'P5 {2 * TRACED} {2 * TRACED} 255\n'.encode() + ink.tobytes()
+		svg = subprocess.run(['potrace', '-s', '--flat', '-u', '0.5', '-t', '30', '-a', '1.15', '-O', '1.0', '-o', '-', '-'], input=bitmap, capture_output=True, check=True).stdout.decode()
+		found.append(re.sub(r' ?([A-Za-z-]) ?', r'\1', ' '.join(' '.join(re.findall(r' d="([^"]*)"', svg)).split())))
+	return found[0], found[1]
+
+
+def sheet(sprites: dict[str, Path]) -> str:
+	"""All icons in one SVG: a list of two hundred of them is one request. Each has two outlines, '<id>' and '<id>.gear', coloured by the page."""
+	paths = []
+	for slug, sprite in sorted(sprites.items()):
+		for name, d in zip((slug, f'{slug}.gear'), trace(sprite)):
+			if d:
+				paths.append(f'<path id="{name}" d="{d}"/>')
+	return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {TRACED} {TRACED}"><defs>\n' + '\n'.join(paths) + '\n</defs></svg>\n'

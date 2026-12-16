@@ -3,36 +3,36 @@
 	 * The flat icon of an exercise, beside its name in a list. Decorative: the name
 	 * says it all, so it has no text of its own.
 	 *
-	 * The file holds two masks side by side, the figure and its equipment
-	 * (scripts/motion/lib/icons.py). They are filled here, so it fits either theme.
-	 * @type {{ src: string }}
+	 * It has two outlines, the figure and its equipment (scripts/motion/lib/icons.py),
+	 * filled here, so it fits either theme. `src` points into the file with all icons;
+	 * `icon` is the outlines themselves, for those that shouldn't wait for it.
+	 * @type {{ src: string, icon?: import('#lib/fitness/exerciseMotion.ts').ExerciseIcon }}
 	 */
-	let { src } = $props();
+	let { src, icon } = $props();
 </script>
 
-<span class="icon" style:--sprite="url('{src}')" aria-hidden="true"></span>
+<svg class="icon" viewBox="0 0 512 512" aria-hidden="true">
+	{#if icon}
+		<path class="figure" d={icon.figure} />
+		{#if icon.gear}<path class="gear" d={icon.gear} />{/if}
+	{:else}
+		<use class="figure" href={src} />
+		<use class="gear" href="{src}.gear" />
+	{/if}
+</svg>
 
 <style>
 	.icon {
-		position: relative;
 		flex: none;
 		width: 3.5rem;
 		height: 3.5rem;
 		/* Reaches into the row's padding, so a row with a picture is no taller than one without */
 		margin-block: -0.5rem;
 	}
-	.icon::before,
-	.icon::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		mask: var(--sprite) 0 0 / 200% 100% no-repeat;
+	.figure {
+		fill: light-dark(#2e3440, #eceff4);
 	}
-	.icon::before {
-		background: light-dark(#2e3440, #eceff4);
-	}
-	.icon::after {
-		background: var(--color-primary);
-		mask-position: 100% 0;
+	.gear {
+		fill: var(--color-primary);
 	}
 </style>

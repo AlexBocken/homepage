@@ -39,6 +39,7 @@ export default defineConfig({
 			// carries fixture constants, matching the inlined static variables.
 			// Served by a plugin in vite.config.ts: no animations, unless a test mocks it.
 			'virtual:exercise-motion': resolve('./tests/mocks/exerciseMotion.ts'),
+			'virtual:exercise-icons': resolve('./tests/mocks/exerciseIcons.ts'),
 			'$app/env/private': resolve('./tests/mocks/appEnvPrivate.ts'),
 			// Same for `$app/env`; tests that care about `browser` vi.mock it.
 			'$app/env': resolve('./tests/mocks/appEnvironment.ts')

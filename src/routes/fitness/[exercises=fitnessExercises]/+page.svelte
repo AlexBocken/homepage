@@ -349,7 +349,7 @@
 							<ExerciseChips {exercise} {lang} showTarget={true} size="sm" />
 						</span>
 						{#if exercise.thumbnail}
-							<ExerciseThumbnail src={exercise.thumbnail} />
+							<ExerciseThumbnail src={exercise.thumbnail} icon={exercise.icon} />
 						{/if}
 					</a>
 				</li>

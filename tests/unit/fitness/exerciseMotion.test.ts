@@ -13,7 +13,7 @@ const UA = {
 
 const hashes = {
 	'/fitness/motion/pull-up.webm': 'aaa',
-	'/fitness/motion/pull-up.webp': 'ddd',
+	'/fitness/motion/icons.svg': 'ddd',
 	'/fitness/motion/pull-up-light.mp4': 'bbb',
 	'/fitness/motion/pull-up-dark.mp4': 'ccc'
 };
@@ -33,8 +33,10 @@ describe('exerciseMotion', () => {
 	});
 
 	it('finds the thumbnail', () => {
-		expect(exerciseThumbnail('pull-up', hashes)).toBe('/fitness/motion/pull-up.webp?v=ddd');
-		expect(exerciseThumbnail('running', hashes)).toBeNull();
+		const icons = { 'pull-up': { figure: 'M0 0z' } };
+		expect(exerciseThumbnail('pull-up', icons, hashes)).toBe('/fitness/motion/icons.svg?v=ddd#pull-up');
+		expect(exerciseThumbnail('running', icons, hashes)).toBeNull();
+		expect(exerciseThumbnail('pull-up', icons, {})).toBeNull();
 	});
 
 	it('has nothing for an exercise without a loop', () => {

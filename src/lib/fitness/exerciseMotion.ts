@@ -2,8 +2,8 @@
  * The looping 3D animation on an exercise page. `pnpm motion render` puts three
  * files per exercise in `static/fitness/motion/`: a WebM with a transparent
  * background, and an MP4 on each theme's page colour for browsers that can't
- * show the transparency. With them comes a flat icon for lists
- * (`ExerciseThumbnail.svelte`).
+ * show the transparency. With them comes `icons.svg`, the flat icons of all
+ * exercises for lists (`ExerciseThumbnail.svelte`).
  */
 
 export type ExerciseMotion = { transparent: string } | { light: string; dark: string };
@@ -26,8 +26,17 @@ function fileUrl(name: string, hashes: Hashes): string | null {
 	return Object.hasOwn(hashes, path) ? `${path}?v=${hashes[path]}` : null;
 }
 
-export function exerciseThumbnail(id: string, hashes: Hashes): string | null {
-	return fileUrl(`${id}.webp`, hashes);
+/** SVG path data in a 512 x 512 square: the person, and what they train with. */
+export type ExerciseIcon = { figure: string; gear?: string };
+
+/** Where the icon is in the file that holds all of them. */
+export function exerciseThumbnail(
+	id: string,
+	icons: Record<string, ExerciseIcon>,
+	hashes: Hashes
+): string | null {
+	const file = fileUrl('icons.svg', hashes);
+	return file && Object.hasOwn(icons, id) ? `${file}#${id}` : null;
 }
 
 export function exerciseMotion(

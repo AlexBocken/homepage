@@ -12,10 +12,11 @@ import {
 } from '#lib/data/exercisedb.ts';
 import { exerciseThumbnail } from '#lib/fitness/exerciseMotion.ts';
 import motionFiles from 'virtual:exercise-motion';
+import icons from 'virtual:exercise-icons';
 import type { CatalogFilters, CatalogQuery, ExerciseSummary } from '#lib/fitness/exerciseCatalog.ts';
 
 export function toSummary(e: LocalizedEnrichedExercise): ExerciseSummary {
-	const thumbnail = exerciseThumbnail(e.id, motionFiles);
+	const thumbnail = exerciseThumbnail(e.id, icons, motionFiles);
 	return {
 		id: e.id,
 		name: e.name,
@@ -29,6 +30,11 @@ export function toSummary(e: LocalizedEnrichedExercise): ExerciseSummary {
 		localTarget: e.localTarget,
 		...(thumbnail ? { thumbnail } : {})
 	};
+}
+
+/** The first `count` with their icons written out, about half a kilobyte each: they show at once, the others when the file with all icons is there. */
+export function withIcons(list: ExerciseSummary[], count = list.length): ExerciseSummary[] {
+	return list.map((e, i) => (i < count && e.thumbnail ? { ...e, icon: icons[e.id] } : e));
 }
 
 export function searchCatalog(query: CatalogQuery, lang: 'en' | 'de'): ExerciseSummary[] {

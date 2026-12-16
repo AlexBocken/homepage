@@ -437,14 +437,18 @@ def publish() -> None:
 
 	Unreviewed loops carry a label, so they stay out, and what was published before they needed a review goes."""
 	SITE.mkdir(parents=True, exist_ok=True)
-	wanted = {}
+	wanted, sprites = {}, {}
 	for slug, ex in choreo.EXERCISES.items():
 		loop = ASSETS / 'authored' / slug
 		videos = {SITE / f'{slug}{part}': loop / f'render{part}' for part in ('.webm', '-light.mp4', '-dark.mp4')}
 		if ex.reviewed and all(v.exists() for v in videos.values()):
 			wanted |= videos
 			if (loop / 'icon.webp').exists():
-				wanted[SITE / f'{slug}.webp'] = loop / 'icon.webp'
+				sprites[slug] = loop / 'icon.webp'
+	from lib import icons as ic
+	outlines = ASSETS / 'authored' / 'icons.svg'  # all of them in one file, or a list of exercises would ask for hundreds
+	outlines.write_text(ic.sheet(sprites))
+	wanted[SITE / 'icons.svg'] = outlines
 	for old in set(SITE.iterdir()) - set(wanted):
 		old.unlink()
 	changed = [(to, src) for to, src in wanted.items() if not to.exists() or not filecmp.cmp(src, to, shallow=False)]

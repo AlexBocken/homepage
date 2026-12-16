@@ -18,6 +18,12 @@ declare module 'virtual:exercise-motion' {
 	export default hashes;
 }
 
+declare module 'virtual:exercise-icons' {
+	/** Exercise id → outlines of its icon, from `static/fitness/motion/icons.svg`. Server only: all of them are 360 kB. */
+	const icons: Record<string, import('#lib/fitness/exerciseMotion.ts').ExerciseIcon>;
+	export default icons;
+}
+
 // Untyped packages. chartjs-adapter-date-fns only registers itself with Chart.js
 // on import (FitnessChart loads it lazily); it has no exports to type.
 declare module 'chartjs-adapter-date-fns';

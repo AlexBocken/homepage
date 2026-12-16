@@ -105,14 +105,27 @@ async function hashStatic(dir: string): Promise<Record<string, string>> {
  *  `static/fitness/motion/` (not in git, so there may be none). The exercise
  *  pages learn from it which exercises have one, and its hash in the URL makes
  *  browsers fetch a re-rendered loop. A running dev server follows the folder. */
+/** `virtual:exercise-icons`: the outlines in `static/fitness/motion/icons.svg` by exercise id, so that the server
+ *  can write the first icons of a list into the page instead of making it wait for the file. */
 function exerciseMotionPlugin(): Plugin {
 	const ID = 'virtual:exercise-motion';
+	const ICONS = 'virtual:exercise-icons';
 	const RESOLVED = '\0' + ID;
+	const RESOLVED_ICONS = '\0' + ICONS;
 	const DIR = path.join(STATIC, 'fitness', 'motion');
 	return {
 		name: 'exercise-motion',
-		resolveId: (id) => (id === ID ? RESOLVED : undefined),
+		resolveId: (id) => (id === ID ? RESOLVED : id === ICONS ? RESOLVED_ICONS : undefined),
 		async load(id) {
+			if (id === RESOLVED_ICONS) {
+				const svg = await fs.readFile(path.join(DIR, 'icons.svg'), 'utf8').catch(() => '');
+				const icons: Record<string, { figure: string; gear?: string }> = {};
+				for (const [, name, gear, d] of svg.matchAll(/<path id="([\w-]+)(\.gear)?" d="([^"]*)"/g)) {
+					if (gear) icons[name].gear = d;
+					else icons[name] = { figure: d };
+				}
+				return `export default ${JSON.stringify(icons)};`;
+			}
 			if (id !== RESOLVED) return;
 			const hashes = await hashStatic(DIR).catch((e) => {
 				if (e.code === 'ENOENT') return {};
@@ -127,9 +140,9 @@ function exerciseMotionPlugin(): Plugin {
 				clearTimeout(timer);
 				timer = setTimeout(() => {
 					const { moduleGraph } = server.environments.ssr;
-					const module = moduleGraph.getModuleById(RESOLVED);
-					if (!module) return;
-					moduleGraph.invalidateModule(module);
+					const modules = [RESOLVED, RESOLVED_ICONS].flatMap((id) => moduleGraph.getModuleById(id) ?? []);
+					if (!modules.length) return;
+					for (const module of modules) moduleGraph.invalidateModule(module);
 					server.environments.client.hot.send({ type: 'full-reload' });
 				}, 300);
 			});

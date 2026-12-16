@@ -59,20 +59,24 @@ test('sits between the instructions and the muscle diagram on a phone', async ({
 });
 
 test('the list and the similar exercises show an icon where there is a loop', async ({ page }) => {
-	// Two masks of 256 px side by side: the figure and its equipment.
-	const loaded = (icon: ReturnType<Page['locator']>) =>
-		icon.evaluate(async (el) => {
-			const img = new Image();
-			img.src = getComputedStyle(el, '::before').maskImage.slice(5, -2);
-			await img.decode();
-			return `${img.naturalWidth}x${img.naturalHeight}`;
-		});
-	await gotoHydrated(page, '/fitness/exercises?q=squat');
+	// Drawn: an outline that isn't found in the file has no size.
+	const size = (part: ReturnType<Page['locator']>) => part.evaluate((el: SVGGraphicsElement) => el.getBBox().width);
 	const row = (id: string) => page.locator(`.exercise-row[href$="/${id}"]`);
-	expect(await loaded(row('squat-barbell').locator('.icon'))).toBe('512x256');
+
+	await gotoHydrated(page, '/fitness/exercises');
+	const icons = page.locator('.exercise-row .icon');
+	// The rows in view have theirs in the page itself, the others take it from one file.
+	await expect(icons.first().locator('path.figure')).toHaveCount(1);
+	const last = icons.last().locator('use.figure');
+	await expect(last).toHaveAttribute('href', /^\/fitness\/motion\/icons\.svg\?v=\w+#[\w-]+$/);
+	await expect.poll(() => size(last)).toBeGreaterThan(50);
+
+	await gotoHydrated(page, '/fitness/exercises?q=squat');
+	expect(await size(row('squat-barbell').locator('.figure'))).toBeGreaterThan(50);
+	expect(await size(row('squat-barbell').locator('.gear'))).toBeGreaterThan(50);
 
 	await gotoHydrated(page, PAGE);
-	expect(await loaded(page.locator('.similar-card[href$="/lunge-dumbbell"] .icon'))).toBe('512x256');
+	expect(await size(page.locator('.similar-card[href$="/lunge-dumbbell"] .figure'))).toBeGreaterThan(50);
 });
 
 test('an exercise without a loop shows no video and no icon', async ({ page }) => {

@@ -8,6 +8,7 @@
  * The server-side search lives in `#lib/server/exerciseCatalog.ts`.
  */
 import type { ExerciseType } from '#lib/data/exercises.ts';
+import type { ExerciseIcon } from '#lib/fitness/exerciseMotion.ts';
 
 export type ExerciseSummary = {
 	id: string;
@@ -22,6 +23,8 @@ export type ExerciseSummary = {
 	localTarget: string;
 	/** Its icon, for the exercises that have an animation. */
 	thumbnail?: string;
+	/** The same icon itself, where it has to be there with the first paint (`withIcons()`). */
+	icon?: ExerciseIcon;
 };
 
 export type CatalogType = 'all' | 'non-stretch' | 'cardio' | 'stretch';

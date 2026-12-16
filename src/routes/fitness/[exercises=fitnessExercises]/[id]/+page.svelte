@@ -145,7 +145,7 @@
 							<span class="similar-meta">{sim.localBodyPart} · {sim.localEquipment}</span>
 						</div>
 						{#if sim.thumbnail}
-							<ExerciseThumbnail src={sim.thumbnail} />
+							<ExerciseThumbnail src={sim.thumbnail} icon={sim.icon} />
 						{/if}
 						<ChevronRight size={14} />
 					</a>
