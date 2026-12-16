@@ -122,6 +122,8 @@ export function createWorkout() {
 	let _startedAt: number | null = null;
 	let startTime: Date | null = $state(null);
 	let _pausedElapsed = $state(0); // seconds accumulated before current run
+	/** When the restored copy was saved, until pausing or resuming overtakes it. */
+	let _restoredFrom: number | null = null;
 	let _elapsed = $state(0);
 	let _restSeconds = $state(0);
 	let _restTotal = $state(0);
@@ -332,6 +334,7 @@ export function createWorkout() {
 		intervalTemplateId = stored.intervalTemplateId ?? null;
 		exercises = stored.exercises;
 		_startedAt = stored.startedAt ?? null;
+		_restoredFrom = stored.savedAt;
 
 		if (stored.paused) {
 			// Was paused: elapsed is exactly what was saved
@@ -475,14 +478,38 @@ export function createWorkout() {
 		if (!active || paused) return;
 		_computeElapsed();
 		_pausedElapsed = _elapsed;
+		_restoredFrom = null;
 		paused = true;
 		startTime = null;
 		_stopTimer();
 		_persist();
 	}
 
+	/**
+	 * Take over whether the GPS recording is paused. After a sudden end (empty battery,
+	 * killed app) the copy restored here can be older than the last pause or start,
+	 * as the browser writes it to disk late; the recorder saves its state at once.
+	 */
+	function followRecording(recording: { paused: boolean; startTimeMs: number }) {
+		if (!active || recording.paused === paused) return;
+		if (recording.paused) {
+			pauseTimer();
+			return;
+		}
+		if (_restoredFrom !== null) {
+			// Running since about the time of that copy, but a GPS workout not for
+			// longer than its recording.
+			let seconds = _pausedElapsed + Math.max(0, Math.floor((Date.now() - _restoredFrom) / 1000));
+			if (mode === 'gps') seconds = Math.min(seconds, Math.max(0, Math.floor((Date.now() - recording.startTimeMs) / 1000)));
+			_pausedElapsed = Math.max(_pausedElapsed, seconds);
+			_elapsed = _pausedElapsed;
+		}
+		resumeTimer();
+	}
+
 	function resumeTimer() {
 		if (!active || !paused) return;
+		_restoredFrom = null;
 		paused = false;
 		startTime = new Date();
 		_startTimer();
@@ -861,6 +888,7 @@ export function createWorkout() {
 		startFromGpsTemplate,
 		pauseTimer,
 		resumeTimer,
+		followRecording,
 		addExercise,
 		removeExercise,
 		moveExercise,

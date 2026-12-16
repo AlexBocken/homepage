@@ -17,7 +17,9 @@ export ANDROID_SERIAL=emulator-5580
 AVD=bocken-e2e
 ADB="$ANDROID_HOME/platform-tools/adb"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
-APK=src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+APK=.e2e-build/app.apk
+BUILT=src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 COMPOSE="docker compose -f docker-compose.test.yml"
 
 if ! "$EMULATOR" -list-avds 2>/dev/null | grep -qx "$AVD"; then
@@ -32,11 +34,15 @@ bash scripts/e2e/build.sh
 
 if [[ "${E2E_REUSE_BUILD:-0}" != "1" || ! -f $APK ]]; then
 	echo "📦 Building the app for the test server…"
-	# Only what the emulator runs, and pointed at localhost: never deployed.
+	# The release build, since that is what gets shrunk and shipped, but pointed at
+	# localhost. Moved away from where deploy.sh looks for the real one.
 	log=$(mktemp)
-	pnpm tauri android build --debug --apk --target x86_64 --config src-tauri/tauri.e2e.conf.json > "$log" 2>&1 \
+	BOCKEN_E2E=1 pnpm tauri android build --apk --target x86_64 --config src-tauri/tauri.e2e.conf.json > "$log" 2>&1 \
 		|| { tail -40 "$log"; exit 1; }
 	rm "$log"
+	"$TOOLS/zipalign" -f 4 "$BUILT" "$APK"
+	rm "$BUILT"
+	"$TOOLS/apksigner" sign --ks src-tauri/debug.keystore --ks-pass pass:android --key-pass pass:android "$APK" 2> /dev/null
 fi
 
 cleanup() {
@@ -71,9 +77,14 @@ if timeout 10 "$ADB" shell ping -c1 -W2 bocken.org > /dev/null 2>&1; then
 	echo "❌ This phone reaches the real bocken.org. Close it and run again." >&2
 	exit 1
 fi
+"$ADB" root > /dev/null # to look into a release build's files, and to kill it
+"$ADB" wait-for-device
 "$ADB" shell svc power stayon true
+"$ADB" shell sh < scripts/e2e/android-no-dns.sh
 "$ADB" reverse tcp:4173 tcp:4173 > /dev/null
-"$ADB" install -r -g "$APK" > /dev/null
+# Installed anew: an app with another signature can't be replaced.
+"$ADB" uninstall org.bocken.app > /dev/null 2>&1 || true
+"$ADB" install "$APK" > /dev/null
 
 echo "🤖 Running the tests…"
 pnpm exec playwright test -c playwright.android.config.ts "$@"

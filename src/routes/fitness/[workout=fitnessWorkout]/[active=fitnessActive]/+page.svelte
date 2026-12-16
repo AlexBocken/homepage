@@ -713,7 +713,10 @@
 		} else {
 			// No track yet — get current position to center the map
 			liveMap.setView([51.5, 10], 5);
-			if ('geolocation' in navigator) {
+			// Not in the app: the tracker is asking for the location at this very moment,
+			// Android drops one of two requests made together, and then the tracker
+			// didn't start. Its first point centres the map.
+			if (!gps.available && 'geolocation' in navigator) {
 				navigator.geolocation.getCurrentPosition(
 					(pos) => {
 						if (liveMap) {
@@ -775,6 +778,9 @@
 	// or push a pre-start preview into "started".
 	$effect(() => {
 		if (!gps.isTracking || !workout.active) return;
+		// A recording that was there already knows better than the restored workout.
+		const found = gps.takeFound();
+		if (found) workout.followRecording(found);
 		if (workout.paused) {
 			gps.pauseTracking();
 		} else {

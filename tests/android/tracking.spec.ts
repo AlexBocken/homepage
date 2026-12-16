@@ -1,5 +1,5 @@
 import type { Page, Response } from '@playwright/test';
-import { APP, expect, ORIGIN, test, type Phone } from './phone';
+import { APP, expect, ORIGIN, RUNTIME_PERMISSIONS, test, type Phone } from './phone';
 
 // GPS workouts in the real app: what only the phone can show. The service's own
 // logic is covered by the Kotlin tests (src-tauri/android-tests).
@@ -61,9 +61,10 @@ test('a run: page, notification and saved workout agree', async ({ phone, api })
 test('the app is killed mid-run: tracking goes on by itself and nothing is lost', async ({ phone, api }) => {
 	let page = await startRun(phone);
 	await phone.walk(5);
+	await phone.loginSaved();
 	const before = phone.pointsOnDisk();
 	const pid = phone.pid()!;
-	phone.shell('run-as', APP, 'kill', '-9', pid);
+	phone.shell('kill', '-9', pid);
 
 	// Nobody opens the app; Android brings the service back.
 	await expect.poll(() => phone.pid(), { timeout: 30_000 }).not.toBe(pid);
@@ -79,6 +80,22 @@ test('the app is killed mid-run: tracking goes on by itself and nothing is lost'
 	const run = await finish(page, api);
 	expect(run.totalDistance).toBeCloseTo(totalDistanceKm, 1);
 	expect(run.gpsTrack.filter((p) => p.gap)).toHaveLength(1);
+});
+
+test('a run started right after the last one was stopped is recorded', async ({ phone }) => {
+	const page = await startRun(phone);
+	for (let i = 0; i < 10; i++) {
+		await page.evaluate(() => {
+			const bridge = (window as any).AndroidBridge;
+			// Keeps the app busy, so that the stop is carried out after the next start
+			bridge.startLocationService('{}', false);
+			bridge.stopLocationService();
+			bridge.startLocationService('{}', false);
+		});
+		// It used to be ended together with the last one a moment later.
+		await new Promise((r) => setTimeout(r, 1_500));
+		expect((await phone.session(page)).tracking, `run ${i + 1}`).toBe(true);
+	}
 });
 
 test('back on the start page during a run leaves the app running', async ({ phone, api }) => {
@@ -165,20 +182,15 @@ test('finished without a server: the run waits and is uploaded once', async ({ p
 });
 
 test('without access to the location it says so', async ({ phone }) => {
-	const page = await phone.reset('fitness');
-	for (const p of ['ACCESS_BACKGROUND_LOCATION', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
-		phone.shell('pm', 'revoke', APP, `android.permission.${p}`);
-		// Denied for good, so that Android doesn't ask again.
-		phone.shell('pm', 'set-permission-flags', APP, `android.permission.${p}`, 'user-set', 'user-fixed');
+	const page = await phone.reset('fitness', RUNTIME_PERMISSIONS.filter((p) => !p.includes('LOCATION')));
+	// Denied for good, so that Android doesn't ask.
+	for (const p of RUNTIME_PERMISSIONS.filter((p) => p.includes('LOCATION'))) {
+		phone.shell('pm', 'set-permission-flags', APP, p, 'user-set', 'user-fixed');
 	}
-	// Revoking ends the app, but not at once.
-	void page;
-	phone.shell('am', 'force-stop', APP);
-	const again = await phone.open();
-	await openGpsSetup(phone, again);
-	await again.locator('.gps-start-btn').click();
-	await expect(again.getByText(/access to your location/i)).toBeVisible();
-	await expect(again.locator('.gps-start-btn')).toBeEnabled();
+	await openGpsSetup(phone, page);
+	await page.locator('.gps-start-btn').click();
+	await expect(page.getByText(/access to your location/i)).toBeVisible();
+	await expect(page.locator('.gps-start-btn')).toBeEnabled();
 });
 
 test('a set ticked off in the notification counts in the app', async ({ phone }) => {
@@ -257,4 +269,85 @@ test('the end of a rest is heard with the screen off', async ({ phone }) => {
 		phone.wake();
 		await page.evaluate(() => (window as any).AndroidBridge.stopWorkoutService());
 	});
+});
+
+test('first run: every permission is asked for, and recording starts', async ({ phone, api }) => {
+	const page = await phone.reset('fitness', []);
+	await openGpsSetup(phone, page);
+	await phone.allow('while-in-use');
+	await phone.allow(); // notifications
+	await phone.allow(); // physical activity, for the cadence
+	// Location in the background is a choice on a page of the system settings.
+	await phone.press('Allow all the time');
+	phone.shell('input', 'keyevent', 'KEYCODE_BACK');
+	const granted = phone.shell('dumpsys', 'package', APP);
+	for (const p of RUNTIME_PERMISSIONS) expect(granted).toMatch(new RegExp(`${p}: granted=true`));
+	// The map preview is running already.
+	await expect.poll(async () => (await phone.session(page)).prestart).toBe(true);
+
+	await page.locator('.gps-start-btn').click();
+	await phone.walk(6);
+	expect((await phone.session(page)).totalDistanceKm).toBeGreaterThan(0.1);
+	await finish(page, api);
+});
+
+test('location only while using the app: screen off is fine, after a kill it says tracking stopped', async ({ phone, api }) => {
+	const page = await phone.reset('fitness', RUNTIME_PERMISSIONS.filter((p) => !p.endsWith('BACKGROUND_LOCATION')));
+	await openGpsSetup(phone, page);
+	// Asked for "all the time" on a page of the system settings, and left at that
+	await phone.press('Allow only while using the app');
+	phone.shell('input', 'keyevent', 'KEYCODE_BACK');
+	await page.locator('.gps-start-btn').click();
+	await phone.walk(3);
+	phone.shell('input', 'keyevent', 'KEYCODE_SLEEP');
+	const before = phone.pointsOnDisk();
+	await phone.walk(5);
+	expect(phone.pointsOnDisk()).toBeGreaterThanOrEqual(before + 4);
+	phone.wake();
+
+	await phone.loginSaved();
+	const pid = phone.pid()!;
+	phone.shell('input', 'keyevent', 'KEYCODE_HOME');
+	phone.shell('kill', '-9', pid);
+	// Android brings the service back, but such a one gets no location. Better said than
+	// a notification that goes on counting the time.
+	await expect.poll(() => phone.notifications().join('\n'), { timeout: 40_000 }).toContain('GPS tracking interrupted');
+	expect(phone.notifications().join('\n')).not.toContain('Tracking GPS');
+
+	await phone.pressInNotification('Bocken — GPS tracking interrupted');
+	const again = await phone.open();
+	await again.waitForURL(/\/fitness\/workout\/active/, { waitUntil: 'commit' });
+	const at = await km(again);
+	await phone.walk(4);
+	await expect.poll(() => km(again)).toBeGreaterThan(at + 0.08);
+	expect((await finish(again, api)).gpsTrack.filter((p) => p.gap)).toHaveLength(1);
+});
+
+test('the battery dies mid-run: at most the last point is missing', async ({ phone, api }) => {
+	test.setTimeout(400_000);
+	await startRun(phone);
+	await phone.walk(6);
+	const before = phone.pointsOnDisk();
+	await phone.powerCycle();
+	expect(phone.pointsOnDisk()).toBeGreaterThanOrEqual(before - 1);
+
+	const page = await reopen(phone);
+	await expect.poll(() => km(page)).toBeGreaterThan(0.15); // once the session is back
+	const at = await km(page);
+	await phone.walk(6); // GPS may miss one or two, fresh after the start
+	await expect.poll(() => km(page)).toBeGreaterThan(at + 0.08);
+	await finish(page, api);
+});
+
+test('the notification leads back to the workout', async ({ phone }) => {
+	const page = await phone.reset('fitness');
+	await page.evaluate(() => {
+		const set = { exerciseIdx: 0, setIdx: 0, exerciseName: 'Squat', setLabel: 'Set 1 of 1', weight: 60, reps: 8, isDuration: false, holdSecs: 0, restSecs: 60 };
+		(window as any).AndroidBridge.startWorkoutService(JSON.stringify({ sets: [set] }));
+	});
+	phone.shell('input', 'keyevent', 'KEYCODE_HOME');
+	await phone.pressInNotification('Squat · Set 1 of 1');
+	// There is no workout behind this notification, so the page leads on from /active.
+	await page.waitForURL(/\/fitness\/workout/, { waitUntil: 'commit' });
+	await expect.poll(() => phone.shell('dumpsys', 'activity', 'activities')).toMatch(/topResumedActivity=.*org\.bocken\.app/);
 });

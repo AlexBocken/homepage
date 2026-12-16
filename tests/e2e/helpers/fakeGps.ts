@@ -19,11 +19,14 @@ export type FakeOptions = {
 	/** Instead of a GPS workout: a strength workout that includes the run. It began with
 	 *  the recording ten minutes ago and was paused for five of them. */
 	strength?: boolean;
+	/** The page's copy of the workout is from before the last pause or start, as after an
+	 *  empty battery: it says the opposite of `paused`. */
+	staleCopy?: boolean;
 };
 
 export async function installFakeApp(page: Page, opts: FakeOptions) {
 	await page.addInitScript(
-		({ count, seedWorkout, paused, pauseGap, strength }) => {
+		({ count, seedWorkout, paused, pauseGap, strength, staleCopy }) => {
 			const KEY = 'e2e_fake_gps';
 			const read = () => JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
 			const write = (s: unknown) => sessionStorage.setItem(KEY, JSON.stringify(s));
@@ -66,6 +69,9 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 							restTotal: 0,
 							restExerciseIdx: -1,
 							restSetIdx: -1,
+							// Saved on the setup screen, a moment before the start
+							...(staleCopy && { paused: !paused }),
+							...(staleCopy && !paused && { elapsed: 0, savedAt: start - 5000 }),
 							...(strength && {
 								mode: 'manual',
 								activityType: null,
@@ -130,7 +136,7 @@ export async function installFakeApp(page: Page, opts: FakeOptions) {
 				consumePendingRoute: () => '',
 			};
 		},
-		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused, pauseGap: !!opts.pauseGap, strength: !!opts.strength }
+		{ count: POINTS, seedWorkout: opts.seedWorkout, paused: opts.paused, pauseGap: !!opts.pauseGap, strength: !!opts.strength, staleCopy: !!opts.staleCopy }
 	);
 }
 

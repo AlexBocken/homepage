@@ -194,6 +194,15 @@ export function createGpsTracker() {
 		}
 	}
 
+	/** A recording found on attaching, until the page has asked for it. */
+	let _found: { paused: boolean; startTimeMs: number } | null = null;
+	/** The recording this tracker picked up instead of starting one; handed out once. */
+	function takeFound() {
+		const found = _found;
+		_found = null;
+		return found;
+	}
+
 	function startPolling() {
 		if (_pollTimer !== null) return;
 		_pollTimer = setInterval(pollPoints, POLL_INTERVAL_MS);
@@ -223,6 +232,7 @@ export function createGpsTracker() {
 			track = [];
 		}
 		_prestart = state.prestart;
+		_found = state.prestart ? null : { paused: state.paused, startTimeMs: state.startTimeMs };
 		isTracking = true;
 		startPolling();
 		// A resume from disk happens on native's main thread, a moment after the call
@@ -459,6 +469,7 @@ export function createGpsTracker() {
 		getAvailableTtsVoices,
 		hasTtsEngine,
 		installTtsEngine,
+		takeFound,
 		pauseTracking,
 		resumeTracking,
 		ensurePermissions

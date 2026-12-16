@@ -27,6 +27,7 @@ class TrackingRig {
     init {
         shadowOf(app).grantPermissions(
             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
             Manifest.permission.ACTIVITY_RECOGNITION, Manifest.permission.POST_NOTIFICATIONS
         )
         shadowOf(locations).setProviderEnabled(LocationManager.GPS_PROVIDER, true)

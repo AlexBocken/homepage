@@ -144,6 +144,22 @@ class LocationForegroundServiceTest {
         }
     }
 
+    @Test fun `restarted in the background without access to the location it says so`() {
+        val rig = TrackingRig().start()
+        repeat(6) { rig.move(10.0) }
+        rig.die()
+        shadowOf(rig.app).denyPermissions(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        rig.resume(bySystem = true)
+        assertFalse(rig.state.getBoolean("tracking"))
+        assertNotNull(rig.notification(LocationForegroundService.INTERRUPTED_NOTIFICATION_ID))
+
+        // Opening the app is all it takes.
+        rig.resume()
+        assertTrue(rig.state.getBoolean("tracking"))
+        assertEquals(6, rig.points.size)
+        assertNull(rig.notification(LocationForegroundService.INTERRUPTED_NOTIFICATION_ID))
+    }
+
     @Test fun `the stretch covered while killed is no straight line, on the page either`() {
         val rig = TrackingRig().start()
         repeat(6) { rig.move(10.0) }
@@ -167,6 +183,20 @@ class LocationForegroundServiceTest {
         rig.die()
         rig.resume()
         assertEquals(8, rig.points.size)
+    }
+
+    @Test fun `after an empty battery the total catches up with the saved route`() {
+        val rig = TrackingRig().start()
+        repeat(4) { rig.move(10.0) }
+        val prefs = rig.app.getSharedPreferences("gps_session", android.content.Context.MODE_PRIVATE)
+        val older = prefs.getFloat("totalDistanceKm", 0f)
+        repeat(3) { rig.move(10.0) }
+        rig.die()
+        // The route made it to disk, the counters written along with it did not
+        prefs.edit().putFloat("totalDistanceKm", older).commit()
+        rig.resume()
+        assertEquals(rig.metresOnPage, rig.metres, 0.5)
+        assertEquals(60.0, rig.metres, 0.5)
     }
 
     @Test fun `a run killed while paused comes back paused`() {
@@ -238,6 +268,13 @@ class LocationForegroundServiceTest {
         LocationForegroundService.markStopped(rig.app)
         rig.service.finish()
         assertTrue(shadowOf(rig.service).isStoppedBySelf)
+    }
+
+    @Test fun `stopping is meant for the last start only, not for one on its way`() {
+        val rig = TrackingRig().start()
+        rig.service.onStartCommand(android.content.Intent(rig.app, LocationForegroundService::class.java), 0, 7)
+        rig.service.finish()
+        assertEquals(7, shadowOf(rig.service).stopSelfId)
     }
 
     @Test fun `a new run started while the last summary is spoken is not ended with it`() {

@@ -13,11 +13,16 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// The release build as tested in the emulator (scripts/e2e/android.sh): shrunk like the
+// real one, but it may load the test server over http and be driven from outside.
+val e2e = System.getenv("BOCKEN_E2E") == "1"
+
 android {
     compileSdk = 36
     namespace = "org.bocken.app"
     defaultConfig {
-        manifestPlaceholders["usesCleartextTraffic"] = "false"
+        manifestPlaceholders["usesCleartextTraffic"] = e2e.toString()
+        buildConfigField("boolean", "E2E", e2e.toString())
         applicationId = "org.bocken.app"
         minSdk = 24
         targetSdk = 37

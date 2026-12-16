@@ -65,6 +65,29 @@ test('a reload mid-run keeps the route, and finishing saves all of it', async ({
 	}
 });
 
+for (const paused of [false, true]) {
+	test(`after an empty battery the run is still ${paused ? 'paused' : 'running'}, whatever the page last saved`, async ({ page, request }) => {
+		await installFakeApp(page, { seedWorkout: true, paused, staleCopy: true });
+		try {
+			await gotoHydrated(page, '/fitness/workout/active');
+			await expect(distance(page)).toBeVisible();
+			const icon = page.locator('.gps-overlay-pause svg');
+			await expect(icon).toHaveClass(paused ? /play/ : /pause/);
+			// Ten minutes since the start, not since this page was opened
+			if (!paused) await expect(page.locator('.gps-workout-stats')).toContainText(/10:\d\d/);
+			expect((await fakeState(page)).paused).toBe(paused);
+
+			// And so it is for the server, and after a reload
+			await expect.poll(async () => (await (await request.get('/api/fitness/workout/active')).json()).workout?.paused).toBe(paused);
+			await page.reload();
+			await expect(icon).toHaveClass(paused ? /play/ : /pause/);
+			expect((await fakeState(page)).paused).toBe(paused);
+		} finally {
+			await request.delete('/api/fitness/workout/active');
+		}
+	});
+}
+
 test('the distance keeps growing after a reload and after moving between pages', async ({ page, request }) => {
 	await installFakeApp(page, { seedWorkout: true, paused: false });
 	const km = async () => Number((await distance(page).textContent())?.trim());

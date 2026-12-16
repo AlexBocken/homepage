@@ -58,6 +58,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     page = webView
+    if (BuildConfig.E2E) WebView.setWebContentsDebuggingEnabled(true)
     webView.addJavascriptInterface(AndroidBridge(this), "AndroidBridge")
   }
 

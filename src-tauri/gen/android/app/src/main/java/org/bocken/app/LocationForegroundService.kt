@@ -340,7 +340,12 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         notificationManager = getSystemService(NotificationManager::class.java)
     }
 
+    /** Stopping names the start it is meant for. Without it, a run started right after
+     *  the last one was stopped went down with that one: nothing recorded, no word of it. */
+    private var latestStartId = 0
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         dropSummary()
         // A null intent is the system restarting us (START_STICKY) after it killed the
         // process. That used to fall through the reset below and leave a zombie service
@@ -370,6 +375,16 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Restarted by the system in the background, a service gets locations only with
+        // "allow all the time". Without it the notification would go on counting while
+        // nothing is recorded: say so, and leave the session for the page to resume.
+        if (intent == null && !mayUseLocationInBackground()) {
+            Log.w(TAG, "Restarted without access to the location — leaving the session on disk")
+            if (getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("active", false)) notifyInterrupted()
+            stopSelf(latestStartId)
+            return START_NOT_STICKY
+        }
+
         if (resume) {
             if (!restoreSession()) {
                 Log.d(TAG, "Nothing to resume — stopping")
@@ -378,7 +393,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
                     @Suppress("DEPRECATION")
                     stopForeground(true)
                 }
-                stopSelf()
+                stopSelf(latestStartId)
                 return START_NOT_STICKY
             }
             resumedSession = true
@@ -400,7 +415,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             Log.w(TAG, "Foreground start refused — leaving the session on disk")
             closeTrackWriter()
             notifyInterrupted()
-            stopSelf()
+            stopSelf(latestStartId)
             return START_NOT_STICKY
         }
         notificationManager?.cancel(INTERRUPTED_NOTIFICATION_ID)
@@ -551,6 +566,16 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
             allPoints.clear()
             allPoints.addAll(restored)
             legacyCursor = 0
+        }
+        // The points are on disk at once, the counters a while later: after an empty
+        // battery the total lags behind the route. Count again, as the page does.
+        val routeKm = restored.zipWithNext().sumOf { (a, b) ->
+            if (b.optBoolean("gap") || b.optBoolean("paused") || a.optBoolean("paused")) 0.0
+            else haversineKm(a.getDouble("lat"), a.getDouble("lng"), b.getDouble("lat"), b.getDouble("lng"))
+        }
+        if (routeKm > totalDistanceKm) {
+            intervalAccumulatedDistanceKm += routeKm - totalDistanceKm
+            totalDistanceKm = routeKm
         }
         Log.d(TAG, "Resumed session $sessionId from disk: ${restored.size} points, ${"%.2f".format(totalDistanceKm)} km")
         return true
@@ -1101,6 +1126,11 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         notificationManager?.notify(NOTIFICATION_ID, notification)
     }
 
+    private fun mayUseLocationInBackground(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
     private fun hasActivityRecognitionPermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
         return ContextCompat.checkSelfPermission(
@@ -1257,7 +1287,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         val speaker = tts.takeIf { ttsReady }
         val config = ttsConfig
         if (summary == null || speaker == null || config == null) {
-            stopSelf()
+            stopSelf(latestStartId)
             return
         }
         // Not stopTracking()'s to shut down any more
@@ -1281,7 +1311,7 @@ class LocationForegroundService : Service(), TextToSpeech.OnInitListener, Sensor
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val done = Runnable {
             if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.abandonAudioFocusRequest(focus)
-            stopSelf()
+            stopSelf(latestStartId)
         }
         if (focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) audio.requestAudioFocus(focus)
         speaker.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
