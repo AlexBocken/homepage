@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "2.178.6",
+  "version": "2.178.7",
   "private": true,
   "type": "module",
   "imports": {
