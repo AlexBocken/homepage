@@ -341,8 +341,17 @@ def video_commands(slug: str, size: int, frames: str, out: str) -> list[list[str
 	return calls
 
 
+def master_mp4_commands(slug: str, size: int, frames: str, out: str) -> list[list[str]]:
+	"""The full-size loop on each theme's page colour, for the full-screen view in Safari."""
+	fps = f'{choreo.EXERCISES[slug].fps:g}'
+	return [['ffmpeg', '-nostdin', '-y', '-v', 'error', '-framerate', fps, '-i', f'{frames}/%04d.png', '-filter_complex',
+		f'color=c={colour}:s={size}x{size}:r={fps},format=gbrp[bg];[0:v]format=gbrap[fg];[bg][fg]overlay=shortest=1:format=gbrp{label(slug, size)},{TO_MP4}[v]',
+		'-map', '[v]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-movflags', '+faststart', f'{out}/render-4k-{theme}.mp4']
+		for theme, colour in page_colours().items()]
+
+
 def master_command(slug: str, size: int, frames: str, out: str) -> list[str]:
-	"""The loop at the full size of its frames, transparent: to keep, the site doesn't show it."""
+	"""The loop at the full size of its frames, transparent, for the full-screen view."""
 	return ['ffmpeg', '-nostdin', '-y', '-v', 'error', '-framerate', f'{choreo.EXERCISES[slug].fps:g}', '-i', f'{frames}/%04d.png', '-vf', f'format=rgba{label(slug, size)}',
 		'-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '22', '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', f'{out}/render-4k.webm']
 
@@ -457,7 +466,7 @@ def bulk_one(slug: str, size: int, samples: int, host: str, remote: str, blender
 	scene.unlink()
 	run(['ssh', host, f'cd {at} && {blender} -b --factory-startup -P render.py -- . > render.log 2>&1; '
 		f'test $(find {slug} -name "*.png" -size +0 | wc -l) -eq {n} || {{ echo "{slug}: frames are missing" >&2; tail -3 render.log >&2; exit 1; }}'], quiet=True)
-	calls = ' && '.join(shlex.join(c) for c in [*video_commands(slug, size, slug, 'videos'), *([master_command(slug, size, slug, 'videos')] if size > SITE_SIZE else [])])
+	calls = ' && '.join(shlex.join(c) for c in [*video_commands(slug, size, slug, 'videos'), *([master_command(slug, size, slug, 'videos'), *master_mp4_commands(slug, size, slug, 'videos')] if size > SITE_SIZE else [])])
 	run(['ssh', '-T', host, f'cd {at} && mkdir -p videos && {calls} && rm -f {slug}.blend'], quiet=True)
 	run(['rsync', '-a', f'{host}:{at}/videos/', f'{loop}/'], quiet=True)
 	with open(QUEUE / 'publish.lock', 'w') as lock:
@@ -555,6 +564,10 @@ def publish() -> None:
 		videos = {SITE / f'{slug}{part}': loop / f'render{part}' for part in ('.webm', '-light.mp4', '-dark.mp4')}
 		if ex.reviewed and all(v.exists() for v in videos.values()):
 			wanted |= videos
+			# The 4K ones for the full-screen view, if they are all there and not older than the rest.
+			large = {SITE / f'{slug}-4k{part}': loop / f'render-4k{part}' for part in ('.webm', '-light.mp4', '-dark.mp4')}
+			if all(v.exists() and v.stat().st_mtime >= videos[SITE / f'{slug}.webm'].stat().st_mtime - 3600 for v in large.values()):
+				wanted |= large
 			if (loop / 'icon.webp').exists():
 				sprites[slug] = loop / 'icon.webp'
 	from lib import icons as ic
@@ -568,7 +581,7 @@ def publish() -> None:
 		part = to.with_name(f'.{to.name}')  # never a half-written file under the real name
 		shutil.copyfile(src, part)
 		part.replace(to)
-	print(f'{SITE.relative_to(REPO)}: {sum(f.suffix == '.webm' for f in wanted)} exercises, {len(changed)} files updated')
+	print(f'{SITE.relative_to(REPO)}: {sum(f.suffix == '.webm' and not f.stem.endswith('-4k') for f in wanted)} exercises, {len(changed)} files updated')
 
 
 def review_page(base: Path) -> Path:

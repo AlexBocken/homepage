@@ -2,11 +2,15 @@
  * The looping 3D animation on an exercise page. `pnpm motion render` puts three
  * files per exercise in `static/fitness/motion/`: a WebM with a transparent
  * background, and an MP4 on each theme's page colour for browsers that can't
- * show the transparency. With them comes `icons.svg`, the flat icons of all
+ * show the transparency. The same in 4K, for the full-screen view, have `-4k` in their names. With them comes `icons.svg`, the flat icons of all
  * exercises for lists (`ExerciseThumbnail.svelte`).
  */
 
-export type ExerciseMotion = { transparent: string } | { light: string; dark: string };
+/** The files of one size. */
+export type MotionFiles = { transparent: string } | { light: string; dark: string };
+
+/** What the page shows, and, if there is one, the same in 4K for the full-screen view. */
+export type ExerciseMotion = MotionFiles & { large?: MotionFiles };
 
 /**
  * WebKit (Safari, and every browser on iOS) plays VP9 but paints the transparent
@@ -49,9 +53,16 @@ export function exerciseMotion(
 	userAgent: string | null,
 	hashes: Hashes
 ): ExerciseMotion | null {
-	const transparent = fileUrl(`${id}.webm`, hashes);
-	const light = fileUrl(`${id}-light.mp4`, hashes);
-	const dark = fileUrl(`${id}-dark.mp4`, hashes);
-	if (lacksVideoTransparency(userAgent)) return light && dark ? { light, dark } : null;
-	return transparent ? { transparent } : null;
+	const files = (size: string): MotionFiles | null => {
+		if (!lacksVideoTransparency(userAgent)) {
+			const transparent = fileUrl(`${id}${size}.webm`, hashes);
+			return transparent ? { transparent } : null;
+		}
+		const light = fileUrl(`${id}${size}-light.mp4`, hashes);
+		const dark = fileUrl(`${id}${size}-dark.mp4`, hashes);
+		return light && dark ? { light, dark } : null;
+	};
+	const shown = files('');
+	const large = files('-4k');
+	return shown && (large ? { ...shown, large } : shown);
 }

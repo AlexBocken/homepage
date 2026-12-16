@@ -10,8 +10,10 @@ test.use({ storageState: storageStateFor('fitness') });
 test.skip(!existsSync('static/fitness/motion/squat-barbell.webm'), 'no exercise loops in this checkout');
 
 const PAGE = '/fitness/exercises/squat-barbell';
-const loop = (page: Page) => page.getByRole('button', { name: /(Pause|Play) animation/ });
-const source = (page: Page) => page.locator('video').evaluate((v: HTMLVideoElement) => new URL(v.currentSrc).pathname);
+/** The animation on the page: a link to its large view where there is one, else a button that pauses it. */
+const loop = (page: Page) => page.locator('.motion');
+const small = (page: Page) => page.locator('video').first();
+const source = (page: Page) => page.locator('video').first().evaluate((v: HTMLVideoElement) => new URL(v.currentSrc).pathname);
 
 /** Some exercise that has no loop yet. Which ones do changes with every render, so ask. */
 async function withoutLoop(page: Page): Promise<{ id: string; name: string }> {
@@ -22,15 +24,48 @@ async function withoutLoop(page: Page): Promise<{ id: string; name: string }> {
 	return plain!;
 }
 
-test('plays a transparent loop that a tap pauses', async ({ page }) => {
+test('plays a transparent loop', async ({ page }) => {
 	await gotoHydrated(page, PAGE);
 	await expect(page.locator('video source')).toHaveAttribute('src', /^\/fitness\/motion\/squat-barbell\.webm\?v=\w+$/);
-	await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+	await expect.poll(() => small(page).evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+});
 
-	await expect(loop(page)).toHaveAccessibleName(/Pause animation/);
-	await loop(page).click();
-	await expect(loop(page)).toHaveAccessibleName(/Play animation/);
-	expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+test('opens large, in 4K, at a chosen speed, and goes on where it was', async ({ page }) => {
+	test.skip(!existsSync('static/fitness/motion/squat-barbell-4k.webm'), 'no 4K loop in this checkout');
+	await gotoHydrated(page, PAGE);
+	// A tap opens it, rather than pausing the small one.
+	const expand = page.getByRole('link', { name: /Full screen/ });
+	await expect(expand).toHaveAttribute('href', /^\/fitness\/motion\/squat-barbell-4k\.webm\?v=\w+$/);
+	await expect.poll(() => small(page).evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.5);
+
+	await expand.click();
+	const view = page.getByRole('dialog', { name: /in full screen|full screen/i });
+	await expect(view).toBeVisible();
+	const big = view.locator('video');
+	await expect(big).toHaveAttribute('src', /squat-barbell-4k\.webm/);
+	// The 4K file only now, and from about where the small one was.
+	await expect.poll(() => big.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
+	expect(await big.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+	expect(await page.locator('video').first().evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+
+	await view.getByRole('button', { name: '½×' }).click();
+	await expect(view.getByRole('button', { name: '½×' })).toHaveAttribute('aria-pressed', 'true');
+	expect(await big.evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(0.5);
+	await expect(view.getByRole('button', { name: /(Pause|Play) animation/ })).toHaveCount(0);
+	await big.click();
+	expect(await big.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+
+	await view.getByRole('button', { name: 'Close full screen' }).click();
+	await expect(view).toBeHidden();
+	await expect(page.locator('video')).toHaveCount(1);
+	await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+
+	// Esc closes it too.
+	await expand.click();
+	await expect(view).toBeVisible();
+	await page.keyboard.press('Escape');
+	if (await view.isVisible()) await page.keyboard.press('Escape'); // the first one may only leave the browser's full screen
+	await expect(view).toBeHidden();
 });
 
 test('stands beside every tab on a wide screen', async ({ page }) => {
@@ -96,11 +131,17 @@ test('an exercise without a loop shows no video and no icon', async ({ page }) =
 test.describe('with reduced motion', () => {
 	test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-	test('waits for a tap', async ({ page }) => {
+	test('stands still, also in the large view, until asked', async ({ page }) => {
 		await gotoHydrated(page, PAGE);
-		await expect(loop(page)).toHaveAccessibleName(/Play animation/);
+		await expect.poll(() => small(page).evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 		await loop(page).click();
-		await expect(loop(page)).toHaveAccessibleName(/Pause animation/);
+		const view = page.getByRole('dialog');
+		const big = view.locator('video');
+		await expect.poll(() => big.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
+		expect(await big.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+		// No play button: picking a speed starts it.
+		await view.getByRole('button', { name: '½×' }).click();
+		await expect.poll(() => big.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
 	});
 });
 
@@ -118,11 +159,13 @@ test.describe('on Apple devices', () => {
 		const setTheme = (theme: string) => page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
 		await setTheme('light');
 		await expect.poll(() => source(page)).toBe('/fitness/motion/squat-barbell-light.mp4');
+		if (existsSync('static/fitness/motion/squat-barbell-4k-light.mp4')) {
+			await expect(page.getByRole('link', { name: /Full screen/ })).toHaveAttribute('href', /squat-barbell-4k-light\.mp4/);
+		}
 
 		// Paused stays paused when the file is swapped. (Playwright's Chromium has no H.264 decoder and
 		// never starts these files, so this only bites in a browser that has one.)
-		if (await page.locator('video').evaluate((v: HTMLVideoElement) => !v.paused)) await loop(page).click();
-		await expect(loop(page)).toHaveAccessibleName(/Play animation/);
+		await small(page).evaluate((v: HTMLVideoElement) => v.pause());
 		await setTheme('dark');
 		await expect.poll(() => source(page)).toBe('/fitness/motion/squat-barbell-dark.mp4');
 		expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
