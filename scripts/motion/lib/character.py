@@ -8,8 +8,9 @@ Blender stage animates both bodies with the same code.
 It adds bones the rig doesn't have:
 - twist helpers. A shoulder that turns about its own axis wrings the skin like a
   towel, so the turn is spread along the upper arm (_0 none, _half half, then the joint
-  itself). The forearm is the same: _0 at the elbow, the joint half way, the wrist all of it.
-- a bend helper (elbow_half), turned half as far as the forearm: it keeps the elbow round.
+  itself). The forearm is the same: _0 at the elbow, the joint half way, elbow_full all of it above the wrist.
+  When the hand bends back (flat on the floor), only the hand does: the bend isn't a twist.
+- bend helpers (elbow_half, knee_half), turned half as far as the forearm or shin: they keep the joint round.
 - fingers, closed around whatever the hands hold.
 """
 
@@ -33,7 +34,7 @@ def _bones():
 		tail[f'{s}_foot'] = A_POSE[J[f'{s}_foot']] + [figure.SIGN[i] * 0.025, -0.012, 0.075]
 		fingers = figure.finger_points(i)
 		tail[f'{s}_wrist'] = fingers['middle'][0]
-		for helper, joint in ((f'{s}_shoulder_0', 'shoulder'), (f'{s}_shoulder_half', 'shoulder'), (f'{s}_elbow_0', 'elbow'), (f'{s}_elbow_half', 'elbow')):
+		for helper, joint in ((f'{s}_shoulder_0', 'shoulder'), (f'{s}_shoulder_half', 'shoulder'), (f'{s}_elbow_0', 'elbow'), (f'{s}_elbow_half', 'elbow'), (f'{s}_elbow_full', 'elbow'), (f'{s}_knee_half', 'knee')):
 			names.append(helper)
 			parents.append(PARENTS[J[f'{s}_{joint}']])
 			head.append(A_POSE[J[f'{s}_{joint}']])
@@ -50,7 +51,7 @@ def _bones():
 BONE_NAMES, BONE_PARENTS, HEADS, TAILS = _bones()
 B = {n: i for i, n in enumerate(BONE_NAMES)}
 METRES = figure.HEIGHT / figure.MODEL_HEIGHT
-HELPERS = [n for n in BONE_NAMES if n.endswith(('_0', '_half'))]
+HELPERS = [n for n in BONE_NAMES if n.endswith(('_0', '_half', '_full'))]
 
 
 def _one(q):
@@ -72,11 +73,15 @@ def _sculpted_arm(side: int) -> dict[str, np.ndarray]:
 		'elbow': quat.slerp(fore_0, hand, 0.5), 'wrist': hand}
 
 
+def _twist(q: np.ndarray, axis: np.ndarray) -> np.ndarray:
+	"""Only q's turn about `axis` (both in the same frame)."""
+	axis = rig.unit(axis)
+	return quat.normalize(np.concatenate([np.sum(q[:, :3] * axis, -1, keepdims=True) * axis, q[:, 3:]], axis=-1))
+
+
 def _untwist(q: np.ndarray, axis: np.ndarray) -> np.ndarray:
 	"""q without its turn about `axis` (both in the parent's frame)."""
-	axis = rig.unit(axis)
-	twist = np.concatenate([np.sum(q[:, :3] * axis, -1, keepdims=True) * axis, q[:, 3:]], axis=-1)
-	return quat.mul(q, quat.inv(quat.normalize(twist)))
+	return quat.mul(q, quat.inv(_twist(q, axis)))
 
 
 def finger_axis(side: int, finger: str) -> np.ndarray:
@@ -93,8 +98,12 @@ def finger_axis(side: int, finger: str) -> np.ndarray:
 	return rig.unit(np.cross(d, palm))
 
 
-def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float = 1.0) -> dict:
-	"""Rig motion (metres) -> the character's bones: local rotations, root, rest heads and tails in metres."""
+def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, float] = 1.0) -> dict:
+	"""Rig motion (metres) -> the character's bones: local rotations, root, rest heads and tails in metres.
+
+	grip: how far the fingers close, for both hands or (left, right).
+	"""
+	closed = np.broadcast_to(grip, 2)
 	T = len(local_q)
 	_, w = skeleton.fk(local_q, root_pos, figure.REST)
 	world = np.tile(quat.IDENTITY, (T, len(BONE_NAMES), 1))
@@ -102,11 +111,15 @@ def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float = 1.0) -> dict:
 	for side, s in enumerate(SIDES):
 		a = _sculpted_arm(side)
 		S, E, W = (J[f'{s}_{n}'] for n in ('shoulder', 'elbow', 'wrist'))
-		half = quat.mul(w[:, W], quat.inv(w[:, E]))
+		# Between the forearm's middle and the hand: the other half of the twist, and the bend of the wrist.
+		along = quat.rotate(w[:, E], np.broadcast_to(figure.REST[W] - figure.REST[E], (T, 3)))
+		half = _twist(quat.mul(w[:, W], quat.inv(w[:, E])), along)
 		world[:, B[f'{s}_elbow_0']] = quat.mul(quat.mul(quat.inv(half), w[:, E]), quat.inv(a['elbow_0']))
 		for i, n in ((S, 'shoulder'), (E, 'elbow'), (W, 'wrist')):
 			world[:, i] = quat.mul(w[:, i], quat.inv(a[n]))
+		world[:, B[f'{s}_elbow_full']] = quat.mul(quat.mul(half, w[:, E]), quat.inv(a['wrist']))
 		world[:, B[f'{s}_elbow_half']] = quat.slerp(world[:, S], world[:, B[f'{s}_elbow_0']], 0.5)
+		world[:, B[f'{s}_knee_half']] = quat.slerp(world[:, J[f'{s}_hip']], world[:, J[f'{s}_knee']], 0.5)
 		collar = world[:, J[f'{s}_collar']]
 		full = quat.mul(quat.inv(collar), world[:, S])
 		none = _untwist(full, TAILS[S] - HEADS[S])
@@ -119,6 +132,6 @@ def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float = 1.0) -> dict:
 		for f in figure.finger_points(side):
 			axis = finger_axis(side, f)
 			for k, deg in enumerate(figure.curl(f)):
-				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * grip) * axis)
+				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * closed[side]) * axis)
 	return {'names': np.array(BONE_NAMES), 'parents': np.array(BONE_PARENTS), 'rest_joints': HEADS * METRES,
 		'tails': TAILS * METRES, 'local_q': quat.make_continuous(q), 'root_pos': root_pos}

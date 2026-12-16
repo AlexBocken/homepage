@@ -75,7 +75,7 @@ def main() -> None:
 	p[:, 0] = np.abs(p[:, 0])
 	# The biceps touches the lat in the armpit and has its colour.
 	t, r = along(p, SHOULDER, ELBOW)
-	face[(face == G['lats']) & (t > 0.2) & (r < 0.1)] = G['biceps']
+	face[(face == G['lats']) & (t > 0.2) & (r < 0.1) & (p[:, 2] > -0.035)] = G['biceps']
 	# The sartorius (a quadriceps in the site's data) runs past the inner knee to the shin: only tendon down there.
 	sartorius = np.nonzero(np.linalg.norm(c - SARTORIUS, axis=1) < 0.012)[0]
 	face[np.isin(d['region'], sartorius) & (p[:, 1] < 0.58)] = 0

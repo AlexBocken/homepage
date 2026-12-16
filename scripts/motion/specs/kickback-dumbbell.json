@@ -1,0 +1,63 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "kickback-dumbbell",
+	"title": "Dumbbell Kickback",
+	"notes": "Bent over, upper arms level and still, forearms back to straight arms.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 80,
+			"why": "Forearms hang at the start"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 12,
+			"why": "Arms straight at the back"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 4,
+			"why": "Trunk stays still"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

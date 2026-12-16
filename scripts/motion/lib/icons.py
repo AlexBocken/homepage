@@ -33,6 +33,8 @@ ANGLED = {'plates_at': 0.56, 'bar': 2.4, 'end': 0.4, 'join': True}
 RIG = {'tuck': True, 'margin': 1.15, 'hide': ['rig_post', 'rig_arm', 'rig_stay', 'rig_foot', 'rig_brace', 'rig_tie', 'rig_top']}
 TORSO = {'cut': 0.93}
 DUMBBELLS = {'dumbbell': 1.35}
+# A grip on a cable whose tower is left out.
+ON_CABLE = {'hide': ['tower', 'low'], 'keep': ['tower_cable'], 'cable': 6, 'fit': 'body', 'margin': 1.35}
 
 # view: direction to the camera (Blender axes; the body faces -Y, its left is +X). at: the moment, as s on the
 # way out, or {'frame': n}. Everything else is an option of blender/icon.py. ok: what the checks may find missing,
@@ -66,7 +68,7 @@ ICONS: dict[str, dict] = {
 		'keep': ['cable_left_cable', 'cable_right_cable', 'cable_left_handle', 'cable_right_handle'], 'cable': 7, 'fit': 'body', 'margin': 1.75, **TORSO},
 	'incline-bench-press-barbell': {'view': (1, -0.5, 0.22), 'at': {'frame': 1}, **ANGLED},
 	'skullcrusher-dumbbell': {'view': (1, -0.35, 0.20), 'at': 0.75},
-	'calf-raise-standing': {'view': (1, -0.12, 0.04), 'top': 0.95, 'ok': ['right leg']},
+	'calf-raise-standing': {'view': (1, -0.12, 0.04), 'top': 0.95, **DUMBBELLS, 'hide': ['post', 'post_foot'], 'ok': ['right leg', 'right arm', 'piece of equipment']},
 	'flat-leg-raise': {'view': (1, 0, 0.03), 'hide': ['mat']},
 	'lateral-raise-dumbbell': {'view': (0, -1, 0.04), 'dumbbell': 1.6, **TORSO},
 	'front-raise-dumbbell': {'view': (1, -0.15, 0.05), **DUMBBELLS, **TORSO, 'ok': ['right arm']},
@@ -75,6 +77,29 @@ ICONS: dict[str, dict] = {
 	'hip-thrust-barbell': {'view': (1, -0.12, 0.06), **ANGLED, 'plate': 0.7, 'bench_length': 0.5, 'ok': ['right leg', 'torso']},
 	'decline-crunch': {'view': (1, -0.35, 0.20), 'ok': ['right leg', 'piece of equipment']},
 	'incline-row-dumbbell': {'view': (1, -0.2, 0.02), 'ok': ['right leg']},
+	'crunch': {'view': (1, -0.15, 0.06), 'hide': ['mat'], 'ok': ['right leg', 'right arm']},
+	'glute-bridge': {'view': (1, -0.12, 0.05), 'hide': ['mat'], 'ok': ['right leg', 'right arm']},
+	'chest-fly-dumbbell': {'view': (0, -1, 0.45), 'at': 0.75, **DUMBBELLS, 'hide': ['bench_feet', 'bench_frame', 'bench_head_leg'], 'ok': ['piece of equipment']},
+	'overhead-tricep-extension-dumbbell': {'view': (0.25, -1, 0.04), 'at': 0.2, **DUMBBELLS, **TORSO, 'ok': ['head']},
+	'kickback-dumbbell': {'view': (1, 0.05, 0.05), **DUMBBELLS, 'ok': ['right arm', 'right leg']},
+	'squat': {'view': (1, -0.12, 0.05), 'ok': ['right arm', 'right leg']},
+	'reverse-lunge': {'view': (1, -0.35, 0.08), 'at': {'frame': 127}},
+	'wide-hand-push-up': {'view': (0.30, -1, 0.16), 'at': {'frame': 1}, 'ok': ['right leg', 'left leg']},
+	'close-grip-push-up': {'view': (1, -0.10, 0.06), 'at': 0.55, 'ok': ['right arm', 'right leg', 'torso']},
+	'diamond-push-up': {'view': (0.30, -1, 0.22), 'at': {'frame': 1}},
+	'leg-extension-machine': {'view': (1, -0.10, 0.04), 'at': 0.8, 'hide': ['tower', 'leg_base', 'leg_grip', 'leg_back_post'], 'ok': ['right leg', 'right arm']},
+	'leg-curl-machine': {'view': (1, 0.10, 0.05), 'at': 0.7, 'hide': ['tower', 'leg_base', 'leg_grip'], 'ok': ['right leg', 'right arm']},
+	'leg-press-machine': {'view': (1, -0.02, 0.03), 'at': 0.6, 'hide': ['press_stand', 'press_base', 'press_low', 'press_cross', 'press_top', 'press_grip', 'press_back_post', 'press_back_rail', 'press_seat_post', 'sled_cross', 'sled_arm'],
+		'ok': ['right leg', 'right arm', 'piece of equipment']},
+	'tricep-pushdown-cable': {'view': (1, -0.30, 0.05), 'at': 0.3, **ON_CABLE, 'cut': 0.75, 'ok': ['right arm', 'piece of equipment']},
+	'face-pull-cable': {'view': (1, -0.45, 0.04), 'at': 0.62, **ON_CABLE, 'cut': 0.95, 'margin': 1.5, 'ok': ['right arm']},
+	'seated-row-cable': {'view': (1, -0.12, 0.05), 'at': 0.55, **ON_CABLE, 'hide': ['tower', 'low', 'row_post', 'row_axle', 'row_base'], 'ok': ['right leg', 'plates']},
+	'front-squat-barbell': {'view': (0, -1, 0.06), **FRONT, 'ok': ['piece of the bar']},
+	'dumbbell-row': {'view': (1, -0.10, 0.06), **DUMBBELLS},
+	'reverse-fly-dumbbell': {'view': (0.35, -1, 0.10), **DUMBBELLS},
+	'hanging-leg-raise': {'view': (1, -0.55, 0.06), **RIG, 'tuck': False, 'bar': 2.6, 'rig_width': 0.8},
+	'russian-twist': {'view': (1, -0.45, 0.10), 'at': {'frame': 1}, 'hide': ['mat'], 'ok': ['right leg']},
+	'push-up': {'view': (1, -0.22, 0.10), 'at': {'frame': 1}},
 	'plank': {'view': (1, -0.30, 0.10), 'at': {'frame': 1}, 'ok': ['right arm']},
 	'shrug-barbell': {'view': (0, -1, 0.04), **FRONT, 'cut': 0.72, 'traps': 0.13},
 	'shrug-dumbbell': {'view': (0, -1, 0.04), **DUMBBELLS, 'cut': 0.72, 'traps': 0.13},

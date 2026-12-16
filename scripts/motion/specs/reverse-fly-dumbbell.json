@@ -1,0 +1,81 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "reverse-fly-dumbbell",
+	"title": "Dumbbell Reverse Fly",
+	"notes": "Bent over with a flat back, arms out to shoulder height, elbows soft.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "wrist_spread",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"min": 55,
+			"why": "Trunk close to level"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "Trunk stays still"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 40,
+			"why": "Elbows soft, not a row"
+		},
+		{
+			"metric": "wrist_spread",
+			"agg": "max",
+			"min": 1.2,
+			"why": "Arms out to the sides"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

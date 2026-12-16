@@ -1,0 +1,71 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-row-cable",
+	"title": "Seated Cable Row",
+	"notes": "Soles on the plates, knees soft, back upright, handle to the belly.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.2,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "cable_bar",
+			"grip": "row",
+			"pulley_m": [
+				0.95,
+				1.16
+			]
+		},
+		{
+			"type": "row_bench",
+			"pad_gap_m": 0.148,
+			"ends_m": [
+				-0.24,
+				0.46
+			],
+			"slope_deg": 52
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Arms straight in front"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 80,
+			"why": "Handle to the belly"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 20,
+			"why": "The back does not swing"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 0.5,
+			"why": "Soles stay on the plates"
+		}
+	]
+}

@@ -16,18 +16,22 @@
 		{
 			"type": "step",
 			"height_m": 0.14
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "post",
+			"side": "right"
 		}
 	],
 	"contacts": [
 		{
-			"joint": "left_foot",
-			"prop": "step",
-			"max_cm": 8
-		},
-		{
-			"joint": "right_foot",
-			"prop": "step",
-			"max_cm": 8
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
 		}
 	],
 	"cycle": {
@@ -48,13 +52,6 @@
 			"agg": "max",
 			"max": 15,
 			"why": "Only the ankles move"
-		},
-		{
-			"metric": "lr_asymmetry",
-			"agg": "p95",
-			"max": 12,
-			"why": "Even left/right",
-			"level": "warn"
 		}
 	]
 }

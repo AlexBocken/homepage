@@ -1,0 +1,45 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "squat",
+	"title": "Bodyweight Squat",
+	"notes": "Thighs to parallel or a little below, heels down, arms forward as a counterweight.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 100,
+			"why": "Thighs to parallel"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 45,
+			"why": "Chest stays up"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

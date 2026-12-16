@@ -15,6 +15,8 @@ step 5. The machine does the rest.
 about the bar, and the person isn't perfect. So the clip gives us the poses, the path and the rhythm, and the
 loop itself is written by hand in `lib/choreo.py`, with hands exactly on the bar and feet exactly on the floor.
 
+`pnpm motion status` shows how far every exercise is; `--missing` also lists those without anything.
+
 ## 1. Choose a clip
 
 Good enough beats pretty. In order of importance:
@@ -114,6 +116,12 @@ arms straight, trunk still. Write them from the instructions on the site, not fr
 | `foot_bench`, `back_bench` | across, under one instep or under the shoulder blades (`shift_m`) |
 | `step` (`height_m`), `mat` (`ends_m`) | under the balls of the feet, under the body |
 | `bar`, `parallel_bars`, `lat_bar` + `seat`, `cable`, `cable_bar` | the hands |
+
+**Mat or no mat** (floor exercises only), so the list looks consistent:
+
+- The worked muscles face the ceiling, or the person sits or lies on their back: with a `mat` (leg raise, crunch,
+  Russian twist).
+- The worked muscles face the floor: no mat, it would only cover what matters (plank, push-up).
 
 `pad_gap_m` is the distance from joint to surface: 0.12 to 0.15 for a back, 0.03 for an instep.
 New equipment needs an entry in three files: `specs/spec.schema.json`, `lib/props.py` (where it goes) and

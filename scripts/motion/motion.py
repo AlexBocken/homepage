@@ -17,8 +17,11 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -69,6 +72,7 @@ def ingest(slug: str, src: str | None, start: float | None, end: float | None, m
 	raw = d / 'raw.mp4'
 	if src:
 		shutil.copyfile(src, raw)
+		(d / 'source.txt').write_text(Path(src).stem + '\n')  # which exercise it shows, for `status`
 	need(raw, 'pass the filmed clip: pnpm motion ingest <slug> --src <file>')
 	cmd = ['ffmpeg', '-y', '-v', 'error']
 	if start is not None:
@@ -91,7 +95,8 @@ def extract(slug: str) -> None:
 	d = clip_dir(slug)
 	need(d / 'input.mp4', f'run: pnpm motion ingest {slug} --src <clip>')
 	job = f'{remote}/jobs/{slug}'
-	run(['ssh', host, f'mkdir -p {job}'])
+	# What an interrupted run left behind would be taken for finished.
+	run(['ssh', host, f'mkdir -p {job} && rm -rf {job}/gvhmr_out'])
 	run(['rsync', '-a', str(HERE / 'remote' / 'extract.py'), f'{host}:{remote}/extract.py'])
 	run(['rsync', '-a', str(d / 'input.mp4'), f'{host}:{job}/input.mp4'])
 	run(['ssh', host, f'cd {remote} && ./venv/bin/python extract.py --job {job}'])
@@ -268,11 +273,22 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 	print(f'rendering on {host}...', flush=True)
 	run(['ssh', host, f'rm -rf {remote} && mkdir -p {remote}'], quiet=True)
 	run(['rsync', '-a', *(str(local / f'{s}.blend') for s in slugs), str(HERE / 'remote' / 'render.py'), f'{host}:{remote}/'], quiet=True)
-	run(['ssh', host, f"cd {remote} && blender -b --factory-startup -P render.py -- . {frames} | grep --line-buffered '^RENDER'"], quiet=True)
-	run(['rsync', '-a', '--exclude=*.blend', '--exclude=render.py', f'{host}:{remote}/', f'{local}/'], quiet=True)
+	# Two processes keep the GPU busy, more are no faster; a proof is a few frames, which one does fastest.
+	workers = 1 if only else int(os.environ.get('MOTION_RENDER_WORKERS') or 2)
+	blender = 'blender -b --factory-startup -P render.py -- .'
+	others = f'for i in $(seq 2 {workers}); do {blender} > worker-$i.log 2>&1 & done; '
+	start = time.time()
+	run(['ssh', host, f"cd {remote} && {{ {others}{blender} --report {frames} | grep --line-buffered '^RENDER'; wait; }}"], quiet=True)
+	print(f'rendered in {time.time() - start:.0f} s by {workers} process{"es" if workers > 1 else ""}', flush=True)
+	run(['rsync', '-a', '--exclude=*.blend', '--exclude=render.py', '--exclude=*.log', f'{host}:{remote}/', f'{local}/'], quiet=True)
 
 	for s in slugs:
 		(local / f'{s}.blend').unlink()
+		# A process that died leaves an empty placeholder behind.
+		wanted = only[s] if only else range(1, len(np.load(base / s / 'motion.npz')['root_pos']) + 1)
+		bad = [f for f in wanted if not (p := local / s / f'{f:04d}.png').exists() or not p.stat().st_size]
+		if bad:
+			sys.exit(f'{s}: {len(bad)} frames are missing, from {bad[0]}; see worker-*.log in {host}:{remote}')
 
 
 def encode(slugs: list[str]) -> None:
@@ -319,6 +335,46 @@ def icons(slugs: list[str]) -> bool:
 	for slug, problems in lost.items():
 		print(f"{'FAIL' if problems else 'PASS'} icon {slug}", *(f'     - {p}' for p in problems), sep='\n')
 	return not any(lost.values())
+
+
+def catalogue() -> set[str]:
+	"""The ids of all exercises on the site: the hand-written ones and those from ExerciseDB."""
+	data = REPO / 'src' / 'lib' / 'data'
+	own = re.findall(r"^\t\tid: '([^']+)'", (data / 'exercises.ts').read_text(), re.M)
+	mapped = re.search(r'exerciseDbMap.*?^};', (data / 'exercisedb-map.ts').read_text(), re.M | re.S)[0]
+	retired = re.search(r'retiredExercises.*?\]\)', (data / 'exerciseAliases.ts').read_text(), re.S)[0]
+	return {*own, *re.findall(r"^\t'exr_\w+': *'([^']+)'", mapped, re.M)} - set(re.findall(r"^\t'([^']+)',", retired, re.M))
+
+
+def status(missing: bool = False) -> None:
+	"""Where every exercise stands. Read from the files, so there is no list to keep up to date."""
+	base, ids = ASSETS / 'authored', catalogue()
+	clips = {f.stem for f in (ASSETS / 'footage').glob('*.mp4')}
+	tracked = {(f.parent / 'source.txt').read_text().strip() for f in ASSETS.glob('*/gvhmr.npz') if (f.parent / 'source.txt').exists()}
+	steps: dict[str, list[str]] = {}
+	for slug in sorted(ids | clips | set(choreo.EXERCISES)):
+		video = base / slug / 'render.webm'
+		if slug in choreo.EXERCISES:
+			if not video.exists():
+				step = 'built, not rendered'
+			elif not choreo.EXERCISES[slug].reviewed:
+				step = 'rendered, needs a review'
+			elif any(f.exists() and f.stat().st_mtime > video.stat().st_mtime for f in (BODY, base / slug / 'motion.npz')):
+				step = 'on the site, newer motion or body not rendered yet'
+			else:
+				step = 'on the site'
+		elif slug in clips:
+			step = 'tracked, not built' if slug in tracked else 'clip downloaded, not tracked'
+		else:
+			step = 'nothing yet'
+		steps.setdefault(step, []).append(slug if slug in ids else f'{slug} (no such id on the site)')
+	for step in ('on the site', 'on the site, newer motion or body not rendered yet', 'rendered, needs a review', 'built, not rendered',
+			'tracked, not built', 'clip downloaded, not tracked', 'nothing yet'):
+		names = steps.get(step, [])
+		print(f'{len(names):4}  {step}')
+		if names and (step != 'nothing yet' or missing):
+			print('\n'.join(f'        {n}' for n in names))
+	print(f'{len(ids):4}  exercises on the site' + ('' if missing else '; --missing lists those without anything'))
 
 
 def publish() -> None:
@@ -479,12 +535,15 @@ def main() -> None:
 	p.add_argument('slug', nargs='+', choices=['all', *choreo.EXERCISES], metavar='slug', help="authored exercises, or 'all'")
 	p.add_argument('--proof', action='store_true', help='only two frames each, to check light and camera -> motion-assets/authored/proof/')
 	p.add_argument('--encode-only', action='store_true', help='reuse the rendered frames, e.g. after a review')
+	p.add_argument('--frames-only', action='store_true', help='stop before encoding: then --encode-only can run while the GPU host does the next batch')
 	p.add_argument('--size', type=int, default=1080)
 	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
 
 	p = sub.add_parser('icons', help='redraw the list icons, check them, then publish (render does this too)')
 	p.add_argument('slugs', nargs='*', help='all exercises by default')
 	sub.add_parser('publish', help='copy the finished loops to static/fitness/motion/ (render does this too)')
+	p = sub.add_parser('status', help='which exercises are on the site, built, tracked, or only downloaded')
+	p.add_argument('--missing', action='store_true', help='also list the exercises without anything')
 	sub.add_parser('timing', help='speed of each rep from the tracked clips -> lib/timing.json')
 	p = sub.add_parser('synth', help='write a synthetic gvhmr.npz (no GPU needed)')
 	p.add_argument('slug')
@@ -499,9 +558,14 @@ def main() -> None:
 		passed = icons(a.slugs or list(choreo.EXERCISES))
 		publish()
 		sys.exit(0 if passed else 1)
+	if a.stage == 'status':
+		return status(a.missing)
 	if a.stage == 'publish':
 		return publish()
 	if a.stage == 'track':
+		shown = clip_dir(a.name) / 'source.txt'
+		if (clip_dir(a.name) / 'raw.mp4').exists() and (not shown.exists() or shown.read_text().strip() != Path(a.src).stem):
+			sys.exit(f'{a.name} already holds another clip: take the next number, or delete motion-assets/{a.name} first')
 		ingest(a.name, a.src, a.start, a.end, False)
 		return extract(a.name)
 	if a.stage == 'measure':
@@ -518,6 +582,8 @@ def main() -> None:
 		slugs = list(choreo.EXERCISES) if 'all' in a.slug else a.slug
 		if a.proof:
 			return proof(slugs)
+		if a.frames_only:
+			return render_frames(slugs, a.size, a.samples)
 		return encode(slugs) if a.encode_only else render(slugs, a.size, a.samples)
 	if a.stage == 'author':
 		slugs = list(choreo.EXERCISES) if a.slug == 'all' else [a.slug]

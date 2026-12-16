@@ -70,7 +70,7 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		i = int(np.argmax(pos[:, 1]))
 		center = pos[i] + np.array([0.0, 0.02 if palms is None else 0.0, 0.0])
 		return {'name': name, 'type': kind, 'follow': False, 'length': float(prop.get('length', 1.2)),
-			'pos': center.tolist(), 'axis': [1.0, 0.0, 0.0]}
+			'pos': center.tolist(), 'axis': [1.0, 0.0, 0.0], 'posts': prop.get('posts', 'front')}
 	if kind == 'bench':
 		# Flat bench under the torso; the pad top sits below the lowest pelvis/spine3.
 		pel = j[:, J['pelvis']]
@@ -110,12 +110,24 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		top, middle = float(ankle[1] - prop['pad_gap_m']), float(ankle[2] - 0.185)
 		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': top, 'length': float(prop.get('length', 1.2)), 'width': 0.3,
 			'pos': [float(ankle[0]), top, middle], 'dir': [1.0, 0.0, 0.0]}
+	if kind == 'knee_bench':
+		# A flat bench along the body, under one knee and the hand on the same side.
+		side = prop['side']
+		palm, ankle = _palm(j, side, palms).mean(axis=0), j[:, J[f'{side}_ankle']].mean(axis=0)
+		# It ends just behind the ankle, so the foot can hang over.
+		end, front = float(ankle[2] - 0.035), float(palm[2] + 0.17)
+		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': float(prop['height_m']), 'length': front - end, 'width': 0.3,
+			'pos': [float((palm[0] + ankle[0]) / 2), float(prop['height_m']), (front + end) / 2], 'dir': [0.0, 0.0, 1.0]}
 	if kind == 'back_bench':
 		# A flat bench standing across, under the shoulder blades.
 		back = j[:, J['spine3']].mean(axis=0)
 		top = float(j[:, J['spine3'], 1].min() - prop['pad_gap_m'])
 		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': top, 'length': float(prop.get('length', 1.2)), 'width': 0.3,
 			'pos': [0.0, top, float(back[2] + prop.get('shift_m', 0.0))], 'dir': [1.0, 0.0, 0.0]}
+	if kind == 'post':
+		# An upright in one hand, for balance.
+		palm = _palm(j, prop['side'], palms).mean(axis=0)
+		return {'name': name, 'type': kind, 'follow': False, 'pos': palm.tolist(), 'height': float(prop.get('height_m', 1.75))}
 	if kind == 'step':
 		# A block whose edge is under the balls of the feet, the heels behind it in the air.
 		ball = (j[:, J['left_foot']] + j[:, J['right_foot']]).mean(axis=0) / 2
@@ -161,10 +173,47 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		return {'name': name, 'type': kind, 'follow': True, 'length': float(prop.get('length', 1.1)),
 			'pulley': pulley, 'pos': pos.tolist(), 'axis': axis.tolist()}
 	if kind == 'cable_bar':
-		# A straight bar in the palms on a cable from a low pulley in front.
+		# A grip in the palms on a cable from a tower in front: a straight bar, a rope or a row handle.
 		pos, axis = anchor_point(j, 'palms', palms=palms)
-		return {'name': name, 'type': kind, 'follow': True, 'length': float(prop.get('length', 0.9)),
-			'pulley': [0.0, 0.14, 0.95], 'pos': pos.tolist(), 'axis': axis.tolist()}
+		height, ahead = prop.get('pulley_m', (0.14, 0.95))
+		out = {'name': name, 'type': kind, 'follow': True, 'length': float(prop.get('length', 0.9)), 'grip': prop.get('grip', 'bar'),
+			'pulley': [0.0, float(height), float(ahead)], 'pos': pos.tolist(), 'axis': axis.tolist()}
+		if out['grip'] != 'bar':
+			out['palms'] = [_palm(j, s, palms).tolist() for s in ('left', 'right')]
+			if thumbs is not None:
+				out['thumbs'] = np.asarray(thumbs).tolist()
+		return out
+	if kind == 'leg_machine':
+		# Leg extension or curl: an arm that turns with the shins about the knees, its roller on the ankles.
+		knee, ankle = ((j[:, J[f'left_{n}']] + j[:, J[f'right_{n}']]) / 2 for n in ('knee', 'ankle'))
+		knee = knee.mean(axis=0)
+		shin = _unit(ankle - knee)
+		front = np.stack([np.zeros(len(j)), -shin[:, 2], shin[:, 1]], axis=1)  # in front of the shin
+		front *= -1 if prop['mode'] == 'extension' else 1
+		reach = float(np.linalg.norm(ankle - knee, axis=1).mean()) - 0.075
+		roller = knee + reach * shin - float(prop.get('gap_m', 0.10)) * front
+		pel, up = j[:, J['pelvis']].mean(axis=0), j[:, J['spine3']].mean(axis=0)
+		return {'name': name, 'type': kind, 'follow': True, 'mode': prop['mode'], 'knee': knee.tolist(), 'roller': roller.tolist(), 'pelvis': pel.tolist(),
+			'chest': up.tolist(), 'pad_gap': float(prop['pad_gap_m']), 'palms': [_palm(j, s, palms).mean(axis=0).tolist() for s in ('left', 'right')]}
+	if kind == 'leg_press':
+		# A sled on rails, moving with the feet; its seat is under the pelvis.
+		ball, ankle = ((j[:, J[f'left_{n}']] + j[:, J[f'right_{n}']]) / 2 for n in ('foot', 'ankle'))
+		a = np.radians(prop['slope_deg'])
+		d = np.array([0.0, np.sin(a), np.cos(a)])
+		pel, up = j[:, J['pelvis']].mean(axis=0), j[:, J['spine3']].mean(axis=0)
+		return {'name': name, 'type': kind, 'follow': True, 'along': d.tolist(), 'sole': ((ball + ankle) / 2 + float(prop['gap_m']) * d).tolist(), 'pelvis': pel.tolist(),
+			'chest': up.tolist(), 'palms': [_palm(j, s, palms).mean(axis=0).tolist() for s in ('left', 'right')]}
+	if kind == 'row_bench':
+		# A flat seat under the pelvis, with plates for the soles in front.
+		pel = j[:, J['pelvis']].mean(axis=0)
+		a = np.radians(prop['slope_deg'])  # how far the toes are up
+		soles = []
+		for s in ('left', 'right'):
+			ankle, ball = (j[:, J[f'{s}_{n}']].mean(axis=0) for n in ('ankle', 'foot'))
+			normal = np.array([0.0, np.cos(a), -np.sin(a)])
+			soles.append(((ankle + ball) / 2 - 0.062 * normal).tolist())
+		return {'name': name, 'type': kind, 'follow': False, 'top_y': float(pel[1] - prop['pad_gap_m']), 'pos': pel.tolist(),
+			'ends': [float(x) for x in prop['ends_m']], 'soles': soles, 'slope': float(a)}
 	if kind == 'seat':
 		# A machine seat under the pelvis, with a roller holding the thighs down.
 		pel = j[:, J['pelvis']].mean(axis=0)

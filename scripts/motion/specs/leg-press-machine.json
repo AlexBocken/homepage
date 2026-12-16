@@ -1,0 +1,54 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "leg-press-machine",
+	"title": "Leg Press",
+	"notes": "Back on the pad, knees to a right angle, never locked.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.1,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "leg_press",
+			"slope_deg": 45,
+			"gap_m": 0.057
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "Knees to about 90 degrees"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"min": 8,
+			"why": "Knees never locked"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 4,
+			"why": "The back stays on the pad"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}

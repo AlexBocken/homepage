@@ -18,8 +18,9 @@ from mathutils.kdtree import KDTree
 # No cap on bones per vertex: lats and armpits follow six or more, and dropping the smallest tears
 # neighbouring vertices apart. The glTF exporter keeps the strongest four for web viewers.
 MIN_WEIGHT = 0.002
-# Half the width of the bending zone of an elbow, in metres: in the crook, and behind the joint.
-CREASE, ELBOW_ROUND = 0.022, 0.045
+# Half the width of the bending zone in metres: in the crook, and on the outside of the joint.
+ELBOW, KNEE = (0.022, 0.045), (0.028, 0.065)
+GROIN = 0.045
 
 
 def smooth(x):
@@ -190,7 +191,7 @@ def build_armature(b):
 	for n, h, t in zip(names, b['rest_joints'], b['tails']):
 		e = data.edit_bones.new(n)
 		e.head, e.tail = v(h), v(t)
-		e.use_deform = not n.endswith(('_0', '_half'))
+		e.use_deform = not n.endswith(('_0', '_half', '_full'))
 	for n, p in zip(names, b['parents']):
 		if p >= 0:
 			data.edit_bones[n].parent = data.edit_bones[names[p]]
@@ -257,25 +258,65 @@ def relax(W, edges, names, rounds=60):
 	return W / W.sum(axis=1, keepdims=True)
 
 
-def bend_elbows(W, co, b, names):
-	"""Where upper arm ends and forearm begins. Automatic weights fade over a hand's width, so a bent
-	elbow collapses to a thin point. In the crook the border is a sharp crease, and both muscle bellies
-	keep their thickness and meet there. Behind the joint it is wide, with the half-way helper in the
-	middle, which keeps the elbow round."""
+def bend_joints(W, co, b, names):
+	"""Where one half of a limb ends and the other begins, at elbows and knees. Automatic weights fade over a
+	hand's width, so a bent joint collapses to a thin point. In the crook the border is a sharp crease, and both
+	muscle bellies keep their thickness and meet there. On the outside it is wide, with the half-way helper in
+	the middle, which keeps elbow and kneecap round."""
 	unit = lambda x: x / np.linalg.norm(x)
-	head = {n: b['rest_joints'][names.index(n)] for s in ('left', 'right') for n in (f'{s}_shoulder', f'{s}_elbow', f'{s}_wrist')}
+	at = lambda n: b['rest_joints'][names.index(n)]
 	for s in ('left', 'right'):
-		up, low, mid = (names.index(f'{s}_{n}') for n in ('shoulder', 'elbow', 'elbow_half'))
-		S, E, H = (head[f'{s}_{n}'] for n in ('shoulder', 'elbow', 'wrist'))
-		u, f = unit(E - S), unit(H - E)
-		across, crook = unit(u + f), unit(f - u)
-		d = co - E
-		reach = CREASE + (ELBOW_ROUND - CREASE) * smooth(0.5 - (d @ crook) / 0.05)
-		k = np.clip(0.5 + d @ across / (2 * reach), 0, 1)
-		total = W[:, up] + W[:, low]
-		W[:, up] = total * np.clip(1 - 2 * k, 0, 1)
-		W[:, mid] = total * (1 - np.abs(2 * k - 1))
-		W[:, low] = total * np.clip(2 * k - 1, 0, 1)
+		for upper, joint, end, (crease, outside) in (('shoulder', 'elbow', 'wrist', ELBOW), ('hip', 'knee', 'ankle', KNEE)):
+			up, low, mid = (names.index(f'{s}_{n}') for n in (upper, joint, f'{joint}_half'))
+			S, E, H = (at(f'{s}_{n}') for n in (upper, joint, end))
+			u, f = unit(E - S), unit(H - E)
+			across = unit(u + f)
+			if joint == 'elbow':
+				crook = unit(f - u)
+			else:  # sculpted nearly straight: the hollow of the knee is simply behind
+				crook = np.array([0.0, 0.0, -1.0])
+				crook = unit(crook - (crook @ across) * across)
+			d = co - E
+			reach = crease + (outside - crease) * smooth(0.5 - (d @ crook) / 0.05)
+			k = np.clip(0.5 + d @ across / (2 * reach), 0, 1)
+			total = W[:, up] + W[:, low]
+			W[:, up] = total * np.clip(1 - 2 * k, 0, 1)
+			W[:, mid] = total * (1 - np.abs(2 * k - 1))
+			W[:, low] = total * np.clip(2 * k - 1, 0, 1)
+
+
+def crease_hips(W, co, b, names):
+	"""Where the thigh ends and the belly begins: along the groin, from the hip bone down to the pubis.
+	Automatic weights let the thigh hold the waist too, which caves in when the leg comes up. Behind, the
+	glutes do cross the joint: there the automatic weights stay, up to the top of the hip bone."""
+	hips = [names.index(f'{s}_hip') for s in ('left', 'right')]
+	trunk = [i for i, n in enumerate(names) if n.startswith(('pelvis', 'spine'))]
+	H = b['rest_joints'][hips[0]]
+	x, y, z = np.abs(co[:, 0]), co[:, 1] - H[1], co[:, 2] - H[2]
+	hold, rest = W[:, hips].sum(axis=1), W[:, trunk].sum(axis=1)
+	# Below this line is thigh. It levels off at the hip bone.
+	line = np.interp(x, (0.0, 0.02, 0.13, 0.2), (-0.045, -0.04, 0.075, 0.085))
+	# Only the groin itself creases. Round the outside of the hip the skin stretches over a wide area.
+	front = smooth((z - 0.01) / 0.07) * (1 - smooth((x - 0.09) / 0.07))
+	crisp = smooth(0.5 + (line - y) / (2 * GROIN))
+	soft = hold * (1 - smooth((y - 0.03) / 0.27))
+	total = hold + rest
+	new = total * crisp * front + np.minimum(soft, total) * (1 - front)
+	# Between the legs both thighs and the pelvis share the skin; a crease there would push it out.
+	between = (1 - smooth((x - 0.015) / 0.045)) * smooth((0.0 - y) / 0.05)
+	new = new * (1 - between) + np.minimum(hold, total) * between
+	near = (np.abs(y) < 0.4) & (total > 1e-4)
+	# Vertices that only one of the two held get the other's share from the nearest bone.
+	side = np.where(co[:, 0] >= 0, 0, 1)
+	for k in np.nonzero(near)[0]:
+		if hold[k] > 1e-4:
+			W[k, hips] *= new[k] / hold[k]
+		else:
+			W[k, hips[side[k]]] = new[k]
+		if rest[k] > 1e-4:
+			W[k, trunk] *= (total[k] - new[k]) / rest[k]
+		else:
+			W[k, names.index('pelvis')] += total[k] - new[k]
 
 
 def spread_twist(W, co, b, names):
@@ -298,7 +339,7 @@ def spread_twist(W, co, b, names):
 		k = 2 * smooth((along(f'{s}_elbow') - 0.1) / 0.9)
 		W[:, i(f'{s}_elbow_0')] = E * np.clip(1 - k, 0, 1)
 		W[:, i(f'{s}_elbow')] = E * (1 - np.abs(1 - k))
-		W[:, i(f'{s}_wrist')] += E * np.clip(k - 1, 0, 1)
+		W[:, i(f'{s}_elbow_full')] = E * np.clip(k - 1, 0, 1)
 
 
 def store(obj, W, names):
@@ -310,10 +351,10 @@ def store(obj, W, names):
 		groups[j].add([int(v)], float(W[v, j]), 'REPLACE')
 	# Where preview.py restores the sculpted shape after bending. Not the hands and feet (a fist would
 	# shrink) nor the head (nothing bends there).
-	rigid = [i for i, n in enumerate(names) if n.endswith(('_wrist', '_1', '_2', '_3', '_foot', '_ankle')) or n == 'head']
+	rigid = [i for i, n in enumerate(names) if n.endswith(('_wrist', '_elbow_full', '_1', '_2', '_3', '_foot', '_ankle')) or n == 'head']
 	soft = 1 - smooth(W[:, rigid].sum(axis=1) * 2)
 	# Full strength on the trunk and around shoulders and hips; elbows and knees would shrink to a point.
-	limb = [i for i, n in enumerate(names) if n.endswith(('_elbow', '_elbow_0', '_elbow_half', '_knee'))]
+	limb = [i for i, n in enumerate(names) if n.endswith(('_elbow', '_elbow_0', '_elbow_half', '_knee', '_knee_half'))]
 	soft *= 1 - 0.85 * smooth(W[:, limb].sum(axis=1) * 3)
 	group = obj.vertex_groups.new(name='soft')
 	for v in np.nonzero(soft > 0.01)[0]:
@@ -406,7 +447,8 @@ def main():
 	edges = np.array([e.vertices[:] for e in lo.data.edges])
 	W = relax(anatomy(W, co, b, names, muscle), edges, names, 80)
 	W = relax(anatomy(W, co, b, names, muscle), edges, names, 60)
-	bend_elbows(W, co, b, names)
+	crease_hips(W, co, b, names)
+	bend_joints(W, co, b, names)
 	spread_twist(W, co, b, names)
 	store(lo, W, names)
 	glute_groups(lo, muscle)

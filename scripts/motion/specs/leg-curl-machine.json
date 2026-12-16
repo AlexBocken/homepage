@@ -1,0 +1,54 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "leg-curl-machine",
+	"title": "Lying Leg Curl",
+	"notes": "Face down, knees just past the pad, heels towards the glutes.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.1,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "leg_machine",
+			"mode": "curl",
+			"pad_gap_m": 0.135
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"max": 15,
+			"why": "Legs nearly straight"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 95,
+			"why": "Heels towards the glutes"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "range",
+			"max": 6,
+			"why": "The hips stay down"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}

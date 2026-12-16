@@ -45,6 +45,7 @@ DIP_HANDLES = (134, 426)
 DIP_PADS = (80, 372, 232)
 # The upright knee-raise grips (72, 104, 364, 396) are left out: they'd be where the shoulders go.
 DIP_FRAME = (0, 4, 12, 20, 188, 196, 198, 220, 262, 312, 480, 488, 490, 512)
+COLUMN = 0.30  # from a pulley on its own column back to the tower
 DUMBBELL = (254,)  # on the "Dumbbell stand"
 
 
@@ -245,7 +246,7 @@ class Builder:
 			long = remap(x, (-1.43, middle + head * reach), (1.95, middle - head * (reach - 0.02)))
 			if across:  # the crossbar under the pad would reach the shin
 				y = np.where(z > 0.9, np.clip(y, -0.4, 0.4), y)
-			return (long, up, c[2] + y * 0.37) if across else (y * 0.37, up, long)
+			return (long, up, c[2] + y * 0.37) if across else (c[0] + y * 0.37, up, long)
 
 		self.part('bench_pad', 'Bench press', BENCH_PAD, fit, 'pad')
 		self.part('bench_feet', 'Bench press', BENCH_FEET, fit, 'frame')
@@ -421,41 +422,241 @@ class Builder:
 			(ax, y, z), (bx, _, _) = (c['pulley'] for c in cables)
 			self.beam('crossover_top', (min(ax, bx) - 0.18, y + 0.07, z - 0.04), (max(ax, bx) + 0.18, y + 0.15, z + 0.04))
 
-	def low_pulley(self, p):
-		"""A weight-stack tower in front of the body, with a straight bar on its low pulley."""
-		_, py, pz = p['pulley']
-		high = 2.05
-
+	def stack(self, pz, top, facing=-1):
+		"""A weight stack between two posts. facing: -1 towards a body behind it, 1 towards one in front."""
 		def fit(x, y, z):
-			return y * 0.36, remap(z, (0, 0), (2.62, 1.05), (5.54, high - 0.02), (5.75, high + 0.07)), pz - (x + 0.92) * 0.42
+			return y * 0.36, remap(z, (0, 0), (2.62, 1.05 if top > 1.6 else 0.62), (5.54, top - 0.02), (5.75, top + 0.07)), pz + facing * (x + 0.92) * 0.42
 
 		posts = self._cut(self.pack.take('Armpit', (96,)), ((-0.86, 0, 0), (1, 0, 0)))
 		self.mesh('tower', np.stack(fit(*posts[0].T), axis=-1), posts[1], 'frame')
 		self.part('tower_rods', 'Armpit', (257, 946, 130, 819), fit, 'steel')
 		self.part('tower_stack', 'Armpit', LAT_STACK, fit, 'steel')
 		self.part('tower_wheel', 'Armpit', (335,), fit, 'steel')
+		return fit
 
-		def lowered(x, y, z):
-			x, h, d = fit(x, y, z)
-			return x, h - high + py, d
-
-		self.part('low_wheel', 'Armpit', (335,), lowered, 'steel')
-		self.beam('low_mount', (-0.04, 0.02, pz + 0.03), (0.04, py + 0.02, pz + 0.16))
-		lifted = self.part('tower_lifted', 'Armpit', LAT_LIFTED, fit, 'steel')
-		path = np.asarray(p['pos'])
-		out = np.linalg.norm(path - p['pulley'], axis=1)
-		pulled = out - out.min() + 0.01
-		self.lift([lifted], pulled)
+	def hoist(self, fit, top, pulled):
+		"""The plates pinned to the cable, raised by what is pulled out."""
+		pulled = np.asarray(pulled) + 0.01
+		self.lift([self.part('tower_lifted', 'Armpit', LAT_LIFTED, fit, 'steel')], pulled)
 		x, y, z = self._point(fit, -1.18, 0.0, 2.64)
-		self.cable('tower_hoist', (x, high, z), [(x, y + d, z) for d in pulled])
-		self.rod('tower_run', (0, py, pz - 0.03), (0, high, pz - 0.03), 0.003, 'steel', 8)
-		n, half = p['name'], p['length'] / 2
+		self.cable('tower_hoist', (x, top, z), [(x, y + d, z) for d in pulled])
+
+	def pad(self, name, centre, along, length, width, thick=0.055):
+		"""A cushion in the plane x = const, its long side along a direction."""
+		a, c = np.asarray(along, float), np.asarray(centre, float)
+		self.tube(name, c - a * length / 2, c + a * length / 2, width, thick, 'pad', 0.018)
+
+	def leg_machine(self, p):
+		"""Leg extension (sitting) or leg curl (lying): pads for the body, a weight stack and an arm that
+		turns about the knees. The arm is on the far side, where it hides nothing."""
+		knee, pelvis, chest, roller = (np.asarray(p[k], float) for k in ('knee', 'pelvis', 'chest', 'roller'))
+		sitting = p['mode'] == 'extension'
+		top = pelvis[1] - p['pad_gap']
+		z0, z1 = pelvis[2], knee[2]
+		if sitting:
+			front = z1 - 0.115
+			self.beam('leg_seat', (-0.20, top - 0.06, z0 - 0.19), (0.20, top, front), 'pad', 0.02)
+			up = chest - pelvis
+			up = up * [0, 1, 1] / np.linalg.norm(up[1:])
+			back = np.array([0.0, up[2], -up[1]])
+			self.pad('leg_back', (pelvis * [0, 1, 1]) + 0.36 * up + 0.175 * back, up, 0.62, 0.34)
+			behind = pelvis * [0, 1, 1] + 0.30 * up + 0.22 * back
+			post = behind[2] - 0.03
+			self.tube('leg_back_post', (0, 0.04, post - 0.04), behind, 0.06, 0.05)
+			pz, facing = post - 0.16, -1
+			lo, hi = z0 - 0.12, front - 0.06
+		else:
+			front, far = z1 + 0.10, chest[2] + 0.13
+			self.beam('leg_bench', (-0.21, top - 0.06, front), (0.21, top, far), 'pad', 0.02)
+			lo, hi = front + 0.06, far - 0.10
+			pz, facing = far + 0.62, -1
+		# The frame under the pads, down to a rail along the floor.
+		self.beam('leg_rail', (-0.035, top - 0.12, lo), (0.035, top - 0.06, hi))
+		for z in (lo + 0.05, hi - 0.05):
+			self.tube('leg_post', (0, 0.03, z), (0, top - 0.10, z), 0.06, 0.06)
+			self.beam('leg_foot', (-0.27, 0.0, z - 0.035), (0.27, 0.05, z + 0.035))
+		self.tube('leg_base', (0, 0.03, min(lo, pz)), (0, 0.03, max(hi, pz)), 0.06, 0.05)
+		# The arm: an axle through the knees, a lever, a roller across the shins.
+		x = -0.255
+		self.beam('leg_arm_mount', (x - 0.03, top - 0.12, min(z1, hi) - 0.03), (0.03, top - 0.07, min(z1, hi) + 0.03)) if sitting else \
+			self.beam('leg_arm_mount', (x - 0.03, top - 0.12, lo - 0.02), (0.03, top - 0.07, lo + 0.04))
+		mount = (top - 0.095, min(z1, hi) if sitting else lo + 0.01)
+		self.tube('leg_arm_stay', (x, mount[0], mount[1]), (x, knee[1], z1), 0.03, 0.06)
+		axle = np.array([x, knee[1], z1])
+		hub = self.lathe('leg_arm_hub', [(-0.03, 0.0), (-0.03, 0.045), (0.03, 0.045), (0.03, 0.0)], 'steel', 28)
+		hub.location = self.v(axle)
+		end = roller.copy()
+		end[:, 0] = x
+		self.strand('leg_arm_lever', axle, end, 0.02, 'frame')
+		self.strand('leg_arm_axle', end, roller * [0, 1, 1] + [0.19, 0, 0], 0.012, 'steel')
+		drum = self.lathe('leg_arm_roller', [(-0.18, 0.0), (-0.18, 0.044), (-0.17, 0.052), (0.17, 0.052), (0.18, 0.044), (0.18, 0.0)], 'pad', 36)
+		for t in range(self.T):
+			self.key(drum, t + 1, self.v(roller[t] * [0, 1, 1]))
+		for side, at in zip(('left', 'right'), np.asarray(p['palms'])):
+			s = math.copysign(1.0, at[0])
+			self.rod(f'leg_grip_{side}', at + [0, 0, -0.075], at + [0, 0, 0.075], 0.015, 'rubber', 20)
+			self.rod(f'leg_grip_arm_{side}', at + [0, 0, -0.07], (s * 0.03, top - 0.09, at[2] - 0.07), 0.011, 'frame')
+		turn = np.unwrap(np.arctan2(roller[:, 1] - knee[1], roller[:, 2] - knee[2]))
+		high = 1.45
+		self.hoist(self.stack(pz, high, facing), high, 0.22 * np.abs(turn - turn[0]))
+
+	def leg_press(self, p):
+		"""The sled press: a reclined seat, rails at 45 degrees and a loaded sled that moves with the feet."""
+		d, sole, pelvis, chest = (np.asarray(p[k], float) for k in ('along', 'sole', 'pelvis', 'chest'))
+		flat = np.array([0.0, -d[2], d[1]])  # along the foot plate, towards the heels
+		up = chest - pelvis
+		up = up * [0, 1, 1] / np.linalg.norm(up[1:])
+		back = np.array([0.0, up[2], -up[1]])
+		if back[1] > 0:
+			back = -back
+		hip = pelvis * [0, 1, 1]
+		self.pad('press_back', hip + 0.38 * up + 0.150 * back, up, 0.80, 0.40)
+		self.pad('press_seat', hip + [0, -0.150, 0.055], (0, 0.30, 0.95), 0.24, 0.40)
+		mid = sole.mean(axis=0) * [0, 1, 1]
+		s = (sole - mid) @ d
+		under = mid + 0.16 * flat  # the rails run below the foot plate
+		low, high = under + d * (s.min() - 0.42), under + d * (s.max() + 0.62)
+		low = low + d * max(0.0, (0.07 - low[1]) / d[1])
+		for x in (-0.36, 0.36):
+			self.tube('press_rail', low + [x, 0, 0], high + [x, 0, 0], 0.05, 0.07)
+			self.tube('press_stand', (x, 0.03, high[2] + 0.06), high + [x, 0, 0], 0.055, 0.055)
+			self.tube('press_base', (x, 0.03, hip[2] - 0.30), (x, 0.03, high[2] + 0.10), 0.055, 0.055)
+			self.tube('press_low', (x, 0.03, low[2]), low + [x, 0, 0], 0.05, 0.05)
+		for z in (hip[2] - 0.27, high[2] + 0.06):
+			self.beam('press_cross', (-0.38, 0.0, z - 0.03), (0.38, 0.055, z + 0.03))
+		self.beam('press_top', (-0.38, high[1] - 0.03, high[2] - 0.03), (0.38, high[1] + 0.03, high[2] + 0.03))
+		spine = hip + 0.40 * up + 0.22 * back
+		self.tube('press_back_rail', spine - 0.34 * up, spine + 0.34 * up, 0.06, 0.05)
+		self.tube('press_back_post', (0, 0.03, (spine + 0.22 * up)[2]), spine + 0.22 * up, 0.06, 0.06)
+		self.tube('press_seat_post', (0, 0.03, hip[2] + 0.05), (0, hip[1] - 0.18, hip[2] + 0.05), 0.06, 0.06)
+		self.tube('press_base_mid', (0, 0.03, hip[2] - 0.30), (0, 0.03, hip[2] + 0.10), 0.06, 0.05)
+		self.beam('press_cross_seat', (-0.38, 0.0, hip[2] + 0.02), (0.38, 0.055, hip[2] + 0.08))
+		self.beam('press_cross_back', (-0.38, 0.0, (spine + 0.22 * up)[2] - 0.03), (0.38, 0.055, (spine + 0.22 * up)[2] + 0.03))
+		for side, at in zip(('left', 'right'), np.asarray(p['palms'])):
+			self.rod(f'press_grip_{side}', at + [0, 0, -0.075], at + [0, 0, 0.075], 0.015, 'rubber', 20)
+			self.rod(f'press_grip_arm_{side}', at + [0, 0, 0.06], (math.copysign(0.36, at[0]), 0.05, at[2] + 0.10), 0.012, 'frame')
+		# What moves: the foot plate, its carriage and the weights, which sit far enough up to leave the feet in view.
+		sled = [self.tube('sled_plate', mid + 0.014 * d - 0.24 * flat, mid + 0.014 * d + 0.17 * flat, 0.56, 0.028, 'pad')]
+		for x in (-0.36, 0.36):
+			sled.append(self.tube('sled_runner', under + [x, 0, 0] + d * 0.0, under + [x, 0, 0] + d * 0.36, 0.085, 0.10))
+		sled.append(self.tube('sled_cross', under + d * 0.04 - 0.02 * flat, under + d * 0.10 - 0.02 * flat, 0.72, 0.05))
+		sled.append(self.tube('sled_arm', under + d * 0.07, mid + 0.03 * d - 0.14 * flat, 0.10, 0.05))
+		hub = under + d * 0.30 - 0.02 * flat
+		sled.append(self.rod('sled_horn', hub - [0.60, 0, 0], hub + [0.60, 0, 0], 0.024, 'steel', 24))
+		for x in (-0.50, 0.50):
+			for k in (-0.026, 0.026):
+				o = self.lathe('sled_weight', [(-0.022, 0.026), (-0.022, 0.19), (-0.014, 0.205), (0.014, 0.205), (0.022, 0.19), (0.022, 0.026)], 'rubber', 56)
+				o.data.transform(Matrix.Translation(self.v(hub + [x + k, 0, 0])))
+				sled.append(o)
+		for o in sled:
+			for t in range(self.T):
+				self.key(o, t + 1, self.v(d * s[t]))
+
+	def tower(self, p):
+		"""A weight-stack tower in front of the body, its pulley at any height, with a grip on the cable."""
+		_, py, pz = p['pulley']
+		top = 2.05
+		high = py > top - 0.1  # straight off the upper wheel
+		if high:
+			top = py
+
+		# A pulley at the height of the hands has a column of its own in front of the weights: they need the
+		# room behind it to go up and down.
+		column = 0.5 <= py and not high
+		behind = pz + (COLUMN if column else 0.0)
+		fit = self.stack(behind, top)
+
+		def moved(x, y, z):
+			x, h, d = fit(x, y, z)
+			return x, h - top + py, d - behind + pz
+
+		if not high:
+			self.part('low_wheel', 'Armpit', (335,), moved, 'steel')
+			if column:
+				# The cable turns down at the pulley, runs to the floor and back to the tower along the rail.
+				self.beam('low_post', (-0.03, 0.0, pz + 0.07), (0.03, py + 0.10, pz + 0.13))
+				self.beam('low_mount', (-0.04, py - 0.03, pz + 0.03), (0.04, py + 0.07, pz + 0.14))
+				self.part('low_wheel_floor', 'Armpit', (335,), lambda x, y, z: (lambda q: (q[0], q[1] - py + 0.11, q[2]))(moved(x, y, z)), 'steel')
+				self.rod('tower_run', (0, py, pz), (0, 0.12, pz), 0.003, 'steel', 8)
+				self.beam('low_base', (-0.03, 0.0, pz + 0.07), (0.03, 0.05, behind + 0.07))
+				self.beam('low_tie', (-0.40, 0.0, behind + 0.04), (0.40, 0.05, behind + 0.10))
+			else:
+				self.beam('low_mount', (-0.04, 0.02, pz + 0.03), (0.04, py + 0.02, pz + 0.16))
+				self.rod('tower_run', (0, py, pz - 0.03), (0, top, pz - 0.03), 0.003, 'steel', 8)
+		path = {'bar': self.straight_bar, 'rope': self.rope, 'row': self.row_handle}[p.get('grip', 'bar')](p)
+		out = np.linalg.norm(path - p['pulley'], axis=1)
+		self.hoist(fit, top, out - out.min())
+		self.cable('tower_cable', p['pulley'], path)
+
+	def straight_bar(self, p):
+		n, half, path = p['name'], p['length'] / 2, np.asarray(p['pos'])
 		bar = self.lathe(n, [(-half, 0.0), (-half, 0.02), (-half, 0.02), (-half + 0.03, 0.02), (-half + 0.03, 0.02), (-half + 0.03, 0.014),
 			(-half + 0.03, 0.014), (half - 0.03, 0.014), (half - 0.03, 0.014), (half - 0.03, 0.02), (half - 0.03, 0.02), (half, 0.02),
 			(half, 0.02), (half, 0.0)], 'steel', 24)
 		for t in range(self.T):
 			self.key(bar, t + 1, self.v(path[t]), self.along_x(self.v(p['axis'][t])))
-		self.cable('tower_cable', p['pulley'], path)
+		return path
+
+	def rope(self, p):
+		"""Two strands from a ring on the cable, through the hands to a knob at each end."""
+		n, hands = p['name'], np.asarray(p['palms'])
+		middle = hands.mean(axis=0)
+		spread = np.linalg.norm(hands[0] - hands[1], axis=1) / 2
+		to = np.asarray(p['pulley']) - middle
+		ring = middle + to / np.linalg.norm(to, axis=1, keepdims=True) * np.sqrt(np.maximum(0.27**2 - spread**2, 0.1**2))[:, None]
+		for side, hand in zip(('left', 'right'), hands):
+			d = hand - ring
+			d /= np.linalg.norm(d, axis=1, keepdims=True)
+			self.strand(f'{n}_{side}_rope', ring, hand + 0.055 * d, 0.0135, 'rubber')
+			knob = self.lathe(f'{n}_{side}_knob', [(-0.02, 0.0), (-0.02, 0.018), (-0.012, 0.026), (0.016, 0.026), (0.022, 0.02), (0.022, 0.0)], 'rubber', 20)
+			for t in range(self.T):
+				self.key(knob, t + 1, self.v(hand[t] + 0.065 * d[t]), self.along_x(self.v(d[t])))
+		eye = self.lathe(f'{n}_ring', [(-0.022, 0.0), (-0.022, 0.018), (0.022, 0.018), (0.022, 0.0)], 'steel', 16)
+		for t in range(self.T):
+			self.key(eye, t + 1, self.v(ring[t]), self.along_x(self.v(to[t])))
+		return ring
+
+	def row_handle(self, p):
+		"""Two short grips close together, palms facing, joined in front of the knuckles."""
+		n, hands, up = p['name'], np.asarray(p['palms']), np.asarray(p['thumbs'])
+		middle = hands.mean(axis=0)
+		to = np.asarray(p['pulley']) - middle
+		to /= np.linalg.norm(to, axis=1, keepdims=True)
+		eye = middle + 0.15 * to
+		for side, hand, u in zip(('left', 'right'), hands, up):
+			u = u / np.linalg.norm(u, axis=1, keepdims=True)
+			self.strand(f'{n}_{side}_handle', hand - 0.062 * u, hand + 0.062 * u, 0.015, 'rubber')
+			for k, end in enumerate((-0.058, 0.058)):
+				self.strand(f'{n}_{side}_handle_arm{k}', hand + end * u, eye, 0.007, 'steel')
+		return eye
+
+	def strand(self, name, a, b, r, mat):
+		"""A round piece between two moving points."""
+		a, b = (np.broadcast_to(np.asarray(x, float), (self.T, 3)) for x in (a, b))
+		o = self.lathe(name, [(-0.5, 0.0), (-0.5, r), (-0.5, r), (0.5, r), (0.5, r), (0.5, 0.0)], mat, 16)
+		for t in range(self.T):
+			d = self.v(b[t]) - self.v(a[t])
+			self.key(o, t + 1, (self.v(a[t]) + self.v(b[t])) / 2, self.along_x(d), (d.length, 1, 1))
+
+	def row_bench(self, p, tower):
+		"""The seat of the cable row, its rail towards the tower and a plate per foot."""
+		top, z = p['top_y'], p['pos'][2]
+		a, b = (z + e for e in p['ends'])
+		end = tower['pulley'][2] + 0.10 if tower else b + 0.6  # into the column of the pulley
+		self.beam('row_seat', (-0.15, top - 0.055, a), (0.15, top, b), 'pad', 0.018)
+		self.tube('row_rail', (0, top - 0.09, a + 0.06), (0, top - 0.09, b - 0.04), 0.06, 0.06)
+		for x in (a + 0.10, b - 0.10):
+			self.tube('row_leg', (0, 0.03, x), (0, top - 0.07, x), 0.055, 0.055)
+		self.beam('row_foot', (-0.24, 0.0, a + 0.07), (0.24, 0.05, a + 0.13))
+		self.tube('row_base', (0, 0.03, a + 0.10), (0, 0.03, end), 0.055, 0.05)
+		s = p['slope']
+		along, normal = np.array([0.0, math.sin(s), math.cos(s)]), np.array([0.0, math.cos(s), -math.sin(s)])
+		for side, at in zip(('left', 'right'), np.asarray(p['soles'])):
+			c = at - 0.012 * normal
+			self.tube(f'row_plate_{side}', c - 0.15 * along, c + 0.15 * along, 0.13, 0.022, 'pad')
+		middle = np.mean(p['soles'], axis=0) - 0.035 * normal
+		self.rod('row_axle', middle - [0.16, 0, 0], middle + [0.16, 0, 0], 0.014, 'steel')
+		self.tube('row_post', (0, 0.04, middle[2]), middle, 0.05, 0.05)
 
 	@staticmethod
 	def _point(fit, x, y, z):
@@ -481,18 +682,27 @@ class Builder:
 
 	def pull_up_rig(self, p):
 		x, y, z = p['pos']
-		half, post = 0.78, z + 0.62
+		half = 0.78
+		# The posts stand in front and arms carry the bar, so nothing hides the body from the side. Legs that
+		# come up in front need the posts behind.
+		d = -1 if p.get('posts') == 'behind' else 1
+		ahead = lambda a, b: sorted((z + d * a, z + d * b))  # depth from the bar towards the posts
+		post = 0.62
 		self.rod('rig_bar', (x - half, y, z), (x + half, y, z), 0.015, 'steel', 24)
+
+		def beam(name, x0, x1, y0, y1, a, b):
+			lo, hi = ahead(a, b)
+			self.beam(name, (x0, y0, lo), (x1, y1, hi))
+
 		for s in (-1, 1):
 			c = x + s * half
-			# The posts stand in front and arms carry the bar, so nothing hides the body from the side.
-			self.beam('rig_post', (c - 0.035, 0.05, post - 0.035), (c + 0.035, y + 0.035, post + 0.035))
-			self.beam('rig_arm', (c - 0.03, y - 0.035, z - 0.04), (c + 0.03, y + 0.035, post))
-			self.rod('rig_stay', (c, y - 0.02, z + 0.12), (c, y - 0.42, post), 0.018, 'frame')
-			self.beam('rig_foot', (c - 0.04, 0.0, z - 0.35), (c + 0.04, 0.06, post + 0.30))
-			self.rod('rig_brace', (c, 0.04, post - 0.42), (c, 0.50, post), 0.018, 'frame')
-		self.beam('rig_tie', (x - half, 0.005, post + 0.22), (x + half, 0.055, post + 0.30))
-		self.beam('rig_top', (x - half, y - 0.035, post - 0.03), (x + half, y + 0.025, post + 0.03))
+			beam('rig_post', c - 0.035, c + 0.035, 0.05, y + 0.035, post - 0.035, post + 0.035)
+			beam('rig_arm', c - 0.03, c + 0.03, y - 0.035, y + 0.035, -0.04, post)
+			self.rod('rig_stay', (c, y - 0.02, z + d * 0.12), (c, y - 0.42, z + d * post), 0.018, 'frame')
+			beam('rig_foot', c - 0.04, c + 0.04, 0.0, 0.06, -0.35, post + 0.30)
+			self.rod('rig_brace', (c, 0.04, z + d * (post - 0.42)), (c, 0.50, z + d * post), 0.018, 'frame')
+		beam('rig_tie', x - half, x + half, 0.005, 0.055, post + 0.22, post + 0.30)
+		beam('rig_top', x - half, x + half, y - 0.035, y + 0.025, post - 0.03, post + 0.03)
 
 	def build(self, placed):
 		"""Everything in props.json. Returns the objects, or the props it can't build without the pack."""
@@ -509,6 +719,11 @@ class Builder:
 			z, w, top = p['pos'][2], p['width'] / 2, p['top_y']
 			self.beam('step', (-w, 0.0, z - 0.005), (w, top - 0.012, z + 0.30), 'frame', 0.012)
 			self.beam('step_top', (-w, top - 0.02, z - 0.010), (w, top, z + 0.305), 'pad', 0.006)
+		for p in kinds.get('post', []):
+			x, _, z = p['pos']
+			self.rod('post', (x, 0.04, z), (x, p['height'], z), 0.019, 'steel', 28)
+			self.beam('post_foot', (x - 0.20, 0.0, z - 0.03), (x + 0.20, 0.05, z + 0.03))
+			self.beam('post_foot', (x - 0.03, 0.0, z - 0.03), (x + 0.03, 0.05, z + 0.32))
 		for p in kinds.get('mat', []):
 			w = p['width'] / 2
 			self.beam('mat', (-w, 0.0, p['pos'][2] + p['ends'][0]), (w, 0.012, p['pos'][2] + p['ends'][1]), 'pad', 0.005)
@@ -521,7 +736,13 @@ class Builder:
 		if kinds.get('cable'):
 			self.cable_station(kinds['cable'])
 		for p in kinds.get('cable_bar', []):
-			self.low_pulley(p)
+			self.tower(p)
+		for p in kinds.get('leg_machine', []):
+			self.leg_machine(p)
+		for p in kinds.get('leg_press', []):
+			self.leg_press(p)
+		for p in kinds.get('row_bench', []):
+			self.row_bench(p, next(iter(kinds.get('cable_bar', [])), None))
 		for bar, seat in zip(kinds.get('lat_bar', []), kinds.get('seat', [])):
 			self.lat_machine(bar, seat)
 		return self.objects

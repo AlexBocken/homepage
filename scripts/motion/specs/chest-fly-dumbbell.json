@@ -1,0 +1,60 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "chest-fly-dumbbell",
+	"title": "Dumbbell Chest Fly",
+	"notes": "Palms facing, soft elbows, a wide arc down to chest height.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "bench"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "wrist_spread",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 45,
+			"why": "Elbows soft, not a press"
+		},
+		{
+			"metric": "wrist_spread",
+			"agg": "max",
+			"min": 1.1,
+			"why": "Arms open wide"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

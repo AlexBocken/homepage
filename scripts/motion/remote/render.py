@@ -2,7 +2,9 @@
 
     blender -b --factory-startup -P render.py -- <dir> [--frames squat-barbell:1,squat-barbell:40]
 
-Renders every <dir>/*.blend to <dir>/<name>/####.png (RGBA).
+Renders every <dir>/*.blend to <dir>/<name>/####.png (RGBA). Start several of these on one directory and they
+share the frames: each takes the next one nobody has begun. The GPU needs a fraction of a second per frame and
+would otherwise wait for one process to pose the body, build the scene and write the PNG.
 """
 
 import argparse
@@ -15,6 +17,7 @@ import bpy
 ap = argparse.ArgumentParser()
 ap.add_argument('dir')
 ap.add_argument('--frames', help='only these, as scene:frame, comma separated')
+ap.add_argument('--report', action='store_true', help='print the pace; for one of several processes')
 a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
 
 for blend in sorted(Path(a.dir).expanduser().glob('*.blend')):
@@ -40,6 +43,8 @@ for blend in sorted(Path(a.dir).expanduser().glob('*.blend')):
 			bpy.ops.render.render(write_still=True)
 	else:
 		scene.render.filepath = str(out / '####')
+		scene.render.use_placeholder, scene.render.use_overwrite = True, False
 		bpy.ops.render.render(animation=True)
 	n = len(only) if a.frames else scene.frame_end
-	print(f'RENDER {blend.stem}: {n} frames, {(time.time() - start) / n:.2f} s each', flush=True)
+	if a.report:
+		print(f'RENDER {blend.stem}: {n} frames, {(time.time() - start) / n:.2f} s each', flush=True)

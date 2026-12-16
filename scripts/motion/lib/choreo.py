@@ -238,7 +238,7 @@ LAG = 2  # frames that hanging dumbbells trail the shoulders
 LUNGE = 2.8  # seconds per side
 
 
-def lunge(t):
+def lunge(t, dumbbells=True):
 	"""Right leg steps back; build() appends the mirrored rep. A function of time, not of s.
 
 	With one clock for the whole body, everything would start and stop on the same frame. As in the
@@ -261,6 +261,9 @@ def lunge(t):
 	b.plant(1, 0.12, z=0.10 - 0.74 * step, y=0.05 * (4 * step * (1 - step)) ** 2,
 		heel=go((0.10, 0), (0.50, 22), (1.02, 40), (1.40, 62), (1.80, 44), (2.25, 20), (2.60, 0), soft=0.04), knee_out=-12 - 2 * step, turn=-8 * step)
 	# The dumbbells hang, so they trail the shoulders a little. A shoulder's path repeats on the other side in the next rep.
+	if not dumbbells:
+		hands_on_hips(b)
+		return b
 	lag = LAG
 	for side, sx in enumerate(SIGN):
 		here, other = (b.joint(f'{n}_shoulder') * m for n, m in ((rig.SIDES[side], 1), (rig.SIDES[1 - side], (-1, 1, 1))))
@@ -292,18 +295,22 @@ def split_squat(s):
 	return b
 
 
+def hands_at_head(b: Body) -> None:
+	"""Fingertips behind the ears, elbows wide: the hands don't pull."""
+	head, turn = b.joint('head'), b.world[:, rig.J['head']]
+	chest = b.world[:, rig.J['spine3']]
+	for side, sx in enumerate(SIGN):
+		at = lambda q, v: quat.rotate(q, np.broadcast_to(np.array(v, float), (b.T, 3)))
+		b.arm(side, head + at(turn, (sx * 0.085, 0.085, -0.045)), at(chest, (sx * 1.0, 0.25, 0.25)), at(turn, (sx * 0.25, -1.0, 0.0)))
+
+
 def decline_crunch(s):
 	"""On a 22 degree decline, ankles under the roller. Only the upper back leaves the pad."""
 	b = Body(len(s))
 	b.trunk(y=0.66, z=0.0, lean=keys(s, -110, -107), spine=keys(s, -11, 44), head=keys(s, -106, -30), shrug=keys(s, 2, 4), protract=keys(s, 0, 8))
 	for side in (0, 1):
 		b.dangle(side, thigh=118, knee=62, spread=4, point=8)
-	# Fingertips behind the ears, elbows wide: the hands don't pull.
-	head, turn = b.joint('head'), b.world[:, rig.J['head']]
-	chest = b.world[:, rig.J['spine3']]
-	for side, sx in enumerate(SIGN):
-		at = lambda q, v: quat.rotate(q, np.broadcast_to(np.array(v, float), (b.T, 3)))
-		b.arm(side, head + at(turn, (sx * 0.085, 0.085, -0.045)), at(chest, (sx * 1.0, 0.25, 0.25)), at(turn, (sx * 0.25, -1.0, 0.0)))
+	hands_at_head(b)
 	return b
 
 
@@ -368,7 +375,12 @@ def calf_raise(s):
 	b.trunk(y=stand_y(0.11, ball, 0.045, 4) + STEP + turned[:, 1] - up[1], z=keys(s, 0.035, 0.085), lean=keys(s, 2, 0), head=keys(s, 2, 0), shrug=-3)
 	for side in (0, 1):
 		b.plant(side, 0.11, ball, y=STEP, heel=heel)
-	relaxed(b)
+	# One dumbbell hangs in front of the body; the other hand keeps the balance on an upright and stays there.
+	sh = b.joint('left_shoulder')
+	x, z = 0.055, b.joint('pelvis')[:, 2] + 0.205
+	drop = np.sqrt((0.985 * ARM_REACH) ** 2 - (x - sh[:, 0]) ** 2 - (z - sh[:, 2]) ** 2)
+	b.arm(0, vec(x, sh[:, 1] - drop, z, b.T), vec(0.8, 0.0, -0.6, b.T), vec(*OVERHAND, b.T))
+	b.arm(1, vec(-0.27, 1.27, 0.47, b.T), vec(-0.35, -1.0, -0.2, b.T), vec(0.0, 1.0, 0.15, b.T))
 	return b
 
 
@@ -380,13 +392,14 @@ def relaxed(b: Body, out=0.075, forward=0.02) -> None:
 
 
 def leg_raise(s):
-	"""On the floor: straight legs from just above it to vertical, hands flat beside the hips."""
+	"""On the floor: straight legs from just above it to vertical, the trunk still, palms flat beside the hips."""
 	b = Body(len(s))
-	b.trunk(y=keys(s, 0.118, 0.145), z=0.0, lean=keys(s, -87, -91), spine=keys(s, -9, -8), head=-93, shrug=-3)
+	b.trunk(y=keys(s, 0.128, 0.132), z=0.0, lean=keys(s, -88, -93), spine=keys(s, -2, 3), head=-91, shrug=-3)
 	for side in (0, 1):
 		b.dangle(side, thigh=keys(s, 98, 176), knee=keys(s, 5, 10), spread=2, point=28)
 	for side, sx in enumerate(SIGN):
-		b.arm(side, vec(sx * 0.275, 0.085, b.joint('pelvis')[:, 2].mean() - 0.02, b.T), vec(sx * 1.0, 0.15, 0.0, b.T), vec(-sx * 1.0, 0.0, 0.25, b.T))
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder').mean(axis=0)
+		b.arm(side, vec(sx * 0.315, 0.022, sh[2] + 0.565, b.T), vec(sx * 1.0, -0.2, 0.0, b.T), vec(-sx * 1.0, 0.0, 0.1, b.T), hand=vec(sx * 0.08, 0.0, 1.0, b.T))
 	return b
 
 
@@ -546,6 +559,281 @@ def plank(s):
 	return b
 
 
+def push_up(s, width=0.265, top=71.1, elbows=(0.8, 0.35, -0.9), turned=0.05, ahead=0.07):
+	"""One straight line from head to heels, turning about the balls of the feet, over flat hands.
+
+	top: the body's angle with straight arms: the wider the hands, the lower the shoulders. elbows: where they point.
+	turned: fingers outward (or inward, if negative).
+	"""
+	b = Body(len(s))
+	lean = keys(s, top, (top + 2 * 89.0) / 3 - 4.7, 89.0)
+	body = dict(lean=lean, spine=keys(s, -1, 1), head=keys(s, 70, 80), protract=keys(s, 7, -6), shrug=-4)
+	# The ankles are the pivot: they stay put above the planted toes, and the hips are one leg away from them.
+	heel_y, heel_z, leg = 0.160, -0.80, 0.795
+	b.trunk(y=0.0, z=0.0, **body)
+	hip = (b.joint('left_hip') + b.joint('right_hip')) / 2
+	r = np.radians(lean)
+	b.trunk(y=heel_y + leg * np.cos(r) - hip[:, 1], z=heel_z + leg * np.sin(r) - hip[:, 2], **body)
+	q = quat.axis_rotation('x', np.full(b.T, 74.0))
+	for side, sx in enumerate(SIGN):
+		b.leg(side, vec(sx * 0.085, heel_y, heel_z, b.T), vec(sx * 0.15, -1.0, 0.0, b.T), q, np.tile(quat.IDENTITY, (b.T, 1)))
+		over = b.joint(f'{rig.SIDES[side]}_shoulder')[np.argmin(s)]
+		b.arm(side, vec(sx * width, 0.020, over[2] + ahead, b.T), vec(sx * elbows[0], elbows[1], elbows[2], b.T), vec(-sx * 1.0, 0.0, 0.0, b.T), hand=vec(sx * turned, 0.0, 1.0, b.T))
+	return b
+
+
+def front_squat(s):
+	"""The bar lies on the front of the shoulders, elbows high; the trunk stays more upright than under a back squat."""
+	b = Body(len(s))
+	b.trunk(y=keys(s, stand_y(0.19, 0.10, 0.05, 6, 3, 10), 0.78, 0.46), z=keys(s, 0.05, -0.05, -0.115), lean=keys(s, 3, 16, 22), spine=keys(s, 0, 2, 3),
+		head=keys(s, 2, 6, 8), shrug=5, protract=8)
+	stand(b, x=0.19, turn=10, knee_out=keys(s, 0, 5, 8))
+	chest = b.world[:, rig.J['spine3']]
+	ahead = lambda *v: quat.rotate(chest, np.broadcast_to(np.array(v, float), (b.T, 3)))
+	shoulder = b.joint('left_shoulder')
+	bar = shoulder * [0, 1, 1] + ahead(0.0, 0.065, 0.105)
+	for side, sx in enumerate(SIGN):
+		# Open hands: the bar rests on the fingers, the wrist bent back below it.
+		b.arm(side, bar + [sx * 0.245, 0, 0], ahead(sx * 0.13, 0.08, 1.0), vec(-sx * 1.0, 0.0, 0.0, b.T), hand=ahead(0.0, 0.55, -1.0))
+	return b
+
+
+BENCH_TOP = 0.45 / figure.UNIT
+
+
+def dumbbell_row(s):
+	"""Right knee and hand on a bench, the trunk flat and still; the left arm rows to the hip."""
+	b = Body(len(s))
+	b.trunk(y=0.845, z=-0.02, x=0.0, lean=72, spine=keys(s, 5, 3), head=68, shrug=keys(s, -1, -4), protract=keys(s, 8, -6))
+	b.plant(0, 0.22, 0.00, turn=4)
+	hip = b.joint('right_hip').mean(axis=0)
+	# Knee, shin and ankle rest on the pad; the foot hangs over its end.
+	knee = np.array([-0.17, BENCH_TOP + 0.046, 0.0])
+	knee[2] = hip[2] + np.sqrt(rig.THIGH**2 - (knee[0] - hip[0]) ** 2 - (knee[1] - hip[1]) ** 2)
+	b.leg(1, vec(knee[0], BENCH_TOP + 0.034, knee[2] - 0.999 * rig.SHIN, b.T), vec(*(knee - hip), b.T), b._rot('x', 128))
+	sh = b.joint('right_shoulder').mean(axis=0)
+	b.arm(1, vec(-0.19, BENCH_TOP + 0.020, sh[2] + 0.10, b.T), vec(-0.6, 0.1, -1.0, b.T), vec(1.0, 0.0, 0.0, b.T), hand=vec(-0.05, 0.0, 1.0, b.T))
+	sh = b.joint('left_shoulder')
+	upper = unit(vec(keys(s, 0.08, 0.31, 0.30), keys(s, -1.0, -0.35, 0.22), keys(s, -0.06, -0.80, -1.0), b.T))
+	fore = unit(vec(keys(s, 0.05, -0.04, -0.02), -1.0, keys(s, 0.16, 0.24, 0.10), b.T))
+	elbow = sh + UPPER_ARM * upper
+	palm = elbow + 0.995 * FOREARM * fore
+	b.arm(0, palm, elbow - sh - 0.5 * (palm - sh), vec(-0.15, 0.05, 1.0, b.T))
+	return b
+
+
+def reverse_fly(s):
+	"""Bent over with a flat back, the arms from hanging out to the sides, elbows soft."""
+	b = Body(len(s))
+	b.trunk(y=0.866, z=-0.15, lean=keys(s, 70, 68), spine=keys(s, 5, 2), head=58, shrug=keys(s, -1, -3), protract=keys(s, 10, -14))
+	stand(b, x=0.15)
+	a = np.radians(keys(s, 4, 86))
+	for side, sx in enumerate(SIGN):
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder')
+		palm = sh + 0.955 * ARM_REACH * unit(vec(sx * np.sin(a), -np.cos(a), keys(s, 0.02, 0.16), b.T))
+		b.arm(side, palm, vec(sx * np.cos(a), keys(s, 0.1, 1.0), -0.35, b.T), vec(0.0, keys(s, 0.0, -0.15), 1.0, b.T))
+	return b
+
+
+def hanging_leg_raise(s):
+	"""Hanging still, the straight legs up to a little above level, the pelvis curling under at the end."""
+	bar_y, x = 2.45, 0.27
+	b = Body(len(s))
+	body = dict(lean=keys(s, 1, -4, -20), spine=keys(s, 0, 6, 22), head=keys(s, -4, 2, 8), shrug=22)
+	b.trunk(y=0.0, z=0.0, **body)
+	sh = (b.joint('left_shoulder') + b.joint('right_shoulder')) / 2
+	z = keys(s, -0.01, -0.07)  # the raised legs pull the trunk back
+	out = x - b.joint('left_shoulder')[:, 0]
+	y = bar_y - np.sqrt((0.99 * ARM_REACH) ** 2 - out**2 - z**2)
+	b.trunk(y=y - sh[:, 1], z=z - sh[:, 2], **body)
+	for side in (0, 1):
+		b.dangle(side, thigh=keys(s, 4, 99), knee=keys(s, 5, 9), spread=1.5, point=24)
+	grip(b, x, bar_y, 0.0, pole=(1.0, -0.2, -0.2), thumb=OVERHAND)
+	return b
+
+
+def russian_twist(s):
+	"""Sitting, leaning back with the feet off the floor: s runs from the left side to the right and back."""
+	b = Body(len(s))
+	side_to_side = 1 - 2 * s
+	b.trunk(y=0.135, z=0.0, lean=-46, spine=14, head=-14, shrug=-2, protract=12, twist=50 * side_to_side)
+	for side, sx in enumerate(SIGN):
+		b.dangle(side, thigh=127 + 2 * sx * side_to_side, knee=54, spread=1.5, point=12)
+	chest = b.world[:, rig.J['spine3']]
+	at = lambda *v: quat.rotate(chest, np.stack(np.broadcast_arrays(*v, np.zeros(b.T))[:3], axis=-1))
+	# Clasped hands in front of the belly; they swing a little further than the chest.
+	hold = b.joint('spine3') + at(0.07 * side_to_side, -0.12, 0.35)
+	for side, sx in enumerate(SIGN):
+		b.arm(side, hold + at(sx * 0.035, 0.0, 0.0), at(sx * 0.9, -0.8, -0.2), at(0.0, 1.0, 0.25))
+	return b
+
+
+def pushdown(s):
+	"""Facing a high pulley: the elbows stay at the ribs, the rope ends come apart beside the thighs."""
+	b = Body(len(s))
+	b.trunk(y=stand_y(0.15, 0.10, 0.03, 8, 9), z=0.03, lean=9, spine=2, head=keys(s, 6, 10), shrug=-5, protract=keys(s, 2, -2))
+	stand(b, x=0.15)
+	# Neutral grip: the thumb is up while the forearm is level, and in front at the bottom.
+	fold_arms(b, keys(s, 170, 178), keys(s, 62, 170), 0.225, keys(s, 0.06, 0.10, 0.185), thumb=lambda sx, fo: vec(0.0, np.sin(fo), -np.cos(fo), b.T))
+	return b
+
+
+def face_pull(s):
+	"""A rope from straight arms to beside the ears, elbows high and wide, the hands turning back at the end."""
+	b = Body(len(s))
+	b.trunk(y=stand_y(0.15, 0.10, 0.04, 8, -2), z=keys(s, 0.045, 0.03), lean=keys(s, 0, -4), spine=keys(s, 0, -2), head=0, shrug=keys(s, 0, 2), protract=keys(s, 12, -16))
+	stand(b, x=0.15)
+	for side, sx in enumerate(SIGN):
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder')
+		start = sh[np.argmin(s)]
+		palm = vec(sx * keys(s, 0.055, 0.12, 0.235), start[1] + keys(s, 0.03, 0.10, 0.155), start[2] + keys(s, 0.955 * ARM_REACH, 0.34, 0.085), b.T)
+		b.arm(side, palm, vec(sx * 1.0, keys(s, -0.15, 0.0, -0.10), keys(s, -0.2, -0.35), b.T), vec(sx * keys(s, 0.0, 0.25), keys(s, 1.0, 0.9, 0.45), keys(s, -0.1, -0.5, -1.0), b.T))
+	return b
+
+
+def seated_row(s):
+	"""The trunk nearly still, the handle from straight arms to the belly, the shoulder blades together."""
+	b = Body(len(s))
+	b.trunk(y=0.62, z=-0.10, lean=keys(s, 13, -4), spine=keys(s, 6, -2), head=keys(s, 8, 0), shrug=keys(s, 0, -5), protract=keys(s, 12, -16))
+	for side in (0, 1):
+		b.dangle(side, thigh=104, knee=44, spread=5, point=10)
+		# The trunk rocks the hips a little; the soles stay exactly where they are on their plates.
+		ankle = b.joint(f'{rig.SIDES[side]}_ankle')[np.argmin(s)]
+		b.leg(side, np.tile(ankle, (b.T, 1)), vec(0.0, 1.0, 0.3, b.T), b._rot('x', 44 - 104 + 10))
+	sh = b.joint('left_shoulder')
+	i = int(np.argmin(s))
+	x, y = 0.045, 0.90
+	far = float(sh[i, 2] + np.sqrt((0.985 * ARM_REACH) ** 2 - (sh[i, 1] - y) ** 2 - (sh[i, 0] - x) ** 2))
+	grip(b, x, keys(s, y, 0.86), keys(s, far, 0.125), pole=(keys(s, 0.6, 0.35), keys(s, -0.8, -0.3), keys(s, -0.2, -1.0)), thumb=(0.0, 1.0, 0.12))
+	return b
+
+
+def hold_on(b: Body, x, y, z) -> None:
+	"""Both hands on the grips beside a seat or bench."""
+	for side, sx in enumerate(SIGN):
+		b.arm(side, vec(sx * x, y, z, b.T), vec(sx * 0.7, 0.1, -1.0, b.T), vec(0.0, 0.0, 1.0, b.T))
+
+
+def leg_extension(s):
+	"""Sitting against the backrest, the shins swing up from below the knees to straight."""
+	b = Body(len(s))
+	b.trunk(y=0.66, z=-0.10, lean=-16, spine=keys(s, 3, 2), head=-4, shrug=-4)
+	for side in (0, 1):
+		b.dangle(side, thigh=91, knee=keys(s, 98, 5), spread=4, point=keys(s, 8, -6))
+	hold_on(b, 0.265, 0.545, -0.10)
+	return b
+
+
+def leg_curl(s):
+	"""Lying face down, the heels swing up towards the glutes; the hips stay on the pad."""
+	b = Body(len(s))
+	b.trunk(y=0.66, z=0.0, lean=88, spine=keys(s, -4, -6), head=72, shrug=2, protract=6)
+	for side in (0, 1):
+		b.dangle(side, thigh=-86, knee=keys(s, 7, 108), spread=4, point=keys(s, 2, -14))
+	sh = b.joint('left_shoulder').mean(axis=0)
+	for side, sx in enumerate(SIGN):
+		b.arm(side, vec(sx * 0.27, 0.43, sh[2] + 0.10, b.T), vec(sx * 1.0, -0.3, 0.25, b.T), vec(0.0, 0.0, 1.0, b.T))
+	return b
+
+
+def leg_press(s):
+	"""Reclined, the sled comes down at 45 degrees until the knees are at a right angle, and goes back up."""
+	b = Body(len(s))
+	b.trunk(y=0.36, z=0.0, lean=-52, spine=8, head=-22, shrug=-4)
+	d = np.array([0.0, np.sin(np.pi / 4), np.cos(np.pi / 4)])
+	far = keys(s, 0.985, 0.64) * (rig.THIGH + rig.SHIN)
+	sole = b._rot('x', -135)
+	for side, sx in enumerate(SIGN):
+		hip = b.joint(f'{rig.SIDES[side]}_hip')
+		# The feet are a little higher on the plate than the hips.
+		drop = 0.055
+		b.leg(side, hip * [0, 1, 1] + [sx * 0.135, 0, 0] + far[:, None] * d + [0, drop, -drop], vec(sx * 0.30, 0.75, -0.66, b.T), sole)
+	hold_on(b, 0.30, 0.29, 0.03)
+	return b
+
+
+def hands_on_hips(b: Body) -> None:
+	turn = b.world[:, 0]
+	for side, sx in enumerate(SIGN):
+		at = lambda *v: quat.rotate(turn, np.broadcast_to(np.array(v, float), (b.T, 3)))
+		b.arm(side, b.joint('pelvis') + at(sx * 0.150, 0.070, 0.040), at(sx * 1.0, 0.0, -0.55), at(0.0, 0.45, -1.0), hand=at(-sx * 0.35, -0.35, 1.0))
+
+
+def flat_hands(b: Body, x=0.315, ahead=0.565) -> None:
+	"""Lying on the back: palms on the floor beside the hips."""
+	for side, sx in enumerate(SIGN):
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder').mean(axis=0)
+		b.arm(side, vec(sx * x, 0.022, sh[2] + ahead, b.T), vec(sx * 1.0, -0.2, 0.0, b.T), vec(-sx * 1.0, 0.0, 0.1, b.T), hand=vec(sx * 0.08, 0.0, 1.0, b.T))
+
+
+def crunch(s):
+	"""On the back, knees bent: only the shoulder blades leave the floor, the lower back stays down."""
+	b = Body(len(s))
+	b.trunk(y=0.128, z=0.0, lean=keys(s, -89, -92), spine=keys(s, 0, 46), head=keys(s, -90, -22), shrug=keys(s, 1, 4), protract=keys(s, 0, 8))
+	for side in (0, 1):
+		b.plant(side, 0.12, 0.50, knee_out=2)
+	hands_at_head(b)
+	return b
+
+
+def glute_bridge(s):
+	"""The shoulders stay on the floor; the hips rise until knees, hips and shoulders are in line."""
+	def trunk(y, z):
+		b = Body(len(s))
+		b.trunk(y=y, z=z, lean=keys(s, -89, -129), spine=keys(s, -1, 14), head=keys(s, -90, -86), shrug=-3)
+		return b
+	at = trunk(0.0, 0.0).joint('spine3')
+	b = trunk(0.126 - at[:, 1], -0.33 - at[:, 2])
+	for side in (0, 1):
+		b.plant(side, 0.13, 0.42, knee_out=2)
+	flat_hands(b)
+	return b
+
+
+def chest_fly(s):
+	"""Soft elbows that stay as they are: the dumbbells travel in a wide arc, from over the chest to beside it."""
+	b = Body(len(s))
+	b.trunk(y=0.56, z=-0.36, lean=-86, spine=-10, head=-92, shrug=-4, protract=keys(s, -4, -18))
+	stand(b, x=0.25, z=0.08, turn=8)
+	a = np.radians(keys(s, -7, 88))
+	for side, sx in enumerate(SIGN):
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder')
+		palm = sh + 0.945 * ARM_REACH * unit(vec(sx * np.sin(a), np.cos(a), keys(s, 0.05, 0.16), b.T))
+		b.arm(side, palm, vec(sx * np.cos(a), -np.sin(a), keys(s, -0.1, -0.2), b.T), vec(0.0, keys(s, 0.0, 0.1), -1.0, b.T))
+	return b
+
+
+def overhead_extension(s):
+	"""One dumbbell in both hands: the upper arms stay beside the head, the forearms fold behind it."""
+	b = Body(len(s))
+	b.trunk(y=stand_y(0.15, 0.10, 0.045, 6, -2), z=0.045, lean=-2, spine=-1, head=4, shrug=keys(s, 14, 10), protract=2)
+	stand(b, x=0.15)
+	fold_arms(b, keys(s, 4, 2), keys(s, -1, -128), keys(s, 0.135, 0.19), 0.045, lambda sx, a: vec(-sx * 1.0, 0.35 * np.sin(a), 0.0, b.T))
+	return b
+
+
+def kickback(s):
+	"""Bent over, the upper arms stay level beside the trunk; only the forearms swing back."""
+	b = Body(len(s))
+	b.trunk(y=0.875, z=-0.14, lean=62, spine=3, head=46, shrug=-3, protract=-10)
+	stand(b, x=0.15)
+	fold_arms(b, keys(s, -97, -93), keys(s, -190, -98), 0.25, 0.285, lambda sx, a: vec(0.0, -np.sin(a), np.cos(a), b.T) * -1)
+	return b
+
+
+def air_squat(s):
+	"""A bodyweight squat: the arms come up in front as a counterweight."""
+	b = Body(len(s))
+	b.trunk(y=keys(s, stand_y(0.19, 0.10, 0.045, 6, 2, 10), 0.79, 0.485), z=keys(s, 0.045, -0.06, -0.125), lean=keys(s, 1, 22, 33), spine=keys(s, 0, 2, 4), head=keys(s, 1, 9, 13), shrug=-2, protract=keys(s, 0, 8))
+	stand(b, x=0.19, turn=10, knee_out=keys(s, 0, 4, 7))
+	a = np.radians(keys(s, 8, 82))
+	for side, sx in enumerate(SIGN):
+		sh = b.joint(f'{rig.SIDES[side]}_shoulder')
+		palm = sh + (keys(s, 0.97, 0.98) * ARM_REACH)[:, None] * unit(vec(sx * keys(s, 0.13, 0.0), -np.cos(a), np.sin(a), b.T))
+		b.arm(side, palm, vec(sx * 0.5, -0.5, -0.8, b.T), vec(-sx * keys(s, 0.2, 0.5), np.sin(a), np.cos(a), b.T))
+	return b
+
+
 # ── catalogue ──────────────────────────────────────────────────────────────
 
 
@@ -557,7 +845,8 @@ class Exercise:
 	alternate: bool = False  # append the mirrored rep
 	derived: bool = False  # varied from another exercise's motion by hand, with no footage of its own
 	source: str | None = None  # the exercise a derived one was varied from
-	grip: float = 1.0  # how far the fingers close: 1 around a bar, 0 flat
+	grip: float | tuple[float, float] = 1.0  # how far the fingers close: 1 around a bar, 0 flat; or (left, right)
+	side: str | None = None  # 'left' or 'right' when only that side works: the other isn't coloured
 	reviewed: bool = True  # a derived motion starts unreviewed, and its videos say so
 
 
@@ -574,8 +863,8 @@ EXERCISES: dict[str, Exercise] = {
 	'incline-row-dumbbell': Exercise(incline_row, PLAIN, ('yt-incline-row-1',)),
 	'incline-bench-press-barbell': Exercise(incline_bench, PLAIN, ('yt-incline-bench-1',)),
 	'skullcrusher-dumbbell': Exercise(skullcrusher, PLAIN, ('yt-skullcrusher-1',)),
-	'calf-raise-standing': Exercise(calf_raise, PLAIN, ('yt-calf-raise-1',), grip=0.35),
-	'flat-leg-raise': Exercise(leg_raise, PLAIN, ('yt-leg-raise-1',), grip=0.12),
+	'calf-raise-standing': Exercise(calf_raise, PLAIN, ('yt-calf-raise-1',)),
+	'flat-leg-raise': Exercise(leg_raise, PLAIN, ('yt-leg-raise-1',), grip=-0.25),
 	'lateral-raise-dumbbell': Exercise(raise_arms, PLAIN, ('yt-lateral-raise-1',)),
 	'front-raise-dumbbell': Exercise(partial(raise_arms, front=True), PLAIN, ('yt-front-raise-1',)),
 	'upright-row-barbell': Exercise(upright_row, PLAIN, ('yt-upright-row-1',)),
@@ -587,12 +876,31 @@ EXERCISES: dict[str, Exercise] = {
 	'pull-up': Exercise(pull_up, tempo((1.3, 1), (0.2, 1), (1.8, 0), (0.4, 0)), ('yt-pullup-1', 'yt-pullup-2')),
 	'lat-pulldown-cable': Exercise(pulldown, tempo((1.3, 1), (0.25, 1), (1.8, 0), (0.25, 0)), ('yt-pulldown-1',)),
 	'cable-crossover': Exercise(crossover, tempo((1.3, 1), (0.3, 1), (1.7, 0), (0.2, 0)), ('yt-crossover-1', 'yt-crossover-2')),
+	'crunch': Exercise(crunch, PLAIN, ('yt-crunch-1',), grip=0.22),
+	'glute-bridge': Exercise(glute_bridge, PLAIN, ('yt-glute-bridge-1',), grip=-0.25),
+	'chest-fly-dumbbell': Exercise(chest_fly, PLAIN, ('yt-chest-fly-1',)),
+	'overhead-tricep-extension-dumbbell': Exercise(overhead_extension, PLAIN, ('yt-overhead-extension-1',), grip=0.45),
+	'kickback-dumbbell': Exercise(kickback, PLAIN, ('yt-kickback-1',)),
+	'squat': Exercise(air_squat, PLAIN, ('yt-air-squat-1',), grip=0.12),
+	'leg-extension-machine': Exercise(leg_extension, PLAIN, ('yt-leg-extension-1',)),
+	'leg-curl-machine': Exercise(leg_curl, PLAIN, ('yt-leg-curl-1',)),
+	'leg-press-machine': Exercise(leg_press, PLAIN, ('yt-leg-press-1',)),
+	'tricep-pushdown-cable': Exercise(pushdown, PLAIN, ('yt-pushdown-1',)),
+	'face-pull-cable': Exercise(face_pull, PLAIN, ('yt-face-pull-1',)),
+	'seated-row-cable': Exercise(seated_row, PLAIN, ('yt-seated-row-1',)),
+	'front-squat-barbell': Exercise(front_squat, PLAIN, ('yt-front-squat-1',), grip=0.45),
+	'dumbbell-row': Exercise(dumbbell_row, PLAIN, ('yt-dumbbell-row-1',), grip=(1.0, -0.25), side='left'),
+	'reverse-fly-dumbbell': Exercise(reverse_fly, PLAIN, ('yt-reverse-fly-1',)),
+	'hanging-leg-raise': Exercise(hanging_leg_raise, PLAIN, ('yt-hanging-leg-raise-1',)),
+	'russian-twist': Exercise(russian_twist, tempo((1.15, 1), (0.1, 1), (1.15, 0), (0.1, 0)), ('yt-russian-twist-1',), grip=0.7),
+	'push-up': Exercise(push_up, PLAIN, ('yt-push-up-1',), grip=-0.25),
 	'plank': Exercise(plank, tempo((1.8, 1), (2.2, 0)), ('yt-plank-1',)),
 }
 
 
 def _derived(pose, timing, source: str, reviewed: bool = False) -> Exercise:
-	return Exercise(pose, timing, EXERCISES[source].references, derived=True, source=source, reviewed=reviewed)
+	"""The hands stay as closed as in the source."""
+	return Exercise(pose, timing, EXERCISES[source].references, derived=True, source=source, reviewed=reviewed, grip=EXERCISES[source].grip)
 
 
 # Up, a short squeeze, and slowly down; no clip to measure it from.
@@ -610,6 +918,10 @@ EXERCISES |= {
 	'cable-curl': _derived(partial(curl, lean=-2, start=12), tempo((1.2, 1), (0.25, 1), (1.9, 0), (0.2, 0)), 'bicep-curl-barbell', reviewed=True),
 	'overhead-press-dumbbell': _derived(overhead_press_dumbbell, tempo((1.2, 1), (0.25, 1), (1.4, 0), (0.25, 0)), 'overhead-press-barbell', reviewed=True),
 	'romanian-deadlift-dumbbell': _derived(partial(rdl, dumbbells=True), tempo((2.1, 1), (0.15, 1), (1.5, 0), (0.35, 0)), 'romanian-deadlift-barbell', reviewed=True),
+	'wide-hand-push-up': _derived(partial(push_up, width=0.40, top=72.4, elbows=(1.0, 0.35, -0.45), turned=0.25, ahead=0.04), PLAIN, 'push-up', reviewed=True),
+	'close-grip-push-up': _derived(partial(push_up, width=0.175, top=70.9, elbows=(0.25, 0.4, -1.0)), PLAIN, 'push-up', reviewed=True),
+	'diamond-push-up': _derived(partial(push_up, width=0.062, top=71.1, elbows=(0.75, 0.35, -0.9), turned=-0.75, ahead=0.0), PLAIN, 'push-up', reviewed=True),
+	'reverse-lunge': replace(EXERCISES['lunge-dumbbell'], pose=partial(lunge, dumbbells=False), grip=0.25, derived=True, source='lunge-dumbbell'),
 	'shrug-barbell': _derived(shrug, SHRUG, 'deadlift-barbell', reviewed=True),
 	'shrug-dumbbell': _derived(partial(shrug, dumbbells=True), SHRUG, 'deadlift-barbell', reviewed=True),
 }

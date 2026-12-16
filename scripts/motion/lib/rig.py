@@ -108,26 +108,27 @@ class Body:
 		off = np.broadcast_to(REST[i] - REST[p], (self.T, 3))
 		self.pos[:, i] = self.pos[:, p] + quat.rotate(self.world[:, p], off)
 
-	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0):
+	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0, twist=0.0):
 		"""Pelvis position and trunk angles, in degrees; positive pitches forward.
 
 		lean: pelvis pitch. spine: extra forward bend spread over the three spine joints.
 		head: world pitch of the head. shrug / protract: shoulder girdle up / forward.
-		side: the chest leans towards the left (+x) over a level pelvis.
+		side: the chest leans towards the left (+x) over a level pelvis. twist: the chest turns to the left; the head a little less.
 		"""
 		lean, spine, head = (np.broadcast_to(np.asarray(a, float), (self.T,)) for a in (lean, spine, head))
 		# One breath per loop, and a head that follows the trunk by a moment: nobody is ever quite still.
 		breath = self.breath * np.sin(2 * np.pi * np.arange(self.T) / self.T)
 		spine, shrug, head = spine - 0.7 * breath, np.asarray(shrug, float) + 0.9 * breath, np.roll(head, 2)
+		turn = lambda share: self._rot('y', np.asarray(twist, float) * share)
 		self.pos[:, 0] = vec(x, y, z, self.T)
 		self.world[:, 0] = self._rot('x', lean)
 		for k, n in enumerate(('spine1', 'spine2', 'spine3')):
 			self._attach(n)
-			self.world[:, J[n]] = quat.mul(self._rot('z', -np.asarray(side, float) * (k + 1) / 3), self._rot('x', lean + spine * (k + 1) / 3))
+			self.world[:, J[n]] = quat.mul(quat.mul(self._rot('z', -np.asarray(side, float) * (k + 1) / 3), self._rot('x', lean + spine * (k + 1) / 3)), turn((k + 1) / 3))
 		self._attach('neck')
-		self.world[:, J['neck']] = self._rot('x', (lean + spine + head) / 2)
+		self.world[:, J['neck']] = quat.mul(self._rot('x', (lean + spine + head) / 2), turn(0.9))
 		self._attach('head')
-		self.world[:, J['head']] = self._rot('x', head)
+		self.world[:, J['head']] = quat.mul(self._rot('x', head), turn(0.75))
 		for s, sx in zip(SIDES, SIGN):
 			self._attach(f'{s}_collar')
 			girdle = quat.mul(self._rot('y', -sx * np.asarray(protract, float)), self._rot('z', sx * np.asarray(shrug, float)))
@@ -139,8 +140,11 @@ class Body:
 	def joint(self, name: str) -> np.ndarray:
 		return self.pos[:, J[name]]
 
-	def arm(self, side: int, palm: np.ndarray, pole: np.ndarray, thumb: np.ndarray):
-		"""Palm position, the direction the elbow points, and the direction of the thumb."""
+	def arm(self, side: int, palm: np.ndarray, pole: np.ndarray, thumb: np.ndarray, hand: np.ndarray | None = None):
+		"""Palm position, the direction the elbow points, and the direction of the thumb.
+
+		hand: where the hand points when the wrist is bent; by default it continues the forearm.
+		"""
 		s, sx = SIDES[side], SIGN[side]
 		S, E, W = (J[f'{s}_{n}'] for n in ('shoulder', 'elbow', 'wrist'))
 		root = self.pos[:, S]
@@ -149,8 +153,9 @@ class Body:
 		for _ in range(40):
 			mid, end, hinge, miss = two_bone(root, wrist, pole, UPPER_ARM, LOWER_ARM)
 			fore = unit(end - mid)
-			across = unit(thumb - np.sum(thumb * fore, -1, keepdims=True) * fore)
-			grip = GRIP_ALONG * fore + GRIP_OUT * sx * np.cross(fore, across)
+			along = fore if hand is None else unit(hand)
+			across = unit(thumb - np.sum(thumb * along, -1, keepdims=True) * along)
+			grip = GRIP_ALONG * along + GRIP_OUT * sx * np.cross(along, across)
 			wrist = palm - grip
 		self.miss[f'{s}_palm'] = miss
 		self.palm[side] = end + grip
@@ -158,10 +163,10 @@ class Body:
 		rest_hinge = (0.0, -sx, 0.0)
 		self.world[:, S] = align(REST[E] - REST[S], rest_hinge, mid - root, hinge)
 		fore = align(REST[W] - REST[E], rest_hinge, end - mid, hinge)
-		hand = align(REST[W] - REST[E], (0.0, 0.0, 1.0), end - mid, thumb)
+		straight = align(REST[W] - REST[E], (0.0, 0.0, 1.0), end - mid, thumb)
 		# The forearm itself turns when the hand does: give it half of the twist.
-		self.world[:, E] = quat.slerp(fore, hand, 0.5)
-		self.world[:, W] = hand
+		self.world[:, E] = quat.slerp(fore, straight, 0.5)
+		self.world[:, W] = straight if hand is None else align(REST[W] - REST[E], (0.0, 0.0, 1.0), hand, thumb)
 		self._attach(f'{s}_elbow')
 		self._attach(f'{s}_wrist')
 

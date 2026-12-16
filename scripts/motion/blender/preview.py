@@ -155,6 +155,8 @@ def load_body(path, arm, mat):
 	obj.data.materials.append(mat)
 	for p in obj.data.polygons:
 		p.material_index = 0
+	across = obj.data.attributes.new('across', 'FLOAT', 'POINT')  # for body_material: the sculpted pose's x, left positive
+	across.data.foreach_set('value', [p.co.x for p in obj.data.vertices])
 	obj.modifiers.new('Armature', 'ARMATURE').object = arm
 	# Bending crumples skin; this brings the sculpted surface back (delta mush). Videos only: glTF has no such thing.
 	mush = obj.modifiers.new('Shape', 'CORRECTIVE_SMOOTH')
@@ -220,7 +222,24 @@ def body_material(folder: Path, worked: dict):
 		t.links.new(k.outputs['Normal'], bsdf.inputs['Normal'])
 	c = t.nodes.new('ShaderNodeTexImage')
 	c.image = img
-	t.links.new(c.outputs['Color'], bsdf.inputs['Base Color'])
+	colour = c.outputs['Color']
+	if worked.get('side'):
+		# Only one side works: past the body's midline it stays plain. load_body stores how far across a point is.
+		across = t.nodes.new('ShaderNodeAttribute')
+		across.attribute_name = 'across'
+		edge = t.nodes.new('ShaderNodeMapRange')
+		sign = 1 if worked['side'] == 'left' else -1
+		edge.inputs['From Min'].default_value, edge.inputs['From Max'].default_value = -0.002 * sign, 0.002 * sign
+		t.links.new(across.outputs['Fac'], edge.inputs['Value'])
+		mix = t.nodes.new('ShaderNodeMix')
+		mix.data_type = 'RGBA'
+		socket = lambda sockets, name: next(s for s in sockets if s.name == name and s.type == 'RGBA')
+		# The image is stored as sRGB and converted on use; a plain value isn't.
+		socket(mix.inputs, 'A').default_value = (*np.where(BODY <= 0.04045, BODY / 12.92, ((BODY + 0.055) / 1.055) ** 2.4), 1)
+		t.links.new(colour, socket(mix.inputs, 'B'))
+		t.links.new(edge.outputs['Result'], mix.inputs['Factor'])
+		colour = socket(mix.outputs, 'Result')
+	t.links.new(colour, bsdf.inputs['Base Color'])
 	t.nodes.active = c
 	return m
 

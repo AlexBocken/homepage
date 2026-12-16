@@ -18,6 +18,7 @@ pnpm motion qa      <slug>      # spec checks                  -> qa.json   (exi
 pnpm motion preview <slug>      # Blender + ffmpeg             -> preview.mp4, contact.png, motion.glb
 pnpm motion all     <slug>      # extract .. preview  (--skip-extract to reuse gvhmr.npz)
 pnpm motion author  <slug|all>  # hand-authored loops (lib/choreo.py), no clip needed -> authored/<slug>/
+pnpm motion status  [--missing]  # every exercise and how far it is: on the site, built, tracked, only a clip
 pnpm motion track   <name> --src clip.mp4     # a reference clip: trim it and track the person -> <name>/gvhmr.npz
 pnpm motion measure <name> <metric>           # the poses at both ends of a rep in a tracked clip
 pnpm motion timing              # the speed of each rep from the tracked clips -> lib/timing.json
@@ -153,6 +154,7 @@ Then, in the repo's `.env`:
 ```sh
 MOTION_GPU_HOST=gpu-box        # an ssh alias with key auth
 MOTION_GPU_DIR=~/motion-gpu    # optional
+MOTION_RENDER_WORKERS=2        # optional: Blender processes that share the GPU
 ```
 
 ## Recording guide

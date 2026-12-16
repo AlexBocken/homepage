@@ -46,6 +46,23 @@ CLIPS = {
 	'goblet-squat-dumbbell': ('yt-goblet-squat-1', 'pelvis_height', 1.55, 0.3),
 	'hip-thrust-barbell': ('yt-hip-thrust-1', 'hip_flexion', 1.25, 0.35),
 	'incline-row-dumbbell': ('yt-incline-row-1', 'elbow_flexion', 1.0, 0.4),
+	'crunch': ('yt-crunch-1', 'spine_flexion', 1.15, 0.25),
+	'glute-bridge': ('yt-glute-bridge-1', 'hip_flexion', 0.9, 0.35),
+	'chest-fly-dumbbell': ('yt-chest-fly-1', 'wrist_spread', 0.75, 0.2),
+	'overhead-tricep-extension-dumbbell': ('yt-overhead-extension-1', 'elbow_flexion', 1.0, 0.2),
+	'kickback-dumbbell': ('yt-kickback-1', 'elbow_flexion', 1.15, 0.25),
+	'squat': ('yt-air-squat-1', 'pelvis_height', 1.25, 0.2),
+	'leg-extension-machine': ('yt-leg-extension-1', 'knee_flexion', 1.1, 0.25),
+	'leg-curl-machine': ('yt-leg-curl-1', 'knee_flexion', 0.75, 0.2),
+	'leg-press-machine': ('yt-leg-press-1', 'hip_flexion', 0.6, 0.2),
+	'tricep-pushdown-cable': ('yt-pushdown-1', 'elbow_flexion', 1.1, 0.25),
+	'face-pull-cable': ('yt-face-pull-1', 'elbow_flexion', 0.75, 0.3),
+	'seated-row-cable': ('yt-seated-row-1', 'elbow_flexion', 0.85, 0.25),
+	'front-squat-barbell': ('yt-front-squat-1', 'pelvis_height', 1.0, 0.3),
+	'dumbbell-row': ('yt-dumbbell-row-1', 'wrist_height', 1.6, 0.25),
+	'reverse-fly-dumbbell': ('yt-reverse-fly-1', 'shoulder_elevation', 0.9, 0.2),
+	'hanging-leg-raise': ('yt-hanging-leg-raise-1', 'hip_flexion', 1.15, 0.2),
+	'push-up': ('yt-push-up-1', 'elbow_flexion', 1.5, 0.2),
 }
 
 
@@ -57,7 +74,11 @@ def load(name: str) -> np.ndarray:
 def measure(clips: Path, own) -> dict:
 	"""Every exercise in CLIPS. own(slug, metric): the metric in our body for s = 0..1."""
 	out = {}
+	stored = json.loads(FILE.read_text()) if FILE.exists() else {}
 	for slug, (clip, metric, slower, hold) in CLIPS.items():
+		if slug in stored and not (clips / clip / 'gvhmr.npz').exists():
+			out[slug] = stored[slug]  # its clip is gone: keep what was measured
+			continue
 		m = own(slug, metric)
 		progress, reps = curve(clips / clip / 'gvhmr.npz', metric, m, slower, hold)
 		out[slug] = {'clip': clip, 'phases_measured': len(reps), 's': [round(float(x), 4) for x in solve(progress, m)]}

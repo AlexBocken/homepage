@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -114,9 +115,14 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	# This body is thicker than the one a spec assumes.
 	spec = {**spec, 'props': [{'pad_gap_m': figure.PAD_GAP[p['type']], **p} if p['type'] in figure.PAD_GAP else p
 		for p in spec.get('props', [])]}
+	# `status` compares dates: an unchanged motion keeps its own.
+	file = out_dir / 'motion.npz'
+	before = (file.read_bytes(), file.stat()) if file.exists() else None
 	save_motion(out_dir, m)
+	if before and file.read_bytes() == before[0]:
+		os.utime(file, (before[1].st_atime, before[1].st_mtime))
 	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip))
-	(out_dir / 'muscles.json').write_text(json.dumps(muscles.worked(slug)) + '\n')
+	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side}) + '\n')
 	(out_dir / 'props.json').write_text(json.dumps(props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)) + '\n')
 	return m
 

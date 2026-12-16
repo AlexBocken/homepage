@@ -1,0 +1,71 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "dumbbell-row",
+	"title": "One-Arm Dumbbell Row",
+	"notes": "Knee and hand on a bench, flat back, elbow close to the body, dumbbell to the hip.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "knee_bench",
+			"name": "bench",
+			"side": "right",
+			"height_m": 0.45
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"min": 75,
+			"why": "Dumbbell up to the hip"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"max": 25,
+			"why": "Arm hangs straight at the bottom"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "Trunk stays still"
+		},
+		{
+			"metric": "elbow_flexion_r",
+			"agg": "max",
+			"max": 25,
+			"why": "The support arm stays straight",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

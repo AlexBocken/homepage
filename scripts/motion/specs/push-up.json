@@ -1,0 +1,67 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "push-up",
+	"title": "Push-Up",
+	"notes": "Hands flat and a little wider than the shoulders, straight line from head to heels, chest almost to the floor. Film from the side at floor level.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 20,
+			"why": "Arms straight at the top"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 90,
+			"why": "Chest comes down to the floor"
+		},
+		{
+			"metric": "body_line",
+			"agg": "max",
+			"max": 15,
+			"why": "Straight shoulder-hip-ankle line"
+		},
+		{
+			"metric": "hip_sag_cm",
+			"agg": "max",
+			"max": 6,
+			"level": "warn",
+			"why": "Hips don't sag"
+		},
+		{
+			"metric": "hip_sag_cm",
+			"agg": "min",
+			"min": -8,
+			"level": "warn",
+			"why": "Hips don't pike"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"level": "warn",
+			"why": "Even left/right"
+		},
+		{
+			"metric": "duration_s",
+			"min": 1.5,
+			"max": 6,
+			"level": "warn",
+			"why": "A plausible rep tempo"
+		}
+	]
+}

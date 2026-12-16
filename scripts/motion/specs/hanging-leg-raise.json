@@ -1,0 +1,65 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "hanging-leg-raise",
+	"title": "Hanging Leg Raise",
+	"notes": "Dead hang, straight legs up to parallel or a little above, no swinging.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.25,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "bar",
+			"posts": "behind"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "bar",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "bar",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "hip_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion",
+			"agg": "max",
+			"min": 75,
+			"why": "Legs at least parallel to the floor"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 20,
+			"why": "Straight legs"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 25,
+			"why": "Arms stay straight"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}

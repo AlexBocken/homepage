@@ -1,0 +1,49 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "crunch",
+	"title": "Crunch",
+	"notes": "Knees bent, lower back on the floor, only the shoulder blades come up.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.95,
+				0.35
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "spine_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "spine_flexion",
+			"agg": "range",
+			"min": 25,
+			"why": "The upper back rolls up"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"max": 0.03,
+			"why": "The hips stay down"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}

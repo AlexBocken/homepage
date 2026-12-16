@@ -1,0 +1,67 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "tricep-pushdown-cable",
+	"title": "Triceps Pushdown",
+	"notes": "Facing a high pulley with a rope, elbows at the ribs, arms straight at the bottom.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "cable_bar",
+			"grip": "rope",
+			"pulley_m": [
+				2.1,
+				0.62
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 95,
+			"why": "Forearms above level at the top"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 15,
+			"why": "Arms straight at the bottom"
+		},
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"max": 30,
+			"why": "Elbows stay at the sides"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "No swinging"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}
