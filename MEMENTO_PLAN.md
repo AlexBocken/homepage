@@ -123,17 +123,17 @@ editing of a shared record (sharing is read-only, see §12).
   `{ match: under('/memento', '/api/memento'), api: under('/api/memento'),
      allowed: inGroup('memento_users') }`. API handlers re-check with
   `requireGroup(locals, 'memento_users')`.
-- `memento_users` registered in `$lib/server/groups.ts` (label "Memento").
+- `memento_users` registered in `#lib/server/groups.ts` (label "Memento").
 - The homepage card on `/` is rendered **only** for members of `memento_users`.
 - The gate only decides *who may use Memento*. It never decides *whose data* —
   that is the per-user scoping below, enforced on every query.
-- One slug for both languages ("memento" is the same word); UI strings via `$lib/i18n`.
+- One slug for both languages ("memento" is the same word); UI strings via `#lib/i18n`.
 
 ### Per-user isolation (hard rule)
 - Every Memento document has `createdBy: <nickname>` (repo convention, so
-  `findOwnedOr404` from `$lib/server/ownedResource.ts` works as-is), indexed first in
+  `findOwnedOr404` from `#lib/server/ownedResource.ts` works as-is), indexed first in
   every compound index.
-- All data access goes through one module, `$lib/server/memento/repo.ts`, whose
+- All data access goes through one module, `#lib/server/memento/repo.ts`, whose
   functions take the session nickname and inject `{ createdBy }` into every filter,
   update and aggregate `$match`. Route handlers never call the models directly.
 - **Cross-references are owner-checked on write**: a contact's `companyId`, an
@@ -200,7 +200,7 @@ appear in another's UI.
 ## 4. Search
 
 - Dataset is small (≤ a few thousand) → **client-side search** with a small in-house
-  scorer (`$lib/js/mementoSearch.ts`: diacritic-folded tokens, prefix + edit-distance
+  scorer (`#lib/memento/search.ts`: diacritic-folded tokens, prefix + edit-distance
   fuzzy matching, field boosts, matched-field snippets). No new dependency.
 - `/api/memento/index` returns one compact flattened payload (contacts with company
   names, events, appearance) **of the requesting user only**, ETag-cached with
@@ -265,7 +265,7 @@ Same preview/merge wizard for import; export vCard 4.0, CSV, JSON (full backup).
 - `/api/memento/ocr` (behind the Memento gate) → existing PP-OCR service
   (`OCR_SERVICE_URL`).
 - Regex for email / phone / URL / LinkedIn URL; name + company from line size/position.
-- Optional: local Ollama (`$lib/server/ai/ollama`) structures messy cards. Stays local.
+- Optional: local Ollama (`#lib/server/ai/ollama.ts`) structures messy cards. Stays local.
 - Always confirm; card image saved as a non-primary photo.
 
 ## 8. Nudges & push (phase 3)

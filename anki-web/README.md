@@ -392,8 +392,9 @@ unreachable, not merely warned about.
 
 ## Wire up the website
 
-In the site's `.env` **and `.env_prod`** (`$env/static/private` is inlined at
-build time, so a missing key is a build error):
+Declare the variables in `src/env.ts` and set them in the site's `.env` **and
+`.env_prod`** (static ones are inlined at build time, so a missing key is a build
+error):
 
 ```
 ANKI_WEB_URL=http://127.0.0.1:8093

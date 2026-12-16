@@ -2,7 +2,7 @@
 #
 # Nothing here is meant for production. Every secret is a fixed, well-known
 # constant so the SvelteKit build (which bakes AUTHENTIK_ISSUER + AUTHENTIK_API_TOKEN
-# as $env/static/private) is fully deterministic. Ports are shifted off the
+# from $app/env/private) is fully deterministic. Ports are shifted off the
 # defaults so this never collides with a dev stack running on the same host.
 #
 #   Mongo      -> localhost:27018   (app MONGO_URL)

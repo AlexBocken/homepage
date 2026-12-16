@@ -34,7 +34,7 @@ in the repo rather than in Mongo. See [Hike photos](#hike-photos) below.
 - `src/routes/api/generate-alt-text-bulk/+server.ts` - Batch processing
 
 ### UI Components
-- `src/lib/components/GenerateAltTextButton.svelte` - Reusable button component
+- `src/lib/components/recipes/GenerateAltTextButton.svelte` - Reusable button component
 - `src/routes/admin/alt-text-generator/+page.svelte` - Bulk processing admin page
 
 ## Setup Instructions
@@ -73,7 +73,7 @@ Add the button component to your edit page where images are managed:
 
 ```svelte
 <script>
-  import GenerateAltTextButton from '$lib/components/GenerateAltTextButton.svelte';
+  import GenerateAltTextButton from '#lib/components/recipes/GenerateAltTextButton.svelte';
 
   // In your image editing section:
   let shortName = data.recipe.short_name;

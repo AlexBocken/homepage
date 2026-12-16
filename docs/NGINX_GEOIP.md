@@ -94,7 +94,7 @@ have to change the other.
 told which header carries the real address.
 
 **These are read at runtime, so `.env_prod` is not where they take effect.**
-`scripts/deploy.sh` sources that file to *build* with (`$env/static/private` is
+`scripts/deploy.sh` sources that file to *build* with (`$app/env/private` is
 inlined at build time) and never rsyncs it; the server's runtime environment is
 `Environment=` lines in its systemd unit. The repo copy in `.env_prod` is there
 so the file still records the whole production configuration — the one that

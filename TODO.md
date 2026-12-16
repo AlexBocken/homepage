@@ -77,14 +77,14 @@ Files involved:
 
 
 
-  1. $app/stores → $app/state (biggest, most mechanical)
+  1. (done) $app/stores → $app/state (biggest, most mechanical)
   Old: import { page } from '$app/stores' + $page.url.pathname
   New: import { page } from '$app/state' + page.url.pathname (no $, it's a rune now).
   Runes-based, smaller bundle (no store wrapper), cleaner SSR. Codebase has dozens of $app/stores imports — same kind
   of codemod-able migration as hrefs. Available since 2.12. $app/stores is deprecated.
 
-  2. Convert legacy stores to .svelte.ts rune state
-  Files like $lib/stores/recipeTranslation.ts, $lib/stores/language.ts use writable(). Modern pattern: .svelte.ts files
+  2. (done) Convert legacy stores to .svelte.ts rune state
+  Files like #lib/stores/recipeTranslation.svelte.ts, #lib/stores/language.svelte.ts used writable(). Modern pattern: .svelte.ts files
    with $state() + exported getters/setters. Better TS inference, no $ prefix, no auto-subscription gotchas.
 
   3. Remote functions for new API code ($app/server, since 2.27)

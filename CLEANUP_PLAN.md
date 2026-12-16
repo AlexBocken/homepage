@@ -95,16 +95,16 @@ What some of them show:
 
   Blocked in auto mode (the edit was flagged as weakening security); it needs
   your explicit go-ahead. Once it is in:
-  - use `FINANCE_OWNER` from `$lib/config/users` in place of the literal
+  - use `FINANCE_OWNER` from `#lib/config/users.ts` in place of the literal
     `'alexander'`;
-  - use `SLUGS` from `$lib/js/slugs` for the prefixes and regexes in the
+  - use `SLUGS` from `#lib/js/slugs.ts` for the prefixes and regexes in the
     noindex patterns and the gates. The language detection already uses
     `pathLang()`.
 
   Check it with `matrix.spec.ts`, which pins each gate's exact logged-out
   answer.
 - [ ] **CLAUDE.md, "Chart.js theme reactivity":** point it at
-  `$lib/js/darkMode.svelte` (`isDarkTheme`, `onThemeChange`, `createDarkMode`)
+  `#lib/js/darkMode.svelte.ts` (`isDarkTheme`, `onThemeChange`, `createDarkMode`)
   instead of the old `isDark()` pattern.
 
 ## Phase 3 – merge components (medium risk)
@@ -123,7 +123,7 @@ Record the HTML-snapshot baseline before each item.
   - signed or absolute amounts;
   - how a zero split is labelled.
 - [x] A pure `computeSplits()` / `buildSplitPayload()` in
-  `$lib/utils/cospendSplits.ts`, replacing `SplitMethodSelector` and the edit
+  `#lib/utils/cospendSplits.ts`, replacing `SplitMethodSelector` and the edit
   page's `recalculateSplits`. It is guarded by the cospend characterization
   tests.
 - [x] Validation constants shared by the payment and recurring APIs, e.g.
@@ -139,7 +139,7 @@ Record the HTML-snapshot baseline before each item.
     placeholder, edit uses plain `contenteditable`.
   - Guarded by `form-payload.spec.ts`.
 - [x] `CreateIngredientList` and `CreateStepList`:
-  - move the roughly 166 shared CSS lines to `$lib/css/recipe_list_editor.css`;
+  - move the roughly 166 shared CSS lines to `#lib/css/recipe_list_editor.css`;
   - move the reference, sublist and remove-with-confirm logic into a factory
     next to `list_dnd.svelte.ts`.
 - [x] `translation.ts`: collapse the 8 collect → translate → map-back loops
@@ -157,7 +157,7 @@ Record the HTML-snapshot baseline before each item.
 - [x] A `KatecheseArticle.svelte` wrapper for the 7 catechesis pages (head,
   JSON-LD, hero, lang notice, series, disclaimer). Keep the JSON-LD key order
   so the HTML stays byte-identical.
-- [x] One prayer registry in `$lib/faith/prayers.ts`: one entry per prayer
+- [x] One prayer registry in `#lib/faith/prayers.ts`: one entry per prayer
   (component, slugs, name, bilingual flag, categories, search terms). It
   replaces the 7 parallel tables and the two long `{#if}` chains, and
   `prayerSlugs.ts` and the sitemap derive from it.
@@ -167,7 +167,7 @@ Record the HTML-snapshot baseline before each item.
   `ScrollTopButton.svelte`.
 - [x] `createSyncedStreak()` for the rosary and Angelus streak stores, plus a
   shared API handler. Write merge and day-rollover unit tests first.
-- [x] `$lib/css/apologetik.css` for the styles the contra and pro detail and
+- [x] `#lib/css/apologetik.css` for the styles the contra and pro detail and
   index pages share.
 
 ### Hikes (done: f23bc536..d55e17f2, about 360 lines removed)
@@ -193,7 +193,7 @@ Record the HTML-snapshot baseline before each item.
   `postFoodLog()`, `logFood()` and `logMeal()`, and drop `previousDay()` and
   `nextDay()` in favour of the existing `prevDate` and `nextDate`.
 - [x] Move custom-meal aggregation (`aggregateMealPer100g` and friends) to
-  `$lib/fitness/customMeal.ts`, with tests. Don't switch it to
+  `#lib/fitness/customMeal.ts`, with tests. Don't switch it to
   `entriesCalories`.
 - [x] Measurement saving:
   - one `postMeasurementWithOverwrite()`;
