@@ -12,20 +12,27 @@
 	 * every row gets the same three chips. A missing type is still rendered as a
 	 * gap rather than guessed at — see the classification note in data/exercises.ts.
 	 */
+	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
+	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
+	import EquipmentIcon from '#lib/components/fitness/EquipmentIcon.svelte';
+	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
 	import { exerciseTypeKey } from '#lib/data/exerciseType.ts';
+	import { BODY_PART_MUSCLES, MUSCLE_GROUPS, muscleGroupsOf } from '#lib/data/muscleMap.ts';
 	import { m } from '#lib/js/fitnessI18n.ts';
 
 	/**
 	 * `lang` is a prop rather than sniffed off the URL: both call sites already have
 	 * it, and a chip row has no business knowing about routing.
 	 * @type {{
-	 *   exercise: { exerciseType?: string, bodyPart?: string, target?: string, localBodyPart?: string, localEquipment?: string, localTarget?: string } | null | undefined,
+	 *   exercise: { exerciseType?: string, bodyPart?: string, equipment?: string, target?: string, localBodyPart?: string, localEquipment?: string, localTarget?: string } | null | undefined,
 	 *   lang: 'en' | 'de',
 	 *   showTarget?: boolean,
 	 *   size?: 'sm' | 'md',
+	 *   icons?: boolean,
+	 *   hrefFor?: (filter: import('#lib/fitness/exerciseCatalog.ts').CatalogQuery) => string,
 	 * }}
 	 */
-	let { exercise, lang, showTarget = false, size = 'md' } = $props();
+	let { exercise, lang, showTarget = false, size = 'md', icons = false, hrefFor } = $props();
 
 	const t = $derived(m[lang]);
 
@@ -51,6 +58,17 @@
 			&& !!exercise?.localTarget
 			&& !(typeKey === 'cardio' && exercise?.target === 'cardiovascular system')
 	);
+	// With `hrefFor`, each chip leads to the exercises that share it. Not in a list,
+	// where the whole row is a link already.
+	const typeHref = $derived(typeKey && hrefFor?.({ type: typeKey === 'cardio' || typeKey === 'stretch' ? typeKey : 'non-stretch' }));
+	const equipmentHref = $derived(exercise?.equipment && hrefFor?.({ equipment: [exercise.equipment] }));
+	/** @param {string[] | undefined} muscles */
+	const musclesHref = (muscles) => {
+		const known = (muscles ?? []).filter((x) => /** @type {readonly string[]} */ (MUSCLE_GROUPS).includes(x));
+		return known.length ? hrefFor?.({ muscles: known }) : undefined;
+	};
+	const bodyPartHref = $derived(musclesHref(BODY_PART_MUSCLES[exercise?.bodyPart ?? '']));
+	const targetHref = $derived(musclesHref(muscleGroupsOf(exercise?.target ?? '')));
 	const typeLabel = $derived(
 		typeKey === 'stretch' ? t.stretch_pill
 			: typeKey === 'strength' ? t.strength_pill
@@ -62,16 +80,31 @@
 
 <div class="tags" class:sm={size === 'sm'}>
 	{#if typeKey}
-		<span class="tag type-{typeKey}">{typeLabel}</span>
+		<svelte:element this={typeHref ? 'a' : 'span'} href={typeHref || undefined} class="tag type-{typeKey}">
+			<!-- The ones on the list's tabs, which count jumps as strength too -->
+			{#if icons}
+				{#if typeKey === 'cardio'}
+					<ActivityIcon activity="running" size={14} />
+				{:else if typeKey === 'stretch'}
+					<StretchIcon size={14} />
+				{:else}
+					<BicepsFlexed size={14} strokeWidth={2.2} />
+				{/if}
+			{/if}
+			{typeLabel}
+		</svelte:element>
 	{/if}
 	{#if showBodyPart}
-		<span class="tag body-part">{exercise?.localBodyPart}</span>
+		<svelte:element this={bodyPartHref ? 'a' : 'span'} href={bodyPartHref || undefined} class="tag body-part">{exercise?.localBodyPart}</svelte:element>
 	{/if}
 	{#if exercise?.localEquipment}
-		<span class="tag equipment">{exercise.localEquipment}</span>
+		<svelte:element this={equipmentHref ? 'a' : 'span'} href={equipmentHref || undefined} class="tag equipment">
+			{#if icons && exercise.equipment}<EquipmentIcon equipment={exercise.equipment} />{/if}
+			{exercise.localEquipment}
+		</svelte:element>
 	{/if}
 	{#if renderTarget}
-		<span class="tag target">{exercise?.localTarget}</span>
+		<svelte:element this={targetHref ? 'a' : 'span'} href={targetHref || undefined} class="tag target">{exercise?.localTarget}</svelte:element>
 	{/if}
 </div>
 
@@ -82,12 +115,23 @@
 		gap: 0.5rem;
 	}
 	.tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
 		padding: 0.25rem 0.6rem;
 		border-radius: var(--radius-pill);
 		font-size: 0.75rem;
 		font-weight: 600;
 		text-transform: capitalize;
 		white-space: nowrap;
+	}
+	a.tag {
+		text-decoration: none;
+		transition: scale var(--transition-fast);
+	}
+	a.tag:hover,
+	a.tag:focus-visible {
+		scale: 1.05;
 	}
 	.body-part { background: rgba(94, 129, 172, 0.2); color: var(--lightblue); }
 	.equipment { background: rgba(163, 190, 140, 0.2); color: var(--green); }

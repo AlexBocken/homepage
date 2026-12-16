@@ -1192,10 +1192,10 @@
 
 	/** Ways to find the food to add; the same in the meal's own form and in the dialog. */
 	const foodTabs = $derived([
-		{ value: 'search', label: isEn ? 'Search' : 'Suchen', icon: Search },
+		{ value: 'search', label: t.search_food.replace('…', ''), icon: Search },
 		{ value: 'favorites', label: isEn ? 'Favorites' : 'Favoriten', icon: Heart },
 		{ value: 'recent', label: isEn ? 'Recent' : 'Kürzlich', icon: Clock },
-		{ value: 'meals', label: isEn ? 'Meals' : 'Mahlzeiten', icon: UtensilsCrossed }
+		{ value: 'meals', label: t.custom_meals, icon: UtensilsCrossed }
 	]);
 
 	/** @param {string} tab */
@@ -2771,7 +2771,7 @@
 			{#if addingMeal === meal}
 				<div class="add-food-form">
 					<div class="add-food-form-header">
-						<PillTabs options={foodTabs} bind:value={inlineTab} onchange={loadFoodTab} label={t.add_food} />
+						<PillTabs options={foodTabs} bind:value={inlineTab} onchange={loadFoodTab} label={t.add_food} compact />
 						<button class="fab-close" onclick={cancelAdd}><Plus size={18} style="transform: rotate(45deg)" /></button>
 					</div>
 
@@ -2968,7 +2968,7 @@
 			</div>
 
 			<!-- Tabs: Search / Favorites / Custom Meals -->
-			<PillTabs options={foodTabs} bind:value={fabTab} onchange={loadFoodTab} label={t.add_food} />
+			<PillTabs options={foodTabs} bind:value={fabTab} onchange={loadFoodTab} label={t.add_food} compact />
 
 			{#if fabTab === 'search'}
 				<FoodSearch onselect={fabLogFood} onfavoritechange={handleFavoriteChange} showFavorites={false} highlightFavorites={true} autofocus={true} bind:query={addFoodQuery} />

@@ -2,13 +2,17 @@
 	import { onMount } from 'svelte';
 	import frontSvgRaw from '#lib/assets/muscle-front.svg?raw';
 	import backSvgRaw from '#lib/assets/muscle-back.svg?raw';
+	import { muscleGroupsOf } from '#lib/data/muscleMap.ts';
 
 	/**
 	 * @typedef {{ groups: string[], label: { en: string, de: string } }} MuscleRegion
 	 */
 
-	/** @type {{ primaryGroups?: string[], secondaryGroups?: string[], lang?: string }} */
-	let { primaryGroups = [], secondaryGroups = [], lang = 'en' } = $props();
+	/**
+	 * `hrefFor` makes every muscle a link, here to the exercises for it.
+	 * @type {{ primaryGroups?: string[], secondaryGroups?: string[], lang?: string, hrefFor?: (groups: string[]) => string }}
+	 */
+	let { primaryGroups = [], secondaryGroups = [], lang = 'en', hrefFor } = $props();
 
 	const isEn = $derived(lang === 'en');
 
@@ -39,21 +43,8 @@
 		'calves':           { groups: ['calves'],                                  label: { en: 'Calves', de: 'Waden' } },
 	};
 
-	/** Wider words in our own exercises, and the groups they light up. The videos read them the same way (scripts/motion/lib/muscles.py).
-	 * @type {Record<string, string[]>} */
-	const WIDER = {
-		core: ['abdominals', 'obliques'],
-		shoulders: ['anterior deltoids', 'lateral deltoids', 'rear deltoids'],
-		deltoids: ['anterior deltoids', 'lateral deltoids', 'rear deltoids'],
-		rhomboids: ['traps'],
-		spine: ['erector spinae'],
-		chest: ['pectorals'],
-		quads: ['quadriceps'],
-		grip: ['forearms'],
-		'achilles tendon': ['calves'],
-	};
 	/** @param {string[]} names */
-	const groupSet = (names) => new Set(names.flatMap((n) => WIDER[n] ?? [n]));
+	const groupSet = (names) => new Set(names.flatMap(muscleGroupsOf));
 	const primarySet = $derived(groupSet(primaryGroups));
 	const secondarySet = $derived(groupSet(secondaryGroups));
 
@@ -80,8 +71,14 @@
 		let result = svgStr;
 		for (const [svgId, region] of Object.entries(map)) {
 			const fill = regionFill(region.groups);
-			const re = new RegExp(`(<g\\s+id="${svgId}")([^>]*>)`);
-			result = result.replace(re, `$1 style="--region-fill: ${fill};"$2`);
+			// A region holds nothing but paths, so the first `</g>` after it is its own.
+			const re = new RegExp(`(<g\\s+id="${svgId}")([^>]*>[\\s\\S]*?</g>)`);
+			result = result.replace(re, (_m, /** @type {string} */ head, /** @type {string} */ rest) => {
+				const drawn = `${head} style="--region-fill: ${fill};"${rest}`;
+				if (!hrefFor) return drawn;
+				const label = isEn ? region.label.en : region.label.de;
+				return `<a href="${hrefFor(region.groups).replace(/&/g, '&amp;')}" aria-label="${label}">${drawn}</a>`;
+			});
 		}
 		return result;
 	}
@@ -224,6 +221,14 @@
 	.svg-wrap :global(g.highlighted:not(#body):not(#head) path) {
 		stroke: var(--color-primary);
 		stroke-width: 1.5px;
+	}
+
+	.svg-wrap :global(a:focus-visible) {
+		outline: none;
+	}
+	.svg-wrap :global(a:focus-visible path) {
+		stroke: var(--color-primary) !important;
+		stroke-width: 2px !important;
 	}
 
 	.svg-wrap :global(#body path),

@@ -29,6 +29,7 @@
 	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
 	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
 	import PillTabs from '#lib/components/PillTabs.svelte';
+	import ExerciseIcon from '#lib/components/fitness/ExerciseIcon.svelte';
 	import TemplateCard from '#lib/components/fitness/TemplateCard.svelte';
 	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
 
@@ -574,15 +575,18 @@
 							{@const exercise = getExerciseById(ex.exerciseId, lang)}
 							{@const metrics = getExerciseMetrics(exercise)}
 							<li>
-								<div class="tex-head">
-									<span class="tex-name">{exercise?.localName ?? ex.exerciseId}</span>
-									<span class="tex-meta">{ex.sets.length} {ex.sets.length !== 1 ? t.sets : t.set}</span>
+								<ExerciseIcon exerciseId={ex.exerciseId} />
+								<div class="tex-body">
+									<div class="tex-head">
+										<span class="tex-name">{exercise?.localName ?? ex.exerciseId}</span>
+										<span class="tex-meta">{ex.sets.length} {ex.sets.length !== 1 ? t.sets : t.set}</span>
+									</div>
+									<ul class="tex-sets">
+										{#each ex.sets as set, setIdx (setIdx)}
+											<li>{formatTemplateSet(set, metrics)}</li>
+										{/each}
+									</ul>
 								</div>
-								<ul class="tex-sets">
-									{#each ex.sets as set, setIdx (setIdx)}
-										<li>{formatTemplateSet(set, metrics)}</li>
-									{/each}
-								</ul>
 							</li>
 						{/each}
 					</ul>
@@ -1077,11 +1081,19 @@
 		margin: 0;
 	}
 	.template-exercises > li {
-		padding: 0.5rem 0 0.75rem;
+		--icon-size: 3.25rem;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.65rem 0 0.75rem;
 		font-size: 0.85rem;
 	}
 	.template-exercises > li + li {
 		border-top: 1px solid var(--color-border);
+	}
+	.tex-body {
+		flex: 1;
+		min-width: 0;
 	}
 	.tex-head {
 		display: flex;

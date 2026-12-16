@@ -1,14 +1,16 @@
 <script>
 	/**
 	 * Switches between views of one page: a rounded bar, the chosen one filled.
+	 * `compact` spells out only that one and leaves the others at their icons.
 	 * @type {{
 	 *   options: { value: string, label: string, icon?: import('svelte').Component<any> }[],
 	 *   value: string,
 	 *   label: string,
+	 *   compact?: boolean,
 	 *   onchange?: (value: string) => void
 	 * }}
 	 */
-	let { options, value = $bindable(), label, onchange } = $props();
+	let { options, value = $bindable(), label, compact = false, onchange } = $props();
 
 	/** @param {string} next */
 	function choose(next) {
@@ -17,23 +19,25 @@
 	}
 </script>
 
-<div class="pill-tabs" class:crowded={options.length > 3} role="group" aria-label={label}>
+<div class="pill-tabs" class:compact role="group" aria-label={label}>
 	{#each options as option (option.value)}
 		{@const Icon = option.icon}
 		<button
 			type="button"
 			class:active={value === option.value}
 			aria-pressed={value === option.value}
+			title={compact && value !== option.value ? option.label : undefined}
 			onclick={() => choose(option.value)}
 		>
-			{#if Icon}<Icon size={13} />{/if}
-			{option.label}
+			{#if Icon}<Icon size={compact ? 16 : 13} />{/if}
+			<span>{option.label}</span>
 		</button>
 	{/each}
 </div>
 
 <style>
 	.pill-tabs {
+		position: relative;
 		display: flex;
 		gap: 0.25rem;
 		padding: 0.2rem;
@@ -62,11 +66,21 @@
 		transition: background var(--transition-fast), color var(--transition-fast);
 		-webkit-tap-highlight-color: transparent;
 	}
-	/* Four words fill a phone's width: the icons go first. */
-	@media (max-width: 479px) {
-		.pill-tabs.crowded :global(svg) {
-			display: none;
-		}
+	.compact button {
+		flex: 1 1 2.5rem;
+		min-height: 2rem;
+		transition: background var(--transition-fast), color var(--transition-fast), flex-grow var(--transition-normal);
+	}
+	.compact button.active {
+		flex-grow: 5;
+	}
+	/* Still there for screen readers */
+	.compact button:not(.active) span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	button:hover {
 		color: var(--color-text-primary);

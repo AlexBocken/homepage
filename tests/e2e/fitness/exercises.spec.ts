@@ -84,3 +84,49 @@ test('history search finds renamed exercises by their old spelling', async ({ pa
 		await page.request.delete(`/api/fitness/sessions/${session._id}`);
 	}
 });
+
+test('filters are still set on the way back, and gone once cleared', async ({ page }) => {
+	const rows = page.locator('.exercise-row');
+	const cardio = page.getByRole('tab', { name: /Cardio/i });
+	const openFirst = async () => {
+		await rows.first().click();
+		await expect(page).toHaveURL(/\/exercises\/[^/?]+$/);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	};
+	await gotoHydrated(page, '/fitness/exercises');
+	const all = await rows.count();
+	await cardio.click();
+	await expect(page).toHaveURL(/type=cardio/);
+	await expect.poll(() => rows.count()).toBeLessThan(all);
+	const filtered = await rows.count();
+
+	// By the back button, then by the link in the header.
+	for (const back of [() => page.goBack(), () => page.locator('a[href$="/fitness/exercises"]').first().click()]) {
+		await openFirst();
+		await back();
+		await expect(page).toHaveURL(/type=cardio/);
+		await expect(cardio).toHaveAttribute('aria-selected', 'true');
+		await expect(rows).toHaveCount(filtered);
+	}
+
+	await page.getByRole('tab').first().click();
+	await expect(rows).toHaveCount(all);
+	await openFirst();
+	await page.goBack();
+	await expect(rows).toHaveCount(all);
+	await expect(page).toHaveURL(/\/fitness\/exercises$/);
+});
+
+test('tags and muscles on an exercise lead to the list, filtered', async ({ page }) => {
+	for (const [link, query] of [
+		['.intro .tag.equipment', /\?eq=barbell$/],
+		['.intro .tag.type-strength', /\?type=non-stretch$/],
+		['.muscle-map a:has(g#glutes) path', /\?muscle=glutes$/],
+		['.muscle-key .primary a', /\?muscle=quadriceps$/]
+	] as const) {
+		await gotoHydrated(page, '/fitness/exercises/squat-barbell');
+		await page.locator(link).first().click();
+		await expect(page).toHaveURL(query);
+		await expect(page.locator('.exercise-row').first()).toBeVisible();
+	}
+});

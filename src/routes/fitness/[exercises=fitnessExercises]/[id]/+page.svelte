@@ -5,6 +5,7 @@
 	import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
 
 	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
+	import { MUSCLE_GROUPS, muscleGroupsOf } from '#lib/data/muscleMap.ts';
 	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
@@ -32,6 +33,21 @@
 	const charts = $derived(stats.charts ?? {});
 	const prs = $derived(stats.personalRecords ?? {});
 	const records = $derived(stats.records ?? []);
+
+	/** @type {Set<string>} */
+	const knownMuscles = new Set(MUSCLE_GROUPS);
+
+	/**
+	 * The list of exercises with a filter set, in the form it writes itself.
+	 * @param {import('#lib/fitness/exerciseCatalog.ts').CatalogQuery} filter
+	 */
+	function listHref(filter) {
+		const p = new URLSearchParams();
+		if (filter.type) p.set('type', filter.type);
+		for (const eq of filter.equipment ?? []) p.append('eq', eq);
+		for (const g of [...(filter.muscles ?? [])].sort()) p.append('muscle', g);
+		return `${resolve('/fitness/[exercises=fitnessExercises]', { exercises: s.exercises })}?${p}`;
+	}
 
 	const hasMuscles = $derived(!!(exercise?.localSecondaryMuscles?.length || exercise?.localTarget));
 
@@ -103,7 +119,19 @@
 		primaryGroups={[exercise?.target, ...(exercise?.alsoTargets ?? [])].filter(Boolean)}
 		secondaryGroups={exercise?.secondaryMuscles ?? []}
 		{lang}
+		hrefFor={(muscles) => listHref({ muscles })}
 	/>
+{/snippet}
+
+{#snippet muscleName(/** @type {string} */ name, /** @type {string} */ label)}
+	{@const groups = muscleGroupsOf(name).filter((g) => knownMuscles.has(g))}
+	{#if name === 'cardiovascular system'}
+		<a href={listHref({ type: 'cardio' })}>{label}</a>
+	{:else if groups.length}
+		<a href={listHref({ muscles: groups })}>{label}</a>
+	{:else}
+		{label}
+	{/if}
 {/snippet}
 
 {#snippet mapWithPills()}
@@ -177,7 +205,7 @@
 		{#if activeTab === 'about'}
 			<div class="intro">
 				<!-- The key next to the muscle map names the target -->
-				<ExerciseChips {exercise} {lang} />
+				<ExerciseChips {exercise} {lang} icons hrefFor={listHref} />
 				{@render overview()}
 				{@render instructions()}
 			</div>
@@ -194,9 +222,9 @@
 						{#if exercise?.localTarget}
 							<div class="primary">
 								<dt>{t.primary_muscles}</dt>
-								<dd>{exercise.localTarget}</dd>
+								<dd>{@render muscleName(exercise.target, exercise.localTarget)}</dd>
 								{#each exercise.localAlsoTargets ?? [] as muscle, i (i)}
-									<dd>{muscle}</dd>
+									<dd>{@render muscleName(exercise.alsoTargets[i], muscle)}</dd>
 								{/each}
 							</div>
 						{/if}
@@ -204,7 +232,7 @@
 							<div class="secondary">
 								<dt>{t.secondary_muscles}</dt>
 								{#each exercise.localSecondaryMuscles as muscle, i (i)}
-									<dd>{muscle}</dd>
+									<dd>{@render muscleName(exercise.secondaryMuscles[i], muscle)}</dd>
 								{/each}
 							</div>
 						{/if}
@@ -217,7 +245,7 @@
 		<div class="tab-content about-layout">
 			<div class="about-main">
 				<div class="tags-row">
-					<ExerciseChips {exercise} {lang} showTarget={true} />
+					<ExerciseChips {exercise} {lang} showTarget={true} icons hrefFor={listHref} />
 				</div>
 
 				<!-- Muscle map (mobile only — shown inline) -->
@@ -435,6 +463,16 @@
 		margin: 0.1rem 0 0 1.2rem;
 		font-weight: 600;
 		text-transform: capitalize;
+	}
+
+	.muscle-key a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.muscle-key a:hover,
+	.muscle-key a:focus-visible {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 
 	@media (max-width: 559px) {

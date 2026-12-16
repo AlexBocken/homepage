@@ -1,17 +1,21 @@
+<script module>
+	/**
+	 * The list as it was left, so that coming back to it shows it at once instead of
+	 * all exercises first. Only ever set in the browser.
+	 * @type {{ key: string, list: import('#lib/fitness/exerciseCatalog.ts').ExerciseSummary[] } | null}
+	 */
+	let left = null;
+</script>
+
 <script>
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { recallFilters, rememberFilters } from '#lib/js/filterMemory.ts';
 	import { createRouterReady } from '#lib/js/routerReady.svelte.ts';
 	import { page } from '$app/state';
 	import { toggledParams, withParams } from '#lib/js/queryToggle.ts';
 	import Search from '@lucide/svelte/icons/search';
-	import Cable from '@lucide/svelte/icons/cable';
-	import Cog from '@lucide/svelte/icons/cog';
-	import Dumbbell from '@lucide/svelte/icons/dumbbell';
-	import PersonStanding from '@lucide/svelte/icons/person-standing';
-	import Shapes from '@lucide/svelte/icons/shapes';
-	import Weight from '@lucide/svelte/icons/weight';
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
 	import Layers from '@lucide/svelte/icons/layers';
 	import { catalogParams, fetchCatalog } from '#lib/fitness/exerciseCatalog.ts';
@@ -21,6 +25,7 @@
 	import MuscleFilter from '#lib/components/fitness/MuscleFilter.svelte';
 	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
 	import ExerciseThumbnail from '#lib/components/fitness/ExerciseThumbnail.svelte';
+	import EquipmentIcon from '#lib/components/fitness/EquipmentIcon.svelte';
 	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
 	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
 
@@ -104,9 +109,40 @@
 	// muscles should not leave four back-button stops, nor rerun the load. Waits for
 	// the router, which shallow routing needs.
 	const router = createRouterReady();
+
+	/**
+	 * Back to the list without filters in its address: take up the ones it was left
+	 * with. By a link that is what `filterMemory` is for. The back button needs it too:
+	 * for an address written by a shallow `goto`, SvelteKit starts the page with the one
+	 * from before it, and the effect below would then clear the address bar as well.
+	 */
+	const MEMORY = 'fitness:exercises';
+	let restored = $state(false);
 	$effect(() => {
-		if (!router.ready) return;
+		if (restored) return;
+		untrack(() => {
+			if (page.url.search) return;
+			const remembered = window.location.search || recallFilters(MEMORY);
+			if (!remembered) return;
+			const p = new URLSearchParams(remembered);
+			const type = p.get('type');
+			query = p.get('q') ?? '';
+			typeFilter = /** @type {any} */ (type && TYPES.includes(type) ? type : 'all');
+			equipmentFilters = p.getAll('eq');
+			muscleGroups = p.getAll('muscle');
+		});
+		restored = true;
+	});
+
+	// A link to this page from itself drops them from the address as well.
+	let navigations = $state(0);
+	afterNavigate(() => {
+		navigations += 1;
+	});
+	$effect(() => {
+		if (!restored || !router.ready || !navigations) return;
 		const next = currentParams().toString();
+		rememberFilters(MEMORY, next);
 		// Compare with the address bar, not `page.url`: a shallow `goto` settles
 		// asynchronously, and `page.url` lagging behind it re-fired this effect in
 		// a loop.
@@ -167,18 +203,6 @@
 		return raw.charAt(0).toUpperCase() + raw.slice(1);
 	}
 
-	/** @param {string} eq lucide icon component for equipment type */
-	function equipmentIcon(eq) {
-		switch (eq) {
-			case 'barbell': return Weight;
-			case 'dumbbell': return Dumbbell;
-			case 'body weight': return PersonStanding;
-			case 'cable': return Cable;
-			case 'machine': return Cog;
-			default: return Shapes;
-		}
-	}
-
 	/** @param {string} eq */
 	function toggleEquipment(eq) {
 		if (equipmentFilters.includes(eq)) removeEquipment(eq);
@@ -204,28 +228,37 @@
 	});
 	/** @type {import('#lib/fitness/exerciseCatalog.ts').ExerciseSummary[]} */
 	let filtered = $state(untrack(() => data.results));
-	let lastFetched = untrack(() => catalogParams(catalogQuery, lang).toString());
+	let lastFetched = untrack(() => data.resultsFor);
+
+	/** @param {string} key @param {import('#lib/fitness/exerciseCatalog.ts').ExerciseSummary[]} list */
+	function show(key, list) {
+		filtered = list;
+		lastFetched = key;
+		left = { key, list };
+	}
+
 	// A real navigation (language switch, a link into this page) reruns the
-	// server load; take its list as the new baseline instead of refetching it.
+	// server load; take its list instead of refetching it, if it is for the
+	// filters as they stand.
 	$effect(() => {
-		const results = data.results;
+		const { results, resultsFor } = data;
 		untrack(() => {
-			filtered = results;
-			lastFetched = catalogParams(catalogQuery, lang).toString();
+			if (resultsFor === catalogParams(catalogQuery, lang).toString()) show(resultsFor, results);
 		});
 	});
 	$effect(() => {
 		const encoded = catalogParams(catalogQuery, lang).toString();
-		if (encoded === lastFetched) return;
+		if (!restored || encoded === lastFetched) return;
+		if (left?.key === encoded) {
+			show(encoded, left.list);
+			return;
+		}
 		const request = catalogQuery;
 		const currentLang = lang;
 		const ctl = new AbortController();
 		const timer = setTimeout(() => {
 			fetchCatalog(request, currentLang, fetch, ctl.signal)
-				.then((list) => {
-					filtered = list;
-					lastFetched = encoded;
-				})
+				.then((list) => show(encoded, list))
 				.catch((err) => {
 					if (err?.name !== 'AbortError') console.warn('[exercises] catalog:', err);
 				});
@@ -299,7 +332,6 @@
 			<div class="pill-scroll">
 				{#each filterOptions.equipment as eq (eq)}
 					{@const active = equipmentFilters.includes(eq)}
-					{@const Icon = equipmentIcon(eq)}
 					<a
 						class="chip equipment-chip"
 						class:active
@@ -307,7 +339,7 @@
 						href={filterHref('eq', eq, true)}
 						onclick={(e) => { e.preventDefault(); toggleEquipment(eq); }}
 					>
-						<Icon size={14} strokeWidth={2.2} />
+						<EquipmentIcon equipment={eq} size={14} strokeWidth={2.2} />
 						<span>{equipmentLabel(eq)}</span>
 					</a>
 				{/each}
