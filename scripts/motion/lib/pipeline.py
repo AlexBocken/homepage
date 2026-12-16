@@ -123,7 +123,7 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	if before and all(before[0][k].shape == m[k].shape and np.allclose(before[0][k], m[k], atol=1e-5) for k in ('local_q', 'root_pos')):
 		os.utime(file, (before[1].st_atime, before[1].st_mtime))
 	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip if a['closed'] is None else a['closed'], choreo.EXERCISES[slug].thumb, choreo.EXERCISES[slug].fingers))
-	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes, 'delts': choreo.EXERCISES[slug].delts}) + '\n')
+	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes, 'delts': choreo.EXERCISES[slug].delts} | ({'soft_hips': soft} if (soft := choreo.EXERCISES[slug].soft_hips) else {})) + '\n')
 	placed = props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)
 	for p in placed:
 		if p['type'] == 'water':

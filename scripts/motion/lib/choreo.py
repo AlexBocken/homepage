@@ -696,14 +696,15 @@ def front_squat(t, up=(-13, 0.6), out=4.0, flex=137.0, roll=(50, 0.35), off=0.04
 	far the forearm falls outwards. Two numbers: with the chest upright, and more per degree it leans, so that the elbows stay up. off: the bar's middle from the line of the hand (metres)."""
 	b = Body(len(t), breath=0)
 	c = _filmed('front-squat-barbell', t)
-	c['hips'] = c['hips'] - 3.0 * c['up']  # he stands with the hips pushed forward, which would lean this trunk back
+	tall = 1 - between(c['knee'], 4, 125)  # over the whole way up: in the last few degrees the bar would stutter
+	c['hips'] = c['hips'] - 3.0 * tall  # he stands with the hips pushed forward, which would lean this trunk back
 	# As in squat(): hips and knees as filmed, the trunk balances the bar over the foot.
 	lean = np.full(b.T, 2.0)
 	for _ in range(5):
 		_squat_down(b, c, x=0.19, turn=10, lean=lean, spine=0, head=-10, opens=8, tuck=0.08, shrug=6, protract=13, load=-0.25, sway=0)
 		bar, _ = props.anchor_point(b.pos * figure.UNIT, 'front_rack')
 		bar = bar / figure.UNIT
-		lean = lean + np.degrees((0.07 + 0.015 * c['up'] - bar[:, 2]) / np.maximum(bar[:, 1] - b.joint('pelvis')[:, 1], 0.2))
+		lean = lean + np.degrees((0.07 + 0.015 * tall - bar[:, 2]) / np.maximum(bar[:, 1] - b.joint('pelvis')[:, 1], 0.2))
 	chest = b.world[:, rig.J['spine3']]
 	ahead = lambda *v: quat.rotate(chest, np.stack([np.broadcast_to(np.asarray(x, float), (b.T,)) for x in v], axis=-1))
 	leans = np.degrees(np.arcsin(-ahead(0.0, 0.0, 1.0)[:, 1]))
@@ -3189,7 +3190,7 @@ def squat_thrust(t):
 	return b
 
 
-DUMBBELL_BURPEE = 5.2
+DUMBBELL_BURPEE = 5.7
 
 
 def dumbbell_burpee(t):
@@ -3199,9 +3200,14 @@ def dumbbell_burpee(t):
 	over the hands, then the feet shoot back low while the knees straighten. The hands stay on the dumbbells, and he takes them along close to the
 	body to the shoulders and overhead."""
 	b = Body(len(t), breath=0)
+	# The times below are those of the filmed burpee. With weights in the hands nobody is that quick: the jump back takes half as long again, the one in a third more.
+	own = np.linspace(0, 5.2, 5201)
+	slow = 0.60 * (between(own, 0.84, 0.98) - between(own, 1.26, 1.42)) + 0.40 * (between(own, 1.56, 1.68) - between(own, 1.92, 2.06))
+	shown = np.r_[0, np.cumsum(1 + slow[1:])]
+	t = np.interp(t, shown * DUMBBELL_BURPEE / shown[-1], own)
 	# Hands down, feet off, feet back, feet off, feet in, hands off.
 	down, off, back_at, off2, in_, free = 0.86, 1.00, 1.26, 1.66, 1.94, 2.04
-	go = partial(track, t, DUMBBELL_BURPEE, soft=0.02)
+	go = partial(track, t, 5.2, soft=0.02)
 	tall = stand_y(0.16, 0.10, 0.045, 5, 0, -4)
 	hold = 0.066 / figure.UNIT  # the height of the palms, on the handles
 	line = 67.0  # the push-up position
@@ -4814,8 +4820,8 @@ class Stage:
 
 def _footprints(t, c: dict, side: str, merge: float, one: bool) -> tuple[np.ndarray, np.ndarray]:
 	"""The ball of a foot over the ground (T, 3) and how much it stands (0 to 1). Where it stands it doesn't move at all; in between it goes its
-	recorded way, led to the next footprint. On a box a footprint has a height; below somebody who gets ahead all of them move back."""
-	T, V = c['seconds'], c.get('speed', 0.0)
+	recorded way, led to the next footprint. On a box a footprint has a height."""
+	T = c['seconds']
 	stands = [list(s) for s in c['stands'][side]]
 	path = lambda q: np.stack([strides.at(c['curves'][f'{side}_ball{k}'], np.asarray(q, float), T) for k in 'xyz'], -1)
 	if not stands:
@@ -4844,21 +4850,59 @@ def _footprints(t, c: dict, side: str, merge: float, one: bool) -> tuple[np.ndar
 		y = high[0] if high else 0.0
 		again, _, nx, nz, ny = (*stands[(k + 1) % len(stands)][:5], 0.0)[:5]
 		if k + 1 == len(stands):
-			again, nz = again + T, nz + V * T
+			again += T
 		for turn in (-T, 0, T):
 			q = t + turn
 			here = (q >= on) & (q <= off)
-			out[here], down[here] = np.array([x, y, z]) - V * q[here][:, None] * [0, 0, 1], 1
+			out[here], down[here] = (x, y, z), 1
 			here = (q > off) & (q < again)
 			w = between(q[here], off, again)[:, None]
 			way = path(q[here])
-			here_, there = np.array([x, y, z - V * off]) - path(off), np.array([nx, ny, nz - V * again]) - path(again)
+			here_, there = np.array([x, y, z]) - path(off), np.array([nx, ny, nz]) - path(again)
 			way = way + here_ * (1 - w) + there * w
 			u = np.clip((q[here] - off) / (again - off), 0, 1)
 			least = y + (ny - y) * between(u, *((0.0, 0.55) if ny > y else (0.45, 1.0))) + min(0.020, 0.10 * np.hypot(nx - x, nz - z)) * np.sin(np.pi * u) ** 1.5
 			way[:, 1] = np.maximum(way[:, 1], least)
 			out[here] = way
 	return np.stack([_smooth(v, 1.5, repeat=True) for v in out.T], 1), _smooth(down, 1.5, repeat=True)
+
+
+def _strides(t, c: dict, side: str, sx: int, wide=0.09) -> tuple[np.ndarray, ...]:
+	"""A foot of somebody who gets ahead, two steps to a loop: the way of its ball (T, 3), the pitch of foot and toes, how much it stands.
+
+	It lands on the heel, stands flat, lifts the heel and leaves over the toes; the sole rolls over a floor that moves back evenly, so nothing of it slides
+	or sinks in. In the air it goes its filmed way, shifted bit by bit to where it lands."""
+	T, V = c['seconds'], c['speed']
+	(land, off, _, z, flat, rise), = c['stands'][side]
+	curve = lambda name: lambda q: strides.at(c['curves'][f'{side}_{name}'], np.asarray(q, float), T)
+	q = land + (t - land) % T
+	again, air = land + T, land + T - off
+	filmed = curve('pitch')
+	up = lambda q: no_longer(np.maximum(filmed(q) - filmed(rise), 0) * ease(np.clip((q - rise) / 0.12, 0, 1)), 72.0, 6.0)
+	leaves, down = float(up(np.array([off]))[0]), q <= off
+	u = np.clip((q - off) / air, 0, 1)
+	pitch = np.where(q < flat, -15.0 * (1 - ease(np.clip((q - land) / (flat - land), 0, 1))), np.where(q < rise, 0.0, up(q)))
+	pitch = np.where(down, pitch, PchipInterpolator((0, 0.18, 0.45, 0.75, 1), (leaves, 0.8 * leaves, 18, 0, -15))(u))
+	pitch = gaussian_filter1d(pitch, 2.0, mode='wrap')
+	toes = soles.BARE.toes(pitch)
+	ahead, high = soles.BARE.roll(pitch)
+	stand = np.stack([z + ahead - V * q, high - soles.BARE.ball], 1)
+	way = np.stack([curve('ballz')(q), curve('bally')(q)], 1)
+	ends = [np.array([np.interp(at, q[np.argsort(q)], stand[np.argsort(q), k]) for k in (0, 1)]) for at in (off, again - 1e-6)]
+	ends[1] = np.array([z - soles.BARE.roll(0.0)[0] + soles.BARE.roll(-15.0)[0] - V * land, soles.BARE.roll(-15.0)[1] - soles.BARE.ball])
+	film = [np.array([curve('ballz')(at), curve('bally')(at)]) for at in (off, again)]
+	way = way + (ends[0] - film[0]) + ((ends[1] - film[1]) - (ends[0] - film[0])) * ease(u)[:, None]
+	ball = np.where(down[:, None], stand, way)
+	toes = np.where(down, toes, toes + (pitch - toes) * ease(np.clip((q - off) / 0.14, 0, 1)))
+	ball = gaussian_filter1d(ball, 1.5, axis=0, mode='wrap')
+	# Clear of the floor in the air, on it otherwise.
+	out, rest = soles.BARE.outline.T
+	tilt = np.radians(np.where(out < -0.04, pitch[:, None], toes[:, None]))
+	low = np.min(ball[:, 1:] + soles.BARE.ball + rest * np.cos(tilt) - out * np.sin(tilt), axis=1)
+	ball[:, 1] += gaussian_filter1d(np.maximum(0.02 * np.sin(np.pi * u) ** 0.7 * ~down - low, 0), 2.0, mode='wrap') * ~down
+	low = np.min(ball[:, 1:] + soles.BARE.ball + rest * np.cos(tilt) - out * np.sin(tilt), axis=1)
+	ball[:, 1] += np.maximum(-low, 0)
+	return np.stack([np.full(len(t), sx * wide), ball[:, 1], ball[:, 0]], 1), pitch, toes, down.astype(float)
 
 
 def _degrees_between(a, b) -> np.ndarray:
@@ -4882,8 +4926,8 @@ def _moved(t, slug: str, g: Stage, palms=None) -> Body:
 		wide = np.mean([sx * s[2] for n, sx in zip(rig.SIDES, SIGN) for s in c['stands'][n]])
 		for n, sx in zip(rig.SIDES, SIGN):
 			c['stands'][n] = [[on, off, sx * wide, ahead] for on, off, _, _ in c['stands'][n]]
-	# Somebody who gets ahead stays in the picture: it goes with him, only not with every little surge.
-	along = gaussian_filter1d(get('z'), 0.28 / T * b.T, mode='wrap') if c.get('speed') else 0.0
+	if c.get('speed'):
+		body['turn'], body['drop'] = 0.6 * body['turn'], 0.3 * body['drop']
 	b.trunk(y=0.0, z=0.0, **body)
 	# Leaning as far forward as he did, on average: how the bones of two skeletons are turned at rest can differ by some degrees.
 	up = b.joint('neck') - (b.joint('left_hip') + b.joint('right_hip')) / 2
@@ -4894,6 +4938,11 @@ def _moved(t, slug: str, g: Stage, palms=None) -> Body:
 	feet, lift, weight = [], np.zeros((b.T, 2)), np.full(b.T, 1e-6)
 	for side, sx in enumerate(SIGN):
 		n = rig.SIDES[side]
+		ball, pitch, toes, down = _strides(t, c, n, sx) if c.get('speed') else (None, None, None, None)
+		if c.get('speed'):
+			turn = np.full(b.T, g.toe_out - rig.TOE_OUT)
+			feet.append((foot_at(b, side, sx * ball[:, 0] / M, ball[:, 2] / M, ball[:, 1] / M, pitch, turn), pitch, turn, toes))
+			continue
 		ball, down = _footprints(t, c, n, g.merge, g.one)
 		if boxed:
 			lift, weight = lift + down[:, None] * (ball[:, 1:] - np.stack([get(f'{n}_bally'), get(f'{n}_ballz')], 1)), weight + down
@@ -4905,9 +4954,10 @@ def _moved(t, slug: str, g: Stage, palms=None) -> Body:
 		heel = get(f'{n}_pitch') - g.flat[side]
 		heel = np.maximum(heel, -25 * (1 - down))
 		turn = sx * get(f'{n}_yaw') * (not g.upright or slug == 'jump-split') - rig.TOE_OUT + g.toe_out  # from the side it is mostly noise
-		feet.append((foot_at(b, side, sx * ball[:, 0] / M, (ball[:, 2] - along) / M, np.maximum(ball[:, 1], 0) / M, heel, turn), heel, turn, np.maximum(ball[:, 1], 0) * ((1 - down) if boxed else 1)))
+		feet.append((foot_at(b, side, sx * ball[:, 0] / M, ball[:, 2] / M, np.maximum(ball[:, 1], 0) / M, heel, turn), heel, turn, np.maximum(ball[:, 1], 0) * ((1 - down) if boxed else 1)))
 	x, y, z = (get(k) / M for k in 'xyz')
-	z = z - along / M
+	if c.get('speed'):
+		x = 0.25 * x  # filmed from the side, too
 	if boxed:  # over a foot that stands he is as high as filmed
 		x = 0.4 * x  # how far he sways over it is hardly visible from the side
 		y, z = np.stack([y, z]) + gaussian_filter1d(lift / weight[:, None], 0.09 / T * b.T, axis=0, mode='wrap').T / M
@@ -4930,6 +4980,10 @@ def _moved(t, slug: str, g: Stage, palms=None) -> Body:
 		knee = unit(three(f'{n}_knee'))
 		if g.upright:  # filmed from the side, where the knee is across can't be seen: in line with the foot
 			knee = unit(knee * [0, 1, 1])
+		if c.get('speed'):  # hip, knee and foot in one plane, straight ahead
+			leg = unit(ankle - b.joint(f'{n}_hip'))
+			knee = knee - leg * np.sum(knee * leg, 1, keepdims=True)
+			knee = unit(knee - vec(1.0, 0, 0, b.T) * knee[:, :1])
 		if g.ahead:
 			out = np.radians(turn)
 			knee = unit(knee + g.ahead * (vec(sx * np.sin(out), 0.0, np.cos(out), b.T) - knee))
@@ -4944,6 +4998,8 @@ def _moved(t, slug: str, g: Stage, palms=None) -> Body:
 			ankle, heel = mid + fold, heel + more
 		# The toes only hang as far as there is room under the ball of the foot.
 		yaw, limp = b._rot('y', sx * turn), np.where(heel < 0, heel, np.minimum(0.8 * heel, np.degrees(np.arcsin(np.clip(high / M / 0.095, 0, 1)))))
+		if c.get('speed'):
+			limp = high
 		b.leg(side, ankle, knee + vec(0, 0.1, 0, b.T), quat.mul(yaw, b._rot('x', heel)), quat.mul(yaw, b._rot('x', limp)))
 		if g.waist:
 			continue
@@ -5262,6 +5318,8 @@ class Exercise:
 	# How flat the glutes get as the hips bend: 0.8 in a squat, where they are stretched; rounder on all fours;
 	# SEATED, fuller than standing, for somebody who sits or lies on them.
 	glutes: float = 0.8
+	# How far the skin round the hips gives way where they bend far (0 to 1): else the top of the thigh stands out past the pelvis and covers the glute.
+	soft_hips: float = 0.0
 	# Metres the deltoids are filled up by as the arms go overhead, where the skinning flattens them.
 	delts: float = 0.08
 	reviewed: bool = True  # a derived motion starts unreviewed, and its videos say so
@@ -5441,7 +5499,7 @@ EXERCISES |= {
 	'sliding-floor-bridge-curl-towel': replace(_derived(bridge_curl, clock(SLIDE), 'glute-bridge', reviewed=True), glutes=0.2, own_pace=True),
 	'walking-high-knees-lunge': Exercise(high_knee_lunge, moved_clock('walking-high-knees-lunge'), ('yt-knee-lunge-1',), grip=0.55, fps=60),
 	'squat-thrust': Exercise(squat_thrust, clock(THRUST, THRUST_FPS), ('yt-burpee-1', 'yt-burpee-2', 'yt-squat-thrust-1'), grip=-0.25, glutes=-0.5, fps=THRUST_FPS),
-	'dumbbell-burpee': replace(_derived(dumbbell_burpee, clock(DUMBBELL_BURPEE, 60), 'burpee', reviewed=True), grip=1.0, glutes=-0.5, own_pace=True, fps=60),
+	'dumbbell-burpee': replace(_derived(dumbbell_burpee, clock(DUMBBELL_BURPEE, 60), 'burpee', reviewed=True), grip=1.0, glutes=-0.9, soft_hips=1.0, own_pace=True, fps=60),
 	'dumbbell-jumping-squat': replace(_derived(jump_squat_dumbbells, clock(JUMP_SQUAT, JUMP_SQUAT_FPS), 'jump-squat', reviewed=True), grip=1.0, glutes=0.45, own_pace=True, fps=JUMP_SQUAT_FPS),
 	'dumbbell-clean-and-press': replace(_derived(clean_and_press_dumbbells, clock(CLEAN_DUMBBELLS), 'clean-and-press-barbell', reviewed=True), own_pace=True),
 	# No footage: the machines set the motion (lib/cardio.py), real cadences the pace.

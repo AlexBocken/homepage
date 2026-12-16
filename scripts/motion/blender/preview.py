@@ -113,6 +113,8 @@ def build_armature(names, parents, rest, tails=None):
 GLUTE_FLAT = 0.8  # how far towards the flat shape at full bend
 GLUTE_ROUNDS = 40  # then smooth the fold of the thigh
 GLUTE_PULL = 0.5
+HIP_SOFT = 0.14, 0.30  # metres from the hip joint within which the skin gives way fully, and up to where
+HIP_ROUNDS = 200
 DELT_REACH = 0.16  # metres from the middle of the deltoid to where nothing moves
 
 
@@ -145,6 +147,31 @@ def key_glutes(obj, joints, names, flatten=GLUTE_FLAT):
 			flat.value = flatten * float(f)
 			flat.keyframe_insert('value', frame=t + 1)
 			m.factor = pull * float(f)
+			m.keyframe_insert('factor', frame=t + 1)
+
+
+def soften_hips(obj, skeleton, joints, names, amount):
+	"""Bent far, the top of a thigh turns with it like a block, stands out past the pelvis and covers the glute. Let the skin round the hip give way instead:
+	it is relaxed over the posed body, keeping its relief, the more the hip bends."""
+	at = {n: joints[:, i] for i, n in enumerate(names)}
+	trunk = at['spine1'] - at['pelvis']
+	near, far = HIP_SOFT
+	armature = next(i for i, m in enumerate(obj.modifiers) if m.type == 'ARMATURE')
+	for s in ('left', 'right'):
+		hip = obj.matrix_world.inverted() @ (skeleton.matrix_world @ skeleton.data.bones[f'{s}_hip'].head_local)
+		g = obj.vertex_groups.new(name=f'hip_{s}')
+		for p in obj.data.vertices:
+			x = min(max((far - (p.co - hip).length) / (far - near), 0.0), 1.0)
+			if x:
+				g.add([p.index], x * x * (3 - 2 * x), 'REPLACE')
+		m = obj.modifiers.new(f'Hip {s}', 'CORRECTIVE_SMOOTH')
+		m.vertex_group, m.rest_source, m.smooth_type, m.iterations = g.name, 'ORCO', 'LENGTH_WEIGHTED', HIP_ROUNDS
+		obj.modifiers.move(len(obj.modifiers) - 1, armature + 1)
+		thigh = at[f'{s}_knee'] - at[f'{s}_hip']
+		cos = (trunk * thigh).sum(1) / np.linalg.norm(trunk, axis=1) / np.linalg.norm(thigh, axis=1)
+		x = np.clip((140 - np.degrees(np.arccos(np.clip(cos, -1, 1)))) / 70, 0, 1)
+		for t, f in enumerate(x * x * (3 - 2 * x)):
+			m.factor = amount * float(f)
 			m.keyframe_insert('factor', frame=t + 1)
 
 
@@ -629,6 +656,8 @@ def main():
 	animate(arm, names, local_q, root_pos, rest)
 	if a.body:
 		key_glutes(body, joints, [str(n) for n in d['names']], json.loads((out / 'muscles.json').read_text()).get('glutes', GLUTE_FLAT))
+		if soft := json.loads((out / 'muscles.json').read_text()).get('soft_hips', 0.0):
+			soften_hips(body, arm, joints, [str(n) for n in d['names']], soft)
 		if delts := json.loads((out / 'muscles.json').read_text()).get('delts', 0.0):
 			fill_delts(body, arm, Path(a.body).parent, joints, [str(n) for n in d['names']], delts)
 	if a.equipment:

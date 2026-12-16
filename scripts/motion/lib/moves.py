@@ -43,7 +43,11 @@ class Move:
 	stands_on: str | None = None  # the only foot that ever does
 	doubled: bool = False  # two pictures stretched over three frames: the first of them is shown twice
 	low: float = 0.0  # for steps too quick to tell by their speed: one foot is always down, and a foot stands below this share of its lift
-	travel: bool = False  # he gets ahead: the ground moves back below him at an even pace, as for a walk, and 'speed' is how fast
+	steps: dict | None = None  # he gets ahead, two steps to a loop, and the ground moves back below him at an even pace ('speed'). Per foot the frames in which
+	# it lands, stands flat, lifts the heel and leaves. The parts are from one recording.
+	bridges: tuple[int, ...] = ()  # with steps: the frames it takes from each part to the next and from the last to the first: what he stood still for is left out
+	brakes: int = 0  # with bridges: so many frames before each one he already slows down; his way ahead is taken from before that
+	sinks: float = 0.0  # with steps: metres by which the tracked body sinks over the recording's parts
 	box: tuple[float, float] = (0.0, 0.0)  # height of a box he steps on and how far ahead of the place on the floor a foot comes down on it (metres)
 	places: dict | None = None  # with a box: per foot when it stands on the floor (0) and on the box (1), seen in the clip
 	spot: float = 0.0  # frames over which a tracked person wanders off or sinks: slower ways than that are taken out
@@ -63,10 +67,12 @@ MOVES: dict[str, Move] = {
 	'jump-split': Move((('yt-jumping-lunge-2', 22, 89),), fps=29.97, blur=1.1, spot=62, ahead=True, flights=((31.7, 43.0), (67.7, 78.3))),
 	# Two jumping lunges, from the bottom of one to the bottom of the next but one: the legs change places in the air.
 	'jump-split-dumbbell': Move((('yt-jumping-lunge-1', 70, 154),), fps=29.97, blur=1.1, spot=62, ahead=True, flights=((84.5, 94.3), (126.8, 136.3))),
-	# A step with the right leg and one with the left, the stand between them cut to a moment.
-	'walking-lunge': Move((('yt-walking-lunge-1', 2, 71), ('yt-walking-lunge-1', 90, 167)), fps=30, blur=1.6, travel=True, ahead=True),
-	# Two long steps from the bottom of a lunge to the next but one, the knee up to hip height in between; a quarter faster than filmed.
-	'walking-high-knees-lunge': Move((('yt-knee-lunge-1', 17, 188),), fps=30, blur=1.6, pace=1.25, travel=True, ahead=True),
+	# A step with the right leg and one with the left. He stops in between with his feet together; here the rear leg swings right through.
+	'walking-lunge': Move((('yt-walking-lunge-1', 10, 64), ('yt-walking-lunge-1', 97, 158)), fps=30, blur=1.6, ahead=True, bridges=(8, 8), brakes=6, sinks=0.08, steps={
+		'right': (17, 22, 107, 150), 'left': (106, 111, 16, 57), 'same': {'left': ((10, 14), (112, 150))}}),
+	# Two long steps, the knee up to hip height in between; he holds it there for half a second, here only for a moment.
+	'walking-high-knees-lunge': Move((('yt-knee-lunge-1', 17, 47), ('yt-knee-lunge-1', 66, 140), ('yt-knee-lunge-1', 157, 185)), fps=30, blur=1.6, pace=1.15, ahead=True, bridges=(6, 5, 3), sinks=0.03, steps={
+		'right': (88, 93, 170, 28), 'left': (173, 178, 85, 118), 'same': {'left': ((17, 60), (180, 188))}}),
 	# Up with the left leg and down, and the same with the right one. In the other rep of the clip the foot behind leaves the floor before the
 	# body is near enough to the box to get there by itself.
 	'step-up-on-chair': Move((('yt-step-up-1', 142, 265),), fps=30, blur=2.0, rate=30, pace=1.15, ahead=True, both=True, box=(0.50, 0.48), places={
@@ -191,13 +197,60 @@ def _raw(name: str, first: int, last: int, move: Move) -> dict:
 
 def _stands(ball: np.ndarray, speed: np.ndarray, move: Move, fps: float) -> list[tuple[int, int]]:
 	"""From which frame to which a foot is on the ground and in one place."""
-	on = ball[:, 1] < ball[:, 1].min() + move.low * np.ptp(ball[:, 1]) if move.low else (speed < move.still) & (ball[:, 1] < ball[:, 1].min() + (0.09 if move.travel else 0.05))
+	on = ball[:, 1] < ball[:, 1].min() + move.low * np.ptp(ball[:, 1]) if move.low else (speed < move.still) & (ball[:, 1] < ball[:, 1].min() + 0.05)
 	ends = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0]))
 	return [(a, b - 1) for a, b in zip(ends[::2], ends[1::2]) if b - a > 0.05 * fps]
 
 
+def _walked(move: Move) -> dict:
+	"""A walk of two steps: over the pauses that are left out, and from the last frame to the first, every curve goes on as it came."""
+	name, first = move.parts[0][:2]
+	last = move.parts[-1][2]
+	r = _raw(name, first, last, move)
+	o, c = first - r['from'], dict(r['curves'])
+	c['y'] = c['y'] + move.sinks * (np.arange(len(c['y'])) + o - first) / (last - first)
+	frames, when, going, start = [], [], [], 0.0
+	for (_, a, b), gap in zip(move.parts, move.bridges):
+		frames += range(a, b + 1)
+		when += [start + k for k in range(b - a + 1)]
+		going += [k <= b - a - move.brakes for k in range(b - a + 1)]
+		start += b - a + gap
+	frames, when, going, period = np.array(frames) - o, np.array(when, float), np.array(going), start
+	# How far he gets: from one place of a foot to its next.
+	far = np.mean([np.median(c[f'{s}_ballz'][np.arange(*late) - o]) - np.median(c[f'{s}_ballz'][np.arange(*early) - o]) for s, (early, late) in move.steps['same'].items()])
+	scale = np.sqrt(r['size']) / move.fps / move.pace
+	n = int(round(period * scale * move.rate))
+	t = np.arange(n) * period / n
+	out = {}
+	for k, q in c.items():
+		ways = k.endswith('z') and ('ball' in k or k == 'z')
+		on = going if ways else going | True
+		q, at, along = q[frames[on]], when[on], far / period if ways else 0.0
+		if not k[-1] in 'xyz':
+			q = np.degrees(np.unwrap(np.radians(q)))
+		out[k] = gaussian_filter1d(CubicSpline(np.r_[at, period], np.r_[q - along * at, q[0] - along * at[0]], bc_type='periodic')(t), 1.5, mode='wrap')
+	middle = {k: out[k].mean() for k in 'xz'}
+	for k in 'xz':
+		for q in (k, f'left_ball{k}', f'right_ball{k}'):
+			out[q] = out[q] - middle[k]
+	stands = {}
+	for s in SIDES:
+		# In order, whichever frames they were read off: the next lands after the one before.
+		at = [float(np.interp(f, frames + o, when)) for f in move.steps[s]]
+		for i in range(1, 4):
+			while at[i] < at[i - 1]:
+				at[i] += period
+		flat = np.linspace(at[1], at[2], 50)
+		place = np.median(np.interp(flat % period, t, out[f'{s}_ballz'], period=period) + far / period * flat)
+		stands[s] = [[round(float(at[0] * scale), 4), round(float(at[3] * scale), 4), 0.0, round(float(place), 4), round(float(at[1] * scale), 4), round(float(at[2] * scale), 4)]]
+	digits = lambda k: 4 if k[-1] in 'xyz' else 2
+	return {'from': [f'{name} {a} to {b}' for name, a, b in move.parts], 'seconds': round(period * scale, 4), 'speed': round(far / period / scale, 4), 'stands': stands, 'curves': {k: [round(float(v), digits(k)) for v in x] for k, x in out.items()}}
+
+
 def measure(slug: str) -> dict:
 	move = MOVES[slug]
+	if move.steps:
+		return _walked(move)
 	pieces = [(_raw(*part, move)) for part in move.parts]
 	if move.both:
 		pieces += [_raw(*part, replace(move, mirror=not move.mirror)) for part in move.parts]
@@ -207,12 +260,6 @@ def measure(slug: str) -> dict:
 	n = int(round(seconds * move.rate))
 	fine = 8
 	t = np.arange(n * fine) * seconds / (n * fine)
-	ahead = sum(r['curves']['z'][r['to']] - r['curves']['z'][r['from']] for r in pieces) / seconds if move.travel else 0.0
-	if move.travel:
-		for r, scale, s0 in zip(pieces, scales, starts):
-			for name in ('z', 'left_ballz', 'right_ballz'):
-				q = r['curves'][name]
-				r['curves'][name] = q - ahead * (np.arange(len(q)) - r['from']) * scale
 	# The pieces stand in the same place: where the hips are on average.
 	for r in pieces:
 		for k in 'xz':
@@ -261,11 +308,10 @@ def measure(slug: str) -> dict:
 		ball = np.stack([out[f'{s}_ball{k}'] for k in 'xyz'], 1)
 		# Over three loops, so that a foot that stands at the seam does so in one piece.
 		wide = np.tile(ball, (3, 1))
-		wide[:, 2] += ahead * t[1] * (np.arange(len(wide)) - len(t))  # over the ground
 		found = [(a, b) for a, b in _stands(wide, np.linalg.norm(np.gradient(wide, t[1], axis=0)[:, [0, 2]], axis=1) * move.pace, move, 1 / t[1]) if len(t) <= a < 2 * len(t) or (a < len(t) and b > 2 * len(t))]
 		stands[s] = [[round(float((a - len(t)) * t[1]), 4), round(float((b - len(t)) * t[1]), 4), *(round(float(v), 4) for v in np.median(wide[a:b + 1][:, [0, 2]], axis=0))] for a, b in found]
 	digits = lambda k: 4 if k[-1] in 'xyz' else 2
-	return {'from': [f'{name} {a} to {b}' for name, a, b in move.parts], 'seconds': round(seconds, 4), **({'speed': round(ahead, 4)} if move.travel else {}), 'stands': stands, 'curves': {k: [round(float(v), digits(k)) for v in x[::fine]] for k, x in out.items()}}
+	return {'from': [f'{name} {a} to {b}' for name, a, b in move.parts], 'seconds': round(seconds, 4), 'stands': stands, 'curves': {k: [round(float(v), digits(k)) for v in x[::fine]] for k, x in out.items()}}
 
 
 if __name__ == '__main__':
