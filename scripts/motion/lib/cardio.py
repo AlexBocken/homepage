@@ -20,7 +20,7 @@ SIGN = (1.0, -1.0)
 # Levers: joint (height, depth), arm down to the rod, and the rod from there to the pedal or crank pin.
 MACHINES: dict[str, dict] = {
 	'spin_bike': {'axle': 0.3346, 'crank': 0.1725, 'pedal': 0.137, 'deck': 0.028, 'saddle': (1.002, -0.225), 'grip': (0.206, 1.105, 0.535)},
-	'road_bike': {'axle': 0.2678, 'crank': 0.1725, 'pedal': 0.105, 'deck': 0.015, 'saddle': (0.925, -0.205), 'grip': (0.1875, 0.97, 0.560), 'wheels': ((0.3395, -0.431), (0.3395, 0.568))},
+	'road_bike': {'axle': 0.2678, 'crank': 0.1725, 'pedal': 0.105, 'deck': 0.015, 'saddle': (0.925, -0.205), 'grip': (0.200, 0.96, 0.570), 'wheels': ((0.3395, -0.431), (0.3395, 0.568))},
 	'air_bike': {'axle': 0.3617, 'crank': 0.1725, 'pedal': 0.161, 'deck': 0.0175, 'saddle': (1.005, -0.250),
 		'joint': (0.7503, 0.3718), 'arm': 0.4623, 'rod': 0.411, 'grip': (0.215, 0.520, -0.025)},
 	'elliptical': {'axle': 0.2788, 'crank': 0.165, 'pedal': 0.161, 'joint': (0.8074, 0.8137), 'arm': 0.6127, 'rod': 0.7550,

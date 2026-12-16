@@ -26,8 +26,8 @@
 		{
 			"metric": "hip_flexion",
 			"agg": "max",
-			"max": 12,
-			"why": "One line from knees to head"
+			"max": 20,
+			"why": "One line from knees to head; only pushing off, the hips go back first"
 		},
 		{
 			"metric": "knee_flexion",

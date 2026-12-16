@@ -769,7 +769,7 @@ class Builder:
 		# It is soft: through the fist it follows the hand, and bends towards the ring above it.
 		for k, (side, hand) in enumerate(zip(('left', 'right'), hands)):
 			u = np.asarray(p['thumbs'][k])
-			u = u * np.where(np.sum(u * (ring - hand), axis=1, keepdims=True) < 0, -1.0, 1.0)
+			u = u * np.sign(np.sum(u * (ring - hand), axis=1).sum())  # the same end is up all the way, or the rope would flip over in the hand
 			above = hand + 0.048 * u
 			self.strand(f'{n}_{side}_rope', ring, above, 0.0135, 'rubber')
 			self.strand(f'{n}_{side}_rope_grip', above, hand - 0.055 * u, 0.0135, 'rubber')

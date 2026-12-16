@@ -175,6 +175,7 @@ export const EXERCISE_MAP: Record<string, ExerciseMapping> = {
 	'front-squat-barbell':            { lytleKey: 'leg-press', confidence: 'close' },
 	'leg-press-machine':              { lytleKey: 'leg-press', confidence: 'direct' },
 	'lunge-dumbbell':                 { lytleKey: 'leg-press', confidence: 'close' },
+	'jump-split-dumbbell':            { lytleKey: 'leg-press', confidence: 'close' },
 	'bulgarian-split-squat-dumbbell': { lytleKey: 'leg-press', confidence: 'close' },
 	'leg-extension-machine':          { lytleKey: 'leg-extension', confidence: 'direct' },
 	'goblet-squat-dumbbell':          { lytleKey: 'leg-press', confidence: 'close' },

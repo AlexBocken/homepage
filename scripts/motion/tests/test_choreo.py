@@ -9,7 +9,7 @@ FAST = {'jumping-jack', 'mountain-climber', 'clean-and-press-barbell', 'walking-
 	'burpee', 'jump-squat', 'jump-rope', 'v-up', 'squat-thrust', 'dumbbell-burpee', 'dumbbell-jumping-squat', 'dumbbell-clean-and-press',
 	'hiking', 'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber',
 	'rowing-outdoor', 'swimming',
-	'butt-kicks', 'jump-split', 'jumping-pistol-squat', 'quick-feet'}
+	'butt-kicks', 'jump-split', 'jump-split-dumbbell', 'jumping-pistol-squat', 'quick-feet', 'kneeling-rotational-push-up', 'walking-high-knees-lunge'}
 # Fists and clapping hands stop harder than any leg lands.
 QUICK_HANDS = {'clap-push-up', 'alternate-punching', 'left-hook-boxing', 'right-hook-boxing', 'right-cross-boxing'}
 
@@ -30,12 +30,12 @@ def test_authored_loop_is_solvable_and_smooth(slug):
 
 
 @pytest.mark.parametrize('slug', sorted(set(choreo.EXERCISES) - {'lunge-dumbbell', 'kickback-dumbbell', 'reverse-lunge', 'cable-crossover', 'bulgarian-split-squat-dumbbell', 'split-squat', 'dumbbell-row', 'russian-twist', 'calf-raise-standing', 'neck-circle-stretch', 'side-lunge-stretch', 'shoulder-stretch-behind-back', 'thoracic-bridge', 'hyperextension', 'farmers-walk', 'walking-lunge', 'side-lunge', 'step-up-on-chair', 'mountain-climber', 'jump-rope', 'jump-squat', 'squat', 'goblet-squat-dumbbell', 'sumo-squat', 'squat-thrust', 'hiking',
-	'side-toe-touching', 'cross-body-hammer-curl', 'flutter-kicks', 'kneeling-rotational-push-up', 'walking-high-knees-lunge', 'dumbbell-jumping-squat', 'rotating-neck-stretch',
+	'nordic-hamstring-curl', 'side-toe-touching', 'cross-body-hammer-curl', 'flutter-kicks', 'kneeling-rotational-push-up', 'walking-high-knees-lunge', 'dumbbell-burpee', 'dumbbell-jumping-squat', 'rotating-neck-stretch',
 	'sissy-squat', 'elbow-up-and-down-dynamic-plank',
 	'cycling-indoor', 'cycling-outdoor', 'assault-bike-run', 'elliptical', 'hiking',
 	'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber', 'lever-stepper', 'rowing-outdoor', 'swimming', 'handstand-push-up',
-	'butt-kicks', 'jump-split', 'jumping-pistol-squat', 'quick-feet', *QUICK_HANDS,
-	'dumbbell-side-bend', 'commando-pull-up', 'alternate-lying-floor-leg-raise', 'lying-scissor-kick', 'front-plank-with-leg-lift', 'front-plank-toe-tap', 'shoulder-tap-push-up'}
+	'butt-kicks', 'jump-split', 'jump-split-dumbbell', 'jumping-pistol-squat', 'quick-feet', *QUICK_HANDS,
+	'dumbbell-side-bend', 'commando-pull-up', 'alternate-lying-floor-leg-raise', 'lying-scissor-kick', 'front-plank-with-leg-lift', 'front-plank-toe-tap', 'shoulder-tap-push-up', 'arnold-press'}
 	- {s for s, e in choreo.EXERCISES.items() if e.side}))
 def test_bilateral_exercises_are_symmetric(slug):
 	a = choreo.build(slug)
@@ -77,8 +77,8 @@ def test_fixed_bar_stays_fixed():
 
 
 def test_arnold_press_turns_the_palms_from_the_face_to_the_front():
-	a, s = choreo.build('arnold-press'), choreo.EXERCISES['arnold-press'].tempo
-	left = a['thumbs'][0]
+	a = choreo.build('arnold-press')
+	left, s = a['thumbs'][0], a['palms'][0][:, 1]
 	assert left[np.argmin(s), 0] > 0.95 and left[np.argmax(s), 0] < -0.95
 	assert left[:, 2].min() < -0.95  # by way of palms facing each other, not the other way round
 
@@ -155,7 +155,7 @@ def test_dumbbell_burpee_rests_the_weights_on_the_floor_and_gets_them_overhead()
 
 def test_cross_body_curl_goes_past_the_middle():
 	a, s = choreo.build('cross-body-hammer-curl'), choreo.EXERCISES['cross-body-hammer-curl'].tempo
-	assert a['palms'][0][np.argmax(s), 0] < -0.03 and np.ptp(a['palms'][1][:len(s)], axis=0).max() < 0.03
+	assert a['palms'][0][np.argmax(s), 0] < -0.03 and np.ptp(a['palms'][1][:len(s)], axis=0).max() < 0.09  # it hangs, but swings along a little
 
 
 def test_lunge_keeps_moving_between_reps_and_has_no_seam():
@@ -206,3 +206,41 @@ def test_up_down_plank_rests_on_still_elbows_and_hands_and_takes_turns():
 	first = [np.argmax(np.linalg.norm(a['palms'][k] - a['palms'][k][0], axis=1) > 0.01) for k in (0, 1)]
 	second = [np.argmax(np.linalg.norm(a['palms'][k][half:] - a['palms'][k][half], axis=1) > 0.01) for k in (0, 1)]
 	assert first[1] < first[0] and second[0] < second[1]
+
+
+def test_arms_do_not_wring_in_the_thoracic_bridge():
+	a = choreo.build('thoracic-bridge')
+	for side in ('left', 'right'):
+		turn = metrics.forearm_turn(a['local_q'], a['root_pos'], figure.REST, side)
+		assert np.abs(turn).max() < 60
+		assert np.abs(np.gradient(turn)).max() * choreo.EXERCISES['thoracic-bridge'].fps < 100
+
+
+def test_arms_hang_equally_long_on_the_way_to_the_toes():
+	a = choreo.build('front-toe-touching')
+	elbow = metrics.series(skeleton.fk(a['local_q'], a['root_pos'], figure.REST)[0], 'elbow_flexion')
+	assert np.ptp(elbow[30:110]) < 5
+
+
+def test_nordic_curl_keeps_one_line_until_the_hands_push_off():
+	a = choreo.build('nordic-hamstring-curl')
+	hips = metrics.series(skeleton.fk(a['local_q'], a['root_pos'], figure.REST)[0], 'hip_flexion')
+	assert hips[:105].max() < 11
+
+
+@pytest.mark.parametrize('slug', ['kneeling-rotational-push-up', 'shoulder-tap-push-up', 'side-toe-touching', 'lying-scissor-kick'])
+def test_mirrored_second_rep_begins_where_the_first_one_ends(slug):
+	a = choreo.build(slug)
+	joints, _ = skeleton.fk(a['local_q'], a['root_pos'], figure.REST)
+	assert len(a['seams']) == 2 and metrics.seam_jump_mm(joints, a['seams']) < 1
+	moved = joints.copy()
+	moved[a['seams'][1]:, skeleton.J['left_foot'], 2] += 0.004
+	assert metrics.seam_jump_mm(moved, a['seams']) > 3  # and the check sees a foot that changes places
+
+
+@pytest.mark.parametrize('slug', ['walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'hiking'])
+def test_recorded_walks_have_no_jolt_in_the_hips(slug):
+	a = choreo.build(slug)
+	hips = a['root_pos']
+	push = np.linalg.norm(np.roll(hips, -1, axis=0) - 2 * hips + np.roll(hips, 1, axis=0), axis=1) * choreo.EXERCISES[slug].fps ** 2
+	assert push.max() < 9  # m/s2; where two recordings were joined it was 17

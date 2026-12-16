@@ -157,7 +157,6 @@ ANGLES = {
 	'walking-high-knees-lunge': (1.0, -0.62, 0.12),
 	'squat-thrust': (1.0, -0.55, 0.12),
 	'dumbbell-burpee': (0.85, -1.0, 0.12),
-	'dumbbell-jumping-squat': (0.90, 0.80, 0.14),
 	'dumbbell-clean-and-press': (0.60, -1.0, 0.12),
 	'cycling-indoor': (1.0, -0.45, 0.14),
 	'cycling-outdoor': (1.0, -0.42, 0.12),
@@ -206,6 +205,7 @@ ANGLES = {
 	'handstand-push-up': (1.0, 0.35, 0.06),
 	'superman-row-towel': (0.85, -0.75, 0.55),
 	'jump-split': (1.0, -0.40, 0.08),
+	'jump-split-dumbbell': (1.0, -0.40, 0.08),
 	'jumping-pistol-squat': (-0.85, -0.75, 0.14),
 	'quick-feet': (1.0, 0.40, 0.10),
 }

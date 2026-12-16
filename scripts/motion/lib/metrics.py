@@ -10,7 +10,7 @@ from typing import Callable
 
 import numpy as np
 
-from . import quat
+from . import quat, skeleton
 from .skeleton import J
 
 UP = np.array([0.0, 1.0, 0.0])
@@ -190,6 +190,21 @@ def loop_seam(local_q: np.ndarray, root_pos: np.ndarray) -> dict:
 	}
 
 
+def seam_jump_mm(joints: np.ndarray, seams: list[int]) -> float:
+	"""How far any joint jumps where reps are put together (seams: the first frame of each), beyond what its own movement explains.
+
+	The step into a frame against the mean of the steps on either side: a jump in place counts in full, one in speed by half. A few frames away
+	the same number says how hard the joint speeds up or brakes there anyway, and that much is let off.
+
+	loop_seam() can't see this: it holds the worst turn against the fastest frames of the whole loop, looks at places for the pelvis alone, and
+	never at a mirrored second rep. Knees that jump by 5 degrees and feet that change places by 7 mm passed."""
+	n = len(joints)
+	step = joints - np.roll(joints, 1, axis=0)  # into each frame
+	off = np.linalg.norm(step - (np.roll(step, 1, axis=0) + np.roll(step, -1, axis=0)) / 2, axis=-1) * 1000
+	around = lambda f: off[(f + np.array([-5, -4, -3, 3, 4, 5])) % n].max(axis=0)
+	return max(float((off[f % n] - around(f)).max()) for f in seams)
+
+
 def summarize(x: np.ndarray) -> dict:
 	return {
 		'min': float(np.min(x)),
@@ -210,3 +225,15 @@ def all_series(j: np.ndarray) -> dict[str, np.ndarray]:
 		out[name] = series(j, name)
 	out['lr_asymmetry'] = lr_asymmetry(j)
 	return out
+
+
+def forearm_turn(local_q: np.ndarray, root_pos: np.ndarray, rest: np.ndarray, side: str) -> np.ndarray:
+	"""How far the forearm is turned against the upper arm (deg), over time: 0 with the thumb on the side of the biceps, below 0 palm up, above 0 palm down.
+	An arm reaches about 80 either way; near that, or where it changes fast, it looks wrung."""
+	j, w = skeleton.fk(local_q, root_pos, rest)
+	upper, fore = (_unit(j[:, J[f'{side}_{p}']] - j[:, J[f'{side}_{q}']]) for p, q in (('elbow', 'shoulder'), ('wrist', 'elbow')))
+	front = np.tile([0.0, 0.0, 1.0], (len(j), 1))
+	inside, thumb = (quat.rotate(w[:, J[f'{side}_{n}']], front) for n in ('shoulder', 'wrist'))
+	pit = np.cross(np.cross(upper, inside), fore)  # the side of the biceps, carried round the elbow with the forearm
+	thumb = thumb - np.sum(thumb * fore, -1, keepdims=True) * fore
+	return np.degrees(np.unwrap(np.arctan2(np.sum(np.cross(pit, thumb) * fore, -1), np.sum(pit * thumb, -1)))) * (1 if side == 'left' else -1)

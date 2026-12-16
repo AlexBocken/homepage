@@ -23,6 +23,7 @@ REST = 0.2  # seconds that a rep stays in its start pose: people rest between re
 # Exercise: (clip, the joint measure that sets the pace, how much slower than filmed, longest hold in seconds).
 # Slower where the clip shows a working set rather than a demonstration.
 # Slower as a pair: the way out and the way back, where the clip hurries back under its weight.
+# RESTS: seconds in the start pose, where it isn't REST.
 # A measure 'name:own' is read from <clip>/name.npy, followed in the picture where the tracker lost the limb; own is ours.
 # Not here: the squats, which follow their clips joint by joint (lib/reps.py), and the glute bridge. Its hip angle passes straight on the way up and counts back again, so it can't tell how far up the hips are.
 CLIPS = {
@@ -37,17 +38,15 @@ CLIPS = {
 	'lat-pulldown-cable': ('yt-pulldown-1', 'elbow_flexion', 1.0, 0.3),
 	'cable-crossover': ('yt-crossover-1', 'wrist_spread', 1.15, 0.25),
 	'incline-bench-press-barbell': ('yt-incline-bench-1', 'elbow_flexion', 1.4, 0.2),
-	'skullcrusher-dumbbell': ('yt-skullcrusher-1', 'elbow_flexion', 1.15, 0.2),
+	'skullcrusher-dumbbell': ('yt-skullcrusher-1', 'elbow_flexion', (1.35, 1.35), 0.2),
 	'calf-raise-standing': ('yt-calf-raise-1', 'ankle_angle', 1.4, 0.3),
 	'flat-leg-raise': ('yt-leg-raise-1', 'hip_flexion', 1.0, 0.2),
 	'lateral-raise-dumbbell': ('yt-lateral-raise-1', 'shoulder_elevation', 1.2, 0.2),
 	'front-raise-dumbbell': ('yt-front-raise-1', 'shoulder_elevation', 1.2, 0.2),
-	'upright-row-barbell': ('yt-upright-row-1', 'elbow_flexion', 1.35, 0.2),
 	'hip-thrust-barbell': ('yt-hip-thrust-1', 'hip_flexion', 1.25, 0.35),
 	'incline-row-dumbbell': ('yt-incline-row-1', 'elbow_flexion', 1.0, 0.4),
-	'crunch': ('yt-crunch-1', 'spine_flexion', 1.15, 0.25),
 	'chest-fly-dumbbell': ('yt-chest-fly-1', 'wrist_spread', (0.85, 1.05), 0.2),
-	'overhead-tricep-extension-dumbbell': ('yt-overhead-extension-1', 'elbow_flexion', 1.0, 0.2),
+	'overhead-tricep-extension-dumbbell': ('yt-overhead-extension-1', 'elbow_flexion', (1.75, 1.4), 0.25),
 	'leg-extension-machine': ('yt-leg-extension-1', 'knee_flexion', 1.65, 0.3),
 	'leg-press-machine': ('yt-leg-press-1', 'hip_flexion', 0.6, 0.2),
 	'face-pull-cable': ('yt-face-pull-1', 'elbow_flexion', 0.75, 0.3),
@@ -68,7 +67,6 @@ CLIPS = {
 	'lever-seated-calf-raise': ('yt-seated-calf-raise-1', 'ankle_angle', (1.4, 1.8), 0.5),
 	'rowing-machine': ('yt-rowing-1', 'handle_travel', (1.3, 1.8), 0.1),
 	'leg-curl-machine': ('yt-leg-curl-1', 'shoe_angle:knee_flexion', (1.1, 1.2), 0.3),
-	'russian-twist': ('yt-russian-twist-1', 'chest_turn', 1.1, 0.1),
 }
 
 
@@ -79,6 +77,9 @@ EVEN_RETURN = {
 # Where an angle that fits hides a jump in what one sees moving: the joint whose speed may not exceed half as much again as its average.
 CALM = {'hip-thrust-barbell': 'pelvis', 'cable-crossover': 'left_wrist', 'chest-fly-dumbbell': 'left_wrist', 'lat-pulldown-cable': 'left_wrist',
 	'chest-fly-machine': 'left_wrist', 'concentration-curl-dumbbell': 'left_wrist', 'calf-raise-standing': 'left_ankle'}
+
+
+RESTS = {'overhead-tricep-extension-dumbbell': 0.35, 'skullcrusher-dumbbell': 0.35}
 
 
 def load(name: str) -> np.ndarray:
@@ -95,7 +96,7 @@ def measure(clips: Path, own) -> dict:
 			out[slug] = stored[slug]  # its clip is gone: keep what was measured
 			continue
 		m = own(slug, metric.split(':')[-1])
-		progress, reps = curve(clips / clip / 'gvhmr.npz', metric, m, slower, hold)
+		progress, reps = curve(clips / clip / 'gvhmr.npz', metric, m, slower, hold, RESTS.get(slug, REST))
 		s = solve(progress, m)
 		if slug in EVEN_RETURN:
 			even, slow = EVEN_RETURN[slug]
@@ -106,7 +107,7 @@ def measure(clips: Path, own) -> dict:
 	return out
 
 
-def curve(clip: Path, metric: str, own: np.ndarray, slower: float | tuple[float, float] = 1.0, longest: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
+def curve(clip: Path, metric: str, own: np.ndarray, slower: float | tuple[float, float] = 1.0, longest: float = 0.3, still: float = REST) -> tuple[np.ndarray, np.ndarray]:
 	"""One average rep of a clip as the metric's progress, 0 -> 1 -> 0, and the length of each rep in seconds.
 
 	own: the metric in our body for s from 0 to 1; only its direction is used here."""
@@ -151,7 +152,7 @@ def curve(clip: Path, metric: str, own: np.ndarray, slower: float | tuple[float,
 	# Nearly there and hardly moving counts as the hold, whose length is set below.
 	out = out[(out < 0.9) | (np.diff(out, append=2.0) > 0.005)]
 	hold = int(round(min(np.median(holds), longest * FPS)))
-	rest = int(round(REST * FPS))
+	rest = int(round(still * FPS))
 	s = np.concatenate([out, np.full(max(hold - 1, 0), 1.0), home, np.zeros(rest)])
 	return s, np.array([len(w) / FPS for w in ways + back])
 

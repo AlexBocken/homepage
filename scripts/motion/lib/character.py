@@ -116,10 +116,11 @@ def wrap_axis(side: int) -> np.ndarray:
 	return rig.unit(np.cross(d, along - 0.45 * across))
 
 
-def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, float] | np.ndarray = 1.0, thumb: float | str | None = None) -> dict:
+def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, float] | np.ndarray = 1.0, thumb: float | str | None = None, fingers: dict[str, float] | None = None) -> dict:
 	"""Rig motion (metres) -> the character's bones: local rotations, root, rest heads and tails in metres.
 
 	grip: how far the fingers close, for both hands, (left, right) or (2, T) where it changes. thumb: the same for the thumb alone; below 0 it lies beside a flat hand, 'wrap' round a bar.
+	fingers: what single fingers close more than the hand, by name: 'thumb' of both hands or 'right_thumb'.
 	"""
 	closed = np.broadcast_to(np.asarray(grip, float).T, (T := len(local_q), 2)).T
 	_, w = skeleton.fk(local_q, root_pos, figure.REST)
@@ -154,6 +155,6 @@ def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, f
 				continue
 			tight = FIST_THUMB if f == 'thumb' and closed[side].max() > 1.3 else (1, 1, 1)
 			for k, deg in enumerate(figure.curl(f)):
-				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * (closed[side] if f != 'thumb' or thumb in (None, 'wrap') else np.full(T, thumb)) * tight[k])[:, None] * axis)
+				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * ((closed[side] if f != 'thumb' or thumb in (None, 'wrap') else np.full(T, thumb)) + (fingers or {}).get(f, (fingers or {}).get(f'{s}_{f}', 0.0))) * tight[k])[:, None] * axis)
 	return {'names': np.array(BONE_NAMES), 'parents': np.array(BONE_PARENTS), 'rest_joints': HEADS * METRES,
 		'tails': TAILS * METRES, 'local_q': quat.make_continuous(q), 'root_pos': root_pos}

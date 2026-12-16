@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import character, choreo, cycle, figure, filters, ground, ik, muscles, props, qa, rig, skeleton
+from . import character, choreo, cycle, figure, filters, ground, ik, metrics, muscles, props, qa, rig, skeleton
 
 FPS = 30.0
 
@@ -110,7 +110,7 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 		'local_q': q, 'root_pos': pos, 'rest_joints': rest, 'joints': joints, 'fps': fps,
 		'contacts': ground.foot_contacts(joints, fps) if standing else np.zeros((len(q), 2), bool),
 		'cut': {'kind': 'authored', 'start': 0, 'end': len(q), 'frames': len(q), 'reps': [None] * a['reps'],
-			'miss_cm': a['miss_cm'], 'references': a['references'],
+			'miss_cm': a['miss_cm'], 'seams': a['seams'], 'references': a['references'],
 			'derived': choreo.EXERCISES[slug].derived, 'reviewed': choreo.EXERCISES[slug].reviewed},
 	}
 	# This body is thicker than the one a spec assumes.
@@ -122,7 +122,7 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	save_motion(out_dir, m)
 	if before and all(before[0][k].shape == m[k].shape and np.allclose(before[0][k], m[k], atol=1e-5) for k in ('local_q', 'root_pos')):
 		os.utime(file, (before[1].st_atime, before[1].st_mtime))
-	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip if a['closed'] is None else a['closed'], choreo.EXERCISES[slug].thumb))
+	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip if a['closed'] is None else a['closed'], choreo.EXERCISES[slug].thumb, choreo.EXERCISES[slug].fingers))
 	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes, 'delts': choreo.EXERCISES[slug].delts}) + '\n')
 	placed = props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)
 	for p in placed:
@@ -144,6 +144,8 @@ def run_qa(out_dir: Path, spec: dict) -> dict:
 		extra['fk_error_cm'] = cut['fk_error_cm']
 	if 'miss_cm' in cut:
 		extra['reach_miss_cm'] = max(cut['miss_cm'].values())
+	if 'seams' in cut:  # authored loops; what is cut out of a recording keeps some of its noise
+		extra['seam_jump_mm'] = metrics.seam_jump_mm(m['joints'], cut['seams'])
 	report = qa.evaluate(spec, m['local_q'], m['root_pos'], m['rest_joints'], m['fps'], m['contacts'], placed, extra)
 	report['cut'] = cut
 	(out_dir / 'qa.json').write_text(json.dumps(report, indent='\t') + '\n')

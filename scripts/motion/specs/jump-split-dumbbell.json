@@ -1,0 +1,64 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "jump-split-dumbbell",
+	"title": "Jump Split (Dumbbell)",
+	"notes": "Like the jump split, with a dumbbell hanging from each hand.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "max",
+		"min_range": 5
+	},
+	"checks": [
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.4,
+			"why": "A real jump"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "A deep lunge"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 35,
+			"why": "Trunk upright"
+		}
+	]
+}

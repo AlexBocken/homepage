@@ -33,13 +33,15 @@ class Clip:
 	still: float = 1.0  # how much of the standing time is kept
 	low: float = 1.0  # and of the time spent near the bottom, where a heavy weight makes him creep
 	blur: float = 1.2  # frames
+	push: float = 0.0  # on the way up the knees straighten at least this fast (deg/s): where he struggles, time passes faster
+	seam: float = 1.0  # how much longer he stands where the loop closes
 	leg: str | None = None  # the standing leg in the clip, for squats on one leg; it becomes our left one
 
 
 CLIPS = {
 	'goblet-squat-dumbbell': Clip('yt-goblet-squat-1', (58, 110, 163), 6.6, (6, 130), (1.8, -29.0)),
-	'squat': Clip('yt-air-squat-1', (66, 134, 200), 6.4, (6, 125), (2.0, -28.5)),
-	'squat-barbell': Clip('yt-squat-2', (325, 463, 610), 7.0, (5, 119), (3.5, -27.8), still=0.5, low=0.5, blur=2.5),
+	'squat': Clip('yt-air-squat-1', (66, 134, 200), 6.8, (6, 125), (2.0, -28.5), seam=2.6),
+	'squat-barbell': Clip('yt-squat-2', (325, 463, 610), 6.4, (5, 119), (3.5, -27.8), still=0.5, low=0.5, blur=2.5, push=80.0),
 	'front-squat-barbell': Clip('yt-front-squat-1', (116, 225, 334), 6.8, (6, 130), (2.4, -28.0), still=0.45),
 	'sumo-squat': Clip('yt-air-squat-1', (66, 134, 200), 6.4, (8, 95), (-1.8, -25.0)),
 	'bulgarian-split-squat-dumbbell': Clip('yt-split-squat-1', (166, 278, 396), 7.0, (12, 115), (-3.0, -28.5), still=0.35, low=0.6, leg='right'),
@@ -65,6 +67,13 @@ def at(values: np.ndarray, t: np.ndarray) -> np.ndarray:
 def _clock(c: Clip, knee: np.ndarray) -> np.ndarray:
 	"""When each frame of the clip is shown: standing between the reps and creeping at the bottom can pass faster."""
 	pace = np.where(knee < knee.min() + 4, c.still, np.where(knee > knee.max() - 9, c.low, 1.0))
+	if c.push:
+		speed = -np.gradient(knee) * 30 * len(knee) / 30 / c.seconds  # deg/s as shown
+		sticks = (np.gradient(gaussian_filter1d(knee, 8.0)) < 0) & (knee > 60) & (knee < knee.max() - 4)
+		pace = np.where(sticks, np.clip(speed / c.push, 0.22, 1.0) * pace, pace)
+	if c.seam != 1:
+		near = np.minimum(np.arange(len(knee)), np.arange(len(knee))[::-1])
+		pace = np.where((near < 14) & (knee < knee.min() + 4), c.seam * pace, pace)
 	pace = gaussian_filter1d(pace, 3.0)
 	at = np.r_[0, np.cumsum((pace[1:] + pace[:-1]) / 2)]
 	return at * c.seconds / at[-1]
@@ -147,9 +156,52 @@ def measure_arms(clips: Path, slug: str) -> dict:
 	return {'clip': name, 'curves': out}
 
 
+# Upper bodies, each joint with its own curve: the clip, the first and last frame of two reps that end as they begin, and how much slower.
+UPPER = {'upright-row-barbell': ('yt-upright-row-1', 66, 214, 1.15), 'russian-twist': ('yt-russian-twist-1', 27, 180, 1.12), 'crunch': ('yt-crunch-1', 200, 333, 5.8 * 30 / 133)}
+LIES = (200, 267, 333)  # frames of the crunch with the head down, where he turns around at once and ours rests
+
+
+def measure_upper(clips: Path, slug: str) -> dict:
+	"""upright row: the bar's height and distance in front of the shoulders, elbows and shoulder blades (0 to 1), trunk (deg).
+	crunch: chest and head, from the floor (0) to the top (1).
+	russian twist: chest and trunk (deg), thighs (deg) and the hands as the chest sees them (metres)."""
+	name, a, b, slower = UPPER[slug]
+	est = pipeline.load_estimate(clips / name / 'gvhmr.npz')
+	q, pos = est['local_q'], est['root_pos']
+	j, _ = skeleton.fk(q, pos, est['rest_joints'])
+	across = (j[a:b, J['left_hip']] - j[a:b, J['right_hip']]).mean(0) * [1, 0, 1]
+	q, pos = skeleton.apply_global(q, pos, quat.from_to(across, np.array([1.0, 0.0, 0.0])))
+	j, turned = skeleton.fk(q, pos, est['rest_joints'])
+	mid = lambda n: (j[:, J[f'left_{n}']] + j[:, J[f'right_{n}']]) / 2
+	pitch = lambda v: np.degrees(np.arctan2(v[:, 2], v[:, 1]))
+	part = lambda x: (x - np.percentile(x[a:b], 3)) / np.ptp(np.percentile(x[a:b], (3, 97)))
+	raw = {'trunk': pitch(j[:, J['neck']] - j[:, 0])}
+	if slug == 'crunch':
+		raw = {k: part(quat.rotate(turned[:, J[n]], np.tile([0.0, 1.0, 0.0], (len(j), 1)))[:, 1]) for k, n in (('chest', 'spine3'), ('head', 'head'))}
+	elif slug == 'russian-twist':
+		chest = turned[:, J['spine3']]
+		ahead = quat.rotate(chest, np.tile([1.0, 0.0, 0.0], (len(j), 1)))
+		hands = quat.rotate(quat.inv(chest), mid('wrist') - j[:, J['spine3']])
+		raw |= {'twist': np.degrees(np.unwrap(np.arctan2(-ahead[:, 2], ahead[:, 0]))), 'thigh': pitch(mid('knee') - mid('hip'))} | {f'hands_{k}': hands[:, i] for i, k in enumerate('xyz')}
+	else:
+		raw |= {'bar': part(mid('wrist')[:, 1] - j[:, 0, 1]), 'ahead': (mid('wrist') - mid('shoulder'))[:, 2], 'elbows': part((mid('elbow') - mid('shoulder'))[:, 1]), 'blades': part(mid('shoulder')[:, 1] - j[:, 0, 1])}
+	seconds = round((b - a) / 30 * slower, 1)
+	u = np.arange(round(seconds * RATE)) / RATE / seconds
+	if slug == 'crunch':
+		fine = np.linspace(a, b, 2000)
+		spent = np.cumsum(1 + 1.9 * sum(np.exp(-(((fine - f) / 6.5) ** 2)) for f in LIES))
+		u = (np.interp(u, (spent - spent[0]) / (spent[-1] - spent[0]), fine) - a) / (b - a)
+	out = {}
+	for k, v in raw.items():
+		curve = CubicSpline(np.arange(len(v)), gaussian_filter1d(v, 1.6))
+		x = curve(a + u * (b - a)) - (curve(b) - curve(a)) * (u - 0.5)
+		out[k] = [round(float(z), 3) for z in x]
+	return {'clip': name, 'curves': out}
+
+
 if __name__ == '__main__':
 	assets = Path(__file__).resolve().parents[3] / 'motion-assets'
-	found = {slug: measure(assets, slug) for slug in CLIPS} | {slug: measure_arms(assets, slug) for slug in ARMS}
+	found = {slug: measure(assets, slug) for slug in CLIPS} | {slug: measure_arms(assets, slug) for slug in ARMS} | {slug: measure_upper(assets, slug) for slug in UPPER}
 	FILE.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in found.items()) + '\n}\n')
 	for slug, x in found.items():
 		print(f"  {slug:24} {len(next(iter(x['curves'].values()))) / RATE:.1f} s from {x['clip']}")

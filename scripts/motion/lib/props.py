@@ -26,7 +26,7 @@ BACK_OFFSET = 0.09
 # And how far above the middle between neck and upper spine joint.
 BACK_LIFT = 0.02
 # In a front rack: ahead of the middle between the shoulder joints and above it, on collarbones and front deltoids.
-RACK = (0.080, 0.025)
+RACK = (0.048, 0.040)
 
 
 def _unit(v):

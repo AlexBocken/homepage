@@ -1122,6 +1122,31 @@ export const exercises: Exercise[] = [
 			]
 		}},
 	{
+		id: 'jump-split-dumbbell',
+		name: 'Jump Split (Dumbbell)',
+		bodyPart: 'legs',
+		equipment: 'dumbbell',
+		bilateral: true,
+		target: 'quadriceps',
+		secondaryMuscles: ['glutes', 'hamstrings', 'calves', 'forearms'],
+		exerciseType: 'PLYOMETRICS',
+		instructions: [
+			'Hold a light dumbbell in each hand, arms hanging at your sides. Start in a lunge, both knees bent to about 90 degrees and your back knee just above the floor.',
+			'Jump up explosively with your core engaged. The dumbbells stay beside your body.',
+			'Switch legs in the air, so that the back leg comes to the front.',
+			'Land softly on the balls of your feet, sink straight into the next lunge and repeat, switching legs with every jump.'
+		]
+	,
+		de: {
+			name: 'Sprung-Ausfallschritt (Kurzhantel)',
+			instructions: [
+			'Halte in jeder Hand eine leichte Kurzhantel, die Arme hängen seitlich. Beginne im Ausfallschritt, beide Knie etwa 90 Grad gebeugt, das hintere Knie knapp über dem Boden.',
+			'Springe explosiv nach oben, Rumpf angespannt. Die Hanteln bleiben neben dem Körper.',
+			'Wechsle in der Luft die Beine, sodass das hintere Bein nach vorn kommt.',
+			'Lande weich auf den Fussballen, gehe direkt in den nächsten Ausfallschritt und wiederhole mit Beinwechsel bei jedem Sprung.'
+			]
+		}},
+	{
 		id: 'bulgarian-split-squat-dumbbell',
 		name: 'Bulgarian Split Squat (Dumbbell)',
 		bodyPart: 'legs',

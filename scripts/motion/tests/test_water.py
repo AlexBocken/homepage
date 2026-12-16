@@ -56,18 +56,25 @@ def test_crawl_lies_in_the_water_with_elbows_over_the_hands():
 		assert 0.12 < out.mean() < 0.35 and (elbow - wrist)[out, 1].min() > 0
 		assert (wrist - shoulder)[:, 2].max() > 0.5 and (wrist - shoulder)[:, 2].min() < -0.35
 		assert wrist[:, 1].min() < choreo.SURFACE - 0.4
-		assert at(f'{s}_ankle')[:, 1].mean() < choreo.SURFACE - 0.04 and at(f'{s}_ankle')[:, 1].max() < choreo.SURFACE + 0.08
+		# The feet never leave the water: at most a heel touches its surface from below.
+		assert at(f'{s}_ankle')[:, 1].max() < choreo.SURFACE - 0.09 and at(f'{s}_foot')[:, 1].max() < choreo.SURFACE - 0.05
 
 
-def test_crawl_glides_and_kicks_as_filmed():
-	c, half = swimming.stored()['curves'], lambda x: (x[:len(x) // 2], x[len(x) // 2:])
+def test_crawl_pulls_kicks_and_breathes_as_filmed():
+	c = {k: np.array(v) for k, v in swimming.stored()['curves'].items()}
+	half = lambda x: (x[:len(x) // 2], x[len(x) // 2:])
 	for s in ('left', 'right'):
-		ahead = np.array(c[f'{s}_wrist_z']) > 0.7
-		assert 0.35 < ahead.mean() < 0.65  # a long glide in front
-		bend = np.array(c[f'{s}_shin']) - np.array(c[f'{s}_thigh'])
-		assert all(x.max() > 22 for x in half(bend))  # one hard kick of each leg in a stroke
-	left, right = (np.array(c[f'{s}_wrist_x']) for s in ('left', 'right'))
-	assert np.abs(left - np.roll(right, len(left) // 4)).max() > 0.05
+		assert 0.30 < (c[f'{s}_wrist_z'] > 0.7).mean() < 0.60  # long in front
+	bend = {s: c[f'{s}_shin'] - c[f'{s}_thigh'] for s in ('left', 'right')}
+	assert all(x.max() > 40 for x in half(bend['left'])) and all(28 < x.max() < 0.92 * bend['left'].max() for x in half(bend['right']))  # a kick of each leg in a stroke
+	for s, x in bend.items():  # as that side's hand, still in front, goes down
+		for n, part in enumerate(half(x)):
+			t = (np.argmax(part) + n * (len(x) // 2)) % len(x)
+			assert c[f'{s}_wrist_y'][t] < -0.1 and c[f'{s}_wrist_z'][t] > 0.5
+	breath = half(c['breath'])
+	assert all(x.max() > 0.95 and (x < 0.05).mean() > 0.4 for x in breath)
+	assert c['right_wrist_z'][np.argmax(c['breath'] > 0.5)] < 0.5  # with the right arm
+	assert np.abs(half(c['left_wrist_x'])[0] - half(c['left_wrist_x'])[1][:len(half(c['left_wrist_x'])[0])]).max() > 0.05  # two different strokes
 
 
 @functools.cache

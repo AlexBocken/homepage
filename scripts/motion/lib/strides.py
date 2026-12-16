@@ -36,14 +36,15 @@ class Take:
 	start: str = 'left'  # the foot whose landing begins the loop
 	pace: float = 1.0  # more is faster than recorded
 	only: tuple[tuple[int, int], ...] = ()  # the frames of each part where he walks steadily
+	even: bool = False  # he speeds up or slows down over the recording: the time is stretched until he gets ahead evenly, or on the spot he would wander
 
 
 TAKES = {
 	'walking': Take((('08_03', 2, 0),)),
 	'walking-on-treadmill': Take((('07_06', 2, 0),)),
 	# Up a slope of 7 degrees.
-	'walking-on-incline-treadmill': Take((('74_14', 1, 0), ('74_15', 1, 0)), fps=60, blur=1.0, near=3.0, only=((150, 305), (140, 295))),
-	'hiking': Take((('74_14', 1, 0), ('74_15', 1, 0)), sole=soles.BOOT, fps=60, blur=1.0, near=3.0, only=((150, 305), (140, 295))),
+	'walking-on-incline-treadmill': Take((('74_14', 1, 0), ('74_15', 1, 0)), fps=60, blur=1.0, near=3.0, only=((150, 305), (140, 295)), even=True),
+	'hiking': Take((('74_14', 1, 0), ('74_15', 1, 0)), sole=soles.BOOT, fps=60, blur=1.0, near=3.0, only=((150, 305), (140, 295)), even=True),
 	'running': Take((('35_25', 1, 0), ('35_21', 1, 0)), sole=soles.RUNNER, near=3.5, rate=60, blur=1.5),
 	'run-on-treadmill': Take((('16_36', 1, 0), ('16_35', 1, 0)), sole=soles.RUNNER, near=3.5, rate=60, blur=1.5, start='right'),
 }
@@ -185,7 +186,43 @@ def measure(folder: Path, slug: str) -> dict:
 			on = (t >= ends[j][0] - 1e-9) & (t < ends[j][1] - 1e-9)
 			w = 1 - (t[on] - ends[j][0]) / (ends[j][1] - ends[j][0])
 			x[on] -= gap / 2 * w**2 * (3 - 2 * w)
-		x = gaussian_filter1d(x, 0.012 / (t[1] - t[0]), mode='wrap')
+		out[k] = gaussian_filter1d(x, 0.012 / (t[1] - t[0]), mode='wrap')
+	if take.even:
+		slow = np.fft.rfft(out['z'])
+		slow[4:] = 0  # slower than his steps
+		slow[0] = 0
+		ahead = np.fft.irfft(slow, len(t))
+		# When he would have been there at an even pace; the loop still begins as a foot lands.
+		wide = lambda x, T: np.concatenate([x - T, x, x + T])
+		when = t + (ahead - ahead[0]) / speed
+		then = PchipInterpolator(wide(when, seconds), wide(t, seconds))(t)
+		for k, x in out.items():
+			out[k] = CubicSpline(wide(t, seconds), np.tile(x, 3))(then) + (speed * (then - t) if k.endswith('z') else 0)
+		rise = np.fft.rfft(out['y'])
+		out['y'] = out['y'] - np.fft.irfft(np.where(np.arange(len(rise)) == 1, rise, 0), len(t))
+		new = PchipInterpolator(wide(t, seconds), wide(when, seconds))
+		marks = [[m[0], float(new(m[1])), float(new(m[2])) if m[2] < 2 * seconds else m[2], *m[3:]] for m in marks]
+		# Where the two recordings meet, the hips shot ahead and back again: a jolt in every loop. They sway alike with each step, so the steps in the middle
+		# of the field say how; up and down keeps a part of its own.
+		lands = np.array(sorted(m[1] for m in marks))
+		count = len(lands)
+		step = PchipInterpolator(wide(lands, seconds), np.arange(-count, 2 * count))(t)
+		share = np.arange(200) / 200
+		where = PchipInterpolator(np.arange(-count, 2 * count), wide(lands, seconds))
+		for k, ours in (('z', 1.0), ('y', 0.6)):
+			whole = CubicSpline(wide(t, seconds), np.tile(out[k], 3))
+			each = np.sort([whole(where(i + share)) for i in range(count)], axis=0)[1:-1].mean(0)
+			each = gaussian_filter1d(each, 9, mode='wrap')
+			even = CubicSpline(np.arange(-200, 401) / 200, np.r_[each, each, each, each[0]])(step % 1)
+			out[k] = ours * even + (1 - ours) * gaussian_filter1d(out[k], 0.03 / (t[1] - t[0]), mode='wrap')
+		# The same splices in everything else but the foot that lands there: smoother for a tenth of a second on both sides.
+		for s0 in (p[4] for p in pieces):
+			s0 = float(new(s0))
+			near = np.exp(-((((t - s0 + seconds / 2) % seconds - seconds / 2) / 0.10) ** 2))
+			for k in out:
+				if not k.startswith(take.start):
+					out[k] = (1 - near) * out[k] + near * gaussian_filter1d(out[k], 0.05 / (t[1] - t[0]), mode='wrap')
+	for k, x in out.items():
 		out[k] = [round(float(v), 4 if k in 'xyz' or '_ball' in k else 2) for v in x[::fine]]
 	return {'from': [p[0] for p in take.parts], 'seconds': round(seconds, 4), 'speed': round(speed, 4), 'steps': [[s, *(round(float(v), 4) for v in m)] for s, *m in sorted(marks, key=lambda m: m[1])], 'curves': out}
 

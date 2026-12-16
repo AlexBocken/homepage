@@ -37,7 +37,7 @@ def _sources(points: dict[str, np.ndarray], boat: dict | None) -> list[dict]:
 			toes /= np.linalg.norm(toes, axis=1, keepdims=True)
 			found += [{'at': points[f'{s}_wrist'] + far * along, 'wide': wide, 'much': much, 'kind': 'hand'} for far, wide, much in ((0.17, 0.028, 0.28), (0.09, 0.038, 0.28), (0.0, 0.035, 0.18), (-0.13, 0.045, 0.14))]
 			found.append({'at': points[f'{s}_elbow'], 'wide': 0.05, 'much': 0.10, 'kind': 'hand'})
-			found += [{'at': points[f'{s}_foot'] + far * toes, 'wide': wide, 'much': much, 'kind': 'foot'} for far, wide, much in ((0.07, 0.045, 1.5), (0.0, 0.050, 1.7), (-0.10, 0.045, 1.0))]
+			found += [{'at': points[f'{s}_foot'] + far * toes, 'wide': wide, 'much': much, 'kind': 'foot'} for far, wide, much in ((0.07, 0.045, 0.9), (0.0, 0.050, 1.0), (-0.10, 0.050, 1.0))]
 			found.append({'at': (points[f'{s}_ankle'] + 0.35 * (points[f'{s}_knee'] - points[f'{s}_ankle'])), 'wide': 0.05, 'much': 0.6, 'kind': 'foot'})
 	else:
 		for q, along in boat['blades']:
@@ -148,7 +148,7 @@ def _throw(sources: list[dict], surface: Surface, level: float, seconds: float) 
 					continue
 				a = rng.uniform(0, 2 * np.pi, n)
 				ring = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
-				lift = min(speed, 3.2) * {'hand': 0.70, 'foot': 0.80, 'blade': 0.70}[s['kind']]
+				lift = min(speed, 3.2) * {'hand': 0.70, 'foot': 0.36, 'blade': 0.70}[s['kind']]
 				up = lift * {'veil': 0.30, 'thread': 0.55, 'drop': 0.62, 'mist': 0.66}[kind] * rng.gamma(2.6, 1 / 2.6, n)
 				most = lift * (0.6 if kind == 'veil' else 1.25) * rng.uniform(0.6, 1.1, n)
 				up = most * (1 - np.exp(-up / most))  # no drop flies much higher than the rest
@@ -205,15 +205,16 @@ def _bubbles(points: dict[str, np.ndarray], flow: np.ndarray, level: float, seco
 	for s in ('left', 'right'):
 		along = points[f'{s}_wrist'] - points[f'{s}_elbow']
 		hand = points[f'{s}_wrist'] + 0.10 * along / np.linalg.norm(along, axis=1, keepdims=True)
-		for q, much, deepest in ((hand, 300, 0.30), (points[f'{s}_wrist'], 160, 0.26), (points[f'{s}_foot'], 420, 0.30), (points[f'{s}_ankle'], 260, 0.26)):
+		# A foot draws air down from just under the surface, a hand brings it along from above.
+		for q, much, deepest, draws in ((hand, 180, 0.30, 0.01), (points[f'{s}_wrist'], 90, 0.26, 0.01), (points[f'{s}_foot'], 420, 0.30, 0.105), (points[f'{s}_ankle'], 260, 0.26, 0.125)):
 			v, h = _rate(q, seconds), q[:, 1] - level
 			air = 0.0
 			for n in range(2 * T):
 				t = n % T
-				if h[t] > -0.01:
+				if h[t] > -draws:
 					air = min(air + 0.5, 1.0)  # out in the air, or so near to it that it draws some down
 				force = air * np.clip(np.linalg.norm(v[t]) - 0.25, 0, 2.5) * (-deepest < h[t] < -0.01)
-				air *= np.exp(-(0.035 if h[t] < -0.01 else 0) * 60 * dt)
+				air *= np.exp(-(0.035 if h[t] < -draws else 0) * 60 * dt)
 				if n >= T and force:  # the first round only fills the air
 					born.append((t, q[t], v[t], rng.poisson(much * force * 60 * dt * 0.5)))
 	born = [b for b in born if b[3]]

@@ -14,8 +14,8 @@
 	"props": [
 		{
 			"type": "box",
-			"height_m": 0.42,
-			"at_m": 0.4
+			"height_m": 0.50,
+			"at_m": 0.30
 		}
 	],
 	"cycle": {
