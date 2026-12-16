@@ -45,7 +45,7 @@ export const exerciseDbMap: Record<string, string> = {
 	'exr_41n2hoFGGwZDNFT1': 'bench-dip-on-floor',                  // Bench dip on floor
 	'exr_41n2hxqpSU5p6DZv': 'biceps-leg-concentration-curl',       // Biceps Leg Concentration Curl
 	'exr_41n2hrHSqBnVWRRB': 'bodyweight-single-leg-deadlift',      // Bodyweight Single Leg Deadlift
-	'exr_41n2ha5iPFpN3hEJ': 'bridge-mountain-climber',             // Bridge - Mountain Climber
+	'exr_41n2ha5iPFpN3hEJ': 'mountain-climber',                    // Bridge - Mountain Climber
 	'exr_41n2hmbfYcYtedgz': 'bridge-pose-setu-bandhasana',         // Bridge Pose Setu Bandhasana
 	'exr_41n2hqYdxG87hXz1': 'burpee',                               // Burpee
 	'exr_41n2hZqwsLkCVnzr': 'butt-kicks',                          // Butt Kicks
@@ -157,10 +157,8 @@ export const exerciseDbMap: Record<string, string> = {
 	'exr_41n2hmGR8WuVfe1U': 'squat',                               // Squat (bodyweight)
 	'exr_41n2hRicz5MdZEns': 'squat-thrust',                        // Squat Thrust
 	'exr_41n2homrPqqs8coG': 'stair-up',                            // Stair Up
-	'exr_41n2hSq88Ni3KCny': 'standing-alternate-arms-circling',    // Standing Alternate Arms Circling
 	'exr_41n2hynD9srC1kY7': 'standing-arms-flinging',              // Standing Arms Flinging
 	// exr_41n2hzfRXQDaLYJh removed — empty Standing Calf Raise duplicate (no instructions/overview)
-	'exr_41n2huXeEFSaqo4G': 'standing-one-arm-circling',           // Standing One Arm Circling
 	'exr_41n2hXvPyEyMBgNR': 'step-up-on-chair',                   // Step-up on Chair
 	'exr_41n2hYAP9oGEZk2P': 'sumo-squat',                         // Sumo Squat
 	'exr_41n2hWxnJoGwbJpa': 'superman-row-towel',                  // Superman Row with Towel
@@ -193,6 +191,8 @@ export const mergedExerciseDbIds: Record<string, string> = {
 	'exr_41n2hcm5HH6H684G': 'calf-raise-standing',
 	'exr_41n2hGD4omjWVnbS': 'calves-stretch',
 	'exr_41n2hUBVSgXaKhau': 'circles-arm',
+	'exr_41n2hSq88Ni3KCny': 'circles-arm',
+	'exr_41n2huXeEFSaqo4G': 'circles-arm',
 	'exr_41n2hrSQZRD4yG7P': 'circles-knee-stretch',
 	'exr_41n2hXYRxFHnQAD4': 'cycling-indoor',
 	'exr_41n2hdCBvmbCPaVE': 'diamond-push-up',

@@ -4,6 +4,7 @@ import {
 	entriesOf,
 	exerciseAliases,
 	exerciseIdsFor,
+	retiredExercises,
 	setsByExercise,
 	withCanonicalIds
 } from '#lib/data/exerciseAliases.ts';
@@ -26,6 +27,16 @@ describe('merged exercises', () => {
 
 	it('resolve in the browser lookup too', () => {
 		expect(getExerciseById('pull-up-alt')?.name).toBe('Pull-Up');
+	});
+
+	it('can no longer be found once retired, but still have a name and a page', () => {
+		for (const id of retiredExercises) {
+			expect(ids.has(id), id).toBe(false);
+			expect(getEnrichedExerciseById(id)?.name, id).toBeTruthy();
+			expect(canonicalExerciseId(id)).toBe(id);
+		}
+		for (const { id } of all)
+			expect(findSimilarExercises(id).filter((e) => retiredExercises.has(e.id))).toEqual([]);
 	});
 
 	it('keep an unknown id, also one named like an object method', () => {
@@ -67,7 +78,7 @@ describe('merged exercises', () => {
 
 describe('exercise names', () => {
 	it('correct only exercises that exist', () => {
-		for (const id of Object.keys(exerciseOverrides)) expect(ids.has(id), id).toBe(true);
+		for (const id of Object.keys(exerciseOverrides)) expect(ids.has(id) || retiredExercises.has(id), id).toBe(true);
 	});
 
 	it('are unique and complete in both languages', () => {

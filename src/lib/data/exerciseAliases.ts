@@ -5,6 +5,9 @@
  * No imports: the browser uses this too.
  */
 export const exerciseAliases: Record<string, string> = {
+	'standing-one-arm-circling': 'circles-arm',
+	'standing-alternate-arms-circling': 'circles-arm',
+	'bridge-mountain-climber': 'mountain-climber',
 	'standing-leg-calf-raise-barbell': 'barbell-standing-calf-raise',
 	'dip-on-floor-with-chair': 'bench-dip-on-floor',
 	'calf-raise-from-deficit-chair': 'calf-raise-standing',
@@ -36,6 +39,28 @@ export const exerciseAliases: Record<string, string> = {
 	'split-squats': 'split-squat',
 	'tricep-dip-alt': 'tricep-dip',
 };
+
+/**
+ * Taken off the list: text and picture never matched, or it needs something hardly anyone has. They can't be
+ * found or picked any more, but a workout that holds one still shows its name and its page.
+ */
+export const retiredExercises: ReadonlySet<string> = new Set([
+	'seated-row-towel',
+	'pull-up-bent-knee-chairs',
+	'inverted-chin-curl-bent-knee-chairs',
+	'self-assisted-inverted-pullover',
+	'lateral-raise-towel',
+	'biceps-leg-concentration-curl',
+	'sliding-floor-pulldown-towel',
+	'lying-double-legs-biceps-curl-towel',
+	'lying-double-legs-hammer-curl-towel',
+	'two-legs-hammer-curl-towel',
+	'two-legs-reverse-biceps-curl-towel',
+	'elbow-flexion-articulations',
+	'feet-ankles-side-to-side-stretch',
+	'cable-seated-neck-flexion',
+	'cable-seated-neck-extension',
+]);
 
 /** The id an exercise has today. */
 export function canonicalExerciseId(id: string): string {

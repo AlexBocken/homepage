@@ -114,16 +114,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole für die gewünschte Anzahl und wechsle dann das Bein.',
 		],
 	},
-	'bridge-mountain-climber': {
-		name: 'Brücke mit Mountain Climber',
-		overview: 'Dynamische Übung für Rumpf, Gesäss und Unterkörper, fördert zusätzlich die Ausdauer.',
-		instructions: [
-			'Drücke durch die Fersen und hebe die Hüfte vom Boden ab, halte den Rücken gerade – das ist die Ausgangsposition.',
-			'Ziehe ein Knie zur Brust, ähnlich einer Laufbewegung, und bringe es dann zurück.',
-			'Wiederhole die Bewegung mit dem anderen Knie – das ergibt eine Wiederholung.',
-			'Wechsle die Knie für die gewünschte Anzahl ab und halte die Brückenposition durchgehend.',
-		],
-	},
 	'bridge-pose-setu-bandhasana': {
 		name: 'Brücke (Setu Bandhasana)',
 		overview: 'Yoga-Position, die Brust, Nacken und Wirbelsäule dehnt und die Durchblutung fördert.',
@@ -232,6 +222,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Kreise langsam mit gestreckten Armen, beginne klein und vergrössere die Kreise allmählich.',
 			'Wechsle nach etwa 30 Sekunden die Richtung.',
 			'Senke die Arme, mache eine Pause und wiederhole für die gewünschte Anzahl Sätze.',
+			'Varianten: nur ein Arm mit grossen Kreisen, oder beide Arme um eine halbe Drehung versetzt.',
 		],
 	},
 	'circles-knee-stretch': {
@@ -818,6 +809,36 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole in beide Richtungen für die gewünschte Anzahl.',
 		],
 	},
+	'glute-bridge': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Hüftheben vom Boden mit Eigengewicht für das Gesäss, schonend für den Rücken.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
+	'kettlebell-swing': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Explosive Hüftstreckung, die Gesäss und hintere Oberschenkel trainiert und den Puls hochtreibt.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
+	'chest-press-machine': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Drücken im Sitzen für die Brust, mit fester Führung und leicht zu lernen.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
+	'chest-fly-machine': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Isoliert die Brust in einem weiten Bogen mit gleichmässigem Widerstand.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
+	'hip-abduction-machine': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Übung im Sitzen für das seitliche Gesäss, das die Hüfte stabilisiert.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
+	'mountain-climber': {
+		name: '',  // uses static exercises.ts name
+		overview: 'Rumpfübung in der Liegestützposition, die Knie ziehen abwechselnd zur Brust. Schneller ausgeführt ein Konditionstraining.',
+		instructions: [],  // uses static exercises.ts instructions
+	},
 	'neck-side-stretch': {
 		name: 'Seitliche Nackendehnung',
 		overview: 'Seitliche Nackendehnung zur Reduzierung von Verspannungen und Verbesserung der Beweglichkeit.',
@@ -1231,16 +1252,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole, wechsle das Führungsbein ab.',
 		],
 	},
-	'standing-alternate-arms-circling': {
-		name: 'Abwechselndes Armkreisen',
-		overview: 'Abwechselndes Armkreisen für Schulterflexibilität und Oberkörperbeweglichkeit.',
-		instructions: [
-			'Beginne den rechten Arm vorwärts zu kreisen, während der linke rückwärts kreist.',
-			'Halte die Arme gestreckt, Kreise etwa 30 cm Durchmesser.',
-			'Wechsle nach einigen Wiederholungen die Richtung.',
-			'Fahre für die gewünschte Dauer fort.',
-		],
-	},
 	'standing-arms-flinging': {
 		name: 'Armschwingen',
 		overview: 'Dynamisches Armschwingen zur Verbesserung der Flexibilität und Durchblutung.',
@@ -1249,16 +1260,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Sobald die Arme oben sind, schwinge sie schnell wieder an die Seiten zurück.',
 			'Wenn die Arme hinter dem Rücken sind, schwinge sie erneut nach vorn und oben.',
 			'Wiederhole in einem gleichmässigen Rhythmus für die gewünschte Dauer.',
-		],
-	},
-	'standing-one-arm-circling': {
-		name: 'Einarmiges Armkreisen',
-		overview: 'Einarmiges Kreisen zur Verbesserung der Schulterbeweglichkeit und Armkraft.',
-		instructions: [
-			'Beginne mit dem Arm kleine Kreise zu machen, Arm gestreckt, Finger gestreckt.',
-			'Vergrössere die Kreise allmählich, nur der Arm bewegt sich, Körper bleibt still.',
-			'Wechsle die Richtung nach einigen Wiederholungen.',
-			'Wechsle dann den Arm und wiederhole.',
 		],
 	},
 	'step-up-on-chair': {

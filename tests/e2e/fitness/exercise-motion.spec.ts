@@ -13,6 +13,15 @@ const PAGE = '/fitness/exercises/squat-barbell';
 const loop = (page: Page) => page.getByRole('button', { name: /(Pause|Play) animation/ });
 const source = (page: Page) => page.locator('video').evaluate((v: HTMLVideoElement) => new URL(v.currentSrc).pathname);
 
+/** Some exercise that has no loop yet. Which ones do changes with every render, so ask. */
+async function withoutLoop(page: Page): Promise<{ id: string; name: string }> {
+	const res = await page.request.get('/api/fitness/exercises/catalog?lang=en');
+	const { exercises } = (await res.json()) as { exercises: { id: string; name: string; thumbnail?: string }[] };
+	const plain = exercises.find((e) => !e.thumbnail);
+	test.skip(!plain, 'every exercise has a loop');
+	return plain!;
+}
+
 test('plays a transparent loop that a tap pauses', async ({ page }) => {
 	await gotoHydrated(page, PAGE);
 	await expect(page.locator('video source')).toHaveAttribute('src', /^\/fitness\/motion\/squat-barbell\.webm\?v=\w+$/);
@@ -61,15 +70,20 @@ test('the list and the similar exercises show an icon where there is a loop', as
 	await gotoHydrated(page, '/fitness/exercises?q=squat');
 	const row = (id: string) => page.locator(`.exercise-row[href$="/${id}"]`);
 	expect(await loaded(row('squat-barbell').locator('.icon'))).toBe('512x256');
-	await expect(row('front-squat-barbell').locator('.icon')).toHaveCount(0);
 
 	await gotoHydrated(page, PAGE);
 	expect(await loaded(page.locator('.similar-card[href$="/lunge-dumbbell"] .icon'))).toBe('512x256');
 });
 
-test('an exercise without a loop shows no video', async ({ page }) => {
-	await gotoHydrated(page, '/fitness/exercises/leg-press-machine');
-	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+test('an exercise without a loop shows no video and no icon', async ({ page }) => {
+	const { id, name } = await withoutLoop(page);
+	await gotoHydrated(page, `/fitness/exercises?q=${encodeURIComponent(name)}`);
+	const row = page.locator(`.exercise-row[href$="/${id}"]`);
+	await expect(row).toBeVisible();
+	await expect(row.locator('.icon')).toHaveCount(0);
+
+	await gotoHydrated(page, `/fitness/exercises/${id}`);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 	await expect(page.locator('video')).toHaveCount(0);
 });
 

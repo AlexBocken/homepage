@@ -48,6 +48,7 @@ const termsDe: Record<string, string> = {
 	'body weight': 'Körpergewicht',
 	cable: 'Kabelzug',
 	dumbbell: 'Kurzhantel',
+	kettlebell: 'Kettlebell',
 	machine: 'Maschine',
 	other: 'Sonstiges',
 	// target + secondaryMuscles
@@ -1100,7 +1101,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'lunge-dumbbell',
-		name: 'Lunge (Dumbbell)',
+		name: 'Reverse Lunge (Dumbbell)',
 		bodyPart: 'legs',
 		equipment: 'dumbbell',
 		bilateral: true,
@@ -1108,16 +1109,16 @@ export const exercises: Exercise[] = [
 		secondaryMuscles: ['glutes', 'hamstrings'],
 		instructions: [
 			'Stand holding dumbbells at your sides.',
-			'Step forward and lower your body until both knees are at 90 degrees.',
-			'Push back to the starting position.'
+			'Step back with one leg and lower your body until both knees are at 90 degrees.',
+			'Push through your front foot back to the starting position, then switch legs.'
 		]
 	,
 		de: {
-			name: 'Ausfallschritt (Kurzhantel)',
+			name: 'Ausfallschritt rückwärts (Kurzhantel)',
 			instructions: [
 			'Stehend Kurzhanteln an den Seiten halten.',
-			'Einen Schritt nach vorne machen und den Körper absenken, bis beide Knie 90 Grad gebeugt sind.',
-			'Zurück in die Ausgangsposition drücken.'
+			'Mit einem Bein einen Schritt nach hinten machen und den Körper absenken, bis beide Knie 90 Grad gebeugt sind.',
+			'Mit dem vorderen Fuss zurück in die Ausgangsposition drücken, dann das Bein wechseln.'
 			]
 		}},
 	{
@@ -1231,6 +1232,136 @@ export const exercises: Exercise[] = [
 			'Die Hüfte nach vorne drücken, um wieder aufzustehen.'
 			]
 		}},
+	{
+		id: 'mountain-climber',
+		name: 'Mountain Climber',
+		bodyPart: 'core',
+		equipment: 'body weight',
+		target: 'abdominals',
+		secondaryMuscles: ['hip flexors', 'anterior deltoids', 'quadriceps'],
+		instructions: [
+			'Start in a push-up position, hands under your shoulders and your body in a straight line.',
+			'Pull one knee towards your chest without lifting your hips.',
+			'Switch legs in a quick, steady rhythm. Keep your core engaged and your shoulders over your hands.'
+		],
+		de: {
+			name: 'Mountain Climber',
+			instructions: [
+				'In der Liegestützposition starten, Hände unter den Schultern, der Körper bildet eine gerade Linie.',
+				'Ein Knie zur Brust ziehen, ohne die Hüfte anzuheben.',
+				'Die Beine in einem schnellen, gleichmässigen Rhythmus wechseln. Rumpf angespannt, Schultern über den Händen.'
+			]
+		}
+	},
+	{
+		id: 'glute-bridge',
+		name: 'Glute Bridge',
+		bodyPart: 'legs',
+		equipment: 'body weight',
+		target: 'glutes',
+		secondaryMuscles: ['hamstrings', 'erector spinae'],
+		instructions: [
+			'Lie on your back with your knees bent and your feet flat on the floor, hip-width apart.',
+			'Drive through your heels and lift your hips until your knees, hips and shoulders form a straight line.',
+			'Squeeze your glutes briefly at the top without arching your lower back.',
+			'Lower with control.'
+		],
+		de: {
+			name: 'Beckenheben',
+			instructions: [
+				'Auf den Rücken legen, Knie gebeugt, Füsse hüftbreit flach auf dem Boden.',
+				'Durch die Fersen drücken und die Hüfte anheben, bis Knie, Hüfte und Schultern eine gerade Linie bilden.',
+				'Oben kurz das Gesäss anspannen, ohne ins Hohlkreuz zu gehen.',
+				'Kontrolliert absenken.'
+			]
+		}
+	},
+	{
+		id: 'kettlebell-swing',
+		name: 'Kettlebell Swing',
+		bodyPart: 'legs',
+		equipment: 'kettlebell',
+		target: 'glutes',
+		secondaryMuscles: ['hamstrings', 'erector spinae', 'abdominals'],
+		instructions: [
+			'Stand with your feet a little wider than your shoulders, the kettlebell a short step in front of you.',
+			'Hinge at the hips with a flat back, grip the kettlebell with both hands and swing it back between your legs.',
+			'Snap your hips forward. The kettlebell floats up to chest height, your arms only guide it.',
+			'Let it swing back down between your legs and go straight into the next repetition.'
+		],
+		de: {
+			name: 'Kettlebell Swing',
+			instructions: [
+				'Etwas breiter als schulterbreit stehen, die Kettlebell einen kleinen Schritt vor dem Körper.',
+				'Mit geradem Rücken in der Hüfte beugen, die Kettlebell mit beiden Händen greifen und zwischen den Beinen nach hinten schwingen.',
+				'Die Hüfte explosiv nach vorne strecken. Die Kettlebell steigt bis auf Brusthöhe, die Arme führen sie nur.',
+				'Zwischen den Beinen zurückschwingen lassen und direkt in die nächste Wiederholung gehen.'
+			]
+		}
+	},
+	{
+		id: 'chest-press-machine',
+		name: 'Chest Press (Machine)',
+		bodyPart: 'chest',
+		equipment: 'machine',
+		target: 'pectorals',
+		secondaryMuscles: ['anterior deltoids', 'triceps'],
+		instructions: [
+			'Set the seat so that the handles are level with the middle of your chest. Sit with your back against the pad.',
+			'Push the handles forward until your arms are almost straight.',
+			'Return slowly until you feel a light stretch in your chest, without putting the weight down.'
+		],
+		de: {
+			name: 'Brustpresse (Maschine)',
+			instructions: [
+				'Den Sitz so einstellen, dass die Griffe auf Höhe der Brustmitte sind. Den Rücken ans Polster lehnen.',
+				'Die Griffe nach vorne drücken, bis die Arme fast gestreckt sind.',
+				'Langsam zurückführen, bis eine leichte Dehnung in der Brust spürbar ist, ohne das Gewicht abzusetzen.'
+			]
+		}
+	},
+	{
+		id: 'chest-fly-machine',
+		name: 'Chest Fly (Machine)',
+		bodyPart: 'chest',
+		equipment: 'machine',
+		target: 'pectorals',
+		secondaryMuscles: ['anterior deltoids'],
+		instructions: [
+			'Sit with your back against the pad, the handles at chest height and your elbows slightly bent.',
+			'Bring the handles together in front of your chest in a wide arc.',
+			'Squeeze your chest briefly, then open your arms slowly until they are level with your body.'
+		],
+		de: {
+			name: 'Butterfly (Maschine)',
+			instructions: [
+				'Den Rücken ans Polster lehnen, die Griffe auf Brusthöhe, Ellbogen leicht gebeugt.',
+				'Die Griffe in einem weiten Bogen vor der Brust zusammenführen.',
+				'Die Brust kurz anspannen, dann die Arme langsam öffnen, bis sie auf Höhe des Körpers sind.'
+			]
+		}
+	},
+	{
+		id: 'hip-abduction-machine',
+		name: 'Hip Abduction (Machine)',
+		bodyPart: 'legs',
+		equipment: 'machine',
+		target: 'glutes',
+		secondaryMuscles: [],
+		instructions: [
+			'Sit with your back against the pad and the pads on the outside of your knees.',
+			'Push your knees apart as far as is comfortable.',
+			'Hold briefly, then bring your knees back together slowly, without letting the weight drop.'
+		],
+		de: {
+			name: 'Abduktoren (Maschine)',
+			instructions: [
+				'Den Rücken ans Polster lehnen, die Beinpolster liegen aussen an den Knien.',
+				'Die Knie so weit wie angenehm nach aussen drücken.',
+				'Kurz halten, dann die Knie langsam zusammenführen, ohne das Gewicht fallen zu lassen.'
+			]
+		}
+	},
 	{
 		id: 'hip-thrust-barbell',
 		name: 'Hip Thrust (Barbell)',
@@ -2187,6 +2318,12 @@ const STATIC_WEIGHTLIFTING_IDS = new Set<string>([
 
 /** IDs of static exercises classified as strength — resistance work done for reps. */
 const STATIC_STRENGTH_IDS = new Set<string>([
+	'mountain-climber',
+	'glute-bridge',
+	'kettlebell-swing',
+	'chest-press-machine',
+	'chest-fly-machine',
+	'hip-abduction-machine',
 	// chest
 	'incline-bench-press-barbell',
 	'decline-bench-press-barbell',

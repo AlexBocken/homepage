@@ -55,4 +55,9 @@ export const staticOverviews: Record<string, string> = {
 	'tricep-pushdown-cable': 'Cable pushdown targeting the triceps for arm definition and pressing strength.',
 	'upright-row-barbell': 'Barbell pull from hips to chin targeting the lateral deltoids and upper traps.',
 	'walking': 'Low-impact cardiovascular exercise for general health and active recovery.',
+	'glute-bridge': 'Bodyweight hip lift from the floor that targets the glutes, gentle on the back.',
+	'kettlebell-swing': 'Explosive hip hinge that trains the glutes and hamstrings and gets the heart rate up.',
+	'chest-press-machine': 'Seated machine press for the chest, with a fixed path that is easy to learn.',
+	'chest-fly-machine': 'Machine fly that isolates the chest through a wide arc with steady resistance.',
+	'hip-abduction-machine': 'Seated machine exercise for the outer glutes, which keep the hips stable.',
 };

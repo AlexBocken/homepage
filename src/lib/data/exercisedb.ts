@@ -6,7 +6,7 @@
 import type { Exercise, ExerciseType, LocalizedExercise, MetricField } from './exercises';
 import { localizeExercise, translateTerm, getExerciseMetrics, METRIC_PRESETS } from './exercises';
 import { exerciseDbMap, mergedExerciseDbIds } from './exercisedb-map';
-import { canonicalExerciseId } from './exerciseAliases.ts';
+import { canonicalExerciseId, retiredExercises } from './exerciseAliases.ts';
 import { exerciseOverrides } from './exerciseOverrides.ts';
 import { edbMuscleToSimple, edbMusclesToGroups, edbBodyPartToSimple, edbEquipmentToSimple } from './muscleMap';
 import rawData from './exercisedb-raw.json';
@@ -152,7 +152,8 @@ for (const [id, fix] of Object.entries(exerciseOverrides)) {
 	}
 }
 
-const allExercisesArray = [...allEnriched.values()];
+/** What can be found and picked. A retired exercise only answers to its id. */
+const allExercisesArray = [...allEnriched.values()].filter((e) => !retiredExercises.has(e.id));
 
 /** Localize an enriched exercise */
 export function localizeEnriched(e: EnrichedExercise, lang: 'en' | 'de'): LocalizedEnrichedExercise {
@@ -279,7 +280,7 @@ export function findSimilarExercises(id: string, limit = 4, lang?: 'en' | 'de'):
 				if (related.length >= limit) break;
 				if (!edbIdSet.has(relId)) continue;
 				const slug = exerciseDbMap[relId] ?? mergedExerciseDbIds[relId];
-				if (slug && slug !== id && !related.some((r) => r.id === slug)) {
+				if (slug && slug !== id && !retiredExercises.has(slug) && !related.some((r) => r.id === slug)) {
 					const enriched = getEnrichedExerciseById(slug, lang);
 					if (enriched) related.push(enriched);
 				}

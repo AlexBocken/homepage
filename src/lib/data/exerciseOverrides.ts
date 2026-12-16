@@ -52,7 +52,6 @@ export const exerciseOverrides: Record<string, Override> = {
 	},
 	'biceps-leg-concentration-curl': { name: 'Concentration Curl with Leg Resistance' },
 	'bodyweight-single-leg-deadlift': { name: 'Single-Leg Deadlift' },
-	'bridge-mountain-climber': { name: 'Bridge Mountain Climber' },
 	'bridge-pose-setu-bandhasana': { name: 'Bridge Pose (Setu Bandhasana)' },
 	'cable-seated-neck-extension': { name: 'Seated Neck Extension (Cable)' },
 	'cable-seated-neck-flexion': { name: 'Seated Neck Flexion (Cable)' },
@@ -90,6 +89,7 @@ export const exerciseOverrides: Record<string, Override> = {
 			'Make slow circles with straight arms, starting small and gradually getting bigger.',
 			'After about 30 seconds, reverse the direction.',
 			'Lower your arms, rest and repeat for the desired number of sets.',
+			'Variations: one arm at a time with big circles, or both arms half a turn apart.',
 		],
 		bodyPart: 'shoulders',
 		equipment: 'body weight',
@@ -256,6 +256,12 @@ export const exerciseOverrides: Record<string, Override> = {
 		secondaryMuscles: ['glutes', 'abdominals'],
 		exerciseType: 'STRETCHING',
 	},
+	'mountain-climber': {
+		overview: 'Bodyweight core exercise in a push-up position, the knees driving towards the chest in turn. Faster, it becomes conditioning.',
+		secondaryMuscles: ['hip flexors', 'anterior deltoids', 'quadriceps'],
+		target: 'abdominals',
+		exerciseType: 'STRENGTH',
+	},
 	'neck-side-stretch': {
 		name: 'Neck Side Stretch',
 		overview: 'Gentle stretch for the neck muscles to relieve tension and improve lateral mobility.',
@@ -328,9 +334,7 @@ export const exerciseOverrides: Record<string, Override> = {
 		exerciseType: 'STRENGTH',
 	},
 	'stair-up': { name: 'Stair Climbing' },
-	'standing-alternate-arms-circling': { name: 'Alternating Arm Circles' },
 	'standing-arms-flinging': { name: 'Arm Swings' },
-	'standing-one-arm-circling': { name: 'One-Arm Circles' },
 	'step-up-on-chair': { name: 'Step-Up on Chair' },
 	'tricep-dip': {
 		overview: 'Bodyweight dip on parallel bars that strengthens the triceps, with help from the front shoulders and chest.',
