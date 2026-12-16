@@ -1,6 +1,7 @@
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { getEnrichedExerciseById } from '#lib/data/exercisedb.ts';
+import { entriesOf, exerciseIdsFor } from '#lib/data/exerciseAliases.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 
@@ -19,7 +20,7 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	const sessions = await WorkoutSession.find({
 		createdBy: user.nickname,
-		'exercises.exerciseId': params.id
+		'exercises.exerciseId': { $in: exerciseIdsFor(params.id) }
 	})
 		.sort({ startTime: -1 })
 		.skip(offset)
@@ -28,19 +29,19 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	// Extract only the relevant exercise data from each session
 	const history = sessions.map((session) => {
-		const exerciseData = session.exercises.find((e) => e.exerciseId === params.id);
+		const entries = entriesOf(session.exercises, params.id);
 		return {
 			sessionId: session._id,
 			sessionName: session.name,
 			date: session.startTime,
-			sets: exerciseData?.sets ?? [],
-			notes: exerciseData?.notes
+			sets: entries.flatMap((e) => e.sets),
+			notes: entries.map((e) => e.notes).filter(Boolean).join('\n') || undefined
 		};
 	});
 
 	const total = await WorkoutSession.countDocuments({
 		createdBy: user.nickname,
-		'exercises.exerciseId': params.id
+		'exercises.exerciseId': { $in: exerciseIdsFor(params.id) }
 	});
 
 	return Response.json({ history, total, limit, offset });

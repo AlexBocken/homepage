@@ -1,5 +1,6 @@
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
+import { withCanonicalIds } from '#lib/data/exerciseAliases.ts';
 import { ActiveWorkout } from '#models/ActiveWorkout.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 import { broadcast } from '#lib/server/sseManager.ts';
@@ -57,7 +58,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
           mode: mode ?? 'manual',
           activityType: activityType ?? null,
           templateId: templateId ?? null,
-          exercises: exercises ?? [],
+          exercises: withCanonicalIds(exercises ?? []),
           paused: paused ?? false,
           elapsed: elapsed ?? 0,
           savedAt: savedAt ?? Date.now(),

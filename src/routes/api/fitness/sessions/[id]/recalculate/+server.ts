@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 import type { IPr } from '#models/WorkoutSession.ts';
+import { entriesOf, exerciseIdsFor, setsByExercise } from '#lib/data/exerciseAliases.ts';
 import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
 import { detectCardioPrs } from '#lib/data/cardioPrRanges.ts';
 import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
@@ -77,7 +78,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 
 		// Detect PRs
 		const prs: IPr[] = [];
-		for (const ex of workoutSession.exercises) {
+		for (const ex of setsByExercise(workoutSession.exercises)) {
 			const exercise = getExerciseById(ex.exerciseId);
 			const metrics = getExerciseMetrics(exercise);
 			const isCardio = metrics.includes('distance');
@@ -88,7 +89,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 			// Find previous best (sessions before this one)
 			const prevSessions = await WorkoutSession.find({
 				createdBy: user.nickname,
-				'exercises.exerciseId': ex.exerciseId,
+				'exercises.exerciseId': { $in: exerciseIdsFor(ex.exerciseId) },
 				startTime: { $lt: workoutSession.startTime }
 			}).sort({ startTime: -1 }).limit(50).lean();
 
@@ -104,9 +105,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 			let prevBestEst1rm = 0;
 			let prevBestVolume = 0;
 			for (const ps of prevSessions) {
-				const pe = ps.exercises.find(e => e.exerciseId === ex.exerciseId);
-				if (!pe) continue;
-				for (const s of pe.sets) {
+				for (const s of entriesOf(ps.exercises, ex.exerciseId).flatMap((e) => e.sets)) {
 					if (!s.completed || !s.weight || !s.reps) continue;
 					prevBestWeight = Math.max(prevBestWeight, s.weight);
 					prevBestEst1rm = Math.max(prevBestEst1rm, estimatedOneRepMax(s.weight, s.reps));

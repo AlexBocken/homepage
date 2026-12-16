@@ -44,6 +44,7 @@
 	import { getWorkoutSync } from '#lib/js/workoutSync.svelte.ts';
 	import { activeRoute, getGpsTracker, trackDistance, flattenIntervals } from '#lib/js/gps.svelte.ts';
 	import { smoothTrackAltitudes } from '#lib/hikes/elevation.ts';
+	import { canonicalExerciseId } from '#lib/data/exerciseAliases.ts';
 	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
 	import { formatPr } from '#lib/fitness/prLabel.ts';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
@@ -1239,7 +1240,7 @@
 			/** @type {any[]} */
 			const diffs = [];
 			for (const actual of completion.exercises) {
-				const tmplEx = template.exercises?.find((/** @type {any} */ e) => e.exerciseId === actual.exerciseId);
+				const tmplEx = template.exercises?.find((/** @type {any} */ e) => canonicalExerciseId(e.exerciseId) === canonicalExerciseId(actual.exerciseId));
 				if (!tmplEx) continue;
 
 				const exercise = getExerciseById(actual.exerciseId, lang);
@@ -1293,7 +1294,7 @@
 
 			// Apply diffs to template exercises
 			const updatedExercises = template.exercises.map((/** @type {any} */ ex) => {
-				const diff = templateDiffs.find((/** @type {any} */ d) => d.exerciseId === ex.exerciseId);
+				const diff = templateDiffs.find((/** @type {any} */ d) => canonicalExerciseId(d.exerciseId) === canonicalExerciseId(ex.exerciseId));
 				if (diff) {
 					return { ...ex, sets: diff.newSets };
 				}

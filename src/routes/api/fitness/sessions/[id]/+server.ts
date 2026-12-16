@@ -5,6 +5,7 @@ import { Segment } from '#models/Segment.ts';
 import { SegmentEffort } from '#models/SegmentEffort.ts';
 import { optedOutUsernames } from '#lib/server/segments.ts';
 import { removeRunFromGrid } from '#lib/server/segmentGrid.ts';
+import { canonicalExerciseId, withCanonicalIds } from '#lib/data/exerciseAliases.ts';
 import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { assertObjectId } from '#lib/server/ownedResource.ts';
@@ -109,7 +110,8 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     await dbConnect();
 
     const data = await request.json();
-    const { name, exercises, startTime, endTime, duration, notes } = data;
+    const { name, startTime, endTime, duration, notes } = data;
+    const exercises = Array.isArray(data.exercises) ? withCanonicalIds<any>(data.exercises) : data.exercises;
 
     if (exercises && (!Array.isArray(exercises) || exercises.length === 0)) {
       return Response.json({ error: 'At least one exercise is required' }, { status: 400 });
@@ -128,7 +130,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       if (existing) {
         for (const ex of existing.exercises) {
           if (ex.gpsTrack?.length || ex.gpsPreview?.length || ex.totalDistance) {
-            gpsDataByExercise.set(ex.exerciseId, {
+            gpsDataByExercise.set(canonicalExerciseId(ex.exerciseId), {
               gpsTrack: ex.gpsTrack,
               gpsPreview: ex.gpsPreview,
               totalDistance: ex.totalDistance

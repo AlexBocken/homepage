@@ -5,7 +5,9 @@
  */
 import type { Exercise, ExerciseType, LocalizedExercise, MetricField } from './exercises';
 import { localizeExercise, translateTerm, getExerciseMetrics, METRIC_PRESETS } from './exercises';
-import { exerciseDbMap, slugToExerciseDbId } from './exercisedb-map';
+import { exerciseDbMap, mergedExerciseDbIds } from './exercisedb-map';
+import { canonicalExerciseId } from './exerciseAliases.ts';
+import { exerciseOverrides } from './exerciseOverrides.ts';
 import { edbMuscleToSimple, edbMusclesToGroups, edbBodyPartToSimple, edbEquipmentToSimple } from './muscleMap';
 import rawData from './exercisedb-raw.json';
 import { edbTranslationsDe } from './exercisedb-translations-de';
@@ -139,6 +141,17 @@ for (const ex of staticExercises) {
 	}
 }
 
+// 3. Our corrections. The detailed ExerciseDB muscles would win over corrected ones, so they go.
+for (const [id, fix] of Object.entries(exerciseOverrides)) {
+	const e = allEnriched.get(id);
+	if (!e) continue;
+	Object.assign(e, fix);
+	if (fix.target || fix.secondaryMuscles) {
+		e.targetMusclesDetailed = [];
+		e.secondaryMusclesDetailed = [];
+	}
+}
+
 const allExercisesArray = [...allEnriched.values()];
 
 /** Localize an enriched exercise */
@@ -161,7 +174,7 @@ export function localizeEnriched(e: EnrichedExercise, lang: 'en' | 'de'): Locali
 
 /** Get a single enriched exercise by slug */
 export function getEnrichedExerciseById(id: string, lang?: 'en' | 'de'): LocalizedEnrichedExercise | undefined {
-	const e = allEnriched.get(id);
+	const e = allEnriched.get(canonicalExerciseId(id));
 	if (!e) return undefined;
 	return localizeEnriched(e, lang ?? 'en');
 }
@@ -252,6 +265,7 @@ export function searchAllExercises(opts: {
 
 /** Find similar exercises by target muscle + body part */
 export function findSimilarExercises(id: string, limit = 4, lang?: 'en' | 'de'): LocalizedEnrichedExercise[] {
+	id = canonicalExerciseId(id);
 	const source = allEnriched.get(id);
 	if (!source) return [];
 
@@ -264,8 +278,8 @@ export function findSimilarExercises(id: string, limit = 4, lang?: 'en' | 'de'):
 			for (const relId of edb.relatedExerciseIds) {
 				if (related.length >= limit) break;
 				if (!edbIdSet.has(relId)) continue;
-				const slug = exerciseDbMap[relId];
-				if (slug && slug !== id) {
+				const slug = exerciseDbMap[relId] ?? mergedExerciseDbIds[relId];
+				if (slug && slug !== id && !related.some((r) => r.id === slug)) {
 					const enriched = getEnrichedExerciseById(slug, lang);
 					if (enriched) related.push(enriched);
 				}

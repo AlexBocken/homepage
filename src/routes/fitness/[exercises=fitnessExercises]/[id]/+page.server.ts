@@ -1,10 +1,16 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { canonicalExerciseId } from '#lib/data/exerciseAliases.ts';
 import { exerciseMotion } from '#lib/fitness/exerciseMotion.ts';
 import motionHashes from 'virtual:exercise-motion';
 
 export const load: PageServerLoad = async ({ params, fetch, url, request }) => {
 	const lang = url.pathname.includes('/uebungen') ? 'de' : 'en';
+	// Merged with another exercise since: old links and workouts still lead here.
+	const id = canonicalExerciseId(params.id);
+	if (id !== params.id) redirect(308, `/fitness/${params.exercises}/${id}`);
+
 	const [exerciseRes, historyRes, statsRes] = await Promise.all([
 		fetch(`/api/fitness/exercises/${params.id}?lang=${lang}`),
 		fetch(`/api/fitness/exercises/${params.id}/history?limit=20`),

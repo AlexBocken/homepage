@@ -1,5 +1,6 @@
 import type { RequestHandler } from './$types';
 import { dbConnect } from '#utils/db.ts';
+import { withCanonicalIds } from '#lib/data/exerciseAliases.ts';
 import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 
@@ -61,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       description,
       mode,
       ...(isGps ? { activityType, intervalTemplateId } : {}),
-      exercises: exercises ?? [],
+      exercises: withCanonicalIds(exercises ?? []),
       isPublic,
       createdBy: user.nickname
     });

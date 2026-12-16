@@ -1,3 +1,4 @@
+import { entriesOf } from './exerciseAliases.ts';
 import { formatMinSec } from '#lib/fitness/segmentFormat.ts';
 
 type CardioCategory = 'running' | 'swimming' | 'cycling' | 'hiking' | 'rowing';
@@ -118,9 +119,7 @@ export function detectCardioPrs(
 	const prevBestPaces = new Map<string, number>();
 
 	for (const ps of previousSessions) {
-		const pe = ps.exercises.find(e => e.exerciseId === exerciseId);
-		if (!pe) continue;
-		for (const s of pe.sets) {
+		for (const s of entriesOf(ps.exercises, exerciseId).flatMap((e) => e.sets)) {
 			if (!s.completed || !s.distance || s.distance <= 0) continue;
 			if (s.distance > prevBestDistance) prevBestDistance = s.distance;
 

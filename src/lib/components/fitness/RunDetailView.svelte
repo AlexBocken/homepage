@@ -70,7 +70,7 @@
 		<div class="prs-section">
 			<h2>{t.personal_records}</h2>
 			<div class="pr-list">
-				{#each session.prs as pr (pr.exerciseId + pr.type)}
+				{#each session.prs as pr, prIdx (pr.exerciseId + pr.type + prIdx)}
 					{@const exercise = getExerciseById(pr.exerciseId, lang)}
 					<div class="pr-item">
 						<Trophy size={14} class="pr-icon" />

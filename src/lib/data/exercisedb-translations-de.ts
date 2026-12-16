@@ -4,18 +4,8 @@
  */
 export const edbTranslationsDe: Record<string, { name: string; instructions: string[]; overview?: string }> = {
 	// ── Batch 1 (1–35) ────────────────────────────────────────────────
-	'45-degree-hyperextension': {
-		name: '45-Grad-Hyperextension',
-		overview: 'Kraftübung für den unteren Rücken, die hintere Oberschenkelmuskulatur und das Gesäss. Verbessert die Haltung und Rumpfstabilität.',
-		instructions: [
-			'Halte deinen Körper gerade und beuge dich an der Hüfte, während du den Rücken flach hältst. Senke den Oberkörper ab, bis du eine leichte Dehnung in den hinteren Oberschenkeln spürst.',
-			'Hebe den Oberkörper wieder an, indem du die Hüfte streckst und den Rücken weiterhin gerade hältst, bis dein Körper eine Linie mit den Beinen bildet.',
-			'Halte diese Position einige Sekunden und konzentriere dich darauf, Gesäss und hintere Oberschenkel oben anzuspannen.',
-			'Senke den Oberkörper langsam in die Ausgangsposition zurück und wiederhole die Bewegung für die gewünschte Anzahl Wiederholungen.',
-		],
-	},
 	'alternate-lying-floor-leg-raise': {
-		name: 'Abwechselndes Beinheben im Liegen',
+		name: 'Abwechselndes Beinheben liegend',
 		overview: 'Trainiert die unteren Bauchmuskeln und Hüftbeuger, stärkt den Rumpf und verbessert das Gleichgewicht.',
 		instructions: [
 			'Hebe ein Bein gestreckt vom Boden ab, bis es einen 90-Grad-Winkel zum Körper bildet.',
@@ -35,7 +25,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'ankle-dorsal-flexion-articulations': {
-		name: 'Sprunggelenk – Dorsalflexion',
+		name: 'Dorsalflexion im Sprunggelenk',
 		overview: 'Mobilitätsübung zur Verbesserung der Sprunggelenkbeweglichkeit und Fussstabilität.',
 		instructions: [
 			'Hebe den vorderen Teil des Fusses langsam vom Boden ab, wobei die Ferse am Boden bleibt. Die Bewegung kommt aus dem Sprunggelenk.',
@@ -45,7 +35,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'ankle-plantar-flexion-articulations': {
-		name: 'Sprunggelenk – Plantarflexion',
+		name: 'Plantarflexion im Sprunggelenk',
 		overview: 'Stärkt die Muskulatur rund um das Sprunggelenk und verbessert Flexibilität und Fussstabilität.',
 		instructions: [
 			'Hebe die Fersen langsam vom Boden ab, während die Zehen fest auf dem Boden bleiben. Der Fokus liegt auf der Bewegung im Sprunggelenk.',
@@ -88,24 +78,24 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Wadenheben stehend (Langhantel)',
 		overview: 'Kraftübung für die Wadenmuskulatur, verbessert Kraft, Balance und Muskeldefinition im Unterschenkel.',
 		instructions: [
-			'Stelle die Füsse schulterbreit auf, Zehen geradeaus oder leicht nach aussen.',
-			'Hebe die Fersen langsam vom Boden ab, drücke dich auf die Zehenspitzen und halte den Rumpf angespannt und den Rücken gerade.',
-			'Halte die Position oben einen Moment und spanne die Wadenmuskulatur an.',
-			'Senke die Fersen langsam wieder zum Boden ab. Wiederhole für die gewünschte Anzahl.',
+			'Stehe mit der Langhantel auf dem oberen Rücken, Füsse schulterbreit, Zehen geradeaus oder leicht nach aussen.',
+			'Hebe langsam die Fersen und drücke dabei durch die Fussballen. Rumpf angespannt, Rücken gerade.',
+			'Halte oben einen Moment und spanne die Waden an.',
+			'Senke die Fersen langsam ab und wiederhole.',
 		],
 	},
 	'bench-dip-on-floor': {
-		name: 'Dips am Boden',
-		overview: 'Trainiert Trizeps, Schultern und Brust und stärkt den Oberkörper.',
+		name: 'Dips an der Bank',
+		overview: 'Dips mit den Händen auf einer Bank oder einem Stuhl hinter dem Körper, trainiert den Trizeps.',
 		instructions: [
-			'Drücke dich mit den Händen hoch, um die Hüfte vom Boden zu heben. Halte die Brust oben und den Rücken gerade.',
-			'Senke den Körper langsam ab, indem du die Ellbogen bis etwa 90 Grad beugst, und drücke dich dann zurück in die Ausgangsposition.',
-			'Halte die Hüfte nah an den Händen, um den Trizeps gezielt zu beanspruchen.',
-			'Wiederhole die Bewegung für die gewünschte Anzahl und achte durchgehend auf saubere Ausführung.',
+			'Setze dich auf die Kante einer Bank oder eines stabilen Stuhls und stütze die Hände schulterbreit neben der Hüfte auf.',
+			'Strecke die Beine nach vorn und rutsche nach vorn, sodass der Rücken knapp vor der Kante ist. Mit gebeugten Knien wird es leichter.',
+			'Senke den Körper durch Beugen der Ellbogen auf etwa 90 Grad, der Rücken bleibt nah an der Bank.',
+			'Drücke dich zurück nach oben, bis die Arme gestreckt sind.',
 		],
 	},
 	'biceps-leg-concentration-curl': {
-		name: 'Bizeps-Konzentrationscurl am Bein',
+		name: 'Konzentrationscurl mit Beinwiderstand',
 		overview: 'Isolierte Bizepsübung, die gezielt den Bizeps und die Unterarme stärkt und definiert.',
 		instructions: [
 			'Stütze den Ellbogen an der Innenseite des Oberschenkels nahe dem Knie ab, der Arm ist vollständig gestreckt.',
@@ -114,28 +104,8 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Senke die Kurzhantel kontrolliert zurück. Wiederhole für die gewünschte Anzahl und wechsle dann den Arm.',
 		],
 	},
-	'body-up': {
-		name: 'Body-Up',
-		overview: 'Ganzkörperübung, die Arme, Schultern und Rumpf stärkt und die Oberkörperstabilität verbessert.',
-		instructions: [
-			'Halte den Körper gerade und den Rumpf angespannt, senke die Brust zum Boden wie bei einem Liegestütz.',
-			'Drücke den Körper nach oben und ziehe gleichzeitig die Knie zur Brust, rolle auf das Gesäss zurück und hebe die Hüfte hoch in die Luft.',
-			'Rolle langsam wieder in die Ausgangsposition zurück und strecke die Beine wieder auf der erhöhten Fläche aus.',
-			'Wiederhole die Abfolge für die gewünschte Anzahl, halte den Rumpf angespannt und behalte die Kontrolle.',
-		],
-	},
-	'bodyweight-rear-lunge': {
-		name: 'Ausfallschritt rückwärts',
-		overview: 'Unterkörperübung für Gesäss, Quadrizeps und hintere Oberschenkel, verbessert Balance und Koordination.',
-		instructions: [
-			'Mache einen Schritt nach hinten mit dem rechten Fuss, der linke bleibt stehen.',
-			'Senke den Körper, bis der linke Oberschenkel parallel zum Boden ist und das rechte Knie knapp über dem Boden schwebt. Das linke Knie bleibt über dem Knöchel.',
-			'Drücke dich mit dem rechten Fuss ab und kehre in die Ausgangsposition zurück.',
-			'Wiederhole mit dem linken Bein und wechsle die Seiten im Verlauf des Trainings ab.',
-		],
-	},
 	'bodyweight-single-leg-deadlift': {
-		name: 'Einbeiniges Kreuzheben (Körpergewicht)',
+		name: 'Einbeiniges Kreuzheben',
 		overview: 'Trainiert hintere Oberschenkel, Gesäss und Rumpf und verbessert Gleichgewicht und einseitige Kraft.',
 		instructions: [
 			'Beuge dich langsam an der Hüfte nach vorn, halte den Rücken gerade und strecke das freie Bein nach hinten als Gegengewicht.',
@@ -214,16 +184,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole für die gewünschte Anzahl und halte die Bewegungen langsam und kontrolliert.',
 		],
 	},
-	'calf-raise-from-deficit-chair': {
-		name: 'Wadenheben aus dem Defizit mit Stuhlstütze',
-		overview: 'Wadenkräftigung aus dem Defizit mit Stuhlstütze – stärkt die Waden und verbessert Balance.',
-		instructions: [
-			'Halte dich mit beiden Händen an der Stuhllehne fest, Rücken gerade, Rumpf angespannt.',
-			'Hebe die Fersen langsam so hoch wie möglich und drücke dich auf die Fussballen.',
-			'Halte die Position oben einige Sekunden und spüre die Spannung in den Waden.',
-			'Senke die Fersen langsam unter das Niveau der Stufe ab, um eine Wiederholung abzuschliessen. Wiederhole für die gewünschte Anzahl.',
-		],
-	},
 	'calf-stretch-rope': {
 		name: 'Wadendehnung mit Seil',
 		overview: 'Wadendehnung mit Seil oder Widerstandsband zur Verbesserung der Flexibilität und Vorbeugung von Verletzungen.',
@@ -248,25 +208,15 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Wadendehnung',
 		overview: 'Dehnt Gastrocnemius und Soleus, ideal für Sportler und alle, die viel auf den Beinen sind.',
 		instructions: [
-			'Beuge das linke Bein langsam nach vorn, das rechte Knie bleibt gestreckt und die rechte Ferse am Boden.',
-			'Halte den Rücken gerade und die Hüfte nach vorn gerichtet. Drehe die Füsse nicht ein- oder auswärts, das linke Knie bleibt über dem linken Knöchel.',
-			'Halte die Dehnung etwa 15–30 Sekunden und wechsle dann die Seite.',
-			'Für beste Ergebnisse die Übung ein- bis zweimal täglich durchführen.',
-		],
-	},
-	'calves-stretch-standing': {
-		name: 'Wadendehnung stehend',
-		overview: 'Stehende Wadendehnung zur Verbesserung der Flexibilität und Vorbeugung von Muskelverspannungen.',
-		instructions: [
-			'Halte das hintere Knie gestreckt, die Ferse am Boden, und lehne dich Richtung Wand.',
-			'Spüre die Dehnung entlang der gesamten Wade des hinteren Beins.',
-			'Halte die Dehnung etwa 20–30 Sekunden und wechsle dann die Seite.',
-			'Wiederhole die Übung 2–3 Mal pro Seite.',
+			'Stelle dich in Schrittstellung, der rechte Fuss ist hinten.',
+			'Beuge langsam das linke Knie, das rechte Knie bleibt gestreckt und die rechte Ferse am Boden.',
+			'Rücken gerade, Hüfte nach vorn, Füsse zeigen geradeaus, bis du die Dehnung in der rechten Wade spürst.',
+			'Halte 20–30 Sekunden und wechsle dann die Seite. Wiederhole 2–3 Mal pro Seite.',
 		],
 	},
 	'chin-ups-neutral': {
-		name: 'Klimmzüge (Neutralgriff)',
-		overview: 'Effektive Oberkörperübung für Rücken, Arme und Schultern, verbessert Kraft und Rumpfstabilität.',
+		name: 'Klimmzug (Neutralgriff)',
+		overview: 'Klimmzug an parallelen Griffen, die Handflächen zeigen zueinander. Trainiert Rücken und Bizeps und schont Handgelenke und Schultern.',
 		instructions: [
 			'Ziehe den Körper zur Stange, führe mit der Brust und halte die Ellbogen nah am Körper.',
 			'Ziehe dich weiter hoch, bis das Kinn über der Stange ist und die Brust auf Stangenhöhe.',
@@ -278,10 +228,10 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Armkreisen',
 		overview: 'Einfache Übung für Schultern und Arme, verbessert Beweglichkeit und Oberkörperflexibilität.',
 		instructions: [
-			'Beginne langsam mit den Armen zu kreisen, halte sie gestreckt auf Schulterhöhe.',
-			'Die Kreise können vorwärts oder rückwärts sein, von klein bis gross.',
-			'Führe die Bewegung etwa 30 Sekunden bis eine Minute fort.',
-			'Pause und wiederhole für die gewünschte Anzahl Sätze, wechsle dabei die Richtung.',
+			'Stehe aufrecht und strecke beide Arme auf Schulterhöhe zur Seite.',
+			'Kreise langsam mit gestreckten Armen, beginne klein und vergrössere die Kreise allmählich.',
+			'Wechsle nach etwa 30 Sekunden die Richtung.',
+			'Senke die Arme, mache eine Pause und wiederhole für die gewünschte Anzahl Sätze.',
 		],
 	},
 	'circles-knee-stretch': {
@@ -290,18 +240,8 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		instructions: [
 			'Hebe das rechte Knie so hoch wie möglich zur Brust, Rücken bleibt gerade.',
 			'Beginne, kleine Kreise mit dem Knie zu machen, im Uhrzeigersinn.',
-			'Nach einigen Kreisen wechsle die Richtung gegen den Uhrzeigersinn.',
+			'Wechsle nach 10–15 Sekunden die Richtung gegen den Uhrzeigersinn.',
 			'Senke das Bein ab und wiederhole die Übung mit dem linken Knie.',
-		],
-	},
-	'circles-knee-stretch-alt': {
-		name: 'Kniekreisen (Variante)',
-		overview: 'Kniekreisen zur Verbesserung der Gelenkbeweglichkeit und Reduzierung von Kniebeschwerden.',
-		instructions: [
-			'Hebe das rechte Knie so hoch wie angenehm möglich zur Brust.',
-			'Beginne, das Knie kreisförmig zu bewegen, als würdest du einen Kreis in die Luft zeichnen.',
-			'Führe die Kreisbewegung etwa 10–15 Sekunden fort und wiederhole dann mit dem linken Knie.',
-			'Wiederhole für mehrere Runden und halte Gleichgewicht und Kontrolle.',
 		],
 	},
 	'clap-push-up': {
@@ -357,7 +297,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 
 	// ── Batch 2 (36–70) ────────────────────────────────────────────────
 	'cross-body-hammer-curl': {
-		name: 'Cross-Body Hammercurl (Kurzhantel)',
+		name: 'Cross-Body-Hammercurl (Kurzhantel)',
 		overview: 'Bizepsübung mit Hammergriff, die Bizeps, Brachialis und Unterarme kräftigt.',
 		instructions: [
 			'Halte den Oberarm still und curle das Gewicht mit dem Bizeps bis auf Schulterhöhe. Die Handflächen zeigen dabei zum Oberkörper.',
@@ -376,44 +316,14 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole für die gewünschte Anzahl, Rumpf bleibt angespannt und der Rücken flach.',
 		],
 	},
-	'diamond-press': {
-		name: 'Diamant-Drücken',
-		overview: 'Trainiert gezielt Trizeps, Brust und Schultern durch die enge Handstellung.',
-		instructions: [
-			'Senke den Körper zum Boden, Rücken gerade, Rumpf angespannt, bis die Brust knapp über dem Boden ist.',
-			'Drücke dich zurück nach oben, Arme vollständig strecken ohne die Ellbogen zu blockieren, Hände in Diamantform.',
-			'Halte den Körper durchgehend in einer geraden Linie von Kopf bis Fersen.',
-			'Wiederhole für die gewünschte Anzahl und achte auf saubere Ausführung.',
-		],
-	},
 	'diamond-push-up': {
 		name: 'Diamant-Liegestütz',
-		overview: 'Anspruchsvolle Liegestütz-Variante mit Diamant-Handstellung für Trizeps und Brust.',
+		overview: 'Liegestütz mit eng in Diamantform gesetzten Händen, betont den Trizeps.',
 		instructions: [
-			'Senke den Körper durch Beugen der Ellbogen, Rücken gerade, Rumpf angespannt, bis die Brust knapp über dem Boden ist.',
-			'Halte die Ellbogen nah am Körper, damit Trizeps und Brust effektiv beansprucht werden.',
-			'Drücke den Körper zurück in die Ausgangsposition und behalte die Diamantform der Hände bei.',
-			'Wiederhole für die gewünschte Anzahl und achte auf saubere Ausführung.',
-		],
-	},
-	'diamond-push-up-alt': {
-		name: 'Diamant-Liegestütz (Variante)',
-		overview: 'Variante des Diamant-Liegestützes für Trizeps, Brust und Schultern mit Schwerpunkt auf Rumpfstabilität.',
-		instructions: [
-			'Senke den Körper zum Boden, Rücken gerade, Rumpf angespannt, bis die Brust knapp über dem Boden ist.',
-			'Drücke dich zurück in die Ausgangsposition, Ellbogen bleiben nah am Körper.',
-			'Atme beim Absenken ein und beim Hochdrücken aus.',
-			'Wiederhole für die gewünschte Anzahl und behalte die Diamantform der Hände bei.',
-		],
-	},
-	'dip-on-floor-with-chair': {
-		name: 'Dips am Boden mit Stuhl',
-		overview: 'Trizeps-Übung mit Stuhl, die Oberkörperkraft und Ausdauer verbessert.',
-		instructions: [
-			'Beuge die Knie, setze dich hin und platziere die Hände auf der Stuhlkante, Finger zeigen zum Körper.',
-			'Drücke dich mit den Händen hoch und schiebe das Gesäss von der Stuhlkante. Senke den Körper durch Beugen der Ellbogen bis etwa 90 Grad.',
-			'Drücke dich mit den Armen zurück nach oben, bis sie vollständig gestreckt sind. Hüfte bleibt nah am Stuhl, Brust oben.',
-			'Wiederhole für die gewünschte Anzahl und achte durchgehend auf saubere Ausführung.',
+			'Beginne in der Liegestützposition, die Hände unter der Brust, Daumen und Zeigefinger bilden eine Diamantform.',
+			'Atme ein und senke den Körper mit geradem Rücken und angespanntem Rumpf, bis die Brust knapp über dem Boden ist.',
+			'Halte die Ellbogen nah am Körper.',
+			'Atme aus und drücke dich zurück nach oben, der Körper bleibt in einer Linie.',
 		],
 	},
 	'donkey-calf-raise': {
@@ -437,7 +347,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-burpee': {
-		name: 'Kurzhantel-Burpee',
+		name: 'Burpee (Kurzhantel)',
 		overview: 'Hochintensive Ganzkörperübung mit Kurzhanteln, die Kraft, Ausdauer und Koordination trainiert.',
 		instructions: [
 			'Gehe in einer schnellen Bewegung in die Hocke und setze die Kurzhanteln vor dir auf den Boden.',
@@ -447,7 +357,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-clean-and-press': {
-		name: 'Kurzhantel Clean and Press',
+		name: 'Umsetzen und Drücken (Kurzhantel)',
 		overview: 'Verbundübung für Schultern, Rücken, Hüfte und Beine – trainiert Ganzkörperkraft und Explosivität.',
 		instructions: [
 			'Beuge die Knie leicht und hebe die Kurzhanteln mit dem ganzen Körper in einer schnellen, sauberen Bewegung zu den Schultern, Handflächen drehen nach vorn.',
@@ -457,7 +367,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-decline-one-arm-hammer-press': {
-		name: 'Negativ-Schrägbankdrücken einarmig (Hammergriff)',
+		name: 'Einarmiges Negativ-Bankdrücken im Neutralgriff (Kurzhantel)',
 		overview: 'Einarmige Brustübung im Hammergriff auf der Negativ-Schrägbank für die untere Brust und Trizeps.',
 		instructions: [
 			'Halte eine Kurzhantel im Neutralgriff (Handfläche nach innen) auf Brusthöhe und strecke den Arm nach oben.',
@@ -467,7 +377,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-incline-one-arm-hammer-press': {
-		name: 'Schrägbankdrücken einarmig (Hammergriff)',
+		name: 'Einarmiges Schrägbankdrücken im Neutralgriff (Kurzhantel)',
 		overview: 'Einarmige Brustübung im Hammergriff auf der Schrägbank für die obere Brust und Schultern.',
 		instructions: [
 			'Halte eine Kurzhantel in einer Hand, strecke den Arm vollständig über dir, Handfläche nach innen (Hammergriff, Daumen oben).',
@@ -477,7 +387,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-jumping-squat': {
-		name: 'Kurzhantel-Sprungkniebeuge',
+		name: 'Sprungkniebeuge (Kurzhantel)',
 		overview: 'Explosive Kniebeuge mit Kurzhanteln, die Unterkörperkraft, Schnelligkeit und Ausdauer kombiniert.',
 		instructions: [
 			'Gehe in die Hocke, beuge die Knie und schiebe die Hüfte nach hinten, Brust aufrecht, Knie über den Zehen.',
@@ -487,7 +397,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'dumbbell-side-bend': {
-		name: 'Kurzhantel-Seitneigung',
+		name: 'Seitneigung (Kurzhantel)',
 		overview: 'Trainiert die seitliche Bauchmuskulatur (Obliques) und verbessert Rumpfstabilität und Haltung.',
 		instructions: [
 			'Halte den Rücken gerade, den Kopf oben, die andere Hand an der Hüfte.',
@@ -510,34 +420,24 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Wadenheben stehend (Kurzhantel)',
 		overview: 'Stehende Wadenkräftigung mit Kurzhanteln für Kraft, Ausdauer und Stabilität.',
 		instructions: [
-			'Stelle die Füsse schulterbreit auf, Zehen geradeaus oder leicht nach aussen.',
-			'Hebe die Fersen langsam vom Boden ab, drücke durch die Fussballen und atme dabei aus. Bauch angespannt, Rücken gerade.',
-			'Halte oben kurz inne, wenn die Waden vollständig angespannt sind und du auf den Fussballen balancierst.',
-			'Senke die Fersen kontrolliert in die Ausgangsposition zurück und atme dabei ein. Wiederhole für die gewünschte Anzahl.',
+			'Halte in jeder Hand eine Kurzhantel und stelle die Füsse schulterbreit auf, Zehen geradeaus oder leicht nach aussen.',
+			'Atme aus und hebe langsam die Fersen, drücke dabei durch die Fussballen. Die Bewegung geht gerade nach oben, nicht nach vorn oder hinten.',
+			'Halte oben kurz inne, die Waden sind ganz angespannt.',
+			'Atme ein und senke die Fersen kontrolliert.',
 		],
 	},
 	'dumbbell-stiff-leg-deadlift': {
 		name: 'Gestrecktes Kreuzheben (Kurzhantel)',
 		overview: 'Trainiert hintere Oberschenkel, Gesäss und unteren Rücken – fördert Kraft und Rumpfstabilität.',
 		instructions: [
-			'Halte den Rücken gerade und den Kopf oben, senke den Oberkörper durch Beugen an der Hüfte ab, bis er fast parallel zum Boden ist.',
-			'Halte die Kurzhanteln so nah wie möglich am Körper und lasse sie Richtung Füsse sinken.',
-			'Halte am tiefsten Punkt kurz inne und kehre dann durch Strecken der Hüfte in die aufrechte Position zurück.',
-			'Wiederhole für die gewünschte Anzahl, Rücken bleibt gerade und die Bewegungen kontrolliert.',
-		],
-	},
-	'dumbbell-stiff-leg-deadlift-alt': {
-		name: 'Gestrecktes Kreuzheben (Kurzhantel, Variante)',
-		overview: 'Variante des gestreckten Kreuzhebens mit Kurzhanteln für hintere Oberschenkel und Gesäss.',
-		instructions: [
-			'Halte die Beine gestreckt oder leicht gebeugt, beuge dich langsam an der Hüfte und senke die Kurzhanteln Richtung Boden.',
-			'Senke die Kurzhanteln, bis du eine Dehnung in den hinteren Oberschenkeln spürst. Rücken gerade, Brust oben.',
-			'Halte am tiefsten Punkt kurz inne, drücke die Hüfte dann nach vorn und hebe den Oberkörper langsam zurück.',
-			'Wiederhole für die gewünschte Anzahl und achte durchgehend auf saubere Ausführung.',
+			'Stehe mit je einer Kurzhantel vor den Oberschenkeln, Beine gestreckt oder leicht gebeugt.',
+			'Beuge dich in der Hüfte und senke die Kurzhanteln nah am Körper, bis du eine Dehnung in den hinteren Oberschenkeln spürst. Rücken gerade, Brust oben.',
+			'Halte am tiefsten Punkt kurz inne.',
+			'Drücke die Hüfte nach vorn und richte den Oberkörper wieder auf.',
 		],
 	},
 	'elbow-flexion-articulations': {
-		name: 'Ellbogen – Flexion',
+		name: 'Ellbogenbeugung',
 		overview: 'Mobilitätsübung zur Verbesserung der Ellbogenbeweglichkeit und Muskelkraft.',
 		instructions: [
 			'Beuge den Ellbogen langsam und bringe die Hand zur Schulter, der Oberarm bleibt still.',
@@ -577,43 +477,12 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'elevated-push-up': {
-		name: 'Erhöhter Liegestütz',
-		overview: 'Liegestütz-Variante an erhöhter Fläche, die Brust, Schultern und Trizeps trainiert.',
+		name: 'Defizit-Liegestütz',
+		overview: 'Liegestütz mit den Händen auf zwei Blöcken. Die Brust sinkt tiefer als die Hände und arbeitet über einen grösseren Bewegungsumfang.',
 		instructions: [
-			'Strecke die Beine nach hinten, Zehen auf dem Boden, der Körper bildet eine gerade Linie von Kopf bis Fersen.',
-			'Senke den Körper zur erhöhten Fläche, indem du die Ellbogen beugst, bis die Brust fast die Fläche berührt.',
-			'Drücke den Körper zurück in die Ausgangsposition, Arme strecken, Rumpf angespannt.',
-			'Wiederhole für die gewünschte Anzahl und achte auf saubere Ausführung.',
-		],
-	},
-	'elliptical-machine-walk': {
-		name: 'Crosstrainer',
-		overview: 'Gelenkschonendes Ganzkörper-Ausdauertraining auf dem Crosstrainer.',
-		instructions: [
-			'Greife die Griffe – feststehend (Unterkörpertraining) oder beweglich (Ganzkörpertraining).',
-			'Stelle Widerstand und Steigung an der Konsole ein – Anfänger beginnen niedrig und steigern allmählich.',
-			'Beginne zu treten, indem du ein Pedal nach unten drückst. Die Bewegung soll gleichmässig und flüssig sein.',
-			'Fahre für die gewünschte Dauer fort, halte das Tempo konstant, Rücken gerade, Rumpf angespannt.',
-		],
-	},
-	'elliptical-machine-walk-alt': {
-		name: 'Crosstrainer (Variante)',
-		overview: 'Crosstrainer-Variante für gelenkschonendes Ausdauer- und Ganzkörpertraining.',
-		instructions: [
-			'Stelle die gewünschten Einstellungen an der Konsole ein: Zeit, Widerstand, Steigung.',
-			'Beginne die Übung, indem du die Pedale in einer gleichmässigen, gleitenden Bewegung trittst. Rücken gerade, Rumpf angespannt.',
-			'Bewege gleichzeitig die Arme, indem du die Griffe abwechselnd schiebst und ziehst wie beim natürlichen Gehen.',
-			'Fahre für die gewünschte Dauer fort, atme gleichmässig und drossle das Tempo am Ende zum Abkühlen.',
-		],
-	},
-	'extension-inclination-neck-stretch': {
-		name: 'Nacken-Streckung und -Neigung',
-		overview: 'Nackendehnung in Streckung und Beugung zur Verbesserung der Flexibilität und Linderung von Verspannungen.',
-		instructions: [
-			'Neige den Kopf langsam nach hinten und schaue zur Decke – das erzeugt eine Streckung im Nacken. Halte 5–10 Sekunden.',
-			'Kehre in die neutrale Position zurück, Blick geradeaus.',
-			'Neige den Kopf langsam nach vorn, Kinn Richtung Brust – das erzeugt eine Beugung im Nacken. Halte 5–10 Sekunden.',
-			'Wiederhole für die gewünschte Anzahl und bewege dich langsam und gleichmässig.',
+			'Stelle zwei stabile Blöcke oder Liegestützgriffe etwas breiter als schulterbreit auf und setze je eine Hand darauf. Der Körper bildet eine gerade Linie von Kopf bis Fersen.',
+			'Senke die Brust zwischen die Blöcke, bis du eine Dehnung spürst, so tief, wie es die Schultern ohne Schmerzen erlauben.',
+			'Drücke dich zurück nach oben, bis die Arme gestreckt sind, der Rumpf bleibt angespannt.',
 		],
 	},
 	'feet-ankles-rotation-stretch': {
@@ -640,20 +509,11 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Fuss- und Sprunggelenk-Dehnung',
 		overview: 'Dehnung für Füsse und Sprunggelenke zur Verbesserung der Flexibilität und Fussgesundheit.',
 		instructions: [
+			'Setze dich mit nach vorn gestreckten Beinen hin.',
 			'Strecke die Füsse langsam nach vorn, Zehen so weit wie angenehm vom Körper weg.',
 			'Halte die Position 20–30 Sekunden und spüre eine sanfte Dehnung in Sprunggelenken und Fussgewölben.',
 			'Ziehe dann die Zehen zum Körper und halte erneut 20–30 Sekunden, um die Rückseite der Sprunggelenke zu dehnen.',
 			'Wiederhole einige Male.',
-		],
-	},
-	'feet-ankles-stretch-alt': {
-		name: 'Fuss- und Sprunggelenk-Dehnung (Variante)',
-		overview: 'Variante der Fuss- und Sprunggelenkdehnung zur Förderung der Beweglichkeit.',
-		instructions: [
-			'Strecke einen Fuss nach vorn, Ferse bleibt am Boden, und ziehe die Zehen nach oben, um das Sprunggelenk zu dehnen.',
-			'Halte die Position 20–30 Sekunden und spüre die Dehnung an der Rückseite des Sprunggelenks.',
-			'Senke den Fuss langsam ab und wiederhole mit dem anderen Fuss.',
-			'Wiederhole für mehrere Runden, um die Beweglichkeit zu verbessern.',
 		],
 	},
 	'flutter-kicks': {
@@ -667,7 +527,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'forearm-supination-articulations': {
-		name: 'Unterarm – Supination',
+		name: 'Unterarm-Supination',
 		overview: 'Mobilitätsübung für die Unterarme, verbessert Kraft, Flexibilität und Bewegungsumfang.',
 		instructions: [
 			'Halte eine leichte Kurzhantel senkrecht, Handfläche zum Körper (pronierte Position).',
@@ -697,7 +557,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'front-plank-toe-tap': {
-		name: 'Plank mit Zehenspitzen-Tipp',
+		name: 'Unterarmstütz mit Zehentipp',
 		overview: 'Plank-Variante mit Zehenspitzen-Tipp, trainiert Rumpf, Gesäss und Hüftbeuger.',
 		instructions: [
 			'Halte den Rumpf angespannt und den Rücken flach.',
@@ -707,7 +567,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'front-plank-with-leg-lift': {
-		name: 'Plank mit Beinheben',
+		name: 'Unterarmstütz mit Beinheben',
 		overview: 'Plank mit Beinheben für Rumpfstabilität, Balance und Kräftigung von Rücken und Gesäss.',
 		instructions: [
 			'Rumpf angespannt, Rücken flach, Körper bildet eine gerade Linie.',
@@ -744,16 +604,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Senke dich weiter, bis der Kopf leicht den Boden berührt oder knapp darüber ist.',
 			'Drücke dich durch die Hände kraftvoll nach oben zurück in den vollen Handstand.',
 			'Wiederhole für die gewünschte Anzahl und achte auf Balance und Kontrolle.',
-		],
-	},
-	'hanging-straight-leg-raise': {
-		name: 'Beinheben hängend (gestreckt)',
-		overview: 'Bauchübung im Hang, die Bauchmuskeln und Hüftbeuger stärkt und die Rumpfstabilität verbessert.',
-		instructions: [
-			'Hebe die Beine gestreckt und zusammen vor dir an, bis sie parallel zum Boden sind oder so hoch wie angenehm möglich.',
-			'Halte die Position einige Sekunden, Rumpf angespannt, vermeide Schwung.',
-			'Senke die Beine langsam und kontrolliert zurück.',
-			'Wiederhole für die gewünschte Anzahl.',
 		],
 	},
 
@@ -819,7 +669,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'kneeling-push-up-to-child-pose': {
-		name: 'Kniender Liegestütz zur Kindeshaltung',
+		name: 'Liegestütz kniend zur Kindeshaltung',
 		overview: 'Kombiniert knienden Liegestütz mit Kindeshaltung für Oberkörperkraft und Rückendehnung.',
 		instructions: [
 			'Senke den Körper zum Boden, indem du die Ellbogen beugst – der Körper bleibt gerade von Kopf bis Knie (kniender Liegestütz).',
@@ -829,7 +679,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'kneeling-rotational-push-up': {
-		name: 'Kniender Rotations-Liegestütz',
+		name: 'Rotations-Liegestütz kniend',
 		overview: 'Liegestütz-Variante mit Rotation für Brust, Arme und Rumpfstabilität.',
 		instructions: [
 			'Senke den Körper zum Boden, Ellbogen beugen, Körper bleibt gerade.',
@@ -909,7 +759,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'lying-double-legs-biceps-curl-towel': {
-		name: 'Bizepscurl liegend mit Handtuch (beide Beine)',
+		name: 'Beidbeiniger Bizepscurl liegend mit Handtuch',
 		overview: 'Bizepscurl im Liegen mit Handtuch, trainiert Bizeps und Bauchmuskulatur.',
 		instructions: [
 			'Strecke die Arme über den Kopf, Handtuch straff gespannt, Handflächen nach vorn.',
@@ -919,7 +769,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'lying-double-legs-hammer-curl-towel': {
-		name: 'Hammercurl liegend mit Handtuch (beide Beine)',
+		name: 'Beidbeiniger Hammercurl liegend mit Handtuch',
 		overview: 'Hammercurl im Liegen mit Handtuch für Bizeps, Unterarme und Rumpf.',
 		instructions: [
 			'Beuge die Knie, hebe beide Beine vom Boden und lege das Handtuch unter die Füsse. Halte je ein Ende in jeder Hand.',
@@ -929,7 +779,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'lying-leg-raise-and-hold': {
-		name: 'Beinheben im Liegen mit Halten',
+		name: 'Beinheben liegend mit Halten',
 		overview: 'Beinheben im Liegen mit Halteposition, stärkt Bauchmuskeln und Hüftbeuger.',
 		instructions: [
 			'Hebe die Beine langsam gestreckt und zusammen an, bis sie einen 90-Grad-Winkel zum Körper bilden.',
@@ -948,18 +798,8 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Führe die Übung mehrmals pro Seite durch.',
 		],
 	},
-	'lying-lower-back-stretch-alt': {
-		name: 'Dehnung unterer Rücken im Liegen (Variante)',
-		overview: 'Variante der Dehnung für den unteren Rücken im Liegen zur Linderung von Steifheit.',
-		instructions: [
-			'Ziehe ein Knie sanft zur Brust und halte es mit den Händen fest. Das andere Bein bleibt flach auf dem Boden.',
-			'Halte die Position 20–30 Sekunden und spüre eine sanfte Dehnung im unteren Rücken und in der Hüfte.',
-			'Senke das Bein langsam ab und wiederhole mit dem anderen Bein.',
-			'Führe die Übung mehrmals pro Seite durch.',
-		],
-	},
 	'lying-scissor-kick': {
-		name: 'Scherenkicks im Liegen',
+		name: 'Scherenkick liegend',
 		overview: 'Bauchübung für die unteren Bauchmuskeln, Hüftbeuger und inneren Oberschenkel.',
 		instructions: [
 			'Hebe beide Beine etwa in einem 45-Grad-Winkel vom Boden ab, Rücken fest auf die Matte gepresst.',
@@ -982,34 +822,14 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Seitliche Nackendehnung',
 		overview: 'Seitliche Nackendehnung zur Reduzierung von Verspannungen und Verbesserung der Beweglichkeit.',
 		instructions: [
-			'Neige den Kopf langsam zur Seite, Ohr Richtung Schulter, bis du eine sanfte Dehnung auf der Gegenseite spürst.',
-			'Halte die Position 15–30 Sekunden und atme tief.',
-			'Bringe den Kopf langsam in die Mitte zurück.',
-			'Wiederhole auf der anderen Seite.',
-		],
-	},
-	'neck-side-stretch-alt': {
-		name: 'Seitliche Nackendehnung (Variante)',
-		overview: 'Variante der seitlichen Nackendehnung zur Linderung von Verspannungen und Verbesserung der Haltung.',
-		instructions: [
-			'Neige den Kopf langsam zur rechten Schulter, bis du eine Dehnung auf der linken Seite spürst. Schulter nicht anheben.',
-			'Halte die Position 15–30 Sekunden und atme gleichmässig.',
-			'Bringe den Kopf langsam zurück und wiederhole auf der anderen Seite.',
-			'Führe die Übung 2–3 Mal pro Seite durch.',
-		],
-	},
-	'one-arm-bent-over-row': {
-		name: 'Einarmiges Rudern vorgebeugt (Kurzhantel)',
-		overview: 'Einarmiges Rudern vorgebeugt für Rücken, Schultern und Arme, fördert muskuläre Balance.',
-		instructions: [
-			'Stütze das gegenüberliegende Knie und die Hand auf der Bank ab, Rücken flach und parallel zum Boden.',
-			'Lasse den Arm mit der Kurzhantel nach unten hängen.',
-			'Ziehe die Kurzhantel nach oben zum Brustkorb, Ellbogen führt, Rumpf bleibt still.',
-			'Senke die Kurzhantel kontrolliert zurück und wiederhole. Dann Seite wechseln.',
+			'Sitze oder stehe aufrecht, Schultern entspannt.',
+			'Neige den Kopf langsam nach rechts, Ohr Richtung Schulter, ohne die Schulter hochzuziehen, bis du links eine sanfte Dehnung im Nacken spürst.',
+			'Halte 15–30 Sekunden und atme tief.',
+			'Bringe den Kopf langsam in die Mitte zurück und wiederhole auf der anderen Seite. 3–5 Runden pro Seite.',
 		],
 	},
 	'one-arm-reverse-wrist-curl': {
-		name: 'Einarmiger Reverse-Handgelenkscurl (Kurzhantel)',
+		name: 'Einarmiger Reverse-Handgelenkcurl (Kurzhantel)',
 		overview: 'Kräftigung der Unterarme und Verbesserung der Griffkraft und Handgelenkstabilität.',
 		instructions: [
 			'Lege den Unterarm auf den Oberschenkel, Handgelenk und Kurzhantel ragen über das Knie hinaus, Handfläche nach unten.',
@@ -1019,7 +839,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'one-arm-wrist-curl': {
-		name: 'Einarmiger Handgelenkscurl (Kurzhantel)',
+		name: 'Einarmiger Handgelenkcurl (Kurzhantel)',
 		overview: 'Unterarmübung für Griffkraft und Handgelenkstabilität.',
 		instructions: [
 			'Stütze den Ellbogen auf dem Oberschenkel ab, Handgelenk über dem Knie, Hand hängt über die Kante.',
@@ -1029,7 +849,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'one-leg-floor-calf-raise': {
-		name: 'Einbeiniges Wadenheben am Boden',
+		name: 'Einbeiniges Wadenheben',
 		overview: 'Einbeiniges Wadenheben am Boden zur Kräftigung und Definition der Wadenmuskulatur.',
 		instructions: [
 			'Verlagere das Gewicht auf einen Fuss und hebe den anderen ab.',
@@ -1039,7 +859,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'palms-in-incline-bench-press': {
-		name: 'Schrägbankdrücken im Untergriff (Kurzhantel)',
+		name: 'Schrägbankdrücken im Neutralgriff (Kurzhantel)',
 		overview: 'Schrägbankdrücken im Untergriff für die obere Brust und den Trizeps.',
 		instructions: [
 			'Setze dich auf die Bank, Füsse flach auf dem Boden, greife die Kurzhanteln mit den Handflächen zum Körper, schulterbreit.',
@@ -1078,16 +898,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Schiebe die Hüfte zurück in die Pike-Position und wiederhole.',
 		],
 	},
-	'pull-up-alt': {
-		name: 'Klimmzug (Variante)',
-		overview: 'Klimmzug-Variante für Rücken, Arme und Schultern, verbessert Oberkörperkraft und Ausdauer.',
-		instructions: [
-			'Greife die Stange fest, ziehe die Schulterblätter nach hinten und unten. Beuge bei Bedarf die Beine und kreuze die Knöchel.',
-			'Spanne den Rumpf an und ziehe den Körper nach oben, bis das Kinn über der Stange ist.',
-			'Halte oben kurz inne und senke den Körper langsam und kontrolliert zurück.',
-			'Wiederhole für die gewünschte Anzahl.',
-		],
-	},
 	'pull-up-bent-knee-chairs': {
 		name: 'Klimmzug zwischen Stühlen (Knie gebeugt)',
 		overview: 'Klimmzug-Alternative zwischen Stühlen für Oberkörperkraft ohne Klimmzugstange.',
@@ -1122,10 +932,11 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Ausfallschritt rückwärts',
 		overview: 'Ausfallschritt rückwärts für Quadrizeps, Gesäss und hintere Oberschenkel, verbessert Balance.',
 		instructions: [
-			'Mache einen Schritt nach hinten mit dem rechten Fuss. Das linke Knie bleibt über dem linken Knöchel, das rechte Knie schwebt knapp über dem Boden.',
+			'Stehe aufrecht, Füsse hüftbreit.',
+			'Mache mit dem rechten Fuss einen Schritt nach hinten und senke den Körper, bis der linke Oberschenkel parallel zum Boden ist und das rechte Knie knapp darüber schwebt.',
+			'Halte die Brust oben und das linke Knie über dem linken Knöchel.',
 			'Drücke dich mit dem vorderen Fuss ab und kehre in die Ausgangsposition zurück.',
-			'Wiederhole mit dem anderen Bein.',
-			'Wechsle die Beine für die gewünschte Anzahl ab.',
+			'Wiederhole mit dem linken Bein nach hinten und wechsle weiter ab.',
 		],
 	},
 	'right-cross-boxing': {
@@ -1159,23 +970,13 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'run-on-treadmill': {
-		name: 'Laufband',
+		name: 'Laufen (Laufband)',
 		overview: 'Vielseitiges Laufband-Training für Herz-Kreislauf-Fitness, Ausdauer und Muskelkraft.',
 		instructions: [
 			'Drücke die Starttaste – das Laufband beginnt langsam. Stehe auf den Seitenleisten und tritt auf das Band, wenn du bereit bist.',
 			'Steigere die Geschwindigkeit allmählich auf ein angenehmes Lauftempo.',
 			'Laufe mit natürlichem Schritt, schwinge die Arme mit, Rumpf angespannt.',
 			'Drossle das Tempo am Ende langsam und halte dich fest, bevor du absteigst.',
-		],
-	},
-	'scissors': {
-		name: 'Schere',
-		overview: 'Bauchübung für die Rumpfmuskulatur, fördert Kraft, Stabilität und Balance.',
-		instructions: [
-			'Hebe beide Beine etwa 30 cm vom Boden ab, unterer Rücken auf die Matte gepresst – Ausgangsposition.',
-			'Hebe das rechte Bein gestreckt Richtung Decke, während das linke unten bleibt.',
-			'Wechsle flüssig die Position der Beine in einer scherenartigen Bewegung.',
-			'Fahre fort für die gewünschte Anzahl, Rumpf bleibt angespannt.',
 		],
 	},
 	'seated-calf-raise-barbell': {
@@ -1189,7 +990,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'seated-flexion-extension-neck': {
-		name: 'Sitzende Nackenbeugung und -streckung',
+		name: 'Nackenbeugung und -streckung sitzend',
 		overview: 'Sitzende Nackenbeugung und -streckung zur Verbesserung der Flexibilität und Reduzierung von Verspannungen.',
 		instructions: [
 			'Senke das Kinn langsam zur Brust (Beugung), halte einige Sekunden.',
@@ -1199,7 +1000,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'seated-row-towel': {
-		name: 'Sitzendes Rudern mit Handtuch',
+		name: 'Rudern sitzend mit Handtuch',
 		overview: 'Sitzendes Rudern mit Handtuch für Rücken, Arme und Schultern – kein Gerät nötig.',
 		instructions: [
 			'Halte ein Handtuch schulterbreit mit beiden Händen, Arme voll gestreckt auf Brusthöhe.',
@@ -1209,7 +1010,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'seated-shoulder-flexor-stretch': {
-		name: 'Sitzende Schulterdehnung',
+		name: 'Schulterdehnung sitzend',
 		overview: 'Sitzende Schulterdehnung zur Verbesserung der Beweglichkeit und Linderung von Schulterverspannungen.',
 		instructions: [
 			'Strecke den rechten Arm auf Schulterhöhe gerade nach vorn, Handfläche nach unten.',
@@ -1239,7 +1040,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'seated-straight-leg-calf-stretch': {
-		name: 'Sitzende Wadendehnung (Beine gestreckt)',
+		name: 'Wadendehnung sitzend mit gestreckten Beinen',
 		overview: 'Sitzende Wadendehnung mit gestreckten Beinen, verbessert Unterschenkelflexibilität.',
 		instructions: [
 			'Strecke die Hände nach vorn und versuche die Zehen zu berühren, Beine bleiben gestreckt.',
@@ -1300,16 +1101,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 
 	// ── Batch 4 (111–145) ──────────────────────────────────────────────
-	'side-neck-stretch': {
-		name: 'Seitliche Nackendehnung',
-		overview: 'Seitliche Nackendehnung zur Reduzierung von Verspannungen und Verbesserung der Nackenbeweglichkeit.',
-		instructions: [
-			'Neige den Kopf langsam nach rechts, Ohr Richtung Schulter – die Schulter nicht hochziehen.',
-			'Halte die Position 15–30 Sekunden und atme tief.',
-			'Bringe den Kopf langsam in die Mitte zurück.',
-			'Wiederhole auf der anderen Seite.',
-		],
-	},
 	'side-push-neck-stretch': {
 		name: 'Seitliche Nackendehnung mit Druck',
 		overview: 'Seitliche Nackendehnung mit sanftem Druck zur Linderung von Verspannungen und Verbesserung der Haltung.',
@@ -1330,16 +1121,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wechsle die Seiten für die gewünschte Anzahl ab.',
 		],
 	},
-	'side-two-front-toe-touching': {
-		name: 'Seitliches Zehenberühren überkreuz',
-		overview: 'Seitliches Zehenberühren überkreuz für Flexibilität, Balance und Unterkörperkraft.',
-		instructions: [
-			'Verlagere das Gewicht auf den rechten Fuss und hebe das linke Bein gestreckt zur Seite.',
-			'Lehne den Oberkörper nach links und greife mit der rechten Hand zum linken Fuss. Das Standbein bleibt leicht gebeugt.',
-			'Halte kurz inne und kehre kontrolliert in die Ausgangsposition zurück.',
-			'Wiederhole auf der anderen Seite.',
-		],
-	},
 	'side-wrist-pull-stretch': {
 		name: 'Seitliche Handgelenk-Zugdehnung',
 		overview: 'Dehnung für Handgelenk und Unterarm zur Verbesserung der Flexibilität und Vorbeugung von Überlastung.',
@@ -1351,7 +1132,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'single-leg-deadlift-arm-extended': {
-		name: 'Einbeiniges Kreuzheben mit gestrecktem Arm',
+		name: 'Einbeiniges Kreuzheben mit gestrecktem Arm und Bein',
 		overview: 'Einbeiniges Kreuzheben mit gestrecktem Arm für Rumpf, Gesäss und Balance.',
 		instructions: [
 			'Verlagere das Gewicht auf den rechten Fuss. Hebe langsam das linke Bein nach hinten und strecke gleichzeitig den rechten Arm nach vorn – beide parallel zum Boden.',
@@ -1412,22 +1193,12 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'split-squat': {
 		name: 'Split Squat',
-		overview: 'Ausfallschritt-Variante für Quadrizeps, Gesäss und hintere Oberschenkel, fördert Kraft und Balance.',
+		overview: 'Einbeinbetonte Kniebeuge in Schrittstellung für Quadrizeps und Gesäss, schult zugleich das Gleichgewicht.',
 		instructions: [
-			'Halte den Oberkörper aufrecht, Schultern zurück und entspannt, Kinn oben. Senke den Körper, indem du die Knie beugst.',
-			'Das vordere Knie bleibt über dem Knöchel, das hintere Knie schwebt knapp über dem Boden.',
-			'Drücke dich durch den vorderen Fuss zurück nach oben.',
-			'Wiederhole für die gewünschte Anzahl und wechsle dann die Beine.',
-		],
-	},
-	'split-squats': {
-		name: 'Split Squats (Variante)',
-		overview: 'Variante des Split Squats für Unterkörperkraft, Stabilität und Flexibilität.',
-		instructions: [
-			'Halte den Oberkörper aufrecht, Schultern zurück, Kinn oben. Hände an der Hüfte oder ausgestreckt für Balance.',
-			'Senke den Körper, bis das vordere Knie 90 Grad bildet und das hintere Knie knapp über dem Boden schwebt.',
-			'Drücke dich gleichmässig nach oben, halte den Oberkörper aufrecht.',
-			'Wiederhole für die gewünschte Anzahl und wechsle dann die Beine.',
+			'Stelle dich in Schrittstellung, ein Fuss deutlich vor dem anderen. Hände an der Hüfte oder zur Balance ausgestreckt.',
+			'Halte den Oberkörper aufrecht und senke dich, bis das vordere Knie etwa 90 Grad gebeugt ist und das hintere knapp über dem Boden schwebt.',
+			'Die vordere Ferse bleibt am Boden, das Knie über dem Knöchel.',
+			'Drücke dich über die vordere Ferse zurück nach oben. Nach allen Wiederholungen die Beine wechseln.',
 		],
 	},
 	'squat': {
@@ -1461,7 +1232,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'standing-alternate-arms-circling': {
-		name: 'Abwechselndes Armkreisen stehend',
+		name: 'Abwechselndes Armkreisen',
 		overview: 'Abwechselndes Armkreisen für Schulterflexibilität und Oberkörperbeweglichkeit.',
 		instructions: [
 			'Beginne den rechten Arm vorwärts zu kreisen, während der linke rückwärts kreist.',
@@ -1470,18 +1241,8 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Fahre für die gewünschte Dauer fort.',
 		],
 	},
-	'standing-arms-circling': {
-		name: 'Armkreisen stehend',
-		overview: 'Einfaches Armkreisen zur Verbesserung der Oberkörperbeweglichkeit und als Aufwärmübung.',
-		instructions: [
-			'Beginne langsam mit den Armen zu kreisen, Arme bleiben durchgehend gestreckt.',
-			'Starte mit kleinen Kreisen und vergrössere sie allmählich.',
-			'Wechsle nach etwa 30 Sekunden die Richtung.',
-			'Wiederhole für die gewünschte Anzahl Sätze.',
-		],
-	},
 	'standing-arms-flinging': {
-		name: 'Armschleudern stehend',
+		name: 'Armschwingen',
 		overview: 'Dynamisches Armschwingen zur Verbesserung der Flexibilität und Durchblutung.',
 		instructions: [
 			'Schwinge beide Arme gestreckt und parallel über den Kopf.',
@@ -1490,44 +1251,14 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole in einem gleichmässigen Rhythmus für die gewünschte Dauer.',
 		],
 	},
-	'standing-calf-raise-dumbbell': {
-		name: 'Wadenheben stehend (Kurzhantel)',
-		overview: 'Stehende Wadenkräftigung mit Kurzhanteln für Kraft, Stabilität und Muskeldefinition.',
-		instructions: [
-			'Hebe die Fersen langsam vom Boden, verlagere das Gewicht auf die Fussballen. Bauchmuskeln angespannt, Bewegung geht gerade nach oben.',
-			'Halte oben einen Moment und drücke die Waden zusammen.',
-			'Senke die Fersen langsam und kontrolliert zurück.',
-			'Wiederhole für die gewünschte Anzahl.',
-		],
-	},
-	'standing-leg-calf-raise-barbell': {
-		name: 'Wadenheben stehend (Langhantel)',
-		overview: 'Stehende Wadenkräftigung mit Langhantel für Unterschenkelkraft und Balance.',
-		instructions: [
-			'Hebe die Fersen langsam vom Boden, Gewicht auf den Fussballen.',
-			'Halte Bauchmuskeln angespannt und den Rücken gerade, während du auf die Zehenspitzen steigst.',
-			'Halte oben kurz inne und drücke die Waden an.',
-			'Senke die Fersen kontrolliert zurück und wiederhole.',
-		],
-	},
 	'standing-one-arm-circling': {
-		name: 'Einarmiges Kreisen stehend',
+		name: 'Einarmiges Armkreisen',
 		overview: 'Einarmiges Kreisen zur Verbesserung der Schulterbeweglichkeit und Armkraft.',
 		instructions: [
 			'Beginne mit dem Arm kleine Kreise zu machen, Arm gestreckt, Finger gestreckt.',
 			'Vergrössere die Kreise allmählich, nur der Arm bewegt sich, Körper bleibt still.',
 			'Wechsle die Richtung nach einigen Wiederholungen.',
 			'Wechsle dann den Arm und wiederhole.',
-		],
-	},
-	'stationary-bike-run': {
-		name: 'Heimtrainer',
-		overview: 'Gelenkschonendes Ausdauertraining auf dem Heimtrainer für Herz-Kreislauf-Fitness und Beinkraft.',
-		instructions: [
-			'Setze dich auf den Sattel, stelle die Füsse auf die Pedale und greife die Griffe locker.',
-			'Stelle den gewünschten Widerstand ein – beginne niedrig und steigere allmählich.',
-			'Tritt in einem gleichmässigen Rhythmus, Rücken gerade, Rumpf angespannt.',
-			'Fahre für die gewünschte Dauer fort und drossle das Tempo am Ende.',
 		],
 	},
 	'step-up-on-chair': {
@@ -1592,16 +1323,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 
 	// ── Batch 5 (146–176) ──────────────────────────────────────────────
-	'tricep-dip-alt': {
-		name: 'Trizeps-Dip (Variante)',
-		overview: 'Trizeps-Übung mit Eigengewicht, die Trizeps, Schultern und Brust kräftigt.',
-		instructions: [
-			'Platziere die Hände schulterbreit auf der Bank oder dem Stuhl, strecke die Beine nach vorn, schiebe den Körper vor die Kante.',
-			'Senke den Körper langsam, indem du die Ellbogen beugst, bis sie etwa 90 Grad bilden.',
-			'Drücke dich durch die Hände zurück nach oben in die Ausgangsposition.',
-			'Wiederhole für die gewünschte Anzahl.',
-		],
-	},
 	'triceps-dips-floor': {
 		name: 'Trizeps-Dips am Boden',
 		overview: 'Trizeps-Dips am Boden ohne Geräte für Trizepskraft und Muskeldefinition.',
@@ -1613,27 +1334,17 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'triceps-press': {
-		name: 'Trizepsdrücken (Kurzhantel)',
-		overview: 'Isolierte Trizeps-Übung mit Kurzhantel für Armkraft und Muskeldefinition.',
+		name: 'Trizepsstrecken mit Eigengewicht',
+		overview: 'Trizepsübung mit Eigengewicht und den Händen auf einer Bank oder Stange. Je weiter hinten die Füsse, desto schwerer.',
 		instructions: [
-			'Beuge die Ellbogen, um die Kurzhantel hinter dem Kopf abzusenken. Oberarme bleiben still und nah am Kopf.',
-			'Achte darauf, dass die Ellbogen am tiefsten Punkt etwa 90 Grad bilden.',
-			'Strecke die Arme wieder nach oben und drücke den Trizeps an.',
-			'Senke kontrolliert zurück und wiederhole.',
-		],
-	},
-	'two-front-toe-touching': {
-		name: 'Zehenberühren stehend',
-		overview: 'Stehendes Zehenberühren für hintere Oberschenkel, unteren Rücken und Flexibilität.',
-		instructions: [
-			'Hebe das rechte Bein gestreckt nach vorn, der linke Fuss bleibt fest auf dem Boden.',
-			'Beuge dich an der Hüfte und berühre den rechten Fuss mit der linken Hand. Das Standbein bleibt leicht gebeugt.',
-			'Kehre kontrolliert in die Ausgangsposition zurück.',
-			'Wiederhole mit dem anderen Bein und wechsle ab.',
+			'Stütze die Hände schulterbreit auf die Kante einer Bank oder auf eine niedrige Stange. Gehe mit den Füssen zurück, bis der Körper eine gerade Linie bildet.',
+			'Beuge nur die Ellbogen und senke den Kopf zu den Händen oder knapp darunter. Die Ellbogen zeigen nach vorn.',
+			'Strecke die Arme und drücke dich zurück nach oben, der Körper bleibt in einer Linie.',
+			'Leichter geht es mit einer höheren Stütze oder den Knien am Boden.',
 		],
 	},
 	'two-legs-hammer-curl-towel': {
-		name: 'Hammercurl mit Handtuch (beide Beine)',
+		name: 'Beidbeiniger Hammercurl mit Handtuch',
 		overview: 'Hammercurl mit Handtuch für Bizeps, Unterarme und Griffkraft.',
 		instructions: [
 			'Lege eine Kurzhantel oder ein Gewicht in die Mitte des Handtuchs und halte es sicher.',
@@ -1643,7 +1354,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'two-legs-reverse-biceps-curl-towel': {
-		name: 'Reverse-Bizepscurl mit Handtuch (beide Beine)',
+		name: 'Beidbeiniger Reverse-Bizepscurl mit Handtuch',
 		overview: 'Reverse-Bizepscurl mit Handtuch für Bizeps, Unterarme und Griffkraft.',
 		instructions: [
 			'Strecke die Arme auf Brusthöhe voll aus, Handtuch straff zwischen den Händen.',
@@ -1660,16 +1371,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Strecke die Hände Richtung Füsse, Beine und Arme so gerade wie möglich.',
 			'Halte die V-Position kurz oben.',
 			'Senke Oberkörper und Beine kontrolliert zurück und wiederhole.',
-		],
-	},
-	'walk-elliptical-cross-trainer': {
-		name: 'Crosstrainer (Gehen)',
-		overview: 'Gelenkschonendes Ganzkörpertraining auf dem Crosstrainer für Ausdauer und Kraft.',
-		instructions: [
-			'Greife die Griffe und beginne die Beine in einer Vorwärtsbewegung zu bewegen, als würdest du gehen. Gleichmässig und kontrolliert.',
-			'Beziehe den Oberkörper mit ein, indem du die Griffe abwechselnd schiebst und ziehst.',
-			'Halte den Rücken gerade und den Rumpf angespannt.',
-			'Fahre für die gewünschte Dauer fort und drossle das Tempo am Ende.',
 		],
 	},
 	'walking-high-knees-lunge': {
@@ -1693,7 +1394,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'walking-on-incline-treadmill': {
-		name: 'Gehen auf dem Laufband (Steigung)',
+		name: 'Gehen mit Steigung (Laufband)',
 		overview: 'Gehen auf dem Laufband mit Steigung für erhöhte Kalorienverbrennung und Beinkraft.',
 		instructions: [
 			'Stelle die Steigung auf ein herausforderndes, aber machbares Niveau ein. Anfänger beginnen mit 5–10 %.',
@@ -1703,7 +1404,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'walking-on-treadmill': {
-		name: 'Gehen auf dem Laufband',
+		name: 'Gehen (Laufband)',
 		overview: 'Gelenkschonendes Gehen auf dem Laufband zur Verbesserung der Herz-Kreislauf-Fitness.',
 		instructions: [
 			'Wähle den Schnellstart oder manuellen Modus und steigere die Geschwindigkeit auf ein angenehmes Gehtempo.',
@@ -1753,7 +1454,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'wrist-extension-articulations': {
-		name: 'Handgelenk – Extension',
+		name: 'Handgelenkstreckung',
 		overview: 'Handgelenk-Extension zur Verbesserung der Flexibilität und Kraft im Handgelenk.',
 		instructions: [
 			'Halte ein leichtes Gewicht mit der Handfläche nach unten.',
@@ -1763,7 +1464,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'wrist-flexion-articulations': {
-		name: 'Handgelenk – Flexion',
+		name: 'Handgelenkbeugung',
 		overview: 'Handgelenk-Flexion zur Stärkung der Unterarmmuskulatur und Verbesserung der Handgelenkgesundheit.',
 		instructions: [
 			'Halte eine leichte Kurzhantel fest, aber nicht zu verkrampft.',
@@ -1806,7 +1507,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'dumbbell-row': {
 		name: '',  // uses static exercises.ts name
-		overview: 'Einarmiges Rudern mit Kurzhantel für Rücken, Schultern und Arme.',
+		overview: 'Einarmiges Rudern mit Kurzhantel und Bank als Stütze für Rücken, hintere Schultern und Arme.',
 		instructions: [],  // uses static exercises.ts instructions
 	},
 	'front-raise-dumbbell': {
@@ -1825,9 +1526,15 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		instructions: [],  // uses static exercises.ts instructions
 	},
 	'hyperextension': {
-		name: '',  // uses static exercises.ts name
+		name: 'Hyperextension',
 		overview: 'Kräftigt den unteren Rücken, Gesäss und hintere Oberschenkel, verbessert Haltung und Rückengesundheit.',
-		instructions: [],  // uses static exercises.ts instructions
+		instructions: [
+			'Lege die Oberschenkel auf das Polster der Hyperextensionsbank und fixiere die Fersen.',
+			'Kreuze die Arme vor der Brust oder lege die Hände hinter den Kopf.',
+			'Beuge dich mit flachem Rücken in der Hüfte und senke den Oberkörper, bis du eine leichte Dehnung in den hinteren Oberschenkeln spürst.',
+			'Hebe den Oberkörper, bis er mit den Beinen eine Linie bildet, und spanne das Gesäss an. Nicht weiter.',
+			'Senke dich langsam ab und wiederhole.',
+		],
 	},
 	'jump-rope': {
 		name: '',  // uses static exercises.ts name
@@ -1856,7 +1563,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'pull-up': {
 		name: '',  // uses static exercises.ts name
-		overview: 'Grundlegende Zugübung für Rücken, Arme und Schultern, verbessert Oberkörperkraft und Ausdauer.',
+		overview: 'Grundlegende Zugübung im Obergriff für Rücken, Arme und Schultern, verbessert Oberkörperkraft und Ausdauer.',
 		instructions: [],  // uses static exercises.ts instructions
 	},
 	'push-up': {
@@ -1886,7 +1593,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'tricep-dip': {
 		name: '',  // uses static exercises.ts name
-		overview: 'Eigengewichtübung für Trizeps, Schultern und Brust, verbessert Oberkörperkraft.',
+		overview: 'Dips am Barren mit Eigengewicht für den Trizeps, unterstützt von vorderer Schulter und Brust.',
 		instructions: [],  // uses static exercises.ts instructions
 	},
 

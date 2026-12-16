@@ -181,7 +181,7 @@
 	{/if}
 
 	<div class="exercise-list">
-		{#each session.exercises as ex (ex.exerciseId)}
+		{#each session.exercises as ex, exIdx (ex.exerciseId + '-' + exIdx)}
 			{@const exercise = getExerciseById(ex.exerciseId, lang)}
 			{@const label = bestSetLabel(ex.sets, ex.exerciseId, lang)}
 			<div class="exercise-row">

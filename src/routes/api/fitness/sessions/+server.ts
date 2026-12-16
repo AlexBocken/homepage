@@ -4,6 +4,7 @@ import { WorkoutSession } from '#models/WorkoutSession.ts';
 import type { IPr } from '#models/WorkoutSession.ts';
 import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
 import { getExerciseById, getExerciseMetrics, exercises } from '#lib/data/exercises.ts';
+import { entriesOf, exerciseIdsFor, setsByExercise, withCanonicalIds } from '#lib/data/exerciseAliases.ts';
 import { searchAllExercises } from '#lib/data/exercisedb.ts';
 import { detectCardioPrs } from '#lib/data/cardioPrRanges.ts';
 import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
@@ -24,21 +25,22 @@ const GPS_ACTIVITIES = new Set(['running', 'walking', 'cycling', 'hiking']);
 // Stretch/yoga exercise ids (memoised) — a "stretching" session contains one.
 let _stretchIds: string[] | null = null;
 function stretchExerciseIds(): string[] {
-  if (!_stretchIds) _stretchIds = searchAllExercises({ stretchFilter: 'stretch' }).map((e) => e.id);
+  if (!_stretchIds) _stretchIds = searchAllExercises({ stretchFilter: 'stretch' }).flatMap((e) => exerciseIdsFor(e.id));
   return _stretchIds;
 }
 
-const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const singular = (s: string) => (s.endsWith('s') ? s.slice(0, -1) : s);
+/** Lower case, without hyphens and spaces, and without the s each word may end in: "Bicep curls" finds "Biceps Curl". */
+const normName = (s: string) =>
+  s.toLowerCase().split(/[^a-z0-9]+/).map((word) => word.replace(/s$/, '')).join('');
 
 /** Catalog exercise ids whose (en/de) name contains the query (plural-tolerant). */
 function exerciseIdsMatching(query: string): string[] {
-  const needle = singular(normName(query));
+  const needle = normName(query);
   if (needle.length < 2) return [];
   const ids: string[] = [];
   for (const e of exercises) {
     const names = [e.name, e.de?.name].filter(Boolean) as string[];
-    if (names.some((nm) => normName(nm).includes(needle))) ids.push(e.id);
+    if (names.some((nm) => normName(nm).includes(needle))) ids.push(...exerciseIdsFor(e.id));
   }
   return ids;
 }
@@ -122,7 +124,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     if (templateIds.length) query.templateId = { $in: templateIds };
 
     const exerciseId = url.searchParams.get('exerciseId');
-    if (exerciseId) query['exercises.exerciseId'] = exerciseId;
+    if (exerciseId) query['exercises.exerciseId'] = { $in: exerciseIdsFor(exerciseId) };
 
     // "weightlifting" = a strength session: has volume, no GPS activity type.
     const strengthMatch = {
@@ -184,7 +186,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     await dbConnect();
     
     const data = await request.json();
-    const { templateId, name, mode, activityType, exercises, startTime, endTime, notes, gpsTrack, totalDistance: gpsDistance } = data;
+    const { templateId, name, mode, activityType, startTime, endTime, notes, gpsTrack, totalDistance: gpsDistance } = data;
+    // A phone that was offline, or still runs an older version, may send ids that have been merged since.
+    const exercises = Array.isArray(data.exercises) ? withCanonicalIds<any>(data.exercises) : data.exercises;
 
     if (!name || (!exercises?.length && !gpsTrack?.length)) {
       return Response.json({ error: 'Name and at least one exercise or GPS track required' }, { status: 400 });
@@ -221,18 +225,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
     // Detect PRs by comparing against previous best for each exercise
     const prs: IPr[] = [];
-    for (const ex of (exercises ?? [])) {
+    for (const ex of setsByExercise<any>(exercises ?? [])) {
       const exercise = getExerciseById(ex.exerciseId);
       const metrics = getExerciseMetrics(exercise);
       const isCardio = metrics.includes('distance');
 
-      const completedSets = (ex.sets ?? []).filter((s: { completed: boolean }) => s.completed);
+      const completedSets = ex.sets.filter((s: { completed: boolean }) => s.completed);
       if (completedSets.length === 0) continue;
 
       // Find previous best for this exercise
       const prevSessions = await WorkoutSession.find({
         createdBy: user.nickname,
-        'exercises.exerciseId': ex.exerciseId,
+        'exercises.exerciseId': { $in: exerciseIdsFor(ex.exerciseId) },
       }).sort({ startTime: -1 }).limit(50).lean();
 
       if (isCardio) {
@@ -247,9 +251,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       let prevBestEst1rm = 0;
       let prevBestVolume = 0;
       for (const ps of prevSessions) {
-        const pe = ps.exercises.find((e) => e.exerciseId === ex.exerciseId);
-        if (!pe) continue;
-        for (const s of pe.sets) {
+        for (const s of entriesOf(ps.exercises, ex.exerciseId).flatMap((e) => e.sets)) {
           if (!s.completed || !s.weight || !s.reps) continue;
           prevBestWeight = Math.max(prevBestWeight, s.weight);
           prevBestEst1rm = Math.max(prevBestEst1rm, estimatedOneRepMax(s.weight, s.reps));

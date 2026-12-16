@@ -1,6 +1,7 @@
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { getEnrichedExerciseById, getExerciseMetrics } from '#lib/data/exercisedb.ts';
+import { entriesOf, exerciseIdsFor } from '#lib/data/exerciseAliases.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
@@ -17,7 +18,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 
 	const sessions = await WorkoutSession.find({
 		createdBy: user.nickname,
-		'exercises.exerciseId': params.id
+		'exercises.exerciseId': { $in: exerciseIdsFor(params.id) }
 	})
 		.sort({ startTime: 1 })
 		.lean();
@@ -33,10 +34,8 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 		let bestDuration = 0;
 
 		for (const session of sessions) {
-			const exerciseData = session.exercises.find((e) => e.exerciseId === params.id);
-			if (!exerciseData) continue;
-
-			const completedSets = exerciseData.sets.filter((s) => s.completed);
+			const sets = entriesOf(session.exercises, params.id).flatMap((e) => e.sets);
+			const completedSets = sets.filter((s) => s.completed);
 			if (completedSets.length === 0) continue;
 
 			let sessionDistance = 0;
@@ -75,10 +74,8 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	let bestMaxVolume = 0;
 
 	for (const session of sessions) {
-		const exerciseData = session.exercises.find((e) => e.exerciseId === params.id);
-		if (!exerciseData) continue;
-
-		const completedSets = exerciseData.sets.filter((s) => s.completed && s.weight && s.reps && s.reps > 0);
+		const sets = entriesOf(session.exercises, params.id).flatMap((e) => e.sets);
+		const completedSets = sets.filter((s) => s.completed && s.weight && s.reps && s.reps > 0);
 		if (completedSets.length === 0) continue;
 
 		let sessionBestEst1rm = 0;

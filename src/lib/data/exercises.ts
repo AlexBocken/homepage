@@ -1,3 +1,5 @@
+import { canonicalExerciseId } from './exerciseAliases.ts';
+
 export type MetricField = 'weight' | 'reps' | 'rpe' | 'distance' | 'duration';
 
 export const METRIC_LABELS: Record<MetricField, string> = {
@@ -191,7 +193,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'bench-press-close-grip-barbell',
-		name: 'Bench Press - Close Grip (Barbell)',
+		name: 'Close-Grip Bench Press (Barbell)',
 		bodyPart: 'arms',
 		equipment: 'barbell',
 		target: 'triceps',
@@ -303,7 +305,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'push-up',
-		name: 'Push Up',
+		name: 'Push-Up',
 		bodyPart: 'chest',
 		equipment: 'body weight',
 		target: 'pectorals',
@@ -347,7 +349,7 @@ export const exercises: Exercise[] = [
 	// === BACK ===
 	{
 		id: 'bent-over-row-barbell',
-		name: 'Bent Over Row (Barbell)',
+		name: 'Bent-Over Row (Barbell)',
 		bodyPart: 'back',
 		equipment: 'barbell',
 		target: 'lats',
@@ -393,28 +395,30 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'pull-up',
-		name: 'Pull Up',
+		name: 'Pull-Up',
 		bodyPart: 'back',
 		equipment: 'body weight',
 		target: 'lats',
-		secondaryMuscles: ['biceps', 'rhomboids', 'rear deltoids'],
+		secondaryMuscles: ['traps', 'rotator cuff', 'biceps', 'rear deltoids', 'brachioradialis'],
 		instructions: [
 			'Hang from a pull-up bar with an overhand grip, hands slightly wider than shoulder width.',
-			'Pull yourself up until your chin is above the bar.',
-			'Lower yourself back down with control.'
+			'Pull your shoulder blades down and back and brace your core. Bend your knees and cross your ankles if the bar is low.',
+			'Pull yourself up without swinging until your chin is above the bar.',
+			'Pause briefly, then lower yourself with control until your arms are fully extended.'
 		]
 	,
 		de: {
 			name: 'Klimmzug',
 			instructions: [
 			'An einer Klimmzugstange mit Obergriff hängen, Hände etwas breiter als schulterbreit.',
-			'Sich hochziehen, bis das Kinn über der Stange ist.',
-			'Kontrolliert wieder absenken.'
+			'Die Schulterblätter nach hinten unten ziehen und den Rumpf anspannen. Bei tiefer Stange die Knie beugen und die Knöchel kreuzen.',
+			'Sich ohne Schwung hochziehen, bis das Kinn über der Stange ist.',
+			'Kurz innehalten, dann kontrolliert absenken, bis die Arme ganz gestreckt sind.'
 			]
 		}},
 	{
 		id: 'chin-up',
-		name: 'Chin Up',
+		name: 'Chin-Up',
 		bodyPart: 'back',
 		equipment: 'body weight',
 		target: 'lats',
@@ -469,7 +473,7 @@ export const exercises: Exercise[] = [
 		]
 	,
 		de: {
-			name: 'Sitzendes Rudern (Kabelzug)',
+			name: 'Rudern sitzend (Kabelzug)',
 			instructions: [
 			'An der Kabelruder-Maschine sitzen, Füsse auf der Plattform.',
 			'Den Griff fassen und zum Bauch ziehen.',
@@ -479,23 +483,25 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'dumbbell-row',
-		name: 'Dumbbell Row',
+		name: 'One-Arm Row (Dumbbell)',
 		bodyPart: 'back',
 		equipment: 'dumbbell',
 		target: 'lats',
-		secondaryMuscles: ['rhomboids', 'biceps', 'rear deltoids'],
+		secondaryMuscles: ['rhomboids', 'rear deltoids', 'biceps', 'brachioradialis'],
 		instructions: [
-			'Place one knee and hand on a bench, holding a dumbbell in the other hand.',
-			'Pull the dumbbell up to your hip, keeping the elbow close to your body.',
-			'Lower the dumbbell back down with control.'
+			'Place one knee and the hand on the same side on a bench, back flat and parallel to the floor. Hold a dumbbell in the other hand, arm hanging down.',
+			'Pull the dumbbell up to your hip, keeping the elbow close to your body and the torso still.',
+			'Lower the dumbbell back down with control.',
+			'Finish your reps, then switch sides.'
 		]
 	,
 		de: {
-			name: 'Kurzhantel-Rudern',
+			name: 'Einarmiges Rudern (Kurzhantel)',
 			instructions: [
-			'Ein Knie und eine Hand auf eine Bank stützen, in der anderen Hand eine Kurzhantel halten.',
-			'Die Kurzhantel zur Hüfte ziehen, Ellbogen nah am Körper.',
-			'Die Kurzhantel kontrolliert absenken.'
+			'Ein Knie und die Hand derselben Seite auf eine Bank stützen, Rücken flach und parallel zum Boden. In der anderen Hand eine Kurzhantel halten, der Arm hängt nach unten.',
+			'Die Kurzhantel zur Hüfte ziehen, Ellbogen nah am Körper, der Rumpf bleibt still.',
+			'Die Kurzhantel kontrolliert absenken.',
+			'Nach allen Wiederholungen die Seite wechseln.'
 			]
 		}},
 	{
@@ -620,7 +626,7 @@ export const exercises: Exercise[] = [
 		equipment: 'dumbbell',
 		bilateral: true,
 		target: 'lateral deltoids',
-		secondaryMuscles: ['traps'],
+		secondaryMuscles: ['anterior deltoids', 'traps'],
 		instructions: [
 			'Stand with dumbbells at your sides.',
 			'Raise the dumbbells out to the sides until arms are parallel to the floor.',
@@ -693,7 +699,7 @@ export const exercises: Exercise[] = [
 		]
 	,
 		de: {
-			name: 'Reverse Flys (Kurzhantel)',
+			name: 'Reverse Fly (Kurzhantel)',
 			instructions: [
 			'In der Hüfte nach vorne beugen und Kurzhanteln halten.',
 			'Die Kurzhanteln seitlich anheben und die Schulterblätter zusammendrücken.',
@@ -706,7 +712,7 @@ export const exercises: Exercise[] = [
 		bodyPart: 'shoulders',
 		equipment: 'barbell',
 		target: 'lateral deltoids',
-		secondaryMuscles: ['traps', 'biceps'],
+		secondaryMuscles: ['anterior deltoids', 'traps', 'biceps'],
 		instructions: [
 			'Stand holding a barbell with a narrow grip in front of your thighs.',
 			'Pull the bar up along your body to chin height, leading with the elbows.',
@@ -768,7 +774,7 @@ export const exercises: Exercise[] = [
 	// === ARMS — BICEPS ===
 	{
 		id: 'bicep-curl-barbell',
-		name: 'Bicep Curl (Barbell)',
+		name: 'Biceps Curl (Barbell)',
 		bodyPart: 'arms',
 		equipment: 'barbell',
 		target: 'biceps',
@@ -789,7 +795,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'bicep-curl-dumbbell',
-		name: 'Bicep Curl (Dumbbell)',
+		name: 'Biceps Curl (Dumbbell)',
 		bodyPart: 'arms',
 		equipment: 'dumbbell',
 		bilateral: true,
@@ -875,7 +881,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'cable-curl',
-		name: 'Cable Curl',
+		name: 'Biceps Curl (Cable)',
 		bodyPart: 'arms',
 		equipment: 'cable',
 		target: 'biceps',
@@ -887,7 +893,7 @@ export const exercises: Exercise[] = [
 		]
 	,
 		de: {
-			name: 'Kabelcurl',
+			name: 'Bizepscurl (Kabelzug)',
 			instructions: [
 			'Vor einem tiefen Kabelzug mit Stangen- oder SZ-Stangen-Aufsatz stehen.',
 			'Die Stange zu den Schultern curlen.',
@@ -898,7 +904,7 @@ export const exercises: Exercise[] = [
 	// === ARMS — TRICEPS ===
 	{
 		id: 'tricep-pushdown-cable',
-		name: 'Tricep Pushdown (Cable)',
+		name: 'Triceps Pushdown (Cable)',
 		bodyPart: 'arms',
 		equipment: 'cable',
 		target: 'triceps',
@@ -962,7 +968,7 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'overhead-tricep-extension-dumbbell',
-		name: 'Overhead Tricep Extension (Dumbbell)',
+		name: 'Overhead Triceps Extension (Dumbbell)',
 		bodyPart: 'arms',
 		equipment: 'dumbbell',
 		target: 'triceps',
@@ -983,14 +989,14 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'tricep-dip',
-		name: 'Tricep Dip',
+		name: 'Triceps Dip',
 		bodyPart: 'arms',
 		equipment: 'body weight',
 		target: 'triceps',
-		secondaryMuscles: ['pectorals', 'anterior deltoids'],
+		secondaryMuscles: ['anterior deltoids', 'pectorals', 'lats', 'traps'],
 		instructions: [
-			'Grip the parallel bars and lift yourself up, keeping torso upright.',
-			'Lower your body by bending the elbows, keeping them close to your body.',
+			'Grip the parallel bars and lift yourself up, keeping your torso upright.',
+			'Lower your body by bending the elbows to about 90 degrees, keeping them close to your body.',
 			'Push back up to the starting position.'
 		]
 	,
@@ -998,7 +1004,7 @@ export const exercises: Exercise[] = [
 			name: 'Dips (Trizeps)',
 			instructions: [
 			'Die Parallelbarren greifen und sich hochdrücken, Oberkörper aufrecht halten.',
-			'Den Körper durch Beugen der Ellbogen absenken, Ellbogen nah am Körper.',
+			'Den Körper durch Beugen der Ellbogen auf etwa 90 Grad absenken, Ellbogen nah am Körper.',
 			'Zurück in die Ausgangsposition drücken.'
 			]
 		}},
@@ -1273,24 +1279,24 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'calf-raise-standing',
-		name: 'Calf Raise (Standing)',
+		name: 'Standing Calf Raise',
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'calves',
 		secondaryMuscles: [],
 		instructions: [
-			'Stand on a step or platform with the balls of your feet on the edge.',
+			'Stand on a step or platform with the balls of your feet on the edge. Hold on to a wall or chair for balance if needed.',
 			'Lower your heels below the platform.',
-			'Push up onto your toes as high as possible.',
+			'Push up onto your toes as high as possible and hold briefly.',
 			'Lower with control.'
 		]
 	,
 		de: {
-			name: 'Wadenheben (Stehend)',
+			name: 'Wadenheben stehend',
 			instructions: [
-			'Auf einer Stufe oder Plattform stehen, Fussballen auf der Kante.',
+			'Auf einer Stufe oder Plattform stehen, Fussballen auf der Kante. Bei Bedarf an einer Wand oder Stuhllehne festhalten.',
 			'Die Fersen unter die Plattform absenken.',
-			'Auf die Zehenspitzen drücken, so hoch wie möglich.',
+			'Auf die Zehenspitzen drücken, so hoch wie möglich, und kurz halten.',
 			'Kontrolliert absenken.'
 			]
 		}},
@@ -1421,7 +1427,7 @@ export const exercises: Exercise[] = [
 		]
 	,
 		de: {
-			name: 'Beinheben (Flach)',
+			name: 'Beinheben liegend',
 			instructions: [
 			'Flach auf einer Bank oder dem Boden liegen, Beine gestreckt.',
 			'Hände seitlich oder unter die Hüften legen.',
@@ -1461,21 +1467,21 @@ export const exercises: Exercise[] = [
 		secondaryMuscles: ['hip flexors'],
 		instructions: [
 			'Hang from a pull-up bar with arms extended.',
-			'Raise your legs until they are parallel to the floor (or higher).',
-			'Lower with control.'
+			'Raise your legs, straight and together, until they are parallel to the floor (or higher).',
+			'Hold briefly, then lower with control, without swinging.'
 		]
 	,
 		de: {
-			name: 'Hängendes Beinheben',
+			name: 'Beinheben hängend',
 			instructions: [
 			'An einer Klimmzugstange mit gestreckten Armen hängen.',
-			'Die Beine anheben, bis sie parallel zum Boden sind (oder höher).',
-			'Kontrolliert absenken.'
+			'Die Beine gestreckt und zusammen anheben, bis sie parallel zum Boden sind (oder höher).',
+			'Kurz halten, dann kontrolliert und ohne Schwung absenken.'
 			]
 		}},
 	{
 		id: 'cable-crunch',
-		name: 'Cable Crunch',
+		name: 'Crunch (Cable)',
 		bodyPart: 'core',
 		equipment: 'cable',
 		target: 'abdominals',
@@ -1488,7 +1494,7 @@ export const exercises: Exercise[] = [
 		]
 	,
 		de: {
-			name: 'Kabel-Crunch',
+			name: 'Crunch (Kabelzug)',
 			instructions: [
 			'Vor einem hohen Kabelzug mit Seilaufsatz knien.',
 			'Das Seil hinter dem Kopf halten.',
@@ -1577,12 +1583,20 @@ export const exercises: Exercise[] = [
 		equipment: 'machine',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['quadriceps', 'hamstrings', 'calves'],
-		instructions: ['Cycle at a steady pace on a stationary bike for the desired duration.']
+		instructions: [
+			'Sit on the bike, place your feet on the pedals and hold the handlebars loosely.',
+			'Set the resistance, starting low.',
+			'Pedal at a steady pace for the desired duration or distance, back straight and core engaged.',
+			'Slow down gradually at the end to cool down.'
+		]
 	,
 		de: {
 			name: 'Radfahren (Indoor)',
 			instructions: [
-			'In einem gleichmässigen Tempo auf dem Ergometer für die gewünschte Dauer fahren.'
+			'Auf den Sattel setzen, Füsse auf die Pedale stellen und den Lenker locker greifen.',
+			'Den Widerstand einstellen, niedrig beginnen.',
+			'In gleichmässigem Tempo für die gewünschte Dauer oder Distanz treten, Rücken gerade, Rumpf angespannt.',
+			'Am Ende das Tempo langsam drosseln.'
 			]
 		}},
 	{
@@ -1673,12 +1687,20 @@ export const exercises: Exercise[] = [
 		equipment: 'machine',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['quadriceps', 'hamstrings', 'glutes', 'calves'],
-		instructions: ['Use the elliptical machine at a steady pace for the desired duration.']
+		instructions: [
+			'Step onto the pedals and hold the handles. Set resistance and incline, starting low.',
+			'Move the pedals in a smooth, gliding motion at a steady pace.',
+			'Push and pull the moving handles to work your arms too. Keep your back straight and your core engaged.',
+			'Slow down gradually at the end to cool down.'
+		]
 	,
 		de: {
 			name: 'Crosstrainer',
 			instructions: [
-			'Den Crosstrainer in einem gleichmässigen Tempo für die gewünschte Dauer nutzen.'
+			'Auf die Pedale steigen und die Griffe halten. Widerstand und Steigung einstellen, niedrig beginnen.',
+			'Die Pedale in einer gleichmässigen, gleitenden Bewegung in konstantem Tempo treten.',
+			'Die beweglichen Griffe schieben und ziehen, um die Arme mitzutrainieren. Rücken gerade, Rumpf angespannt.',
+			'Am Ende das Tempo langsam drosseln.'
 			]
 		}},
 	{
@@ -1811,7 +1833,7 @@ export const exercises: Exercise[] = [
 	},
 	{
 		id: 'seated-shoulder-flexor-stretch-bent-knee',
-		name: 'Seated Shoulder Flexor Stretch (Bent Knee)',
+		name: 'Seated Shoulder Flexor Stretch with Bent Knees',
 		bodyPart: 'shoulders',
 		equipment: 'body weight',
 		target: 'deltoids',
@@ -1824,7 +1846,7 @@ export const exercises: Exercise[] = [
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Sitzende Schulterdehnung (Knie gebeugt)',
+			name: 'Schulterdehnung sitzend mit gebeugten Knien',
 			instructions: [
 				'Setze dich auf den Boden, Knie gebeugt, Füsse flach.',
 				'Hände hinter dem Körper aufsetzen, Finger zeigen weg.',
@@ -1835,7 +1857,7 @@ export const exercises: Exercise[] = [
 	},
 	{
 		id: 'shoulder-stretch-behind-back',
-		name: 'Shoulder Stretch Behind the Back',
+		name: 'Shoulder Stretch behind the Back',
 		bodyPart: 'shoulders',
 		equipment: 'body weight',
 		target: 'deltoids',
@@ -1907,7 +1929,7 @@ export const exercises: Exercise[] = [
 	},
 	{
 		id: 'cow-stretch',
-		name: 'Cow Stretch',
+		name: 'Cat-Cow Stretch',
 		bodyPart: 'back',
 		equipment: 'body weight',
 		target: 'spine',
@@ -1920,7 +1942,7 @@ export const exercises: Exercise[] = [
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Kuh-Dehnung (Cat-Cow)',
+			name: 'Katze-Kuh-Dehnung',
 			instructions: [
 				'Beginne im Vierfüsslerstand, Handgelenke unter den Schultern, Knie unter der Hüfte.',
 				'Einatmen: Bauch Richtung Boden senken, Rücken durchhängen lassen, Kopf heben.',
@@ -1979,7 +2001,7 @@ export const exercises: Exercise[] = [
 	},
 	{
 		id: 'seated-single-leg-hamstring-stretch',
-		name: 'Seated Single Leg Hamstring Stretch',
+		name: 'Seated Single-Leg Hamstring Stretch',
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'hamstrings',
@@ -1992,7 +2014,7 @@ export const exercises: Exercise[] = [
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Sitzende einbeinige Hamstring-Dehnung',
+			name: 'Einbeinige Hamstring-Dehnung sitzend',
 			instructions: [
 				'Setze dich auf den Boden, ein Bein gestreckt, das andere gebeugt mit der Sohle am Innenschenkel.',
 				'Beuge dich nach vorn Richtung Zehen des gestreckten Beins.',
@@ -2003,7 +2025,7 @@ export const exercises: Exercise[] = [
 	},
 	{
 		id: 'kneeling-toe-up-hamstring-stretch',
-		name: 'Kneeling Toe Up Hamstring Stretch',
+		name: 'Kneeling Toe-Up Hamstring Stretch',
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'hamstrings',
@@ -2016,7 +2038,7 @@ export const exercises: Exercise[] = [
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Kniende Hamstring-Dehnung (Zehen hoch)',
+			name: 'Hamstring-Dehnung kniend mit angezogenen Zehen',
 			instructions: [
 				'Knie auf einem Knie, das andere Bein nach vorn gestreckt, Zehen zeigen nach oben.',
 				'Halte den Rücken gerade und lehne dich aus der Hüfte nach vorn.',
@@ -2058,24 +2080,24 @@ export const exercises: Exercise[] = [
 		secondaryMuscles: ['glutes', 'abdominals'],
 		instructions: [
 			'Lie on your back with both knees bent.',
-			'Gently pull both knees towards your chest with your hands.',
+			'Gently pull both knees towards your chest with your hands. For a gentler version, pull one knee at a time and leave the other leg flat on the floor.',
 			'Hold the position for 20–30 seconds, breathing deeply.',
 			'Release slowly and repeat.'
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Dehnung unterer Rücken im Liegen',
+			name: 'Dehnung des unteren Rückens liegend',
 			instructions: [
-				'Lege dich auf den Rücken, beide Knie gebeugt.',
-				'Ziehe beide Knie sanft mit den Händen zur Brust.',
-				'Halte die Position 20–30 Sekunden und atme tief.',
-				'Langsam lösen und wiederholen.'
+			'Lege dich auf den Rücken, beide Knie gebeugt.',
+			'Ziehe beide Knie sanft mit den Händen zur Brust. Sanfter geht es mit einem Knie nach dem anderen, das andere Bein bleibt flach am Boden.',
+			'Halte die Position 20–30 Sekunden und atme tief.',
+			'Langsam lösen und wiederholen.'
 			]
 		}
 	},
 	{
 		id: 'calf-stretch-wall',
-		name: 'Calf Stretch With Hands Against Wall',
+		name: 'Calf Stretch against Wall',
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'calves',
@@ -2241,7 +2263,7 @@ for (const ex of exercises) {
 export const exerciseMap = new Map<string, Exercise>(exercises.map((e) => [e.id, e]));
 
 export function getExerciseById(id: string, lang?: 'en' | 'de'): LocalizedExercise | undefined {
-	const e = exerciseMap.get(id);
+	const e = exerciseMap.get(canonicalExerciseId(id));
 	if (!e) return undefined;
 	return localizeExercise(e, lang ?? 'en');
 }
