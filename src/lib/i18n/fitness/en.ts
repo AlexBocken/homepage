@@ -463,6 +463,8 @@ export const en = {
 	primary_muscles: "Primary",
 	secondary_muscles: "Secondary",
 	play_video: "Play Video",
+	play_animation: "Play animation",
+	pause_animation: "Pause animation",
 	nutrition_stats: "Nutrition",
 	protein_per_kg_unit: "g/kg",
 	protein_per_kg_title: "Protein per kg",

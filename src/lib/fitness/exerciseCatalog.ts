@@ -20,6 +20,8 @@ export type ExerciseSummary = {
 	localBodyPart: string;
 	localEquipment: string;
 	localTarget: string;
+	/** Its icon, for the exercises that have an animation. */
+	thumbnail?: string;
 };
 
 export type CatalogType = 'all' | 'non-stretch' | 'cardio' | 'stretch';

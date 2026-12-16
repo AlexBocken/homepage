@@ -11,6 +11,8 @@
 	const t = $derived(m[lang]);
 	const s = $derived(fitnessSlugs(lang));
 	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import ExerciseThumbnail from '#lib/components/fitness/ExerciseThumbnail.svelte';
+	import ExerciseMotion from '#lib/components/fitness/ExerciseMotion.svelte';
 	import MuscleMap from '#lib/components/fitness/MuscleMap.svelte';
 	import { timeDecayedTrend, TREND_TAU_DAYS_STRENGTH } from '#lib/fitness/trend.ts';
 
@@ -30,6 +32,8 @@
 	const charts = $derived(stats.charts ?? {});
 	const prs = $derived(stats.personalRecords ?? {});
 	const records = $derived(stats.records ?? []);
+
+	const hasMuscles = $derived(!!(exercise?.localSecondaryMuscles?.length || exercise?.localTarget));
 
 	const tabs = ['about', 'history', 'charts', 'records'];
 
@@ -89,11 +93,70 @@
 
 <svelte:head><title>{exercise?.localName ?? t.exercise_title} - Bocken</title></svelte:head>
 
-<div class="exercise-detail">
+{#snippet muscleMap()}
+	<MuscleMap
+		primaryGroups={[exercise?.target].filter(Boolean)}
+		secondaryGroups={exercise?.secondaryMuscles ?? []}
+		{lang}
+	/>
+{/snippet}
+
+{#snippet mapWithPills()}
+	{@render muscleMap()}
+	<div class="muscle-pills">
+		{#if exercise?.localTarget}
+			<span class="muscle-pill primary">{exercise.localTarget}</span>
+		{/if}
+		{#each exercise?.localSecondaryMuscles ?? [] as muscle, i (i)}
+			<span class="muscle-pill secondary">{muscle}</span>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet overview()}
+	{#if exercise?.overview}
+		<p class="overview">{exercise.overview}</p>
+	{/if}
+{/snippet}
+
+{#snippet instructions()}
+	{#if exercise?.localInstructions?.length}
+		<h3>{t.instructions}</h3>
+		<ol class="instructions">
+			{#each exercise.localInstructions as step, i (i)}
+				<li>{step}</li>
+			{/each}
+		</ol>
+	{/if}
+{/snippet}
+
+{#snippet similarExercises()}
+	{#if similar.length > 0}
+		<div class="similar-section">
+			<h3>{t.similar_exercises}</h3>
+			<div class="similar-scroll">
+				{#each similar as sim (sim.id)}
+					<a class="similar-card" href={resolve('/fitness/[exercises=fitnessExercises]/[id]', { exercises: s.exercises, id: sim.id })}>
+						<div class="similar-info">
+							<span class="similar-name">{sim.localName}</span>
+							<span class="similar-meta">{sim.localBodyPart} · {sim.localEquipment}</span>
+						</div>
+						{#if sim.thumbnail}
+							<ExerciseThumbnail src={sim.thumbnail} />
+						{/if}
+						<ChevronRight size={14} />
+					</a>
+				{/each}
+			</div>
+		</div>
+	{/if}
+{/snippet}
+
+<div class="exercise-detail" class:with-motion={data.motion}>
 	<h1>{exercise?.localName ?? t.exercise_title}</h1>
 
 	<div class="tabs">
-		{#each tabs as tab}
+		{#each tabs as tab (tab)}
 			<button
 				class="tab"
 				class:active={activeTab === tab}
@@ -104,84 +167,69 @@
 		{/each}
 	</div>
 
-	{#if activeTab === 'about'}
+	{#if data.motion}
+		{#if activeTab === 'about'}
+			<div class="intro">
+				<!-- The key next to the muscle map names the target -->
+				<ExerciseChips {exercise} {lang} />
+				{@render overview()}
+				{@render instructions()}
+			</div>
+		{/if}
+		<!-- Outside the tabs: on wide screens the figure stays beside all of them. On narrow
+		     ones it sits here, after the instructions and with the muscle diagram. -->
+		<div class="stage" class:about-only={activeTab !== 'about'}>
+			{#key exercise?.id}
+				<ExerciseMotion motion={data.motion} name={exercise?.localName} {lang} />
+			{/key}
+		</div>
+	{/if}
+
+	{#if activeTab === 'about' && data.motion}
+		<div class="tab-content">
+			{#if hasMuscles}
+				<div class="muscle-row">
+					<div class="muscle-row-map">{@render muscleMap()}</div>
+					<dl class="muscle-key">
+						{#if exercise?.localTarget}
+							<div class="primary">
+								<dt>{t.primary_muscles}</dt>
+								<dd>{exercise.localTarget}</dd>
+							</div>
+						{/if}
+						{#if exercise?.localSecondaryMuscles?.length}
+							<div class="secondary">
+								<dt>{t.secondary_muscles}</dt>
+								{#each exercise.localSecondaryMuscles as muscle, i (i)}
+									<dd>{muscle}</dd>
+								{/each}
+							</div>
+						{/if}
+					</dl>
+				</div>
+			{/if}
+			{@render similarExercises()}
+		</div>
+	{:else if activeTab === 'about'}
 		<div class="tab-content about-layout">
 			<div class="about-main">
-				<!-- Tags -->
 				<div class="tags-row">
 					<ExerciseChips {exercise} {lang} showTarget={true} />
 				</div>
 
 				<!-- Muscle map (mobile only — shown inline) -->
-				{#if exercise?.localSecondaryMuscles?.length || exercise?.localTarget}
-					<div class="muscle-section-mobile">
-						<MuscleMap
-							primaryGroups={[exercise?.target].filter(Boolean)}
-							secondaryGroups={exercise?.secondaryMuscles ?? []}
-							{lang}
-						/>
-						<div class="muscle-pills">
-							{#if exercise?.localTarget}
-								<span class="muscle-pill primary">{exercise.localTarget}</span>
-							{/if}
-							{#each exercise?.localSecondaryMuscles ?? [] as muscle}
-								<span class="muscle-pill secondary">{muscle}</span>
-							{/each}
-						</div>
-					</div>
+				{#if hasMuscles}
+					<div class="muscle-section-mobile">{@render mapWithPills()}</div>
 				{/if}
 
-				<!-- Overview -->
-				{#if exercise?.overview}
-					<p class="overview">{exercise.overview}</p>
-				{/if}
-
-				<!-- Instructions -->
-				{#if exercise?.localInstructions?.length}
-					<h3>{t.instructions}</h3>
-					<ol class="instructions">
-						{#each exercise.localInstructions as step}
-							<li>{step}</li>
-						{/each}
-					</ol>
-				{/if}
-
-				<!-- Similar exercises -->
-				{#if similar.length > 0}
-					<div class="similar-section">
-						<h3>{t.similar_exercises}</h3>
-						<div class="similar-scroll">
-							{#each similar as sim}
-								<a class="similar-card" href={resolve('/fitness/[exercises=fitnessExercises]/[id]', { exercises: s.exercises, id: sim.id })}>
-									<div class="similar-info">
-										<span class="similar-name">{sim.localName}</span>
-										<span class="similar-meta">{sim.localBodyPart} · {sim.localEquipment}</span>
-									</div>
-									<ChevronRight size={14} />
-								</a>
-							{/each}
-						</div>
-					</div>
-				{/if}
+				{@render overview()}
+				{@render instructions()}
+				{@render similarExercises()}
 			</div>
 
 			<!-- Muscle map sidebar (desktop only) -->
-			{#if exercise?.localSecondaryMuscles?.length || exercise?.localTarget}
-				<aside class="muscle-sidebar">
-					<MuscleMap
-						primaryGroups={[exercise?.target].filter(Boolean)}
-						secondaryGroups={exercise?.secondaryMuscles ?? []}
-						{lang}
-					/>
-					<div class="muscle-pills">
-						{#if exercise?.localTarget}
-							<span class="muscle-pill primary">{exercise.localTarget}</span>
-						{/if}
-						{#each exercise?.localSecondaryMuscles ?? [] as muscle}
-							<span class="muscle-pill secondary">{muscle}</span>
-						{/each}
-					</div>
-				</aside>
+			{#if hasMuscles}
+				<aside class="muscle-sidebar">{@render mapWithPills()}</aside>
 			{/if}
 		</div>
 	{:else if activeTab === 'history'}
@@ -353,6 +401,110 @@
 		}
 	}
 
+	/* With an animation: text left, the figure right, whatever the tab */
+	.intro {
+		padding-top: 0.5rem;
+	}
+	.intro .overview {
+		margin: 0.75rem 0 0;
+	}
+	.muscle-row {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		margin: 0 0 1.5rem;
+	}
+	.muscle-row-map {
+		width: 100%;
+		--figure-width: 11rem;
+	}
+	.muscle-key {
+		display: flex;
+		justify-content: center;
+		gap: 0.75rem 2.5rem;
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	.muscle-key dt {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--color-text-secondary);
+	}
+	.muscle-key dt::before {
+		content: '';
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		background: var(--color-primary);
+	}
+	/* The shade MuscleMap gives the secondary muscles */
+	.muscle-key .secondary dt::before {
+		background: color-mix(in srgb, var(--color-primary) 40%, var(--color-bg-tertiary));
+	}
+	.muscle-key dd {
+		margin: 0.1rem 0 0 1.2rem;
+		font-weight: 600;
+		text-transform: capitalize;
+	}
+
+	@media (max-width: 899px) {
+		.stage.about-only {
+			display: none;
+		}
+	}
+	@media (min-width: 900px) {
+		.with-motion {
+			display: grid;
+			/* Half the page for the figure, which is square, but never taller than the window */
+			grid-template-columns: minmax(0, 1fr) minmax(0, min(54%, 100vh - 7rem));
+			/* The figure is taller than the rows beside it: the last one takes up the rest. */
+			grid-template-rows: auto auto auto 1fr;
+			column-gap: 2.5rem;
+			align-items: start;
+		}
+		.with-motion > * {
+			grid-column: 1;
+		}
+		.with-motion > h1 {
+			margin-top: 1.5rem;
+			font-size: 2rem;
+		}
+		.with-motion > .intro {
+			grid-row: 3;
+		}
+		.with-motion > .tab-content {
+			grid-row: 3 / -1;
+		}
+		.with-motion > .intro ~ .tab-content {
+			grid-row: 4;
+		}
+		.with-motion > .stage {
+			grid-column: 2;
+			grid-row: 1 / -1;
+			position: sticky;
+			top: 5rem;
+		}
+		.muscle-row {
+			flex-direction: row;
+			gap: 1.5rem;
+			margin-top: 0.5rem;
+		}
+		.muscle-row-map {
+			width: 12rem;
+			--figure-width: 7.5rem;
+		}
+		.muscle-key {
+			flex-direction: column;
+		}
+		.with-motion .overview,
+		.with-motion .instructions {
+			max-width: 38rem;
+			font-size: 1rem;
+		}
+	}
+
 	/* Muscle pills */
 	.muscle-pills {
 		display: flex;
@@ -412,7 +564,9 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		padding: 0.5rem;
+		box-sizing: border-box;
+		min-height: 3.6rem;
+		padding: 0.5rem 0.6rem;
 		background: var(--color-surface);
 		border-radius: 10px;
 		box-shadow: var(--shadow-sm);

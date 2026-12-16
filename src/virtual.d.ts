@@ -12,6 +12,12 @@ declare module 'virtual:static-hashes' {
 	export default hashes;
 }
 
+declare module 'virtual:exercise-motion' {
+	/** URL pathname → content hash of every exercise loop in `static/fitness/motion/`. */
+	const hashes: Record<string, string>;
+	export default hashes;
+}
+
 // Untyped packages. chartjs-adapter-date-fns only registers itself with Chart.js
 // on import (FitnessChart loads it lazily); it has no exports to type.
 declare module 'chartjs-adapter-date-fns';

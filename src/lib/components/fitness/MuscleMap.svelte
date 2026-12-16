@@ -175,7 +175,7 @@
 		flex-direction: column;
 		align-items: center;
 		flex: 1;
-		max-width: 120px;
+		max-width: var(--figure-width, 120px);
 	}
 
 	.side-label {

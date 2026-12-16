@@ -36,6 +36,13 @@ describe('server catalogue', () => {
 		expect(first).not.toHaveProperty('tips');
 	});
 
+	it('has a thumbnail only where there is an animation', () => {
+		const all = searchCatalog({}, 'en');
+		expect(all.filter((e) => e.thumbnail).map((e) => [e.id, e.thumbnail])).toEqual([
+			['squat-barbell', '/fitness/motion/squat-barbell.webp?v=abc']
+		]);
+	});
+
 	it('keeps the strength tab free of cardio and the cardio tab to cardio', () => {
 		expect(searchCatalog({ type: 'non-stretch' }, 'en').some((e) => e.bodyPart === 'cardio')).toBe(false);
 		const cardio = searchCatalog({ type: 'cardio' }, 'en');

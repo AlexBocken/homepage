@@ -1,7 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { errorWithVerse } from '#lib/server/errorQuote.ts';
+import { exerciseMotion } from '#lib/fitness/exerciseMotion.ts';
+import motionHashes from 'virtual:exercise-motion';
 
-export const load: PageServerLoad = async ({ params, fetch, url }) => {
+export const load: PageServerLoad = async ({ params, fetch, url, request }) => {
 	const lang = url.pathname.includes('/uebungen') ? 'de' : 'en';
 	const [exerciseRes, historyRes, statsRes] = await Promise.all([
 		fetch(`/api/fitness/exercises/${params.id}?lang=${lang}`),
@@ -17,6 +19,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
 
 	return {
 		exercise: exerciseData.exercise,
+		motion: exerciseMotion(params.id, request.headers.get('user-agent'), motionHashes),
 		similar: exerciseData.similar ?? [],
 		history: await historyRes.json(),
 		stats: await statsRes.json()

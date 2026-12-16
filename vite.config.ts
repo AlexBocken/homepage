@@ -83,30 +83,72 @@ function faithRoutesPlugin(): Plugin {
 	};
 }
 
+const STATIC = path.resolve('static');
+
+/** URL pathname → content hash of every file under a folder of `static/`. */
+async function hashStatic(dir: string): Promise<Record<string, string>> {
+	const entries = await fs.readdir(dir, { recursive: true, withFileTypes: true });
+	const hashes: Record<string, string> = {};
+	for (const entry of entries) {
+		if (!entry.isFile()) continue;
+		const file = path.join(entry.parentPath, entry.name);
+		const segments = path.relative(STATIC, file).split(path.sep);
+		if (segments.some((s) => s.startsWith('.'))) continue;
+		// Encoded the way `url.pathname` spells it in the service worker's fetch handler.
+		const { pathname } = new URL(`/${segments.join('/')}`, 'http://localhost');
+		hashes[pathname] = createHash('sha256').update(await fs.readFile(file)).digest('hex').slice(0, 12);
+	}
+	return hashes;
+}
+
+/** `virtual:exercise-motion`: the exercise loops `pnpm motion render` left in
+ *  `static/fitness/motion/` (not in git, so there may be none). The exercise
+ *  pages learn from it which exercises have one, and its hash in the URL makes
+ *  browsers fetch a re-rendered loop. A running dev server follows the folder. */
+function exerciseMotionPlugin(): Plugin {
+	const ID = 'virtual:exercise-motion';
+	const RESOLVED = '\0' + ID;
+	const DIR = path.join(STATIC, 'fitness', 'motion');
+	return {
+		name: 'exercise-motion',
+		resolveId: (id) => (id === ID ? RESOLVED : undefined),
+		async load(id) {
+			if (id !== RESOLVED) return;
+			const hashes = await hashStatic(DIR).catch((e) => {
+				if (e.code === 'ENOENT') return {};
+				throw e;
+			});
+			return `export default ${JSON.stringify(hashes)};`;
+		},
+		configureServer(server) {
+			let timer: NodeJS.Timeout | undefined;
+			server.watcher.on('all', (_event, file) => {
+				if (!file.startsWith(DIR + path.sep)) return;
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					const { moduleGraph } = server.environments.ssr;
+					const module = moduleGraph.getModuleById(RESOLVED);
+					if (!module) return;
+					moduleGraph.invalidateModule(module);
+					server.environments.client.hot.send({ type: 'full-reload' });
+				}, 300);
+			});
+		}
+	};
+}
+
 /** `virtual:static-hashes`: URL pathname → content hash of every file in
  *  `static/`, so the service worker can tell across deploys which ones changed.
  *  `$app/manifest` only lists the paths. */
 function staticHashesPlugin(): Plugin {
 	const ID = 'virtual:static-hashes';
 	const RESOLVED = '\0' + ID;
-	const DIR = path.resolve('static');
 	return {
 		name: 'static-hashes',
 		resolveId: (id) => (id === ID ? RESOLVED : undefined),
 		async load(id) {
 			if (id !== RESOLVED) return;
-			const entries = await fs.readdir(DIR, { recursive: true, withFileTypes: true });
-			const hashes: Record<string, string> = {};
-			for (const entry of entries) {
-				if (!entry.isFile()) continue;
-				const file = path.join(entry.parentPath, entry.name);
-				const segments = path.relative(DIR, file).split(path.sep);
-				if (segments.some((s) => s.startsWith('.'))) continue;
-				// Encoded the way `url.pathname` spells it in the fetch handler.
-				const { pathname } = new URL(`/${segments.join('/')}`, 'http://localhost');
-				hashes[pathname] = createHash('sha256').update(await fs.readFile(file)).digest('hex').slice(0, 12);
-			}
-			return `export default ${JSON.stringify(hashes)};`;
+			return `export default ${JSON.stringify(await hashStatic(STATIC))};`;
 		}
 	};
 }
@@ -221,7 +263,7 @@ export default defineConfig({
 		// A test build finishing would otherwise reload every open page.
 		watch: { ignored: ["**/.e2e-build/**"] }
 	},
-	plugins: [hikeImagesDevPlugin(), faithRoutesPlugin(), staticHashesPlugin(), sveltekit(svelteKitConfig)],
+	plugins: [hikeImagesDevPlugin(), faithRoutesPlugin(), staticHashesPlugin(), exerciseMotionPlugin(), sveltekit(svelteKitConfig)],
 	resolve: {
 		alias: {
 			// romcal ships the 1969 bundles inside its workspace dir but does not

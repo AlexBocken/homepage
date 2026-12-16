@@ -10,9 +10,12 @@ import {
 	searchAllExercises,
 	type LocalizedEnrichedExercise
 } from '#lib/data/exercisedb.ts';
+import { exerciseThumbnail } from '#lib/fitness/exerciseMotion.ts';
+import motionFiles from 'virtual:exercise-motion';
 import type { CatalogFilters, CatalogQuery, ExerciseSummary } from '#lib/fitness/exerciseCatalog.ts';
 
 export function toSummary(e: LocalizedEnrichedExercise): ExerciseSummary {
+	const thumbnail = exerciseThumbnail(e.id, motionFiles);
 	return {
 		id: e.id,
 		name: e.name,
@@ -23,7 +26,8 @@ export function toSummary(e: LocalizedEnrichedExercise): ExerciseSummary {
 		target: e.target,
 		localBodyPart: e.localBodyPart,
 		localEquipment: e.localEquipment,
-		localTarget: e.localTarget
+		localTarget: e.localTarget,
+		...(thumbnail ? { thumbnail } : {})
 	};
 }
 

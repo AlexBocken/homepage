@@ -1,0 +1,43 @@
+/**
+ * The looping 3D animation on an exercise page. `pnpm motion render` puts three
+ * files per exercise in `static/fitness/motion/`: a WebM with a transparent
+ * background, and an MP4 on each theme's page colour for browsers that can't
+ * show the transparency. With them comes a flat icon for lists
+ * (`ExerciseThumbnail.svelte`).
+ */
+
+export type ExerciseMotion = { transparent: string } | { light: string; dark: string };
+
+/**
+ * WebKit (Safari, and every browser on iOS) plays VP9 but paints the transparent
+ * part black, and nothing it reports says so: only the user agent tells. Chrome
+ * and its relatives name AppleWebKit too, but always with a Chrome version.
+ */
+export function lacksVideoTransparency(userAgent: string | null): boolean {
+	return !!userAgent && /AppleWebKit\//.test(userAgent) && !/Chrom(e|ium)\//.test(userAgent);
+}
+
+/** `virtual:exercise-motion`: URL pathname → content hash of the files there are. */
+type Hashes = Record<string, string>;
+
+/** The file's URL, which changes with its content, or null when there is none. */
+function fileUrl(name: string, hashes: Hashes): string | null {
+	const path = `/fitness/motion/${name}`;
+	return Object.hasOwn(hashes, path) ? `${path}?v=${hashes[path]}` : null;
+}
+
+export function exerciseThumbnail(id: string, hashes: Hashes): string | null {
+	return fileUrl(`${id}.webp`, hashes);
+}
+
+export function exerciseMotion(
+	id: string,
+	userAgent: string | null,
+	hashes: Hashes
+): ExerciseMotion | null {
+	const transparent = fileUrl(`${id}.webm`, hashes);
+	const light = fileUrl(`${id}-light.mp4`, hashes);
+	const dark = fileUrl(`${id}-dark.mp4`, hashes);
+	if (lacksVideoTransparency(userAgent)) return light && dark ? { light, dark } : null;
+	return transparent ? { transparent } : null;
+}

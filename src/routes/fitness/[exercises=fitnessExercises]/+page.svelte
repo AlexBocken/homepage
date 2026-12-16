@@ -20,6 +20,7 @@
 	import { MUSCLE_GROUPS, MUSCLE_GROUP_DE } from '#lib/data/muscleMap.ts';
 	import MuscleFilter from '#lib/components/fitness/MuscleFilter.svelte';
 	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
+	import ExerciseThumbnail from '#lib/components/fitness/ExerciseThumbnail.svelte';
 	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
 	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';
 
@@ -343,8 +344,13 @@
 			{#each filtered as exercise (exercise.id)}
 				<li>
 					<a href={resolve('/fitness/[exercises=fitnessExercises]/[id]', { exercises: sl.exercises, id: exercise.id })} class="exercise-row">
-						<span class="exercise-name">{exercise.localName}</span>
-						<ExerciseChips {exercise} {lang} showTarget={true} size="sm" />
+						<span class="exercise-text">
+							<span class="exercise-name">{exercise.localName}</span>
+							<ExerciseChips {exercise} {lang} showTarget={true} size="sm" />
+						</span>
+						{#if exercise.thumbnail}
+							<ExerciseThumbnail src={exercise.thumbnail} />
+						{/if}
 					</a>
 				</li>
 			{/each}
@@ -601,9 +607,10 @@
 	}
 	.exercise-row {
 		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		min-width: 0;
+		align-items: center;
+		gap: 0.75rem;
+		box-sizing: border-box;
+		min-height: 3.6rem;
 		padding: 0.5rem 0;
 		text-decoration: none;
 		color: inherit;
@@ -611,6 +618,13 @@
 	}
 	.exercise-row:hover {
 		background: var(--color-surface-hover);
+	}
+	.exercise-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		flex: 1;
+		min-width: 0;
 	}
 	.exercise-name {
 		font-weight: 600;

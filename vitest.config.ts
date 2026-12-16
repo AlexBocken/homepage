@@ -37,6 +37,8 @@ export default defineConfig({
 			// SvelteKit's generated env module doesn't exist outside its build, so a
 			// unit test that reaches a `+server.ts` cannot resolve it. The stub
 			// carries fixture constants, matching the inlined static variables.
+			// Served by a plugin in vite.config.ts: no animations, unless a test mocks it.
+			'virtual:exercise-motion': resolve('./tests/mocks/exerciseMotion.ts'),
 			'$app/env/private': resolve('./tests/mocks/appEnvPrivate.ts'),
 			// Same for `$app/env`; tests that care about `browser` vi.mock it.
 			'$app/env': resolve('./tests/mocks/appEnvironment.ts')
