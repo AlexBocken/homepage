@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "incline-push-up",
-	"catalogId": "exr_41n2hXXpvbykPY3q",
 	"title": "Incline Push-Up",
 	"notes": "Hands on a bench, chest down to it, body in one line.",
 	"views": [

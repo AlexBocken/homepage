@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "clap-push-up",
-	"catalogId": "exr_41n2hkmMrSwcHkZ8",
 	"title": "Clap Push-Up",
 	"notes": "A push-up that throws the upper body off the floor, a clap in the air, and a soft landing on both hands.",
 	"views": [

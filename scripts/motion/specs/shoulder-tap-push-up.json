@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "shoulder-tap-push-up",
-	"catalogId": "exr_41n2hnAGfMhp95LQ",
 	"title": "Shoulder Tap Push-Up",
 	"notes": "A push-up, then one hand taps the opposite shoulder, alternating. Hips level.",
 	"views": ["side", "front"],

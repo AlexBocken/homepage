@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "front-plank-toe-tap",
-	"catalogId": "exr_41n2htzPyjcc3Mt2",
 	"title": "Plank Toe Tap",
 	"notes": "High plank; one foot at a time taps the floor out to the side. Hips still.",
 	"views": ["side", "front"],

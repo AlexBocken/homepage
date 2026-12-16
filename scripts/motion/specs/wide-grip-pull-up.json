@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "wide-grip-pull-up",
-	"catalogId": "exr_41n2hftBVLiXgtRQ",
 	"title": "Wide-Grip Pull-up",
 	"notes": "Overhand, about one and a half shoulder widths. From a full hang, chin over the bar.",
 	"views": ["side", "back"],

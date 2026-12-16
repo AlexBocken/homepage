@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "right-hook-boxing",
-	"catalogId": "exr_41n2hwio5ECAfLuS",
 	"title": "Right Hook (Boxing)",
 	"notes": "Left foot in front. Pivots on the back foot, the arm follows in a flat arc.",
 	"views": ["side", "front"],

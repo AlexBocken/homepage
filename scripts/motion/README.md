@@ -83,7 +83,8 @@ Likewise `boots.blend`, the hiking boots: `blender/boots.py` makes it, `lib/sole
 
 `lib/figure.py` holds its joints and `HEIGHT` (1.85 m; equipment keeps its real size).
 `lib/character.py` adds twist and elbow helpers and gripping fingers. The highlighted muscles are
-`target` (the site's blue) and `secondaryMuscles` (a lighter blue) from `src/lib/data/exercises.ts`.
+`target` with any `alsoTargets` (the site's blue) and `secondaryMuscles` (a lighter blue) from `src/lib/data/exercises.ts`, which
+`lib/muscles.py` reads with `node`.
 
 `render` is the final look (`blender/studio.py`): a white floor and surroundings light the
 body but are hidden from the camera, so it floats on a transparent background. The laptop

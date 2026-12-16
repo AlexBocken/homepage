@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-incline-one-arm-hammer-press",
-	"catalogId": "exr_41n2haNJ3NA8yCE2",
 	"title": "One-Arm Neutral-Grip Incline Press",
 	"notes": "One dumbbell, palm in, down to a right angle at the elbow; the rest of the body stays still.",
 	"views": ["side", "front"],

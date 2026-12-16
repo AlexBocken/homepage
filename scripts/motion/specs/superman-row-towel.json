@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "superman-row-towel",
-	"catalogId": "exr_41n2hWxnJoGwbJpa",
 	"title": "Superman Row with Towel",
 	"notes": "Lying face down, chest, arms and legs stay off the floor while the taut towel goes to the chest and out again.",
 	"views": ["side", "front"],

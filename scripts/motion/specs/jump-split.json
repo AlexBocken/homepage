@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "jump-split",
-	"catalogId": "exr_41n2hUVNhvcS73Dt",
 	"title": "Jump Split",
 	"notes": "From a deep lunge straight up, the legs change places in the air, and down into the next lunge.",
 	"views": ["side", "front"],

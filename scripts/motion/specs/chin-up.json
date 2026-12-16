@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "chin-up",
-	"catalogId": "exr_41n2hXszY7TgwKy4",
 	"title": "Chin-up",
 	"notes": "Underhand grip at shoulder width, from a full hang, chin over the bar.",
 	"views": ["side", "back"],

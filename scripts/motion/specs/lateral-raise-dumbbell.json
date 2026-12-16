@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "lateral-raise-dumbbell",
-	"catalogId": "exr_41n2hjuGpcex14w7",
 	"title": "Dumbbell Lateral Raise",
 	"notes": "Nearly straight arms to shoulder height, not higher.",
 	"views": [

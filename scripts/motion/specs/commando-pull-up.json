@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "commando-pull-up",
-	"catalogId": "exr_41n2hVCJfpAvJcdU",
 	"title": "Commando Pull-up",
 	"notes": "Along the bar, one hand in front of the other. The head passes the bar on alternating sides, a shoulder comes up to it.",
 	"views": ["side", "back"],

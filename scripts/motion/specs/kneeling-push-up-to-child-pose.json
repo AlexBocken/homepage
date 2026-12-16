@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "kneeling-push-up-to-child-pose",
-	"catalogId": "exr_41n2hpnZ6oASM662",
 	"title": "Kneeling Push-Up to Child's Pose",
 	"notes": "A push-up on the knees, then the hips back over the heels with long arms.",
 	"views": [

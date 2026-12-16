@@ -60,7 +60,6 @@ scripts/.cache/
 /imgs/
 /*.pdf
 /scripts/e2e/insp.mjs
-static/fitness/exercises/**/*.mp4.mdl
 src-tauri/icons/_safezone_template_*.png
 src-tauri/target/
 src-tauri/*.keystore

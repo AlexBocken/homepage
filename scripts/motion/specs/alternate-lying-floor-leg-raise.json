@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "alternate-lying-floor-leg-raise",
-	"catalogId": "exr_41n2hqfZb8UHBvB9",
 	"title": "Alternating Lying Leg Raise",
 	"notes": "One straight leg at a time to a right angle with the body; the other one and the lower back stay down.",
 	"views": ["side", "front"],

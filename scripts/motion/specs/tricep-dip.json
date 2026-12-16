@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "tricep-dip",
-	"catalogId": "exr_41n2hadQgEEX8wDN",
 	"title": "Tricep Dip",
 	"notes": "Parallel bars, torso upright, elbows straight back.",
 	"views": ["side", "back"],

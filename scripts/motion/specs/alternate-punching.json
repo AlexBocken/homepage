@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "alternate-punching",
-	"catalogId": "exr_41n2hezAZ6CdkAcM",
 	"title": "Alternating Punches",
 	"notes": "Fists at the chin, straight punches left and right from a still stance.",
 	"views": ["side", "front"],

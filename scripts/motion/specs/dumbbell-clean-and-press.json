@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-clean-and-press",
-	"catalogId": "exr_41n2hXfpvSshoXWG",
 	"title": "Dumbbell Clean and Press",
 	"notes": "From the sides to the shoulders in one pull, palms forward, press, hold, and down in two stages.",
 	"views": [

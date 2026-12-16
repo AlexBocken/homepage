@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "romanian-deadlift-dumbbell",
-	"catalogId": "exr_41n2hn8rpbYihzEW",
 	"title": "Dumbbell Romanian Deadlift",
 	"notes": "Dumbbells in front of the thighs and down along the legs.",
 	"views": ["side", "back"],

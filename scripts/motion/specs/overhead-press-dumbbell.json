@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "overhead-press-dumbbell",
-	"catalogId": "exr_41n2hs6camM22yBG",
 	"title": "Dumbbell Overhead Press",
 	"notes": "From beside the shoulders to together overhead.",
 	"views": ["side", "front"],

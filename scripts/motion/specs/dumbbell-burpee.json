@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-burpee",
-	"catalogId": "exr_41n2hTaeNKWhMQHH",
 	"title": "Dumbbell Burpee",
 	"notes": "Hands stay on the dumbbells, feet back and in, then up with the dumbbells overhead.",
 	"views": [

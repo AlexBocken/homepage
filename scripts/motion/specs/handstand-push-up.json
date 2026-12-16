@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "handstand-push-up",
-	"catalogId": "exr_41n2hushK9NGVfyK",
 	"title": "Handstand Push-Up",
 	"notes": "A free handstand, two reps as recorded: long from the hands to the feet, the crown of the head touches the floor in front of the hands.",
 	"views": ["side", "front"],

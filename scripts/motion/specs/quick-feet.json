@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "quick-feet",
-	"catalogId": "exr_41n2hSMjcavNjk3c",
 	"title": "Quick Feet",
 	"notes": "A low, slightly leaning stance; the feet leave the floor by a few centimetres, as quickly as possible.",
 	"views": ["side", "front"],

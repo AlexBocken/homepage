@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "palms-in-incline-bench-press",
-	"catalogId": "exr_41n2hsVHu7B1MTdr",
 	"title": "Neutral-Grip Incline Dumbbell Press",
 	"notes": "Palms facing each other, elbows close to the body, down until the dumbbells are just over the chest.",
 	"views": ["side", "front"],

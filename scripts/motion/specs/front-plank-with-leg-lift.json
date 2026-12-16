@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "front-plank-with-leg-lift",
-	"catalogId": "exr_41n2hKoQnnSRPZrE",
 	"title": "Plank with Leg Lift",
 	"notes": "Forearm plank; one straight leg at a time lifts a little over 20 degrees, the hips stay level.",
 	"views": ["side", "front"],

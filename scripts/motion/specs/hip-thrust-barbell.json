@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "hip-thrust-barbell",
-	"catalogId": "exr_41n2hxxePSdr5oN1",
 	"title": "Barbell Hip Thrust",
 	"notes": "Shoulder blades on the bench, hips up until trunk and thighs are level, shins upright at the top.",
 	"views": [

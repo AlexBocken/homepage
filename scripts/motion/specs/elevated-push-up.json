@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "elevated-push-up",
-	"catalogId": "exr_41n2hNfaYkEKLQHK",
 	"title": "Deficit Push-Up",
 	"notes": "Each hand on a block, chest sinks between them below the hands.",
 	"views": [

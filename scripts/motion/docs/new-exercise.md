@@ -1,7 +1,8 @@
 # A new exercise, from a video to the site
 
 The whole way, in the order that works. Setup (GPU host, purchased models) is in the [README](../README.md);
-icons have [their own page](icons.md). `<slug>` is the id in `src/lib/data/exercises.ts`.
+icons have [their own page](icons.md). `<slug>` is the id in `src/lib/data/exercises.ts`;
+a new exercise needs its entry there and its text in `exerciseTexts.ts` first.
 
 An hour or two per exercise at first; nine took one sitting once the tools below existed. Most of that time is
 step 5. The machine does the rest.
@@ -194,7 +195,7 @@ pnpm motion render <slug> --proof      # under a minute, on the GPU host -> moti
 Start and turnaround in the final look, on both page colours. The question is whether the **worked muscles** can be
 seen all the time. If not, set a direction in `ANGLES` (`blender/studio.py`), in the same axes as the icon views.
 Wrists and ankles are too small in a picture of the whole body: an entry in `CLOSE` there takes the camera to the joints named in it.
-Which muscles light up comes from `target` and `secondaryMuscles` in `exercises.ts`, as in the muscle map.
+Which muscles light up comes from `target`, `alsoTargets` and `secondaryMuscles` in `exercises.ts`, as in the muscle map.
 
 ## 9. Render
 

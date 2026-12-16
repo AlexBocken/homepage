@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "hammer-curl-cable",
-	"catalogId": "exr_41n2hGioS8HumEF7",
 	"title": "Cable Hammer Curl",
 	"notes": "Rope on a low pulley, thumbs up, elbows at the ribs.",
 	"views": ["side", "front"],

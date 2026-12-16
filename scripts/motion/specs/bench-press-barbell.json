@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "bench-press-barbell",
-	"catalogId": "exr_41n2hxnFMotsXTj3",
 	"title": "Barbell Bench Press",
 	"notes": "Flat bench, feet flat on the floor, shoulder blades retracted. Film from the side at bench height. Touch the lower chest, press to lockout.",
 	"views": ["side", "front"],

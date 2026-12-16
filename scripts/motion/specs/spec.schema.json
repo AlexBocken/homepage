@@ -12,11 +12,6 @@
 			"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
 			"description": "Internal exercise id from src/lib/data/exercises.ts."
 		},
-		"catalogId": {
-			"type": "string",
-			"pattern": "^exr_",
-			"description": "ExerciseDB id when the exercise has one (src/lib/data/exercisedb-map.ts)."
-		},
 		"title": { "type": "string" },
 		"notes": { "type": "string", "description": "Coaching cues and recording hints for whoever films it." },
 		"views": {

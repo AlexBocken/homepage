@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-decline-one-arm-hammer-press",
-	"catalogId": "exr_41n2hZ7uoN5JnUJY",
 	"title": "One-Arm Neutral-Grip Decline Press",
 	"notes": "One dumbbell, palm in, elbow close to the body, down to a right angle at the elbow.",
 	"views": ["side", "front"],

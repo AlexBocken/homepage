@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "split-squat",
-	"catalogId": "exr_41n2hHRszDHarrxK",
 	"title": "Split Squat",
 	"notes": "Staggered stance, trunk upright, down until the front knee is at 90 degrees and the back knee just above the floor.",
 	"views": ["side", "front"],

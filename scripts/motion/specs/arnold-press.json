@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "arnold-press",
-	"catalogId": "exr_41n2hMRXm49mM62z",
 	"title": "Arnold Press",
 	"notes": "Palms to the face and elbows in front at the bottom, palms forward overhead.",
 	"views": ["side", "front"],

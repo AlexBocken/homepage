@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "left-hook-boxing",
-	"catalogId": "exr_41n2hM8vgMA6MREd",
 	"title": "Left Hook (Boxing)",
 	"notes": "Left foot in front. Hip and shoulder turn first, the arm follows in a flat arc.",
 	"views": ["side", "front"],

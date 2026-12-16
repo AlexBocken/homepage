@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "chest-dip",
-	"catalogId": "exr_41n2hkK8hGAcSnW7",
 	"title": "Chest Dip",
 	"notes": "Parallel bars, slight forward lean, knees bent behind. Film from the side. Upper arms to about horizontal.",
 	"views": ["side", "front"],

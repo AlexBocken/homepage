@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "right-cross-boxing",
-	"catalogId": "exr_41n2hdo2vCtq4F3E",
 	"title": "Right Cross (Boxing)",
 	"notes": "Left foot in front. Pivots on the back foot, the right arm straight ahead.",
 	"views": ["side", "front"],

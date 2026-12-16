@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-jumping-squat",
-	"catalogId": "exr_41n2huf7mAC2rhfC",
 	"title": "Dumbbell Jump Squat",
 	"notes": "Down until the thighs are level, jump, the dumbbells swing up to the shoulders, land softly.",
 	"views": [

@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "l-pull-up",
-	"catalogId": "exr_41n2hxg75dFGERdp",
 	"title": "L-Pull-up",
 	"notes": "Straight legs level all the time, chin over the bar.",
 	"views": ["side", "back"],

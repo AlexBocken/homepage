@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "cross-body-hammer-curl",
-	"catalogId": "exr_41n2hgCHNgtVLHna",
 	"title": "Cross-Body Hammer Curl",
 	"notes": "One arm at a time, up to the opposite shoulder, palm towards the trunk, upper arm still.",
 	"views": [

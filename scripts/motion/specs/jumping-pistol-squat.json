@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "jumping-pistol-squat",
-	"catalogId": "exr_41n2hGRSg9WCoTYT",
 	"title": "Jumping Pistol Squat",
 	"notes": "All the way down on one leg, the other one straight out in front, then up into a jump and back down on the same foot.",
 	"views": ["side", "front"],

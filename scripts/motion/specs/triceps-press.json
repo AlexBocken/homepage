@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "triceps-press",
-	"catalogId": "exr_41n2hLA8xydD4dzE",
 	"title": "Bodyweight Triceps Extension",
 	"notes": "Hands on a low bar, body in one line. Only the elbows bend, pointing ahead, until the head is down at the hands.",
 	"views": ["side", "front"],

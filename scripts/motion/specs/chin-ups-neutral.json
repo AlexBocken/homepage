@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "chin-ups-neutral",
-	"catalogId": "exr_41n2hd6SThQhAdnZ",
 	"title": "Neutral-Grip Pull-up",
 	"notes": "Palms facing each other on two parallel handles. From a full hang, chin over the handles.",
 	"views": ["side", "back"],

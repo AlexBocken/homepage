@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "dumbbell-stiff-leg-deadlift",
-	"catalogId": "exr_41n2hQp1pR7heQq9",
 	"title": "Dumbbell Stiff-Leg Deadlift",
 	"notes": "Knees almost straight all the way, dumbbells close to the legs, back straight.",
 	"views": [

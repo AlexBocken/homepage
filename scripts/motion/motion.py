@@ -33,7 +33,7 @@ EQUIPMENT = ASSETS / 'equipment' / 'source' / 'equipment.blend'
 BODY = ASSETS / 'ecorche' / 'build' / 'body.blend'
 sys.path.insert(0, str(HERE))
 
-from lib import cardio, choreo, pipeline, spec as specs, synth  # noqa: E402
+from lib import cardio, choreo, muscles, pipeline, spec as specs, synth  # noqa: E402
 
 
 def load_env() -> None:
@@ -509,12 +509,8 @@ def icons(slugs: list[str]) -> bool:
 
 
 def catalogue() -> set[str]:
-	"""The ids of all exercises on the site: the hand-written ones and those from ExerciseDB."""
-	data = REPO / 'src' / 'lib' / 'data'
-	own = re.findall(r"^\t\tid: '([^']+)'", (data / 'exercises.ts').read_text(), re.M)
-	mapped = re.search(r'exerciseDbMap.*?^};', (data / 'exercisedb-map.ts').read_text(), re.M | re.S)[0]
-	retired = re.search(r'retiredExercises.*?\]\)', (data / 'exerciseAliases.ts').read_text(), re.S)[0]
-	return {*own, *re.findall(r"^\t'exr_\w+': *'([^']+)'", mapped, re.M)} - set(re.findall(r"^\t'([^']+)',", retired, re.M))
+	"""The ids of all exercises on the site, without the retired ones."""
+	return {slug for slug, e in muscles.exercises().items() if not e.get('retired')}
 
 
 def status(missing: bool = False) -> None:

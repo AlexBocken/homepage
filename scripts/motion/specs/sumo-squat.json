@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "sumo-squat",
-	"catalogId": "exr_41n2hYAP9oGEZk2P",
 	"title": "Sumo Squat",
 	"notes": "Wide stance, toes out about 45 degrees, knees over the toes, chest up, thighs to parallel.",
 	"views": ["side", "front"],

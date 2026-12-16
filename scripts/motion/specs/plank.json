@@ -1,7 +1,6 @@
 {
 	"$schema": "./spec.schema.json",
 	"slug": "plank",
-	"catalogId": "exr_41n2hXQw5yAbbXL8",
 	"title": "Plank",
 	"notes": "Forearm plank, elbows under the shoulders, straight line from head to heels. Film from the side at floor level. Hold still for 10 s.",
 	"views": ["side", "front"],
