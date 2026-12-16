@@ -1,0 +1,56 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "side-toe-touching",
+	"title": "Side Toe Touching",
+	"notes": "Feet wide: the trunk tips to one side, that hand to that foot, the other arm up. Sides alternate.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "trunk_lean",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 45,
+			"why": "Down to the foot"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"max": 8,
+			"why": "Upright between sides"
+		},
+		{
+			"metric": "spine_flexion",
+			"agg": "max",
+			"max": 30,
+			"why": "Back as straight as it can be"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 25,
+			"why": "Arms straight"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 20,
+			"why": "Legs straight"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

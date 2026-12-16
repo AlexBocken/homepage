@@ -1,0 +1,48 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "kneeling-push-up-to-child-pose",
+	"catalogId": "exr_41n2hpnZ6oASM662",
+	"title": "Kneeling Push-Up to Child's Pose",
+	"notes": "A push-up on the knees, then the hips back over the heels with long arms.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 90,
+			"why": "A full push-up"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 118,
+			"why": "Hips back over the heels"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "max",
+			"min": 115,
+			"why": "Chest down onto the thighs"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "min",
+			"max": 20,
+			"why": "Head to knees in one line in the push-up"
+		}
+	]
+}

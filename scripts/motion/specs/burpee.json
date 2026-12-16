@@ -1,0 +1,34 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "burpee",
+	"title": "Burpee",
+	"notes": "Hands down, feet back, one push-up, feet in, jump with the arms overhead.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.6,
+			"why": "From the floor into the air"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 80,
+			"why": "A real push-up"
+		}
+	]
+}

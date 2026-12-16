@@ -1,0 +1,47 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "kneeling-rotational-push-up",
+	"catalogId": "exr_41n2hSvEPVntpxSG",
+	"title": "Kneeling Rotational Push-Up",
+	"notes": "A push-up on the knees, then the trunk turns and one arm goes up to the ceiling. Sides alternate.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"min": 90,
+			"why": "Chest down to the floor"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"max": 20,
+			"why": "Supporting arm straight"
+		},
+		{
+			"metric": "chest_turn",
+			"agg": "range",
+			"min": 60,
+			"why": "The trunk turns to both sides"
+		},
+		{
+			"metric": "shoulder_elevation_r",
+			"agg": "max",
+			"min": 75,
+			"why": "Arm up to the ceiling"
+		}
+	]
+}

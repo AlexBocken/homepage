@@ -1,0 +1,61 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "supination-bar-suspension-stretch",
+	"title": "Supinated Bar Lean-Back",
+	"notes": "Underhand on a fixed bar, feet flat, leaning back from straight arms.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"props": [
+		{
+			"type": "bar"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "bar",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "bar",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "p5",
+			"max": 14,
+			"why": "Straight arms"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 10,
+			"why": "The body is one line"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"min": 12,
+			"why": "Leaning back"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 3,
+			"why": "Even left/right"
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "single-leg-squat-with-support",
+	"catalogId": "exr_41n2hsSnmS946i2k",
+	"title": "Single-Leg Squat with Support",
+	"notes": "One hand on a support, the free leg forward, down until the thigh is about level.",
+	"views": ["side", "front"],
+	"ground": {"mode": "feet", "lock_feet": false},
+	"props": [
+		{ "type": "post", "side": "right", "height_m": 1.5 }
+	],
+	"cycle": {"type": "rep", "driver": "knee_flexion_l", "start": "min"},
+	"checks": [
+		{ "metric": "knee_flexion_l", "agg": "max", "min": 85, "max": 115, "why": "Thigh about level" },
+		{ "metric": "knee_flexion_l", "agg": "min", "max": 20, "why": "The leg straightens at the top" },
+		{ "metric": "knee_flexion_r", "agg": "max", "max": 20, "why": "The free leg stays straight" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 38, "why": "Chest up" }
+	]
+}

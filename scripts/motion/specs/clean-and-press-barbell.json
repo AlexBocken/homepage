@@ -1,0 +1,33 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "clean-and-press-barbell",
+	"title": "Clean and Press",
+	"notes": "One pull to the shoulders, dip and drive overhead, back to the floor.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "barbell",
+			"anchor": "palms"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "wrist_height",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "wrist_height",
+			"agg": "range",
+			"min": 1.5,
+			"why": "From the floor to overhead"
+		}
+	]
+}

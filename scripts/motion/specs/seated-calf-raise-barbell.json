@@ -1,0 +1,70 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-calf-raise-barbell",
+	"catalogId": "exr_41n2hTs4q3ihihZs",
+	"title": "Barbell Seated Calf Raise",
+	"notes": "At the end of a bench, balls of the feet on a block, bar on the thighs just behind the knees.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "step",
+			"height_m": 0.08
+		},
+		{
+			"type": "sit_bench",
+			"name": "bench",
+			"lengthwise": true,
+			"pad_gap_m": 0.158,
+			"shift_m": -0.45
+		},
+		{
+			"type": "barbell",
+			"anchor": "palms",
+			"plate_radius_m": 0.165
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "barbell",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "barbell",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "ankle_angle",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "ankle_angle",
+			"agg": "range",
+			"min": 35,
+			"why": "Full range"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "Trunk stays still"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"min": 70,
+			"why": "Knees bent: the soleus works"
+		}
+	]
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "mountain-climber",
+	"title": "Mountain Climber",
+	"notes": "Shoulders over the hands, hips level, knees to the chest in turns.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "hip_flexion_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 20,
+			"why": "Arms straight"
+		}
+	]
+}

@@ -1,0 +1,54 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "bodyweight-single-leg-deadlift",
+	"title": "Single-Leg Deadlift",
+	"notes": "A hinge at the hips on one leg, the back straight, the free leg behind in line with the trunk, until both are level.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "trunk_lean",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 78,
+			"max": 92,
+			"why": "Trunk level with the floor"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"max": 8,
+			"why": "Upright between reps"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"min": 12,
+			"max": 28,
+			"why": "The standing leg slightly bent"
+		},
+		{
+			"metric": "spine_flexion",
+			"agg": "max",
+			"max": 12,
+			"why": "Back straight"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 35,
+			"why": "Arms hang"
+		}
+	]
+}

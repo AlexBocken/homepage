@@ -1,0 +1,53 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "sissy-squat",
+	"title": "Sissy Squat",
+	"notes": "Heels up, knees forward, one line from the knees to the head. One hand on a post.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "post",
+			"side": "right",
+			"height_m": 1.6
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 120,
+			"why": "Deep"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"max": 14,
+			"why": "Standing tall between reps"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "max",
+			"max": 35,
+			"why": "Hips stay open"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 45,
+			"max": 62,
+			"why": "Leans back with the thighs"
+		}
+	]
+}

@@ -1,0 +1,46 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "farmers-walk",
+	"title": "Farmer's Walk",
+	"notes": "Tall, shoulders down, short steps. Walks on the spot.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min",
+		"min_range": 5
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 10,
+			"why": "Trunk upright"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 15,
+			"why": "Arms hang straight"
+		}
+	]
+}

@@ -21,6 +21,8 @@ HAND = ('wrist', 'thumb', 'index', 'middle', 'ring', 'little')
 
 
 def points(o):
+	if any(m.type == 'ARMATURE' for m in o.modifiers):  # worn, like boots
+		o = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
 	m = np.array(o.matrix_world)
 	co = np.array([v.co for v in o.data.vertices])
 	return co @ m[:3, :3].T + m[:3, 3]

@@ -22,8 +22,10 @@ REST = 0.2  # seconds that a rep stays in its start pose: people rest between re
 
 # Exercise: (clip, the joint measure that sets the pace, how much slower than filmed, longest hold in seconds).
 # Slower where the clip shows a working set rather than a demonstration.
+# Slower as a pair: the way out and the way back, where the clip hurries back under its weight.
+# A measure 'name:own' is read from <clip>/name.npy, followed in the picture where the tracker lost the limb; own is ours.
+# Not here: the squats, which follow their clips joint by joint (lib/reps.py), and the glute bridge. Its hip angle passes straight on the way up and counts back again, so it can't tell how far up the hips are.
 CLIPS = {
-	'squat-barbell': ('yt-squat-1', 'pelvis_height', 1.25, 0.3),
 	'bench-press-barbell': ('yt-bench-1', 'elbow_flexion', 1.6, 0.2),
 	'deadlift-barbell': ('yt-deadlift-1', 'hip_flexion', 1.0, 0.4),
 	'romanian-deadlift-barbell': ('yt-rdl-1', 'hip_flexion', 1.2, 0.2),
@@ -34,8 +36,6 @@ CLIPS = {
 	'pull-up': ('yt-pullup-2', 'elbow_flexion', 1.0, 0.25),
 	'lat-pulldown-cable': ('yt-pulldown-1', 'elbow_flexion', 1.0, 0.3),
 	'cable-crossover': ('yt-crossover-1', 'wrist_spread', 1.15, 0.25),
-	'decline-crunch': ('yt-decline-crunch-1', 'hip_flexion', 1.0, 0.3),
-	'bulgarian-split-squat-dumbbell': ('yt-split-squat-1', 'pelvis_height', 1.25, 0.35),
 	'incline-bench-press-barbell': ('yt-incline-bench-1', 'elbow_flexion', 1.4, 0.2),
 	'skullcrusher-dumbbell': ('yt-skullcrusher-1', 'elbow_flexion', 1.15, 0.2),
 	'calf-raise-standing': ('yt-calf-raise-1', 'ankle_angle', 1.4, 0.3),
@@ -43,25 +43,33 @@ CLIPS = {
 	'lateral-raise-dumbbell': ('yt-lateral-raise-1', 'shoulder_elevation', 1.2, 0.2),
 	'front-raise-dumbbell': ('yt-front-raise-1', 'shoulder_elevation', 1.2, 0.2),
 	'upright-row-barbell': ('yt-upright-row-1', 'elbow_flexion', 1.35, 0.2),
-	'goblet-squat-dumbbell': ('yt-goblet-squat-1', 'pelvis_height', 1.55, 0.3),
 	'hip-thrust-barbell': ('yt-hip-thrust-1', 'hip_flexion', 1.25, 0.35),
 	'incline-row-dumbbell': ('yt-incline-row-1', 'elbow_flexion', 1.0, 0.4),
 	'crunch': ('yt-crunch-1', 'spine_flexion', 1.15, 0.25),
-	'glute-bridge': ('yt-glute-bridge-1', 'hip_flexion', 0.9, 0.35),
-	'chest-fly-dumbbell': ('yt-chest-fly-1', 'wrist_spread', 0.75, 0.2),
+	'chest-fly-dumbbell': ('yt-chest-fly-1', 'wrist_spread', (0.85, 1.05), 0.2),
 	'overhead-tricep-extension-dumbbell': ('yt-overhead-extension-1', 'elbow_flexion', 1.0, 0.2),
 	'kickback-dumbbell': ('yt-kickback-1', 'elbow_flexion', 1.15, 0.25),
-	'squat': ('yt-air-squat-1', 'pelvis_height', 1.25, 0.2),
 	'leg-extension-machine': ('yt-leg-extension-1', 'knee_flexion', 1.65, 0.3),
 	'leg-press-machine': ('yt-leg-press-1', 'hip_flexion', 0.6, 0.2),
-	'tricep-pushdown-cable': ('yt-pushdown-1', 'elbow_flexion', 1.1, 0.25),
 	'face-pull-cable': ('yt-face-pull-1', 'elbow_flexion', 0.75, 0.3),
-	'seated-row-cable': ('yt-seated-row-1', 'elbow_flexion', 0.85, 0.25),
-	'front-squat-barbell': ('yt-front-squat-1', 'pelvis_height', 1.0, 0.3),
+	'seated-row-cable': ('yt-seated-row-1', 'elbow_flexion', (1.2, 1.55), 0.35),
 	'dumbbell-row': ('yt-dumbbell-row-1', 'wrist_height', 1.6, 0.25),
 	'reverse-fly-dumbbell': ('yt-reverse-fly-1', 'shoulder_elevation', 0.9, 0.2),
-	'hanging-leg-raise': ('yt-hanging-leg-raise-1', 'hip_flexion', 1.15, 0.2),
 	'push-up': ('yt-push-up-1', 'elbow_flexion', 1.5, 0.2),
+	'decline-crunch': ('yt-decline-crunch-1', 'trunk_lean', (1.1, 1.4), 0.3),
+	'tricep-pushdown-cable': ('yt-pushdown-1', 'elbow_flexion', (1.25, 1.8), 0.25),
+	'hanging-leg-raise': ('yt-hanging-leg-raise-1', 'hip_flexion', (1.2, 1.75), 0.2),
+	'concentration-curl-dumbbell': ('yt-concentration-curl-1', 'dumbbell_height:wrist_height', (0.30, 0.42), 0.3),
+	'preacher-curl-barbell': ('yt-preacher-curl-1', 'elbow_flexion', (1.15, 1.0), 0.25),
+	'cable-crunch': ('yt-cable-crunch-1', 'trunk_lean', (1.2, 1.4), 0.4),
+	't-bar-row': ('yt-t-bar-row-1', 'elbow_flexion', (1.5, 1.7), 0.35),
+	'hyperextension': ('yt-hyperextension-1', 'hip_flexion', (1.3, 1.45), 0.1),
+	'chest-fly-machine': ('yt-pec-deck-1', 'wrist_spread', (1.4, 1.8), 0.3),
+	'chest-press-machine': ('yt-chest-press-1', 'elbow_flexion', (1.5, 1.6), 0.2),
+	'lever-seated-calf-raise': ('yt-seated-calf-raise-1', 'ankle_angle', (1.4, 1.8), 0.5),
+	'rowing-machine': ('yt-rowing-1', 'handle_travel', (1.3, 1.8), 0.1),
+	'leg-curl-machine': ('yt-leg-curl-1', 'shoe_angle:knee_flexion', (1.1, 1.2), 0.3),
+	'russian-twist': ('yt-russian-twist-1', 'chest_turn', 1.1, 0.1),
 }
 
 
@@ -69,6 +77,9 @@ CLIPS = {
 EVEN_RETURN = {
 	'deadlift-barbell': ('wrist_height', 1.15),  # the lifter lowers slowly to the knees and then lets the bar drop
 }
+# Where an angle that fits hides a jump in what one sees moving: the joint whose speed may not exceed half as much again as its average.
+CALM = {'hip-thrust-barbell': 'pelvis', 'cable-crossover': 'left_wrist', 'chest-fly-dumbbell': 'left_wrist', 'lat-pulldown-cable': 'left_wrist',
+	'chest-fly-machine': 'left_wrist', 'concentration-curl-dumbbell': 'left_wrist', 'calf-raise-standing': 'left_ankle'}
 
 
 def load(name: str) -> np.ndarray:
@@ -84,24 +95,29 @@ def measure(clips: Path, own) -> dict:
 		if slug in stored and not (clips / clip / 'gvhmr.npz').exists():
 			out[slug] = stored[slug]  # its clip is gone: keep what was measured
 			continue
-		m = own(slug, metric)
+		m = own(slug, metric.split(':')[-1])
 		progress, reps = curve(clips / clip / 'gvhmr.npz', metric, m, slower, hold)
 		s = solve(progress, m)
 		if slug in EVEN_RETURN:
 			even, slow = EVEN_RETURN[slug]
 			s = even_return(s, own(slug, even), slow)
+		if slug in CALM:
+			s = calm(s, own(slug, f'path:{CALM[slug]}'))
 		out[slug] = {'clip': clip, 'phases_measured': len(reps), 's': [round(float(x), 4) for x in s]}
 	return out
 
 
-def curve(clip: Path, metric: str, own: np.ndarray, slower: float = 1.0, longest: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
+def curve(clip: Path, metric: str, own: np.ndarray, slower: float | tuple[float, float] = 1.0, longest: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
 	"""One average rep of a clip as the metric's progress, 0 -> 1 -> 0, and the length of each rep in seconds.
 
 	own: the metric in our body for s from 0 to 1; only its direction is used here."""
-	est = pipeline.load_estimate(clip)
-	q, pos = filters.resample(est['local_q'], est['root_pos'], est['fps'], FPS)
-	j, _ = skeleton.fk(q, pos, est['rest_joints'])
-	x = gaussian_filter1d(metrics.series(j, metric), 2.0)
+	if ':' in metric:
+		x = gaussian_filter1d(np.load(clip.with_name(metric.split(':')[0] + '.npy')), 2.0)
+	else:
+		est = pipeline.load_estimate(clip)
+		q, pos = filters.resample(est['local_q'], est['root_pos'], est['fps'], FPS)
+		j, _ = skeleton.fk(q, pos, est['rest_joints'])
+		x = gaussian_filter1d(metrics.series(j, metric), 2.0)
 	if own[-1] < own[0]:
 		x = -x
 	lo, hi = np.percentile(x, (3, 97))
@@ -131,7 +147,8 @@ def curve(clip: Path, metric: str, own: np.ndarray, slower: float = 1.0, longest
 	if not ways or not back:
 		raise ValueError(f'no complete rep in {clip}')
 	# A rep only goes one way at a time: no wobble.
-	out, home = np.maximum.accumulate(_average(ways, slower)), np.minimum.accumulate(_average(back, slower))
+	slow_out, slow_back = slower if isinstance(slower, tuple) else (slower, slower)
+	out, home = np.maximum.accumulate(_average(ways, slow_out)), np.minimum.accumulate(_average(back, slow_back))
 	# Nearly there and hardly moving counts as the hold, whose length is set below.
 	out = out[(out < 0.9) | (np.diff(out, append=2.0) > 0.005)]
 	hold = int(round(min(np.median(holds), longest * FPS)))
@@ -174,4 +191,29 @@ def even_return(s: np.ndarray, own: np.ndarray, slower: float) -> np.ndarray:
 	m = np.maximum.accumulate((own - own[0]) / (own[-1] - own[0])) + np.linspace(0, 1e-6, len(own))
 	home = np.interp(1 - way, m / m[-1], np.linspace(0, 1, len(m)))
 	s = gaussian_filter1d(np.concatenate([out, s[a + 1:b], home]), 1.5, mode='wrap')
+	return (s - s.min()) / np.ptp(s)
+
+
+def calm(s: np.ndarray, path: np.ndarray, most: float = 1.45) -> np.ndarray:
+	"""The same loop, its ways as long as before, without the rushes: the visible speed stays below `most` times its average
+	and builds up and dies down at the ends. path: how far that joint has come, for s = 0..1."""
+	s = np.roll(s, -int(np.argmin(s)))
+	s = np.append(s, s[0])
+	still = np.nonzero(s > 0.995)[0]
+	grid = np.linspace(0, 1, len(path))
+	path = path + np.linspace(0, 1e-6, len(path))
+	end = np.nonzero(s[still[-1]:] <= s[0] + 0.005)[0][0] + still[-1]
+
+	def way(part: np.ndarray) -> np.ndarray:
+		d = np.interp(part, grid, path)
+		u = (np.arange(len(d) - 1) + 0.5) / (len(d) - 1)
+		top = most * np.clip(np.minimum(u / 0.2, (1 - u) / 0.25), 0, 1)
+		v = np.abs(np.diff(d)) / abs(d[-1] - d[0]) * len(u)
+		for _ in range(50):
+			v = np.minimum(v, top)
+			v = v / v.mean()
+		return np.interp(d[0] + np.sign(d[-1] - d[0]) * np.r_[0, np.cumsum(v)] / v.sum() * abs(d[-1] - d[0]), path, grid)
+
+	s = np.concatenate([way(s[:still[0] + 1]), s[still[0] + 1:still[-1]], way(s[still[-1]:end + 1]), s[end + 1:]])[:-1]
+	s = gaussian_filter1d(s, 1.2, mode='wrap')
 	return (s - s.min()) / np.ptp(s)

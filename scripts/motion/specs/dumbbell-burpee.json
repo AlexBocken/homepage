@@ -1,0 +1,71 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "dumbbell-burpee",
+	"catalogId": "exr_41n2hTaeNKWhMQHH",
+	"title": "Dumbbell Burpee",
+	"notes": "Hands stay on the dumbbells, feet back and in, then up with the dumbbells overhead.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 90,
+			"why": "Down into a squat"
+		},
+		{
+			"metric": "body_line",
+			"agg": "min",
+			"max": 8,
+			"why": "Straight line in the push-up position"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.4,
+			"why": "Stands up every time"
+		},
+		{
+			"metric": "wrist_height",
+			"agg": "max",
+			"min": 1.95,
+			"why": "Dumbbells overhead"
+		}
+	]
+}

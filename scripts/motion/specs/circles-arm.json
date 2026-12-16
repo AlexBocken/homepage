@@ -1,0 +1,52 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "circles-arm",
+	"title": "Arm Circles",
+	"notes": "Straight arms out at shoulder height, circles that grow, forwards and then backwards.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "shoulder_elevation",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "shoulder_elevation",
+			"agg": "min",
+			"min": 55,
+			"max": 75,
+			"why": "Circles around shoulder height"
+		},
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"min": 105,
+			"max": 125,
+			"why": "Circles around shoulder height"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 15,
+			"why": "Arms straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 7,
+			"why": "Upright"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

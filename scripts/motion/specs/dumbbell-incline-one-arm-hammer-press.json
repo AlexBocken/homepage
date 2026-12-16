@@ -1,0 +1,24 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "dumbbell-incline-one-arm-hammer-press",
+	"catalogId": "exr_41n2haNJ3NA8yCE2",
+	"title": "One-Arm Neutral-Grip Incline Press",
+	"notes": "One dumbbell, palm in, down to a right angle at the elbow; the rest of the body stays still.",
+	"views": ["side", "front"],
+	"ground": {"mode": "feet"},
+	"props": [
+		{ "type": "sloped_bench", "name": "bench", "slope_deg": -34, "pad_gap_m": 0.148, "ends_m": [-0.86, -0.05], "seat_m": [-0.13, 0.24] },
+		{ "type": "dumbbell", "name": "dumbbell_left", "side": "left" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "dumbbell_left", "max_cm": 10 }
+	],
+	"cycle": {"type": "rep", "driver": "elbow_flexion_l", "start": "min"},
+	"checks": [
+		{ "metric": "trunk_lean", "agg": "min", "min": 45, "why": "Lying back on the incline" },
+		{ "metric": "elbow_flexion_l", "agg": "max", "min": 85, "max": 108, "why": "Down to a right angle" },
+		{ "metric": "elbow_flexion_l", "agg": "min", "max": 25, "why": "Arm extended at the top" },
+		{ "metric": "elbow_flexion_r", "agg": "range", "max": 6, "why": "The other arm rests" },
+		{ "metric": "foot_slide_cm", "max": 3, "why": "Feet stay planted", "level": "warn" }
+	]
+}

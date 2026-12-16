@@ -1,0 +1,42 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-straight-leg-calf-stretch",
+	"title": "Seated Straight-Leg Calf Stretch",
+	"notes": "Both legs straight, the hands draw the toes back.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.3,
+				1.1
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 12,
+			"why": "Straight legs"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 3,
+			"why": "Even left/right"
+		}
+	]
+}

@@ -1,0 +1,39 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "ankle-plantar-flexion-articulations",
+	"title": "Ankle Plantar Flexion",
+	"notes": "Both heels up off the floor, the toes stay; held, then slowly down.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "ankle_angle",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "ankle_angle",
+			"agg": "range",
+			"min": 30,
+			"why": "Heels really rise"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 8,
+			"why": "Knees straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 6,
+			"why": "Upright"
+		}
+	]
+}

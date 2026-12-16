@@ -1,0 +1,39 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "ab-wheel-rollout",
+	"title": "Ab Wheel Rollout",
+	"notes": "From the knees, back rounded or flat but never sagging, arms straight.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "ab_wheel"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "wrist_height",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 22,
+			"why": "Arms straight"
+		},
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"min": 120,
+			"why": "Rolls far out"
+		}
+	]
+}

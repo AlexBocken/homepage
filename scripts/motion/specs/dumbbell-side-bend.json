@@ -1,0 +1,23 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "dumbbell-side-bend",
+	"catalogId": "exr_41n2hTCBiQVsEfZ7",
+	"title": "Dumbbell Side Bend",
+	"notes": "One dumbbell, the other hand on the waist. Only the waist bends, straight to the side, about 30 degrees.",
+	"views": ["front", "side"],
+	"ground": {"mode": "feet"},
+	"props": [
+		{ "type": "dumbbell", "name": "dumbbell_right", "side": "right" }
+	],
+	"contacts": [
+		{ "joint": "right_wrist", "prop": "dumbbell_right", "max_cm": 10 }
+	],
+	"cycle": {"type": "rep", "driver": "head_height", "start": "max", "min_range": 0.05},
+	"checks": [
+		{ "metric": "trunk_lean", "agg": "max", "min": 22, "max": 36, "why": "Bent to the side by about 30 degrees" },
+		{ "metric": "elbow_flexion_r", "agg": "max", "max": 25, "why": "The weight hangs from a straight arm" },
+		{ "metric": "knee_flexion", "agg": "max", "max": 15, "why": "Only the waist bends" },
+		{ "metric": "pelvis_height", "agg": "range", "max": 0.02, "why": "The hips stay where they are" },
+		{ "metric": "foot_slide_cm", "max": 3, "why": "Feet stay planted", "level": "warn" }
+	]
+}

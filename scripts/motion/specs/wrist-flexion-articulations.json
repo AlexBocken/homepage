@@ -1,0 +1,49 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "wrist-flexion-articulations",
+	"title": "Wrist Flexion",
+	"notes": "Palm up with a light dumbbell, only the hand bends up; held, then slowly down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left",
+			"length": 0.26
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min",
+		"min_range": 0
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "range",
+			"max": 4,
+			"why": "Elbow and forearm still"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "mean",
+			"min": 72,
+			"max": 98,
+			"why": "Forearm level"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 2,
+			"why": "Only the arm moves, the trunk is still"
+		}
+	]
+}

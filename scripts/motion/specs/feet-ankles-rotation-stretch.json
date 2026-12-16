@@ -1,0 +1,43 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "feet-ankles-rotation-stretch",
+	"title": "Foot and Ankle Rotation Stretch",
+	"notes": "Sitting, one straight leg lifted: the foot circles at the ankle, both ways.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.55,
+				1.12
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "ankle_angle_l",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "ankle_angle_l",
+			"agg": "range",
+			"min": 30,
+			"why": "Real circles"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 18,
+			"why": "Leg straight or slightly bent"
+		}
+	]
+}

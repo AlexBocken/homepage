@@ -116,29 +116,34 @@ class Body:
 		off = np.broadcast_to(REST[i] - REST[p], (self.T, 3))
 		self.pos[:, i] = self.pos[:, p] + quat.rotate(self.world[:, p], off)
 
-	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0, twist=0.0, tilt=0.0):
+	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0, twist=0.0, tilt=0.0, turn=0.0, drop=0.0, face=0.0):
 		"""Pelvis position and trunk angles, in degrees; positive pitches forward.
 
 		lean: pelvis pitch. spine: extra forward bend spread over the three spine joints.
 		head: world pitch of the head. shrug / protract: shoulder girdle up / forward.
 		side: the chest leans towards the left (+x) over a level pelvis. twist: the chest turns to the left; the head a little less.
 		tilt: the head leans towards the left shoulder.
+		face: the head alone turns to the left.
+		turn: the pelvis turns to the left. drop: its left side hangs lower. The spine evens both out up to the chest.
 		"""
 		lean, spine, head = (np.broadcast_to(np.asarray(a, float), (self.T,)) for a in (lean, spine, head))
 		# One breath per loop, and a head that follows the trunk by a moment: nobody is ever quite still.
 		breath = self.breath * np.sin(2 * np.pi * np.arange(self.T) / self.T)
 		spine, shrug, head = spine - 0.7 * breath, np.asarray(shrug, float) + 0.9 * breath, np.roll(head, 2)
-		turn = lambda share: self._rot('y', np.asarray(twist, float) * share)
+		turn, drop = (np.asarray(a, float) for a in (turn, drop))
 		self.pos[:, 0] = vec(x, y, z, self.T)
 		self.world[:, 0] = self._rot('x', lean)
+		if turn.any() or drop.any():
+			self.world[:, 0] = quat.mul(quat.mul(self._rot('z', -drop), self.world[:, 0]), self._rot('y', turn))
 		for k, n in enumerate(('spine1', 'spine2', 'spine3')):
 			self._attach(n)
-			self.world[:, J[n]] = quat.mul(quat.mul(self._rot('z', -np.asarray(side, float) * (k + 1) / 3), self._rot('x', lean + spine * (k + 1) / 3)), turn((k + 1) / 3))
+			rest = 1 - (k + 1) / 3  # what is left of the pelvis' own angles
+			self.world[:, J[n]] = quat.mul(quat.mul(self._rot('z', -np.asarray(side, float) * (k + 1) / 3 - drop * rest), self._rot('x', lean + spine * (k + 1) / 3)), self._rot('y', np.asarray(twist, float) * ((k + 1) / 3) + turn * rest))
 		self._attach('neck')
 		over = lambda share: self._rot('z', -np.asarray(tilt, float) * share)
-		self.world[:, J['neck']] = quat.mul(quat.mul(over(0.5), self._rot('x', (lean + spine + head) / 2)), turn(0.9))
+		self.world[:, J['neck']] = quat.mul(quat.mul(over(0.5), self._rot('x', (lean + spine + head) / 2)), self._rot('y', np.asarray(twist, float) * 0.9 + 0.5 * np.asarray(face, float)))
 		self._attach('head')
-		self.world[:, J['head']] = quat.mul(quat.mul(over(1.0), self._rot('x', head)), turn(0.75))
+		self.world[:, J['head']] = quat.mul(quat.mul(over(1.0), self._rot('x', head)), self._rot('y', np.asarray(twist, float) * 0.75 + face))
 		for s, sx in zip(SIDES, SIGN):
 			self._attach(f'{s}_collar')
 			girdle = quat.mul(self._rot('y', -sx * np.asarray(protract, float)), self._rot('z', sx * np.asarray(shrug, float)))

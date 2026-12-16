@@ -1,0 +1,38 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "forward-flexion-neck-stretch",
+	"title": "Forward Flexion Neck Stretch",
+	"notes": "The chin to the chest, back and shoulders still.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 6,
+			"why": "The back stays upright"
+		},
+		{
+			"metric": "spine_flexion",
+			"agg": "max",
+			"max": 8,
+			"why": "Only the neck bends"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 3,
+			"why": "Even left/right"
+		}
+	]
+}

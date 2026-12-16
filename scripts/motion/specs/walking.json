@@ -1,0 +1,53 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "walking",
+	"title": "Walking",
+	"notes": "Briskly on the level, tall, arms swinging freely. Walks on the spot.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "slope",
+			"slope_deg": 0,
+			"height_m": 0.01,
+			"ends_m": [
+				-0.85,
+				0.95
+			],
+			"width": 0.95
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min",
+		"min_range": 5
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 5,
+			"why": "The knee never locks"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 9,
+			"why": "Upright"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "mean",
+			"min": 15,
+			"max": 45,
+			"why": "Arms swing freely, elbows soft"
+		}
+	]
+}

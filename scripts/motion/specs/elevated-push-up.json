@@ -1,0 +1,58 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "elevated-push-up",
+	"catalogId": "exr_41n2hNfaYkEKLQHK",
+	"title": "Deficit Push-Up",
+	"notes": "Each hand on a block, chest sinks between them below the hands.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "blocks",
+			"height_m": 0.15
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 20,
+			"why": "Arms straight at the top"
+		},
+		{
+			"metric": "body_line",
+			"agg": "max",
+			"max": 15,
+			"why": "Straight from head to heels"
+		},
+		{
+			"metric": "hip_sag_cm",
+			"agg": "max",
+			"max": 6,
+			"why": "Hips don't sag"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 105,
+			"why": "Deeper than on the floor"
+		}
+	]
+}

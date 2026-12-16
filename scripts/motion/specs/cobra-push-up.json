@@ -1,0 +1,47 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cobra-push-up",
+	"catalogId": "exr_41n2hHLE8aJXaxKR",
+	"title": "Cobra Push-Up",
+	"notes": "From lying face down the arms push the chest up; hips and legs stay on the floor.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Arms straight at the top"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"max": 0.05,
+			"why": "Hips stay down"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 15,
+			"why": "Legs straight"
+		},
+		{
+			"metric": "head_height",
+			"agg": "range",
+			"min": 0.35,
+			"why": "The chest comes up into an arch"
+		}
+	]
+}

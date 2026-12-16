@@ -1,0 +1,34 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "front-and-back-neck-stretch",
+	"title": "Front and Back Neck Stretch",
+	"notes": "The head back, then the chin to the chest.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "head_height",
+		"start": "min",
+		"min_range": 0
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 6,
+			"why": "Only the head moves"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 3,
+			"why": "Even left/right"
+		}
+	]
+}

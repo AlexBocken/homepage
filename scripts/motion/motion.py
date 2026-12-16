@@ -31,7 +31,7 @@ EQUIPMENT = ASSETS / 'equipment' / 'source' / 'equipment.blend'
 BODY = ASSETS / 'ecorche' / 'build' / 'body.blend'
 sys.path.insert(0, str(HERE))
 
-from lib import choreo, pipeline, spec as specs, synth  # noqa: E402
+from lib import cardio, choreo, pipeline, spec as specs, synth  # noqa: E402
 
 
 def load_env() -> None:
@@ -62,6 +62,16 @@ def run(cmd: list[str], quiet: bool = False, **kw) -> None:
 def need(path: Path, hint: str) -> None:
 	if not path.exists():
 		sys.exit(f'missing {path.relative_to(REPO)}: {hint}')
+
+
+def need_equipment(slug: str) -> None:
+	"""The bikes and the elliptical have a file of their own; the other exercises do without it."""
+	if any(p.get('mode') in cardio.MACHINES for p in specs.load(slug).get('props', [])):
+		need(EQUIPMENT.with_name('cardio.blend'), f'{slug} uses it. Unpack the four models to motion-assets/equipment/unpacked/, then run: '
+			'blender -b --factory-startup --disable-autoexec -P scripts/motion/blender/cardio_pack.py')
+	if any(p['type'] == 'boots' for p in specs.load(slug).get('props', [])):
+		need(EQUIPMENT.with_name('boots.blend'), f'{slug} wears it. Unpack the hiking boots to motion-assets/equipment/unpacked/boots/, then run: '
+			'blender -b --factory-startup --disable-autoexec -P scripts/motion/blender/boots.py')
 
 
 # ── stages ─────────────────────────────────────────────────────────────────
@@ -134,6 +144,8 @@ def blender_bin() -> str:
 def preview(slug: str, size: int, d: Path | None = None, quiet: bool = False) -> None:
 	d = d or clip_dir(slug)
 	need(d / 'motion.npz', f'run: pnpm motion clean {slug}')
+	if EQUIPMENT.exists():
+		need_equipment(slug)
 	spec_path = specs.SPECS / f'{slug}.json'
 	cmd = [blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
 		'--dir', str(d), '--spec', str(spec_path), '--size', str(size)]
@@ -145,7 +157,7 @@ def preview(slug: str, size: int, d: Path | None = None, quiet: bool = False) ->
 	views = json.loads(spec_path.read_text()).get('views', ['side', 'front'])
 	inputs = []
 	for v in views:
-		inputs += ['-framerate', '30', '-i', str(d / f'frames_{v}' / '%04d.png')]
+		inputs += ['-framerate', f"{float(np.load(d / 'motion.npz')['fps']):g}", '-i', str(d / f'frames_{v}' / '%04d.png')]
 	stack = f"{''.join(f'[{i}:v]' for i in range(len(views)))}hstack=inputs={len(views)}" if len(views) > 1 else '[0:v]null'
 	frames = len(list((d / f'frames_{views[0]}').glob('*.png')))
 	# Three passes of the loop, so a reviewer sees the seam twice.
@@ -261,6 +273,8 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 	host, remote = gpu_dir('proof' if only else RUN)
 	for f in (BODY, EQUIPMENT):
 		need(f, 'the studio render needs the character and the equipment (see README.md)')
+	for s in slugs:
+		need_equipment(s)
 	base = ASSETS / 'authored'
 	local = local or base / 'render'
 	local.mkdir(parents=True, exist_ok=True)
@@ -304,13 +318,14 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 def video_commands(slug: str, size: int, frames: str, out: str) -> list[list[str]]:
 	"""The ffmpeg calls that turn a loop's frames into its videos. The frames stay clean: the review label is only added here."""
 	mark = label(slug, size)
-	source = ['-framerate', '30', '-i', f'{frames}/%04d.png']
+	fps = f'{choreo.EXERCISES[slug].fps:g}'
+	source = ['-framerate', fps, '-i', f'{frames}/%04d.png']
 	calls = [['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-vf', f'format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
 		'-row-mt', '1', f'{out}/render.webm']]
 	# Safari doesn't reliably show transparent WebM: the same frames on each theme's page colour.
 	for theme, colour in page_colours().items():
 		calls.append(['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-filter_complex',
-			f'color=c={colour}:s={size}x{size}:r=30,format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
+			f'color=c={colour}:s={size}x{size}:r={fps},format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
 			'-map', '[v]', *MP4, f'{out}/render-{theme}.mp4'])
 	return calls
 
@@ -367,6 +382,7 @@ def icons(slugs: list[str]) -> bool:
 			return ['no icon yet: add a view to ICONS in lib/icons.py']
 		loop = ASSETS / 'authored' / slug
 		need(loop / 'character.npz', f'run: pnpm motion author {slug}')
+		need_equipment(slug)
 		return ic.draw(slug, loop / 'icon.webp', loop, **tools)
 
 	with ThreadPoolExecutor(4) as pool:
@@ -477,6 +493,7 @@ def look(slug: str, views: list[str], at: list[float], zoom: list[float] | None,
 
 	d = ASSETS / 'authored' / slug
 	need(d / 'character.npz', f'run: pnpm motion author {slug}')
+	need_equipment(slug)
 	s = choreo.EXERCISES[slug].tempo
 	count = len(np.load(d / 'motion.npz')['root_pos'])
 	if np.ptp(s) > 1.01 or choreo.EXERCISES[slug].alternate:  # paced by time, not by s
@@ -511,7 +528,10 @@ def timing() -> None:
 
 	def own(slug, metric):
 		q, pos = choreo.EXERCISES[slug].pose(np.linspace(0, 1, 61)).solve()
-		return metrics.series(skeleton.fk(q, pos * figure.UNIT, figure.REST)[0], metric)
+		j = skeleton.fk(q, pos * figure.UNIT, figure.REST)[0]
+		if metric.startswith('path:'):  # how far a joint has come
+			return np.r_[0, np.cumsum(np.linalg.norm(np.diff(j[:, skeleton.J[metric[5:]]], axis=0), axis=-1))]
+		return metrics.series(j, metric)
 
 	found = tm.measure(ASSETS, own)
 	tm.FILE.write_text(json.dumps(found) + '\n')

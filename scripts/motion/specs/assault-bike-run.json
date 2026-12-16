@@ -1,0 +1,67 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "assault-bike-run",
+	"title": "Assault Bike",
+	"notes": "Legs pedal, arms push and pull the levers in the same rhythm. Upright, chest out.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "air_bike",
+			"turns": 2
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 118,
+			"why": "Saddle not too low"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "mean",
+			"max": 24,
+			"why": "Upright"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "range",
+			"min": 40,
+			"why": "The arms push and pull"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"min": 8,
+			"why": "Elbows not locked"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "commando-pull-up",
+	"catalogId": "exr_41n2hVCJfpAvJcdU",
+	"title": "Commando Pull-up",
+	"notes": "Along the bar, one hand in front of the other. The head passes the bar on alternating sides, a shoulder comes up to it.",
+	"views": ["side", "back"],
+	"ground": {"mode": "lowest", "clearance_m": 0.25, "lock_feet": false},
+	"props": [
+		{ "type": "bar", "lengthwise": true }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "bar", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "bar", "max_cm": 10 }
+	],
+	"cycle": {"type": "rep", "driver": "pelvis_height", "start": "min"},
+	"checks": [
+		{ "metric": "elbow_flexion", "agg": "min", "max": 35, "why": "Down to nearly straight arms" },
+		{ "metric": "elbow_flexion", "agg": "max", "min": 95, "why": "Pulled all the way up" },
+		{ "metric": "pelvis_height", "agg": "range", "min": 0.35, "why": "Real vertical travel" }
+	]
+}

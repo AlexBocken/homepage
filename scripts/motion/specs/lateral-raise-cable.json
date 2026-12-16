@@ -1,0 +1,22 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lateral-raise-cable",
+	"title": "Cable Lateral Raise",
+	"notes": "One arm, the far one from a low pulley; the cable runs in front of the body. Up until the arm is level.",
+	"views": ["front", "side"],
+	"ground": {"mode": "feet"},
+	"props": [
+		{ "type": "cable_bar", "name": "cable", "grip": "stirrup", "side": "left", "pulley_m": [0.14, 1.0], "turn_deg": -90, "shift_m": 0.29 }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "cable", "max_cm": 10 }
+	],
+	"cycle": {"type": "rep", "driver": "shoulder_elevation_l", "start": "min"},
+	"checks": [
+		{ "metric": "shoulder_elevation_l", "agg": "max", "min": 78, "max": 98, "why": "Up until the arm is parallel to the floor" },
+		{ "metric": "elbow_flexion_l", "agg": "max", "max": 35, "why": "Arm nearly straight" },
+		{ "metric": "shoulder_elevation_r", "agg": "range", "max": 12, "why": "Only one arm works" },
+		{ "metric": "trunk_lean", "agg": "range", "max": 8, "why": "No swinging" },
+		{ "metric": "foot_slide_cm", "max": 3, "why": "Feet stay planted", "level": "warn" }
+	]
+}

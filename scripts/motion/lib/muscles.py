@@ -24,12 +24,23 @@ ALIASES = {
 }
 
 
+# The site's data knows one 'neck' and means the muscle at its side. These work the back of the neck, or both.
+NAPE = ('nape', 'deep nape')
+NECK = {
+	'forward-flexion-neck-stretch': NAPE,
+	'front-and-back-neck-stretch': ('neck', *NAPE),
+	'seated-flexion-extension-neck': ('neck', *NAPE),
+}
+
+
 def _regions(names) -> list[str]:
 	return [r for n in names for r in ALIASES.get(n, (n,))]
 
 
 def _block(text: str, slug: str, indent: str) -> str | None:
-	m = re.search(rf"^{indent}'{re.escape(slug)}': \{{(.*?)^{indent}\}}", text, re.S | re.M)
+	# On one line, or over several: without the first, a short entry would run on into the next ones.
+	key = rf"^{indent}'{re.escape(slug)}': \{{"
+	m = re.search(key + r'(.*)\},?$', text, re.M) or re.search(key + rf'\n(.*?)^{indent}\}}', text, re.S | re.M)
 	return m and m[1]
 
 
@@ -56,5 +67,5 @@ def worked(slug: str) -> dict[str, list[str]]:
 		main, others = re.findall(r"target: '([^']+)'", m[1]), re.findall(r"'([^']+)'", listed[1] if listed else '')
 	else:
 		main, others = _scraped(slug)
-	target = list(dict.fromkeys(_regions(main)))
+	target = list(dict.fromkeys(r for n in main for r in (NECK[slug] if n == 'neck' and slug in NECK else _regions([n]))))
 	return {'target': target, 'secondary': [s for s in dict.fromkeys(_regions(others)) if s not in target]}

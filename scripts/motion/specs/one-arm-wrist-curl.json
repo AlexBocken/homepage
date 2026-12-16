@@ -1,0 +1,53 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "one-arm-wrist-curl",
+	"title": "One-Arm Wrist Curl",
+	"notes": "Forearm on the thigh, the hand past the knee, palm up: as far down as it goes, then up.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"props": [
+		{
+			"type": "sit_bench",
+			"name": "bench",
+			"pad_gap_m": 0.14,
+			"shift_m": -0.03
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left",
+			"length": 0.26
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min",
+		"min_range": 0
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "range",
+			"max": 4,
+			"why": "Forearm stays on the thigh"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 3,
+			"why": "Trunk still"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

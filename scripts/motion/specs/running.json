@@ -1,0 +1,61 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "running",
+	"title": "Running",
+	"notes": "An easy pace: feet land under the knees, arms close to the body. Runs on the spot.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "slope",
+			"slope_deg": 0,
+			"height_m": 0.01,
+			"ends_m": [
+				-1.0,
+				0.9
+			],
+			"width": 0.95
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min",
+		"min_range": 5
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 5,
+			"why": "The knee never locks"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"min": 80,
+			"max": 115,
+			"why": "The heel comes up behind"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "mean",
+			"min": 2,
+			"max": 12,
+			"why": "A slight lean forward"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "mean",
+			"min": 80,
+			"max": 125,
+			"why": "Elbows bent by a right angle or a little more"
+		}
+	]
+}

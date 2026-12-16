@@ -1,0 +1,48 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "walking-on-incline-treadmill",
+	"title": "Incline Walking (Treadmill)",
+	"notes": "The deck tipped by 9 degrees; trunk upright, not leaning into it, hands off the rails.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "treadmill",
+			"slope_deg": 9,
+			"height_m": 0.34
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "min",
+		"min_range": 5
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 5,
+			"why": "The knee never locks"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 9,
+			"why": "Upright"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "mean",
+			"min": 15,
+			"max": 45,
+			"why": "Arms swing freely, elbows soft"
+		}
+	]
+}

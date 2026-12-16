@@ -1,0 +1,62 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cycling-indoor",
+	"title": "Cycling (Indoor)",
+	"notes": "86 turns a minute, saddle high enough, hands loosely on the bar.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "spin_bike",
+			"turns": 2
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 118,
+			"why": "Saddle not too low"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "mean",
+			"min": 28,
+			"max": 42,
+			"why": "Back straight, leaning forward a little"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"min": 10,
+			"why": "Elbows not locked"
+		}
+	]
+}

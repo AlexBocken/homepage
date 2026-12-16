@@ -1,0 +1,46 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "calf-stretch-rope",
+	"title": "Calf Stretch with Strap",
+	"notes": "A strap round the ball of the foot draws the toes back, the knee straight.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.3,
+				1.1
+			]
+		},
+		{
+			"type": "strap",
+			"side": "left"
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 12,
+			"why": "The stretched leg is straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 12,
+			"why": "Sitting tall"
+		}
+	]
+}

@@ -13,7 +13,7 @@
 	"props": [
 		{
 			"type": "barbell",
-			"anchor": "palms"
+			"anchor": "front_rack"
 		}
 	],
 	"cycle": {

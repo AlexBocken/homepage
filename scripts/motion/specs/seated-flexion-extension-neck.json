@@ -1,0 +1,46 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-flexion-extension-neck",
+	"title": "Seated Neck Flexion and Extension",
+	"notes": "Sitting upright: chin to the chest, held, then the head back, held. Slow.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"props": [
+		{
+			"type": "sit_bench",
+			"name": "bench",
+			"pad_gap_m": 0.14,
+			"shift_m": -0.03
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "head_height",
+		"start": "min",
+		"min_range": 0
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 3,
+			"why": "Only the neck moves"
+		},
+		{
+			"metric": "duration_s",
+			"min": 5,
+			"why": "Slow and controlled"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

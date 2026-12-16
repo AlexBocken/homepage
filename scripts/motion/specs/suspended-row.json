@@ -1,0 +1,60 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "suspended-row",
+	"title": "Suspended Row",
+	"notes": "Rings on straps. The body is one straight line on the heels; chest up to the rings, shoulder blades together.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "rings",
+			"bar_m": [
+				2.05,
+				0.3
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Arms straight at the bottom"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 105,
+			"why": "Chest up to the rings"
+		},
+		{
+			"metric": "body_line",
+			"agg": "max",
+			"max": 12,
+			"why": "One straight line"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 48,
+			"why": "Leaning well back"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 2,
+			"why": "Even left/right"
+		}
+	]
+}

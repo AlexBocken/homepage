@@ -72,6 +72,9 @@ left. Seated, the same place on the body is lower: the pulldown uses 0.62.
 need: the pulldown is a bar and its cable, the dips are two handles. `'fit': 'body'` with a `margin` of 1.35
 to 1.75 frames the body and lets cables run out of the picture.
 
+For wrists and feet the whole body is too much: `'only': ['left arm']` leaves a lone limb (names as in `PARTS`), and `'ahead'` starts the
+picture that many metres in front of the body's middle, for outstretched legs.
+
 Object names come from `blender/equipment.py`. The rig is `RIG`; the towers are `tower*`, `low*`,
 `cable_<side>*`; the pulldown is `lat_*`; the dip station `dip_*`.
 

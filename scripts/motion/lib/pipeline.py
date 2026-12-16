@@ -104,10 +104,11 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	a = choreo.build(slug)
 	q, pos, rest = a['local_q'], a['root_pos'], figure.REST
 	joints, _ = skeleton.fk(q, pos, rest)
+	fps = choreo.EXERCISES[slug].fps
 	standing = spec.get('ground', {}).get('mode', 'feet') == 'feet'
 	m = {
-		'local_q': q, 'root_pos': pos, 'rest_joints': rest, 'joints': joints, 'fps': FPS,
-		'contacts': ground.foot_contacts(joints, FPS) if standing else np.zeros((len(q), 2), bool),
+		'local_q': q, 'root_pos': pos, 'rest_joints': rest, 'joints': joints, 'fps': fps,
+		'contacts': ground.foot_contacts(joints, fps) if standing else np.zeros((len(q), 2), bool),
 		'cut': {'kind': 'authored', 'start': 0, 'end': len(q), 'frames': len(q), 'reps': [None] * a['reps'],
 			'miss_cm': a['miss_cm'], 'references': a['references'],
 			'derived': choreo.EXERCISES[slug].derived, 'reviewed': choreo.EXERCISES[slug].reviewed},
@@ -122,7 +123,7 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	if before and all(before[0][k].shape == m[k].shape and np.allclose(before[0][k], m[k], atol=1e-5) for k in ('local_q', 'root_pos')):
 		os.utime(file, (before[1].st_atime, before[1].st_mtime))
 	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip))
-	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes}) + '\n')
+	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes, 'delts': choreo.EXERCISES[slug].delts}) + '\n')
 	(out_dir / 'props.json').write_text(json.dumps(props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)) + '\n')
 	return m
 

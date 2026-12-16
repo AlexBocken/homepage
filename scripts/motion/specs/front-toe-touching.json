@@ -1,0 +1,51 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "front-toe-touching",
+	"title": "Front Toe Touching",
+	"notes": "From standing down to the toes with straight legs, held there for a few seconds, and up again.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "trunk_lean",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 105,
+			"why": "Down to the toes"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"max": 6,
+			"why": "Upright between reps"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 2,
+			"max": 15,
+			"why": "Legs straight but not locked"
+		},
+		{
+			"metric": "wrist_height",
+			"agg": "min",
+			"max": 0.24,
+			"why": "Fingertips at the toes"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

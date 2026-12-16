@@ -1,0 +1,49 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-shoulder-flexor-stretch",
+	"title": "Seated Shoulder Stretch",
+	"notes": "The straight arm across the chest, drawn in by the other hand.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.3,
+				1.1
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_r",
+			"agg": "max",
+			"max": 14,
+			"why": "The stretched arm is straight"
+		},
+		{
+			"metric": "shoulder_elevation_r",
+			"agg": "mean",
+			"min": 78,
+			"max": 100,
+			"why": "At shoulder height"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 10,
+			"why": "Sitting tall"
+		}
+	]
+}

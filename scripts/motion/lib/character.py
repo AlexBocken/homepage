@@ -54,6 +54,10 @@ METRES = figure.HEIGHT / figure.MODEL_HEIGHT
 HELPERS = [n for n in BONE_NAMES if n.endswith(('_0', '_half', '_full'))]
 
 
+# An empty fist (grip above 1.3) has room for the thumb to wrap round the fingers: how much further each of its joints bends than round a bar.
+FIST_THUMB = (1.5, 1.5, 1.3)
+
+
 def _one(q):
 	return np.asarray(q, float).reshape(-1, 4)
 
@@ -131,7 +135,8 @@ def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, f
 	for side, s in enumerate(SIDES):
 		for f in figure.finger_points(side):
 			axis = finger_axis(side, f)
+			tight = FIST_THUMB if f == 'thumb' and closed[side] > 1.3 else (1, 1, 1)
 			for k, deg in enumerate(figure.curl(f)):
-				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * closed[side]) * axis)
+				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * closed[side] * tight[k]) * axis)
 	return {'names': np.array(BONE_NAMES), 'parents': np.array(BONE_PARENTS), 'rest_joints': HEADS * METRES,
 		'tails': TAILS * METRES, 'local_q': quat.make_continuous(q), 'root_pos': root_pos}

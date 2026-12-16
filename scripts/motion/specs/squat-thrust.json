@@ -1,0 +1,42 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "squat-thrust",
+	"catalogId": "exr_41n2hRicz5MdZEns",
+	"title": "Squat Thrust",
+	"notes": "Squat, hands down, feet back and in again, stand up. No push-up and no jump.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 90,
+			"why": "Down into a squat"
+		},
+		{
+			"metric": "body_line",
+			"agg": "min",
+			"max": 8,
+			"why": "Straight line in the push-up position"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.4,
+			"why": "Stands up every time"
+		}
+	]
+}

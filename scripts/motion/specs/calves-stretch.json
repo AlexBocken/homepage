@@ -1,0 +1,38 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "calves-stretch",
+	"title": "Calf Stretch",
+	"notes": "A staggered stance, the back leg straight with its heel down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_r",
+			"agg": "max",
+			"max": 12,
+			"why": "The back leg is straight"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 30,
+			"why": "The front knee bends"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 10,
+			"why": "The back is upright"
+		}
+	]
+}

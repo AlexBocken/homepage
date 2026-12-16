@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "front-plank-toe-tap",
+	"catalogId": "exr_41n2htzPyjcc3Mt2",
+	"title": "Plank Toe Tap",
+	"notes": "High plank; one foot at a time taps the floor out to the side. Hips still.",
+	"views": ["side", "front"],
+	"ground": {"mode": "feet", "lock_feet": false},
+	"cycle": {"type": "rep", "driver": "knee_flexion_l", "start": "min"},
+	"checks": [
+		{ "metric": "trunk_lean", "agg": "min", "min": 60, "why": "High plank" },
+		{ "metric": "elbow_flexion", "agg": "max", "max": 20, "why": "Straight arms" },
+		{ "metric": "knee_flexion", "agg": "max", "max": 20, "why": "Straight legs" },
+		{ "metric": "pelvis_height", "agg": "range", "max": 0.02, "why": "Hips still" }
+	]
+}

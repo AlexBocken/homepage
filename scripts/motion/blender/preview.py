@@ -113,6 +113,7 @@ def build_armature(names, parents, rest, tails=None):
 GLUTE_FLAT = 0.8  # how far towards the flat shape at full bend
 GLUTE_ROUNDS = 40  # then smooth the fold of the thigh
 GLUTE_PULL = 0.5
+DELT_REACH = 0.16  # metres from the middle of the deltoid to where nothing moves
 
 
 def relax_glutes(obj):
@@ -147,6 +148,44 @@ def key_glutes(obj, joints, names, flatten=GLUTE_FLAT):
 			m.keyframe_insert('factor', frame=t + 1)
 
 
+def fill_delts(obj, skeleton, folder: Path, joints, names, metres: float):
+	"""Arms overhead bunch the deltoids up on top of the shoulder, but skinning flattens them: push them out again as the arm rises past level."""
+	mesh = obj.data
+	index = bpy.data.images.load(str(folder / 'muscles.png'))
+	index.colorspace_settings.name = 'Non-Color'
+	w, h = index.size
+	px = np.empty(w * h * 4, np.float32)
+	index.pixels.foreach_get(px)
+	bpy.data.images.remove(index)
+	group = np.round(px.reshape(h, w, 4)[..., 0] * 25.5).astype(int)
+	uv = np.empty(len(mesh.loops) * 2, np.float32)
+	mesh.uv_layers.active.data.foreach_get('uv', uv)
+	uv = uv.reshape(-1, 2) % 1
+	at_vertex = np.empty(len(mesh.loops), int)
+	mesh.loops.foreach_get('vertex_index', at_vertex)
+	n = len(mesh.vertices)
+	weight = np.zeros(n)
+	weight[at_vertex] = np.isin(group[(uv[:, 1] * (h - 1)).astype(int), (uv[:, 0] * (w - 1)).astype(int)], [i for i, g in enumerate(GROUPS) if 'deltoids' in g])
+	co = np.array([p.co for p in mesh.vertices])
+	at = {k: joints[:, i] for i, k in enumerate(names)}
+	trunk = at['neck'] - at['spine1']
+	for s, sign in (('left', 1), ('right', -1)):
+		mid = co[(weight > 0) & (co[:, 0] * sign > 0)].mean(0)
+		# By distance from the muscle, not its outline, and away from the joint, not along the normals: each muscle is
+		# a surface of its own, and anything less smooth tears their edges apart.
+		near = np.clip(1 - np.linalg.norm(co - mid, axis=1) / DELT_REACH, 0, 1)
+		out = co - np.array(skeleton.data.bones[f'{s}_shoulder'].head_local)
+		out /= np.linalg.norm(out, axis=1, keepdims=True) + 0.02
+		full = obj.shape_key_add(name=f'full_{s}', from_mix=False)
+		full.data.foreach_set('co', (co + out * (metres * near ** 2 * (3 - 2 * near))[:, None]).ravel())
+		arm = at[f'{s}_elbow'] - at[f'{s}_shoulder']
+		cos = (trunk * arm).sum(1) / np.linalg.norm(trunk, axis=1) / np.linalg.norm(arm, axis=1)
+		up = np.clip((np.degrees(np.arccos(np.clip(-cos, -1, 1))) - 80) / 80, 0, 1)
+		for t, f in enumerate(up * up * (3 - 2 * up)):
+			full.value = float(f)
+			full.keyframe_insert('value', frame=t + 1)
+
+
 def load_body(path, arm, mat):
 	"""The skinned character from skin.py, bound to our armature."""
 	with bpy.data.libraries.load(path) as (src, dst):
@@ -175,7 +214,7 @@ def load_body(path, arm, mat):
 # Must match ecorche/muscles.py, which writes 10 x the index into muscles.png.
 GROUPS = ['none', 'neck', 'traps', 'anterior deltoids', 'lateral deltoids', 'rear deltoids', 'rotator cuff', 'pectorals',
 	'serratus', 'biceps', 'brachioradialis', 'triceps', 'forearms', 'lats', 'erector spinae', 'abdominals', 'obliques',
-	'hip flexors', 'glutes', 'quadriceps', 'adductors', 'hamstrings', 'calves']
+	'hip flexors', 'glutes', 'quadriceps', 'adductors', 'hamstrings', 'calves', 'nape', 'deep nape']
 
 
 def srgb(code: str) -> np.ndarray:
@@ -201,6 +240,7 @@ def body_material(folder: Path, worked: dict):
 	rgb = np.empty((h, w, 3), np.float32)
 	rgb[:] = BODY
 	for names, colour in ((worked['secondary'], SECONDARY), (worked['target'], TARGET)):
+		names = [*names, 'nape'] if 'traps' in names else names  # the trapezius goes on up the neck
 		rgb[np.isin(group, [GROUPS.index(n) for n in names])] = colour
 	for axis in (0, 1):  # soften the borders by a pixel or two
 		for _ in range(2):
@@ -589,8 +629,11 @@ def main():
 	animate(arm, names, local_q, root_pos, rest)
 	if a.body:
 		key_glutes(body, joints, [str(n) for n in d['names']], json.loads((out / 'muscles.json').read_text()).get('glutes', GLUTE_FLAT))
+		if delts := json.loads((out / 'muscles.json').read_text()).get('delts', 0.0):
+			fill_delts(body, arm, Path(a.body).parent, joints, [str(n) for n in d['names']], delts)
 	if a.equipment:
-		prop_objs = Builder(v, key_transform, along_x, T, a.equipment).build(placed)
+		builder = Builder(v, key_transform, along_x, T, a.equipment)
+		prop_objs = builder.build(placed)
 	else:
 		prop_objs = build_props(placed, mats, T)
 
@@ -606,8 +649,18 @@ def main():
 		for t in range(1, T + 1, 8):
 			bpy.context.scene.frame_set(t)
 			bpy.context.view_layer.update()
-			points += [o.matrix_world @ Vector(c) for o in prop_objs if o.type == 'MESH' for c in o.bound_box]
+			points += [o.matrix_world @ Vector(c) for o in prop_objs if o.type == 'MESH' and not o.find_armature() and not o.get('fades') for c in o.bound_box]
+		if spec['slug'] in studio.CLOSE:
+			near, room = studio.CLOSE[spec['slug']]
+			named = [str(n) for n in d['names']]
+			points = [v(p) + Vector(k) * room for n in near for p in joints[::4, named.index(n)] for k in ((1, 1, 1), (-1, -1, -1), (1, -1, -1), (-1, 1, 1))]
+			for t in range(1, T + 1, 8):
+				bpy.context.scene.frame_set(t)
+				points += [o.matrix_world @ Vector(c) for o in prop_objs if o.name.startswith('dumbbell') for c in o.bound_box]
 		studio.setup(points, spec['slug'], 'back' if 'back' in spec.get('views', []) else 'front', a.size, a.samples, floor)
+		if a.equipment:
+			builder.smear()
+		bpy.context.scene.render.fps = round(float(d['fps']))
 		bpy.context.scene.frame_set(1)
 		bpy.ops.file.pack_all()
 		bpy.ops.wm.save_as_mainfile(filepath=a.studio, compress=True)

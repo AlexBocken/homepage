@@ -1,0 +1,39 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "nordic-hamstring-curl",
+	"title": "Nordic Hamstring Curl",
+	"notes": "Ankles held, straight from the knees to the head, as slow as possible.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "ankle_bar"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion",
+			"agg": "max",
+			"max": 12,
+			"why": "One line from knees to head"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "range",
+			"min": 60,
+			"why": "Sinks far forward"
+		}
+	]
+}

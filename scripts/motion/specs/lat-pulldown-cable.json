@@ -7,7 +7,7 @@
 	"ground": { "mode": "feet" },
 	"props": [
 		{ "type": "lat_bar" },
-		{ "type": "seat" }
+		{ "type": "seat", "pad_gap_m": 0.165 }
 	],
 	"contacts": [
 		{ "joint": "left_wrist", "prop": "lat_bar", "max_cm": 10 },

@@ -1,0 +1,48 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "pike-to-cobra-push-up",
+	"catalogId": "exr_41n2hR12rPqdpWP8",
+	"title": "Pike-to-Cobra Push-Up",
+	"notes": "From the pike down between the hands and up into the cobra, and back up into the pike.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "A real push-up on the way"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Arms straight at both ends"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.4,
+			"why": "From the pike down to the floor"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 20,
+			"why": "Legs straight"
+		}
+	]
+}

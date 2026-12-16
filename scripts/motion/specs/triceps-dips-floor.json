@@ -1,0 +1,51 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "triceps-dips-floor",
+	"title": "Triceps Dip on Floor",
+	"notes": "Hands on the floor behind, knees bent, feet flat: down until the seat almost touches the floor.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 50,
+			"why": "As deep as the floor allows"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 18,
+			"why": "Arms straight at the top"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.08,
+			"why": "The hips come up by the arms"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "min",
+			"min": 0.155,
+			"why": "The seat stays off the floor"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"min": 70,
+			"why": "Knees bent"
+		}
+	]
+}

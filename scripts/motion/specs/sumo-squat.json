@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "sumo-squat",
+	"catalogId": "exr_41n2hYAP9oGEZk2P",
+	"title": "Sumo Squat",
+	"notes": "Wide stance, toes out about 45 degrees, knees over the toes, chest up, thighs to parallel.",
+	"views": ["side", "front"],
+	"ground": {"mode": "feet"},
+	"cycle": {"type": "rep", "driver": "knee_flexion", "start": "min"},
+	"checks": [
+		{ "metric": "knee_flexion", "agg": "max", "min": 80, "why": "Thighs to parallel" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 28, "why": "Chest up, more upright than a squat" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "why": "Even left/right", "level": "warn" },
+		{ "metric": "foot_slide_cm", "max": 3, "why": "Feet stay planted", "level": "warn" }
+	]
+}

@@ -1,0 +1,42 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "walking-high-knees-lunge",
+	"catalogId": "exr_41n2hmFcGGUCS289",
+	"title": "Walking High-Knee Lunge",
+	"notes": "The knee up to hip height, a long step into the lunge, arms swing against the legs.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion_l",
+			"agg": "max",
+			"min": 80,
+			"why": "Knee up to hip height"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 80,
+			"why": "Down to the back knee"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 20,
+			"why": "Upright"
+		}
+	]
+}

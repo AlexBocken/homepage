@@ -1,0 +1,34 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "jump-squat",
+	"title": "Jump Squat",
+	"notes": "Squat, straight up off the floor, soft landing into the next one.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "Squats down"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"max": 20,
+			"why": "Legs stretch in the air"
+		}
+	]
+}

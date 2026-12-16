@@ -1,0 +1,44 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "standing-arms-flinging",
+	"title": "Arm Swings",
+	"notes": "Straight arms swing up over the head, down past the sides and on behind the body.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "shoulder_elevation",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"min": 145,
+			"why": "Up above the head"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 24,
+			"why": "Arms straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 15,
+			"why": "The trunk only gives a little"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 1,
+			"why": "Feet stay planted"
+		}
+	]
+}

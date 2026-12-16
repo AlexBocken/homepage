@@ -1,0 +1,34 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "pike-push-up",
+	"title": "Pike Push-Up",
+	"notes": "Hips high, the head goes down between the hands.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 75,
+			"why": "Head close to the floor"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Arms straight at the top"
+		}
+	]
+}

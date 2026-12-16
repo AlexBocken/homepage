@@ -1,0 +1,55 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lying-leg-raise-and-hold",
+	"title": "Lying Leg Raise with Hold",
+	"notes": "Straight legs held at a right angle to the trunk, the lower back down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.95,
+				0.35
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion",
+			"agg": "mean",
+			"min": 80,
+			"max": 96,
+			"why": "Legs at a right angle to the trunk"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 10,
+			"why": "Straight legs"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "range",
+			"max": 4,
+			"why": "A hold, not a raise"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 3,
+			"why": "Even left/right"
+		}
+	]
+}

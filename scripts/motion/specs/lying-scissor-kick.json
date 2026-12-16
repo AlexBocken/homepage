@@ -1,0 +1,18 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lying-scissor-kick",
+	"catalogId": "exr_41n2hkB3FeGM3DEL",
+	"title": "Lying Scissor Kick",
+	"notes": "Both legs up at 45 degrees; one at a time goes down towards the floor and comes back up to the other.",
+	"views": ["side", "front"],
+	"ground": {"mode": "lowest", "clearance_m": 0.02},
+	"props": [
+		{ "type": "mat", "ends_m": [-0.95, 0.35] }
+	],
+	"cycle": {"type": "rep", "driver": "hip_flexion_l", "start": "max"},
+	"checks": [
+		{ "metric": "hip_flexion_l", "agg": "range", "min": 32, "max": 60, "why": "From 45 degrees to just over the floor" },
+		{ "metric": "knee_flexion", "agg": "max", "max": 12, "why": "Straight legs" },
+		{ "metric": "trunk_lean", "agg": "range", "max": 3, "why": "Lower back stays down" }
+	]
+}

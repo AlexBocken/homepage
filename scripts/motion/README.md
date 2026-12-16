@@ -74,6 +74,10 @@ Equipment: `blender/equipment.py` fits the machines of `motion-assets/equipment/
 cable towers. The barbell, the pull-up rig, the sloped benches, step and mat are modelled in code. Without that file the preview
 falls back to plain shapes.
 
+The bikes and the elliptical are in `cardio.blend` next to it: `blender/cardio_pack.py` makes it from the downloaded models in
+`motion-assets/equipment/unpacked/`, `lib/cardio.py` holds their measures and solves their levers and rods.
+Likewise `boots.blend`, the hiking boots: `blender/boots.py` makes it, `lib/soles.py` has their measures and how soles roll.
+
 `lib/figure.py` holds its joints and `HEIGHT` (1.85 m; equipment keeps its real size).
 `lib/character.py` adds twist and elbow helpers and gripping fingers. The highlighted muscles are
 `target` (the site's blue) and `secondaryMuscles` (a lighter blue) from `src/lib/data/exercises.ts`.
@@ -107,7 +111,9 @@ writes clean videos (`--encode-only` if the frames were fetched with `--frames-o
 
 **Timing.** `pnpm motion timing` measures how fast each rep moves in its tracked clip (`CLIPS` in
 `lib/timing.py`) and writes `lib/timing.json`: s is solved so that the same joint angle moves at the
-same speed in our body. Derived exercises use the pace of the one they come from. The lunge has a
+same speed in our body. Derived exercises use the pace of the one they come from. The squats keep the
+curve of every joint over two filmed reps (`lib/reps.py`, stored in `lib/reps.json`), because one s for the whole
+body makes it stop dead at the bottom. The lunge has a
 timeline of its own in `choreo.py`, because hips, feet and trunk don't move in step there. A breath
 and a slightly trailing head keep the body from freezing between reps.
 

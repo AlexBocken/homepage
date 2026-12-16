@@ -49,6 +49,30 @@ ANGLES = {
 	'lever-seated-calf-raise': (1.0, -0.45, 0.18),
 	'hack-squat-machine': (1.0, -0.40, 0.18),
 	'rowing-machine': (1.0, -0.35, 0.20),
+	'farmers-walk': (0.80, -1.0, 0.12),
+	'walking-lunge': (1.0, -0.45, 0.12),
+	'hiking': (1.0, -0.42, 0.13),
+	'walking': (1.0, -0.50, 0.12),
+	'stair-up': (1.0, -0.25, 0.14),
+	'stair-climber': (1.0, 0.30, 0.16),
+	'lever-stepper': (1.0, -0.35, 0.14),
+	'walking-on-treadmill': (1.0, -0.30, 0.14),
+	'walking-on-incline-treadmill': (1.0, -0.22, 0.14),
+	'running': (1.0, -0.45, 0.10),
+	'run-on-treadmill': (1.0, -0.30, 0.14),
+	'side-lunge': (0.30, -1.0, 0.14),
+	'step-up-on-chair': (1.0, -0.45, 0.16),
+	'jumping-jack': (0.35, -1.0, 0.10),
+	'mountain-climber': (1.0, -0.45, 0.14),
+	'clean-and-press-barbell': (0.70, -1.0, 0.16),
+	'burpee': (1.0, -0.50, 0.14),
+	'jump-squat': (0.80, -1.0, 0.12),
+	'jump-rope': (0.80, -1.0, 0.10),
+	'single-leg-squat': (1.0, -0.60, 0.12),
+	'v-up': (1.0, -0.40, 0.16),
+	'ab-wheel-rollout': (1.0, -0.55, 0.18),
+	'nordic-hamstring-curl': (1.0, -0.45, 0.16),
+	'pike-push-up': (1.0, -0.45, 0.12),
 	'thoracic-bridge': (1.0, -0.35, 0.20),
 	'seated-shoulder-flexor-stretch-bent-knee': (1.0, -0.25, 0.18),
 	'crunch': (1.0, -0.02, 0.40),
@@ -82,7 +106,154 @@ ANGLES = {
 	'incline-row-dumbbell': (1.0, 0.75, 0.50),
 	'lat-pulldown-cable': (0.80, 1.0, 0.30),
 	'bent-over-row-barbell': (0.85, 0.75, 0.60),
+	'incline-bench-press-dumbbell': (1.0, -0.80, 0.45),
+	'decline-bench-press-barbell': (1.0, 0.60, 0.80),
+	'skullcrusher-barbell': (1.0, -0.55, 0.45),
+	'arnold-press': (0.50, -1.0, 0.14),
+	'lateral-raise-cable': (0.40, -1.0, 0.16),
+	'split-squat': (1.0, -0.50, 0.12),
+	'sumo-squat': (0.45, -1.0, 0.12),
+	'wide-grip-pull-up': (0.50, 1.0, 0.20),
+	'chin-ups-neutral': (0.80, 1.0, 0.22),
+	'hammer-curl-cable': (1.0, -0.42, 0.32),
+	'palms-in-incline-bench-press': (1.0, -0.80, 0.45),
+	'dumbbell-incline-one-arm-hammer-press': (0.80, -1.0, 0.40),
+	'dumbbell-decline-one-arm-hammer-press': (1.0, 0.60, 0.80),
+	'dumbbell-side-bend': (0.40, -1.0, 0.12),
+	'l-pull-up': (0.90, 1.0, 0.16),
+	'commando-pull-up': (0.70, 1.0, 0.18),
+	'single-leg-squat-with-support': (1.0, -0.60, 0.12),
+	'alternate-lying-floor-leg-raise': (1.0, -0.50, 0.35),
+	'lying-scissor-kick': (1.0, -0.40, 0.28),
+	'front-plank-with-leg-lift': (1.0, -0.40, 0.10),
+	'front-plank-toe-tap': (0.80, -1.0, 0.22),
+	'shoulder-tap-push-up': (0.75, -1.0, 0.10),
+	'triceps-press': (1.0, 0.32, 0.16),
+	'bench-dip-on-floor': (1.0, -0.36, 0.14),
+	'bodyweight-single-leg-deadlift': (1.0, 0.45, 0.14),
+	'suspended-row': (0.85, 1.0, 0.12),
+	'sissy-squat': (1.0, -0.75, 0.12),
+	'elbow-up-and-down-dynamic-plank': (1.0, -0.55, 0.10),
+	'calf-raise-machine': (0.75, 1.0, 0.10),
+	'barbell-standing-calf-raise': (0.80, 1.0, 0.12),
+	'one-leg-floor-calf-raise': (0.80, 1.0, 0.12),
+	'dumbbell-single-leg-calf-raise': (-0.32, 1.0, 0.12),
+	'seated-calf-raise-barbell': (1.0, 0.35, 0.12),
+	'dumbbell-stiff-leg-deadlift': (1.0, 0.70, 0.20),
+	'cross-body-hammer-curl': (0.30, -1.0, 0.12),
+	'incline-push-up': (0.90, -1.0, 0.10),
+	'decline-push-up': (0.90, -1.0, 0.06),
+	'elevated-push-up': (0.90, -1.0, 0.10),
+	'flutter-kicks': (1.0, -0.35, 0.25),
+	'donkey-calf-raise': (1.0, 0.50, 0.12),
+	'push-up-on-forearms': (1.0, -0.62, 0.10),
+	'cobra-push-up': (1.0, -0.62, 0.22),
+	'pike-to-cobra-push-up': (1.0, -0.50, 0.16),
+	'kneeling-push-up-to-child-pose': (1.0, -0.45, 0.12),
+	'kneeling-rotational-push-up': (0.55, -1.0, 0.14),
+	'sliding-floor-bridge-curl-towel': (1.0, -0.40, 0.14),
+	'walking-high-knees-lunge': (1.0, -0.62, 0.12),
+	'squat-thrust': (1.0, -0.55, 0.12),
+	'dumbbell-burpee': (0.85, -1.0, 0.12),
+	'dumbbell-jumping-squat': (0.90, 0.80, 0.14),
+	'dumbbell-clean-and-press': (0.60, -1.0, 0.12),
+	'cycling-indoor': (1.0, -0.45, 0.14),
+	'cycling-outdoor': (1.0, -0.42, 0.12),
+	'assault-bike-run': (1.0, -0.62, 0.14),
+	'elliptical': (1.0, -0.50, 0.12),
+	'wall-sit': (1.0, -0.62, 0.12),
+	'downward-facing-dog': (1.0, 0.40, 0.14),
+	'bridge-pose-setu-bandhasana': (1.0, -0.30, 0.14),
+	'l-sit-on-floor': (1.0, -0.40, 0.08),
+	'lying-leg-raise-and-hold': (1.0, -0.50, 0.28),
+	'calf-stretch-rope': (1.0, -0.40, 0.18),
+	'seated-straight-leg-calf-stretch': (1.0, -0.30, 0.18),
+	'neck-side-stretch': (0.42, -1.0, 0.10),
+	'forward-flexion-neck-stretch': (1.0, 0.85, 0.22),
+	'front-and-back-neck-stretch': (1.0, -0.55, 0.10),
+	'rotating-neck-stretch': (0.30, -1.0, 0.10),
+	'side-wrist-pull-stretch': (-0.90, -0.80, 0.16),
+	'seated-shoulder-flexor-stretch': (-0.70, -1.0, 0.18),
+	'calves-stretch': (-1.0, 0.45, 0.12),
+	'peroneals-stretch': (0.70, -1.0, 0.22),
+	'supination-bar-suspension-stretch': (1.0, 0.60, 0.14),
+	'circles-arm': (0.50, -1.0, 0.12),
+	'circles-knee-stretch': (-1.0, -0.75, 0.12),
+	'front-toe-touching': (1.0, -0.40, 0.10),
+	'side-toe-touching': (0.22, -1.0, 0.10),
+	'standing-arms-flinging': (1.0, -0.42, 0.10),
+	'seated-flexion-extension-neck': (1.0, -0.62, 0.12),
+	'wrist-circles': (0.45, -1.0, 0.42),
+	'wrist-flexion-articulations': (1.0, -0.62, 0.24),
+	'wrist-extension-articulations': (1.0, -0.62, 0.24),
+	'forearm-supination-articulations': (0.80, -1.0, 0.24),
+	'one-arm-wrist-curl': (1.0, -0.62, 0.24),
+	'one-arm-reverse-wrist-curl': (1.0, -0.62, 0.24),
+	'feet-ankles-stretch': (1.0, -0.62, 0.22),
+	'feet-ankles-rotation-stretch': (0.95, -1.0, 0.12),
+	'ankle-plantar-flexion-articulations': (1.0, 0.80, 0.12),
+	'ankle-dorsal-flexion-articulations': (1.0, -0.30, 0.10),
+	'triceps-dips-floor': (1.0, 0.62, 0.16),
+	'single-leg-deadlift-arm-extended': (-1.0, 0.45, 0.14),
 }
+
+
+# Extra distance for hands that reach out of the picture: it is framed by the joints, not the fingers.
+ROOM = {'downward-facing-dog': 0.19, 'triceps-dips-floor': 0.05}
+# Small joints: the camera goes close to these, with so many metres around them (and around a dumbbell), and the body fades out at the rim of the picture.
+CLOSE = {
+	'wrist-circles': (('left_elbow', 'right_elbow', 'left_wrist', 'right_wrist'), 0.09),
+	'wrist-flexion-articulations': (('left_elbow', 'left_wrist'), 0.12),
+	'wrist-extension-articulations': (('left_elbow', 'left_wrist'), 0.12),
+	'forearm-supination-articulations': (('left_elbow', 'left_wrist'), 0.12),
+	'one-arm-wrist-curl': (('left_elbow', 'left_wrist', 'left_knee'), 0.12),
+	'one-arm-reverse-wrist-curl': (('left_elbow', 'left_wrist', 'left_knee'), 0.12),
+	'feet-ankles-stretch': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.11),
+	'feet-ankles-rotation-stretch': (('left_knee', 'left_foot'), 0.14),
+	'ankle-plantar-flexion-articulations': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.10),
+	'ankle-dorsal-flexion-articulations': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.10),
+	'forward-flexion-neck-stretch': (('head', 'left_elbow', 'right_elbow'), 0.20),
+	'front-and-back-neck-stretch': (('head', 'left_elbow', 'right_elbow'), 0.20),
+}
+FADE = 0.16  # of the picture's half width
+
+
+def _soft_rim(cam, data):
+	"""A pane right in front of the camera that only it sees: clear in the middle, and at the rim it takes away what is behind it."""
+	d = 0.2
+	w = d * data.sensor_width / data.lens / 2 * 1.02
+	me = bpy.data.meshes.new('rim')
+	me.from_pydata([(-w, -w, -d), (w, -w, -d), (w, w, -d), (-w, w, -d)], [], [(0, 1, 2, 3)])
+	o = bpy.data.objects.new('rim', me)
+	bpy.context.scene.collection.objects.link(o)
+	o.parent = cam
+	for kind in ('diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'):
+		setattr(o, f'visible_{kind}', False)
+	m = bpy.data.materials.new('rim')
+	m.use_nodes = True
+	t = m.node_tree
+	t.nodes.clear()
+	new = lambda kind: t.nodes.new('ShaderNode' + kind)
+	window, parts, mix, clear, gone, out = (new(k) for k in ('TexCoord', 'SeparateXYZ', 'MixShader', 'BsdfTransparent', 'Holdout', 'OutputMaterial'))
+	t.links.new(window.outputs['Window'], parts.inputs[0])
+	left = []
+	for axis in (0, 1):  # 1 in the middle, 0 at either rim
+		edge, ramp = new('Math'), new('MapRange')
+		edge.operation, edge.inputs[1].default_value = 'PINGPONG', 0.5
+		ramp.interpolation_type = 'SMOOTHSTEP'
+		ramp.inputs['From Min'].default_value, ramp.inputs['From Max'].default_value = 0.004, FADE / 2
+		t.links.new(parts.outputs[axis], edge.inputs[0])
+		t.links.new(edge.outputs[0], ramp.inputs['Value'])
+		left.append(ramp.outputs['Result'])
+	both = new('Math')
+	both.operation = 'MULTIPLY'
+	for k in (0, 1):
+		t.links.new(left[k], both.inputs[k])
+	t.links.new(both.outputs[0], mix.inputs[0])
+	t.links.new(gone.outputs[0], mix.inputs[1])
+	t.links.new(clear.outputs[0], mix.inputs[2])
+	t.links.new(mix.outputs[0], out.inputs[0])
+	me.materials.append(m)
 
 
 def _hide_from_camera(o):
@@ -152,4 +323,6 @@ def setup(points, slug: str, side: str, size: int, samples: int, floor):
 	scene.camera = cam
 	bpy.context.view_layer.update()
 	at, _ = cam.camera_fit_coords(bpy.context.evaluated_depsgraph_get(), [c for p in points for c in p])
-	cam.location = at + view * 0.09 * (at - centre).length
+	cam.location = at + view * (0.09 + ROOM.get(slug, 0.0)) * (at - centre).length
+	if slug in CLOSE:
+		_soft_rim(cam, data)

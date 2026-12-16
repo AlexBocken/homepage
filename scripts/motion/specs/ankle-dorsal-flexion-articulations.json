@@ -1,0 +1,45 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "ankle-dorsal-flexion-articulations",
+	"title": "Ankle Dorsiflexion",
+	"notes": "The front of one foot lifts off the floor, the heel stays; held, then slowly down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "ankle_angle_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "ankle_angle_l",
+			"agg": "range",
+			"min": 18,
+			"why": "The forefoot really lifts"
+		},
+		{
+			"metric": "ankle_angle_r",
+			"agg": "range",
+			"max": 4,
+			"why": "The other foot stands"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 14,
+			"why": "Knees nearly straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 6,
+			"why": "Upright"
+		}
+	]
+}

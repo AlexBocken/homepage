@@ -1,0 +1,62 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cycling-outdoor",
+	"title": "Cycling (Outdoor)",
+	"notes": "86 turns a minute at 27 km/h, hands on the brake hoods.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "road_bike",
+			"turns": 2
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "min",
+			"min": 25,
+			"max": 35,
+			"why": "Still bent at the lowest point"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 118,
+			"why": "Saddle not too low"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "mean",
+			"min": 40,
+			"max": 52,
+			"why": "Road position"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"min": 12,
+			"why": "Elbows not locked"
+		}
+	]
+}

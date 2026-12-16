@@ -16,6 +16,7 @@
 		{
 			"type": "cable_bar",
 			"grip": "rope",
+			"strand_m": 0.36,
 			"pulley_m": [
 				2.15,
 				0.95

@@ -15,13 +15,15 @@ from segment import BUILD
 
 GROUPS = ['none', 'neck', 'traps', 'anterior deltoids', 'lateral deltoids', 'rear deltoids', 'rotator cuff', 'pectorals',
 	'serratus', 'biceps', 'brachioradialis', 'triceps', 'forearms', 'lats', 'erector spinae', 'abdominals', 'obliques',
-	'hip flexors', 'glutes', 'quadriceps', 'adductors', 'hamstrings', 'calves']
+	'hip flexors', 'glutes', 'quadriceps', 'adductors', 'hamstrings', 'calves', 'nape', 'deep nape']
 G = {g: i for i, g in enumerate(GROUPS)}
 MAP_SIZE = 2048
 
 # Centres of the regions in each group (|x|, y, z; model units). Sides are mirror images.
+# The sartorius, at (0.090, 0.787, 0.070), stays plain: the site's data counts it as quadriceps, which it isn't.
 SEEDS = {
 	'neck': [(0, 1.699, 0.041), (0.080, 1.643, 0.024)],
+	'deep nape': [(0, 1.685, -0.045), (0, 1.665, -0.055)],  # splenius and semispinalis, beside the trapezius
 	'traps': [(0, 1.615, -0.067)],
 	'lateral deltoids': [(0.239, 1.561, -0.009)],  # all three heads; split below
 	'rotator cuff': [(0.118, 1.521, -0.120), (0.172, 1.515, -0.113)],
@@ -36,13 +38,12 @@ SEEDS = {
 	'obliques': [(0.146, 1.263, 0.077)],
 	'hip flexors': [(0.176, 1.032, 0.058), (0.083, 1.022, 0.117)],
 	'glutes': [(0, 1.028, -0.074)],
-	'quadriceps': [(0.149, 0.830, 0.121), (0.103, 0.635, 0.073), (0.194, 0.797, 0.087), (0.207, 0.760, -0.013), (0.090, 0.787, 0.070)],
+	'quadriceps': [(0.149, 0.830, 0.121), (0.103, 0.635, 0.073), (0.194, 0.797, 0.087), (0.207, 0.760, -0.013)],  # the last: the vastus lateralis behind the iliotibial tract
 	'adductors': [(0, 0.766, 0.004), (0, 0.865, 0.075), (0, 0.864, -0.031), (0.053, 0.927, 0.112)],
 	'hamstrings': [(0.170, 0.731, -0.054), (0.086, 0.788, -0.067), (0.065, 0.706, -0.048), (0.118, 0.633, -0.069)],
 	'calves': [(0.159, 0.424, -0.097), (0.214, 0.343, -0.014), (0.141, 0.269, -0.059), (0.226, 0.277, -0.040),
 		(0.223, 0.309, -0.088), (0.231, 0.422, -0.049), (0.155, 0.204, -0.056)],
 }
-SARTORIUS = (0.090, 0.787, 0.070)
 BONE, TENDON = 2, 0  # palette order: the two most common non-muscle colours
 SHOULDER, ELBOW, WRIST = (np.array(p) for p in ((0.215, 1.585, -0.012), (0.380, 1.287, -0.012), (0.510, 1.058, 0.057)))
 
@@ -76,9 +77,8 @@ def main() -> None:
 	# The biceps touches the lat in the armpit and has its colour.
 	t, r = along(p, SHOULDER, ELBOW)
 	face[(face == G['lats']) & (t > 0.2) & (r < 0.1) & (p[:, 2] > -0.035)] = G['biceps']
-	# The sartorius (a quadriceps in the site's data) runs past the inner knee to the shin: only tendon down there.
-	sartorius = np.nonzero(np.linalg.norm(c - SARTORIUS, axis=1) < 0.012)[0]
-	face[np.isin(d['region'], sartorius) & (p[:, 1] < 0.58)] = 0
+	# The trapezius on the neck: it belongs to the back of the neck too (lib/muscles.py lights it for both).
+	face[(face == G['traps']) & (p[:, 1] > 1.625)] = G['nape']
 	# One painted deltoid, three heads.
 	delt = face == G['lateral deltoids']
 	face[delt & (p[:, 2] > 0.022)] = G['anterior deltoids']

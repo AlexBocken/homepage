@@ -1,0 +1,65 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "dumbbell-single-leg-calf-raise",
+	"catalogId": "exr_41n2hbLX4XH8xgN7",
+	"title": "Dumbbell Single-Leg Calf Raise",
+	"notes": "Standing on the right foot, dumbbell on the same side, the other hand keeps the balance.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		},
+		{
+			"type": "post",
+			"side": "left"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "min",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.055,
+			"why": "Heel as high as possible"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "max",
+			"max": 15,
+			"why": "Knee only slightly bent"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 50,
+			"why": "Left foot off the ground"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 8,
+			"why": "Back straight and upright"
+		}
+	]
+}

@@ -1,0 +1,53 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "single-leg-deadlift-arm-extended",
+	"title": "Single-Leg Deadlift with Arm and Leg Extended",
+	"notes": "On the right leg, the left one rises behind and the right arm in front until both are level: a T.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"cycle": {
+		"type": "rep",
+		"driver": "trunk_lean",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"min": 78,
+			"max": 92,
+			"why": "Trunk level with the floor"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"max": 8,
+			"why": "Upright between reps"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "max",
+			"min": 12,
+			"max": 28,
+			"why": "The standing leg slightly bent"
+		},
+		{
+			"metric": "spine_flexion",
+			"agg": "max",
+			"max": 12,
+			"why": "Back straight"
+		},
+		{
+			"metric": "shoulder_elevation_r",
+			"agg": "max",
+			"min": 150,
+			"why": "Arm in line with the trunk"
+		}
+	]
+}

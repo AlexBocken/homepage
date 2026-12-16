@@ -1,0 +1,61 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "elliptical",
+	"title": "Elliptical",
+	"notes": "58 strides a minute per leg, arms push and pull, back straight.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "elliptical",
+			"turns": 2
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion_l",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 8,
+			"max": 25,
+			"why": "Never locked"
+		},
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"min": 45,
+			"max": 86,
+			"why": "A walking stride"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "mean",
+			"max": 12,
+			"why": "Upright"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "range",
+			"min": 30,
+			"why": "The arms push and pull"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"min": 8,
+			"why": "Elbows not locked"
+		}
+	]
+}

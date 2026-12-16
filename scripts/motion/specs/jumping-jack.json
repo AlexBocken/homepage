@@ -1,0 +1,28 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "jumping-jack",
+	"title": "Jumping Jack",
+	"notes": "Feet apart and arms overhead at the same moment, soft landings.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "shoulder_elevation",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"min": 150,
+			"why": "Arms all the way up"
+		}
+	]
+}

@@ -93,7 +93,7 @@ class Figure:
 			co[:, 2] += job['traps'] * self.traps(co, part, mean)
 		self.co, self.hand = co, np.clip(hand * 2, 0, 1)
 		move(self.mesh, co)
-		label = part.argmax(1)
+		self.label = label = part.argmax(1)
 		at = self.mesh.attributes.new('part', 'FLOAT', 'FACE')
 		at.data.foreach_set('value', np.array([np.bincount(label[list(f)], minlength=8).argmax() for f in faces], float))
 		self.obj = bpy.data.objects.new('Icon', self.mesh)
@@ -113,6 +113,17 @@ class Figure:
 		return f
 
 
+def leave_only(figure, parts: list[int]) -> None:
+	"""A lone limb: the faces of everything else go, its points stay for move()."""
+	import bmesh
+	bm = bmesh.new()
+	bm.from_mesh(figure.mesh)
+	part = bm.faces.layers.float['part']
+	bmesh.ops.delete(bm, geom=[f for f in bm.faces if round(f[part]) not in parts], context='FACES_ONLY')
+	bm.to_mesh(figure.mesh)
+	bm.free()
+
+
 def equipment_part(name: str) -> int:
 	if any(k in name for k in ('plate', 'hub', 'collar')):
 		return PLATES
@@ -124,7 +135,7 @@ def exaggerate(o, job) -> None:
 	name, me = o.name.split('.')[0], o.data
 	co = vertices(me)
 	bar = job.get('bar', 1.8)
-	if equipment_part(name) in (BAR, PLATES) and o.parent:  # a barbell, along x around its middle
+	if equipment_part(name) in (BAR, PLATES) and o.parent and name != 'rig_bar':  # a barbell, along x around its middle
 		if 'shaft' in name:
 			co[:, 1:] *= bar
 		elif 'hub' in name or 'collar' in name:
@@ -148,6 +159,11 @@ def exaggerate(o, job) -> None:
 		co += np.array([v.normal for v in me.vertices]) * job.get('grow', 0.014)
 		if 'cable_bar' in name:
 			co[:, 0] *= job.get('shorten', 1)
+	elif name in ('rope', 'wheel_axle', 'towel') or name.startswith(('rings_', 'air_bike_lever', 'elliptical_lever', 'elliptical_rod', 'elliptical_mast', 'road_bike_tape', 'road_bike_frame', 'road_bike_fork', 'road_bike_crank')):
+		me.update()
+		co += np.array([v.normal for v in me.vertices]) * job.get('grow', 0.014)
+	elif name.startswith('wheel_'):
+		co *= job.get('wheel', 1)
 	elif name == 'rig_bar':
 		middle = co.mean(axis=0)
 		co[:, 1:] = middle[1:] + (co[:, 1:] - middle[1:]) * bar
@@ -226,11 +242,18 @@ def main():
 
 	# An orthographic camera around what is to be seen.
 	bpy.context.view_layer.update()
-	points = [vertices(o.data) @ np.array(o.matrix_world.to_3x3()).T + np.array(o.matrix_world.translation) for o, _ in items]
+	graph = bpy.context.evaluated_depsgraph_get()  # boots are bent by the skeleton
+	points = [vertices((o.evaluated_get(graph) if o.modifiers else o).data) @ np.array(o.matrix_world.to_3x3()).T + np.array(o.matrix_world.translation) for o, _ in items]
+	if 'only' in job:
+		leave_only(figure, job['only'])
+		points[0] = points[0][np.isin(figure.label, job['only'])]
 	seen = points[0] if job.get('fit') == 'body' else np.concatenate(points)
 	cut = job.get('cut', -9)  # metres above the floor: an icon of the upper body ends here
 	top = job.get('top', 9)  # and one of the legs begins here
 	seen = seen[(seen[:, 2] > cut) & (seen[:, 2] < top)]
+	ahead = job.get('ahead')  # metres in front of the middle: an icon of outstretched legs begins here
+	if ahead is not None:
+		seen = seen[-seen[:, 1] > ahead]
 	d = Vector(job['view']).normalized()
 	turn = (-d).to_track_quat('-Z', 'Y')
 	right, up, towards = (np.array(v) for v in (turn @ Vector((1, 0, 0)), turn @ Vector((0, 1, 0)), d))
@@ -248,6 +271,9 @@ def main():
 	for height in (top, cut):  # as a share of the picture from above
 		rim = points[0][np.abs(points[0][:, 2] - height) < 0.1]
 		rows.append(float(0.5 - (np.append(rim.mean(axis=0)[:2], height) @ up - cw) / scale) if len(rim) else None)
+	if ahead is not None:  # as a share from the left, and whether the front is to the right of it
+		rim = points[0][np.abs(-points[0][:, 1] - ahead) < 0.1].mean(axis=0)
+		rows += [float(0.5 + (np.array([rim[0], -ahead, rim[2]]) @ right - cu) / scale), bool(right[1] < 0)]
 	Path(job['out'] + '.json').write_text(json.dumps(rows))
 
 	scene.render.engine = 'CYCLES'

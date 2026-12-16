@@ -1,0 +1,41 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "walking-lunge",
+	"title": "Walking Lunge",
+	"notes": "Long steps, back knee close to the floor, no stop between them. Walks on the spot.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.2
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "Both knees reach about 90 degrees"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.3,
+			"why": "Full depth"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 20,
+			"why": "Trunk upright"
+		}
+	]
+}

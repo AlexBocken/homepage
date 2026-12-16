@@ -1,0 +1,21 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "triceps-press",
+	"catalogId": "exr_41n2hLA8xydD4dzE",
+	"title": "Bodyweight Triceps Extension",
+	"notes": "Hands on a low bar, body in one line. Only the elbows bend, pointing ahead, until the head is down at the hands.",
+	"views": ["side", "front"],
+	"ground": {"mode": "feet", "lock_feet": false},
+	"props": [
+		{ "type": "bar", "low": true }
+	],
+	"cycle": {"type": "rep", "driver": "elbow_flexion", "start": "min"},
+	"checks": [
+		{ "metric": "elbow_flexion", "agg": "min", "max": 20, "why": "Arms straight at the top" },
+		{ "metric": "elbow_flexion", "agg": "max", "min": 80, "why": "Head comes down to the hands" },
+		{ "metric": "body_line", "agg": "max", "max": 15, "why": "Straight from head to heels" },
+		{ "metric": "hip_sag_cm", "agg": "max", "max": 6, "why": "Hips don't sag" },
+		{ "metric": "hip_sag_cm", "agg": "min", "min": -8, "why": "Hips don't pike" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "why": "Even left/right", "level": "warn" }
+	]
+}

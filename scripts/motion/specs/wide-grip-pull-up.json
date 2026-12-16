@@ -1,0 +1,24 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "wide-grip-pull-up",
+	"catalogId": "exr_41n2hftBVLiXgtRQ",
+	"title": "Wide-Grip Pull-up",
+	"notes": "Overhand, about one and a half shoulder widths. From a full hang, chin over the bar.",
+	"views": ["side", "back"],
+	"ground": {"mode": "lowest", "clearance_m": 0.25, "lock_feet": false},
+	"props": [
+		{ "type": "bar" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "bar", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "bar", "max_cm": 10 }
+	],
+	"cycle": {"type": "rep", "driver": "elbow_flexion", "start": "min"},
+	"checks": [
+		{ "metric": "elbow_flexion", "agg": "min", "max": 30, "why": "Arms fully extended between reps" },
+		{ "metric": "elbow_flexion", "agg": "max", "min": 95, "why": "Pulled all the way up" },
+		{ "metric": "wrist_spread", "agg": "min", "min": 0.8, "why": "A wide grip" },
+		{ "metric": "pelvis_height", "agg": "range", "min": 0.35, "why": "Real vertical travel, not a shrug" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "why": "Even left/right", "level": "warn" }
+	]
+}

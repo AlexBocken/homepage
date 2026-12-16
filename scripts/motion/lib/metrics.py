@@ -116,6 +116,20 @@ def wrist_spread(j):
 	return np.linalg.norm(d[:, [0, 2]], axis=-1)
 
 
+def handle_travel(j):
+	"""How far the hands are from the feet towards the hips (m), negative beyond the feet: the handle of a rowing machine."""
+	feet = _mid(j, 'left_ankle', 'right_ankle')
+	to = (j[:, J['pelvis']] - feet) * [1.0, 0.0, 1.0]
+	return np.sum((_mid(j, 'left_wrist', 'right_wrist') - feet) * _unit(to), axis=-1)
+
+
+def chest_turn(j):
+	"""Shoulders turned against the hips, seen from above: 0 straight, positive to the body's left."""
+	sh, hp = (j[:, J[f'left_{n}']] - j[:, J[f'right_{n}']] for n in ('shoulder', 'hip'))
+	a = np.arctan2(hp[:, 2], hp[:, 0]) - np.arctan2(sh[:, 2], sh[:, 0])
+	return np.degrees((a + np.pi) % (2 * np.pi) - np.pi)
+
+
 SINGLE: dict[str, Callable[[np.ndarray], np.ndarray]] = {
 	'trunk_lean': trunk_lean,
 	'spine_flexion': spine_flexion,
@@ -125,6 +139,8 @@ SINGLE: dict[str, Callable[[np.ndarray], np.ndarray]] = {
 	'pelvis_height': pelvis_height,
 	'head_height': head_height,
 	'wrist_spread': wrist_spread,
+	'handle_travel': handle_travel,
+	'chest_turn': chest_turn,
 }
 
 

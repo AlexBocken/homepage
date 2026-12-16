@@ -1,0 +1,70 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cross-body-hammer-curl",
+	"catalogId": "exr_41n2hgCHNgtVLHna",
+	"title": "Cross-Body Hammer Curl",
+	"notes": "One arm at a time, up to the opposite shoulder, palm towards the trunk, upper arm still.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"min": 110,
+			"why": "Up to shoulder level"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"max": 30,
+			"why": "Arm nearly straight at the bottom"
+		},
+		{
+			"metric": "shoulder_elevation_l",
+			"agg": "max",
+			"max": 35,
+			"why": "Upper arm stays at the side"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 8,
+			"why": "No swinging"
+		}
+	]
+}

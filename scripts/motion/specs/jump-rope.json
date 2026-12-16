@@ -1,0 +1,40 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "jump-rope",
+	"title": "Jump Rope",
+	"notes": "Small hops on the balls of the feet, elbows in, the wrists turn the rope.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "jump_rope",
+			"turns": 2
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 40,
+			"max": 55,
+			"why": "Small hops with a soft landing"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 12,
+			"why": "Upright"
+		}
+	]
+}
