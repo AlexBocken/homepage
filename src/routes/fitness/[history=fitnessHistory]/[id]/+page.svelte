@@ -34,6 +34,7 @@
 	import { activityKindOf } from '#lib/fitness/bestEffortDistances.ts';
 	import { prCount } from '#lib/fitness/prCount.ts';
 	import Crown from '@lucide/svelte/icons/crown';
+	import ExerciseIcon from '#lib/components/fitness/ExerciseIcon.svelte';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
 	import SetTable from '#lib/components/fitness/SetTable.svelte';
 	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
@@ -622,7 +623,10 @@
 		{#each editData.exercises as ex, exIdx (exIdx)}
 			<div class="exercise-block">
 				<div class="exercise-header">
-					<ExerciseName exerciseId={ex.exerciseId} />
+					<span class="exercise-title">
+						<ExerciseIcon exerciseId={ex.exerciseId} />
+						<ExerciseName exerciseId={ex.exerciseId} />
+					</span>
 					<button
 						class="remove-exercise"
 						onclick={() => removeExerciseFromEdit(exIdx)}
@@ -674,6 +678,7 @@
 		{#each session.exercises as ex, exIdx (ex.exerciseId + '-' + exIdx)}
 			<div class="exercise-block">
 				<h3 class="exercise-title">
+					<ExerciseIcon exerciseId={ex.exerciseId} />
 					<ExerciseName exerciseId={ex.exerciseId} />
 				</h3>
 				<SessionSetsTable exerciseId={ex.exerciseId} sets={ex.sets} {lang} />
@@ -1043,8 +1048,15 @@
 		margin-bottom: 0.5rem;
 	}
 	.exercise-title {
+		--icon-size: 3rem;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
 		margin: 0 0 0.5rem;
 		font-size: 0.95rem;
+	}
+	.exercise-header .exercise-title {
+		margin: 0;
 	}
 	.remove-exercise {
 		background: none;

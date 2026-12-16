@@ -38,6 +38,7 @@
 	import AddButton from '#lib/components/AddButton.svelte';
 	import Toggle from '#lib/components/Toggle.svelte';
 	import { formatAmountLabel } from '#lib/fitness/portions.ts';
+	import PillTabs from '#lib/components/PillTabs.svelte';
 	import FoodSearch from '#lib/components/fitness/FoodSearch.svelte';
 	import PortionAmountInput from '#lib/components/fitness/PortionAmountInput.svelte';
 	import MacroBreakdown from '#lib/components/fitness/MacroBreakdown.svelte';
@@ -1188,6 +1189,21 @@
 
 	// --- Custom meals in FAB ---
 	let fabTab = $state('search'); // 'search' | 'favorites' | 'recent' | 'meals'
+
+	/** Ways to find the food to add; the same in the meal's own form and in the dialog. */
+	const foodTabs = $derived([
+		{ value: 'search', label: isEn ? 'Search' : 'Suchen', icon: Search },
+		{ value: 'favorites', label: isEn ? 'Favorites' : 'Favoriten', icon: Heart },
+		{ value: 'recent', label: isEn ? 'Recent' : 'Kürzlich', icon: Clock },
+		{ value: 'meals', label: isEn ? 'Meals' : 'Mahlzeiten', icon: UtensilsCrossed }
+	]);
+
+	/** @param {string} tab */
+	function loadFoodTab(tab) {
+		if (tab === 'favorites') loadFavTab();
+		else if (tab === 'recent') loadRecentTab();
+		else if (tab === 'meals') loadCustomMeals();
+	}
 
 	/** @typedef {{ name: string, source: string, id: string, per100g: Record<string, number>, portions?: any, calories: number, favorited: boolean }} FavTabItem */
 
@@ -2755,24 +2771,7 @@
 			{#if addingMeal === meal}
 				<div class="add-food-form">
 					<div class="add-food-form-header">
-						<div class="fab-tabs">
-							<button class="fab-tab" class:active={inlineTab === 'search'} onclick={() => inlineTab = 'search'}>
-								<Search size={13} />
-								{t.search_food.replace('…', '')}
-							</button>
-							<button class="fab-tab" class:active={inlineTab === 'favorites'} onclick={() => { inlineTab = 'favorites'; loadFavTab(); }}>
-								<Heart size={13} />
-								{isEn ? 'Favorites' : 'Favoriten'}
-							</button>
-							<button class="fab-tab" class:active={inlineTab === 'recent'} onclick={() => { inlineTab = 'recent'; loadRecentTab(); }}>
-								<Clock size={13} />
-								{isEn ? 'Recent' : 'Kürzlich'}
-							</button>
-							<button class="fab-tab" class:active={inlineTab === 'meals'} onclick={() => { inlineTab = 'meals'; loadCustomMeals(); }}>
-								<UtensilsCrossed size={13} />
-								{t.custom_meals}
-							</button>
-						</div>
+						<PillTabs options={foodTabs} bind:value={inlineTab} onchange={loadFoodTab} label={t.add_food} />
 						<button class="fab-close" onclick={cancelAdd}><Plus size={18} style="transform: rotate(45deg)" /></button>
 					</div>
 
@@ -2969,24 +2968,7 @@
 			</div>
 
 			<!-- Tabs: Search / Favorites / Custom Meals -->
-			<div class="fab-tabs">
-				<button class="fab-tab" class:active={fabTab === 'search'} onclick={() => fabTab = 'search'}>
-					<Search size={13} />
-					{t.search_food.replace('…', '')}
-				</button>
-				<button class="fab-tab" class:active={fabTab === 'favorites'} onclick={() => { fabTab = 'favorites'; loadFavTab(); }}>
-					<Heart size={13} />
-					{isEn ? 'Favorites' : 'Favoriten'}
-				</button>
-				<button class="fab-tab" class:active={fabTab === 'recent'} onclick={() => { fabTab = 'recent'; loadRecentTab(); }}>
-					<Clock size={13} />
-					{isEn ? 'Recent' : 'Kürzlich'}
-				</button>
-				<button class="fab-tab" class:active={fabTab === 'meals'} onclick={() => { fabTab = 'meals'; loadCustomMeals(); }}>
-					<UtensilsCrossed size={13} />
-					{t.custom_meals}
-				</button>
-			</div>
+			<PillTabs options={foodTabs} bind:value={fabTab} onchange={loadFoodTab} label={t.add_food} />
 
 			{#if fabTab === 'search'}
 				<FoodSearch onselect={fabLogFood} onfavoritechange={handleFavoriteChange} showFavorites={false} highlightFavorites={true} autofocus={true} bind:query={addFoodQuery} />
@@ -4700,14 +4682,14 @@
 	}
 	.add-food-form-header {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.5rem;
+		margin-bottom: 0.5rem;
 	}
 	.add-food-form-header .fab-close {
-		margin-top: -0.5rem;
 		margin-right: -0.5rem;
 	}
-	.add-food-form-header .fab-tabs {
+	.add-food-form-header :global(.pill-tabs) {
 		flex: 1;
 	}
 	/* Search/food selection handled by FoodSearch component */
@@ -4833,38 +4815,6 @@
 	}
 	.fab-meal-btn:hover:not(.active) {
 		border-color: var(--color-text-secondary);
-	}
-
-	/* ── FAB Tabs ── */
-	.fab-tabs {
-		display: flex;
-		gap: 0;
-		border-bottom: 2px solid var(--color-border);
-		margin-bottom: 0.25rem;
-	}
-	.fab-tab {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.3rem;
-		padding: 0.5rem 0.25rem;
-		background: none;
-		border: none;
-		border-bottom: 2px solid transparent;
-		margin-bottom: -2px;
-		cursor: pointer;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--color-text-tertiary);
-		transition: color 0.15s, border-color 0.15s;
-	}
-	.fab-tab.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-	}
-	.fab-tab:hover:not(.active) {
-		color: var(--color-text-secondary);
 	}
 
 	/* ── Custom Meals in FAB ── */

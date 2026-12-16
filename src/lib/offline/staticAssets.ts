@@ -14,6 +14,8 @@ const PRECACHE = [
 	/^\/fonts\/[^/]+\.woff2$/,
 	// Loyalty-card codes, needed at a till with no reception.
 	/^\/shopping\/[^/]+\.svg$/,
+	// The exercise icons, for a workout in a gym with no reception. Not the videos.
+	/^\/fitness\/motion\/icons\.svg$/,
 	// Rosary mysteries and crucifix; not the Church Fathers' portraits (32 MB).
 	/^\/glaube\/(?!fathers\/)[^/]+\/.+$|^\/glaube\/[^/]+\.(webp|svg)$/
 ];

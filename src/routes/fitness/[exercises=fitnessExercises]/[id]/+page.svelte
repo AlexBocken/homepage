@@ -6,11 +6,11 @@
 
 	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
 	import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const s = $derived(fitnessSlugs(lang));
 	import FitnessChart from '#lib/components/fitness/FitnessChart.svelte';
+	import PillTabs from '#lib/components/PillTabs.svelte';
 	import ExerciseThumbnail from '#lib/components/fitness/ExerciseThumbnail.svelte';
 	import ExerciseMotion from '#lib/components/fitness/ExerciseMotion.svelte';
 	import MuscleMap from '#lib/components/fitness/MuscleMap.svelte';
@@ -35,7 +35,12 @@
 
 	const hasMuscles = $derived(!!(exercise?.localSecondaryMuscles?.length || exercise?.localTarget));
 
-	const tabs = ['about', 'history', 'charts', 'records'];
+	const tabs = $derived([
+		{ value: 'about', label: t.about },
+		{ value: 'history', label: t.history_tab },
+		{ value: 'charts', label: t.charts },
+		{ value: 'records', label: t.records }
+	]);
 
 	const est1rmChartData = $derived.by(() => {
 		const points = charts.est1rmOverTime ?? [];
@@ -137,17 +142,13 @@
 	{#if similar.length > 0}
 		<div class="similar-section">
 			<h3>{t.similar_exercises}</h3>
-			<div class="similar-scroll">
+			<div class="similar-grid">
 				{#each similar as sim (sim.id)}
 					<a class="similar-card" href={resolve('/fitness/[exercises=fitnessExercises]/[id]', { exercises: s.exercises, id: sim.id })}>
-						<div class="similar-info">
-							<span class="similar-name">{sim.localName}</span>
-							<span class="similar-meta">{sim.localBodyPart} · {sim.localEquipment}</span>
-						</div>
 						{#if sim.thumbnail}
 							<ExerciseThumbnail src={sim.thumbnail} icon={sim.icon} />
 						{/if}
-						<ChevronRight size={14} />
+						<span class="similar-name">{sim.localName}</span>
 					</a>
 				{/each}
 			</div>
@@ -156,21 +157,23 @@
 {/snippet}
 
 <div class="exercise-detail" class:with-motion={data.motion}>
-	<h1>{exercise?.localName ?? t.exercise_title}</h1>
+	<header class="title">
+		{#if data.icon}
+			<ExerciseThumbnail icon={data.icon} />
+		{/if}
+		<h1>{exercise?.localName ?? t.exercise_title}</h1>
+	</header>
 
-	<div class="tabs">
-		{#each tabs as tab (tab)}
-			<button
-				class="tab"
-				class:active={activeTab === tab}
-				onclick={() => activeTab = tab}
-			>
-				{{ about: t.about, history: t.history_tab, charts: t.charts, records: t.records }[tab]}
-			</button>
-		{/each}
-	</div>
+	<PillTabs options={tabs} bind:value={activeTab} label={exercise?.localName ?? t.exercise_title} />
 
 	{#if data.motion}
+		<!-- Outside the tabs: on wide screens the figure stays beside all of them. On narrow
+		     ones it comes before the text, and only in the first tab. -->
+		<div class="stage" class:about-only={activeTab !== 'about'}>
+			{#key exercise?.id}
+				<ExerciseMotion motion={data.motion} name={exercise?.localName} {lang} />
+			{/key}
+		</div>
 		{#if activeTab === 'about'}
 			<div class="intro">
 				<!-- The key next to the muscle map names the target -->
@@ -179,18 +182,12 @@
 				{@render instructions()}
 			</div>
 		{/if}
-		<!-- Outside the tabs: on wide screens the figure stays beside all of them. On narrow
-		     ones it sits here, after the instructions and with the muscle diagram. -->
-		<div class="stage" class:about-only={activeTab !== 'about'}>
-			{#key exercise?.id}
-				<ExerciseMotion motion={data.motion} name={exercise?.localName} {lang} />
-			{/key}
-		</div>
 	{/if}
 
 	{#if activeTab === 'about' && data.motion}
 		<div class="tab-content">
 			{#if hasMuscles}
+				<h3>{t.muscles}</h3>
 				<div class="muscle-row">
 					<div class="muscle-row-map">{@render muscleMap()}</div>
 					<dl class="muscle-key">
@@ -328,35 +325,18 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 3rem;
+	}
 	h1 {
 		margin: 0;
 		font-size: 1.4rem;
+		text-wrap: balance;
 	}
 
-	/* Tabs */
-	.tabs {
-		display: flex;
-		gap: 0;
-		border-bottom: 2px solid var(--color-border);
-	}
-	.tab {
-		flex: 1;
-		padding: 0.6rem 0.5rem;
-		background: none;
-		border: none;
-		border-bottom: 2px solid transparent;
-		margin-bottom: -2px;
-		color: var(--color-text-secondary);
-		font-size: 0.75rem;
-		font-weight: 700;
-		cursor: pointer;
-		letter-spacing: 0.05em;
-		text-align: center;
-	}
-	.tab.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-	}
 	.tab-content {
 		padding: 0.5rem 0;
 	}
@@ -416,19 +396,21 @@
 	}
 	.muscle-row {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		margin: 0 0 1.5rem;
+		gap: 1.25rem;
+		margin: 0.5rem 0 1.5rem;
 	}
 	.muscle-row-map {
-		width: 100%;
-		--figure-width: 11rem;
+		/* The key keeps room for its longest word */
+		flex: 0 1 20rem;
+		min-width: 0;
+		--figure-width: 10rem;
 	}
 	.muscle-key {
+		flex: 1 0 6.75rem;
 		display: flex;
-		justify-content: center;
-		gap: 0.75rem 2.5rem;
+		flex-direction: column;
+		gap: 0.75rem;
 		margin: 0;
 		font-size: 0.85rem;
 	}
@@ -455,7 +437,29 @@
 		text-transform: capitalize;
 	}
 
+	@media (max-width: 559px) {
+		/* Beside the key the figures would be too small to tell the muscles apart */
+		.muscle-row {
+			flex-direction: column;
+			gap: 1rem;
+		}
+		.muscle-row-map {
+			flex: none;
+			width: 100%;
+			--figure-width: 9.25rem;
+		}
+		.muscle-key {
+			flex: none;
+			flex-direction: row;
+			justify-content: center;
+			gap: 2.5rem;
+		}
+	}
 	@media (max-width: 899px) {
+		.stage {
+			/* The videos have air around the figure: let that reach to the edges of the screen. */
+			margin: -0.5rem -0.75rem -1rem;
+		}
 		.stage.about-only {
 			display: none;
 		}
@@ -473,8 +477,10 @@
 		.with-motion > * {
 			grid-column: 1;
 		}
-		.with-motion > h1 {
-			margin-top: 1.5rem;
+		.with-motion > .title {
+			margin-top: 1.25rem;
+		}
+		.with-motion h1 {
 			font-size: 2rem;
 		}
 		.with-motion > .intro {
@@ -491,18 +497,6 @@
 			grid-row: 1 / -1;
 			position: sticky;
 			top: 5rem;
-		}
-		.muscle-row {
-			flex-direction: row;
-			gap: 1.5rem;
-			margin-top: 0.5rem;
-		}
-		.muscle-row-map {
-			width: 12rem;
-			--figure-width: 7.5rem;
-		}
-		.muscle-key {
-			flex-direction: column;
 		}
 		.with-motion .overview,
 		.with-motion .instructions {
@@ -549,62 +543,76 @@
 		gap: 0.35rem;
 	}
 	.instructions {
-		padding-left: 1.25rem;
-		font-size: 0.85rem;
-		line-height: 1.6;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+		font-size: 0.95rem;
+		line-height: 1.5;
 	}
 	.instructions li {
-		margin-bottom: 0.4rem;
+		counter-increment: step;
+		display: grid;
+		grid-template-columns: 1.7rem 1fr;
+		gap: 0.7rem;
+		padding-block: 0.4rem;
+	}
+	.instructions li::before {
+		content: counter(step);
+		display: grid;
+		place-items: center;
+		width: 1.7rem;
+		height: 1.7rem;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+		color: var(--color-primary);
+		font-size: 0.8rem;
+		font-weight: 700;
 	}
 
 	/* Similar exercises */
 	.similar-section {
 		margin-top: 0.25rem;
 	}
-	.similar-scroll {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
+	.similar-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
 	}
 	.similar-card {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		box-sizing: border-box;
-		min-height: 3.6rem;
-		padding: 0.5rem 0.6rem;
-		background: var(--color-surface);
-		border-radius: 10px;
-		box-shadow: var(--shadow-sm);
-		text-decoration: none;
-		color: inherit;
-		transition: box-shadow 0.15s;
-	}
-	.similar-card:hover {
-		box-shadow: var(--shadow-md, 0 2px 8px rgba(0,0,0,0.12));
-	}
-.similar-info {
-		flex: 1;
-		min-width: 0;
+		--icon-size: 4.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.1rem;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 1rem 0.6rem 0.75rem;
+		background: var(--color-surface);
+		border-radius: var(--radius-lg);
+		text-align: center;
+		text-decoration: none;
+		color: inherit;
+		transition: background var(--transition-fast), scale var(--transition-fast);
+	}
+	.similar-card :global(.icon) {
+		margin-block: -0.25rem 0.1rem;
+	}
+	.similar-card:hover,
+	.similar-card:focus-visible {
+		background: var(--color-surface-hover);
+		scale: 1.02;
 	}
 	.similar-name {
+		margin-block: auto;
 		font-size: 0.8rem;
 		font-weight: 600;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		line-height: 1.25;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
-	.similar-meta {
-		font-size: 0.65rem;
-		color: var(--color-text-tertiary);
-		text-transform: capitalize;
-	}
-	.similar-card :global(svg) {
-		color: var(--color-text-tertiary);
-		flex-shrink: 0;
+	@media (min-width: 560px) {
+		.similar-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 
 	/* History */

@@ -4,6 +4,7 @@ import { errorWithVerse } from '#lib/server/errorQuote.ts';
 import { canonicalExerciseId } from '#lib/data/exerciseAliases.ts';
 import { exerciseMotion } from '#lib/fitness/exerciseMotion.ts';
 import motionHashes from 'virtual:exercise-motion';
+import icons from 'virtual:exercise-icons';
 
 export const load: PageServerLoad = async ({ params, fetch, url, request }) => {
 	const lang = url.pathname.includes('/uebungen') ? 'de' : 'en';
@@ -26,6 +27,7 @@ export const load: PageServerLoad = async ({ params, fetch, url, request }) => {
 	return {
 		exercise: exerciseData.exercise,
 		motion: exerciseMotion(params.id, request.headers.get('user-agent'), motionHashes),
+		icon: icons[params.id],
 		similar: exerciseData.similar ?? [],
 		history: await historyRes.json(),
 		stats: await statsRes.json()

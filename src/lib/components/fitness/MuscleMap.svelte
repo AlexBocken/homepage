@@ -165,9 +165,8 @@
 		{/if}
 	</div>
 
-	{#if hoveredLabel}
-		<div class="hover-label">{hoveredLabel}</div>
-	{/if}
+	<!-- Always there, so that nothing below moves when a name appears -->
+	<div class="hover-label">{hoveredLabel ?? ''}</div>
 </div>
 
 <style>
@@ -215,23 +214,33 @@
 	.svg-wrap :global(g:not(#body):not(#head) path) {
 		fill: var(--region-fill, var(--color-bg-tertiary));
 		stroke: var(--color-text-primary);
-		stroke-width: 0.5;
+		/* A width on the screen: scaled with the drawing, the lines get thinner than a pixel and look ragged. */
+		vector-effect: non-scaling-stroke;
+		stroke-width: 0.5px;
 		stroke-linejoin: round;
 		transition: fill 0.15s;
 	}
 
 	.svg-wrap :global(g.highlighted:not(#body):not(#head) path) {
 		stroke: var(--color-primary);
-		stroke-width: 2;
+		stroke-width: 1.5px;
 	}
 
 	.svg-wrap :global(#body path),
 	.svg-wrap :global(#body line) {
 		stroke: var(--color-text-primary) !important;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.svg-wrap :global(#body [stroke-width]:not([stroke-width='0'])) {
+		stroke-width: 1px;
 	}
 
 	.hover-label {
-		font-size: 0.7rem;
+		min-height: 1lh;
+		font-size: 0.8rem;
+		line-height: 1.3;
+		white-space: nowrap;
 		font-weight: 600;
 		color: var(--color-text-primary);
 		text-align: center;

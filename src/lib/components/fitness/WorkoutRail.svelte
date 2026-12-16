@@ -5,6 +5,7 @@
 	import Pause from '@lucide/svelte/icons/pause';
 	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
+	import ExerciseIcon from '#lib/components/fitness/ExerciseIcon.svelte';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
 	import SyncIndicator from '#lib/components/fitness/SyncIndicator.svelte';
 
@@ -209,6 +210,7 @@
 					type="button"
 				>
 					<span class="rail-chip-index">{i + 1}</span>
+					<span class="rail-chip-icon"><ExerciseIcon exerciseId={ex.exerciseId} /></span>
 					<span class="rail-chip-body">
 						<span class="rail-chip-name"><ExerciseName exerciseId={ex.exerciseId} plain /></span>
 						{#if load}
@@ -471,7 +473,7 @@
 		flex: 1;
 		min-width: 0;
 		display: grid;
-		grid-template-columns: auto 1fr auto;
+		grid-template-columns: auto auto 1fr auto;
 		align-items: center;
 		gap: 0.55rem;
 		padding: 0.55rem 0.55rem 0.55rem 0.45rem;
@@ -546,6 +548,11 @@
 	}
 	.rail-chip.active .rail-chip-index {
 		color: var(--color-primary);
+	}
+
+	.rail-chip-icon {
+		display: flex;
+		--icon-size: 2.75rem;
 	}
 
 	.rail-chip-body {
@@ -704,6 +711,7 @@
 			row-gap: 0.1rem;
 			align-items: center;
 		}
+		.rail-chip-icon { --icon-size: 2.4rem; }
 		.rail-chip-name { grid-area: name; }
 		.rail-chip-dots { grid-area: dots; flex-wrap: nowrap; }
 		.rail-chip-load { grid-area: load; }

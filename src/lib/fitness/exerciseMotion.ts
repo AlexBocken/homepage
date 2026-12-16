@@ -29,13 +29,18 @@ function fileUrl(name: string, hashes: Hashes): string | null {
 /** SVG path data in a 512 x 512 square: the person, and what they train with. */
 export type ExerciseIcon = { figure: string; gear?: string };
 
-/** Where the icon is in the file that holds all of them. */
+/** The file with the icons of all exercises. */
+export function exerciseIconFile(hashes: Hashes): string | null {
+	return fileUrl('icons.svg', hashes);
+}
+
+/** Where the icon is in that file. */
 export function exerciseThumbnail(
 	id: string,
 	icons: Record<string, ExerciseIcon>,
 	hashes: Hashes
 ): string | null {
-	const file = fileUrl('icons.svg', hashes);
+	const file = exerciseIconFile(hashes);
 	return file && Object.hasOwn(icons, id) ? `${file}#${id}` : null;
 }
 

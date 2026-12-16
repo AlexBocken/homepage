@@ -1,6 +1,7 @@
 <script>
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Video from '@lucide/svelte/icons/video';
+	import ExerciseIcon from '#lib/components/fitness/ExerciseIcon.svelte';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
 	import Toggle from '#lib/components/Toggle.svelte';
 
@@ -62,6 +63,7 @@
 	</header>
 
 	<div class="focus-name-row">
+		<ExerciseIcon {exerciseId} />
 		<h2 class="focus-name"><ExerciseName {exerciseId} plain /></h2>
 		{#if detailsHref}
 			<a class="focus-details" href={detailsHref} aria-label={detailsLabel} title={detailsLabel}>

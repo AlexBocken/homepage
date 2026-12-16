@@ -28,6 +28,7 @@
 	const sl = $derived(fitnessSlugs(lang));
 	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
 	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+	import PillTabs from '#lib/components/PillTabs.svelte';
 	import TemplateCard from '#lib/components/fitness/TemplateCard.svelte';
 	import ExercisePicker from '#lib/components/fitness/ExercisePicker.svelte';
 
@@ -628,13 +629,12 @@
 					bind:value={editorName}
 				/>
 
-				<div class="editor-mode-toggle">
-					<button class="mode-btn" class:active={editorMode === 'manual'} onclick={() => editorMode = 'manual'} type="button">
-						<Dumbbell size={14} /> Strength
-					</button>
-					<button class="mode-btn" class:active={editorMode === 'gps'} onclick={() => editorMode = 'gps'} type="button">
-						<MapPin size={14} /> GPS
-					</button>
+				<div class="editor-mode">
+					<PillTabs
+						options={[{ value: 'manual', label: t.type_weights, icon: Dumbbell }, { value: 'gps', label: 'GPS', icon: MapPin }]}
+						bind:value={editorMode}
+						label={t.template_mode}
+					/>
 				</div>
 
 				{#if editorMode === 'gps'}
@@ -1193,30 +1193,8 @@
 		outline: none;
 		border-color: var(--color-primary);
 	}
-	.editor-mode-toggle {
-		display: flex;
-		gap: 0.4rem;
+	.editor-mode {
 		margin-bottom: 0.75rem;
-	}
-	.mode-btn {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.5rem;
-		border-radius: 8px;
-		border: 1px solid var(--color-border);
-		background: var(--color-surface);
-		color: var(--color-text-secondary);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.mode-btn.active {
-		background: var(--blue);
-		color: #fff;
-		border-color: var(--blue);
 	}
 	.editor-gps-options {
 		display: flex;

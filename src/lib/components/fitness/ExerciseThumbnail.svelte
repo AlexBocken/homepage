@@ -6,7 +6,7 @@
 	 * It has two outlines, the figure and its equipment (scripts/motion/lib/icons.py),
 	 * filled here, so it fits either theme. `src` points into the file with all icons;
 	 * `icon` is the outlines themselves, for those that shouldn't wait for it.
-	 * @type {{ src: string, icon?: import('#lib/fitness/exerciseMotion.ts').ExerciseIcon }}
+	 * @type {{ src?: string, icon?: import('#lib/fitness/exerciseMotion.ts').ExerciseIcon }}
 	 */
 	let { src, icon } = $props();
 </script>
@@ -15,7 +15,7 @@
 	{#if icon}
 		<path class="figure" d={icon.figure} />
 		{#if icon.gear}<path class="gear" d={icon.gear} />{/if}
-	{:else}
+	{:else if src}
 		<use class="figure" href={src} />
 		<use class="gear" href="{src}.gear" />
 	{/if}
@@ -24,8 +24,8 @@
 <style>
 	.icon {
 		flex: none;
-		width: 3.5rem;
-		height: 3.5rem;
+		width: var(--icon-size, 3.5rem);
+		height: var(--icon-size, 3.5rem);
 		/* Reaches into the row's padding, so a row with a picture is no taller than one without */
 		margin-block: -0.5rem;
 	}

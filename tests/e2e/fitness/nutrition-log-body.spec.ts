@@ -80,7 +80,7 @@ test('inline add: a searched food and a custom meal', async ({ page }) => {
 	await expect(page.locator('.food-card').filter({ hasText: name }).first()).toBeVisible();
 
 	await page.getByRole('button', { name: 'Add food' }).first().click();
-	await page.locator('.fab-tab').filter({ hasText: /Meals/i }).first().click();
+	await page.locator('.pill-tabs button').filter({ hasText: /Meals/i }).first().click();
 	await page.locator('.custom-meal-card').filter({ hasText: 'E2E Porridge' }).click();
 	await page.locator('.cm-detail-btn-confirm').click();
 	await expect.poll(() => bodies.length).toBe(2);
@@ -107,7 +107,7 @@ test('add FAB: a searched food and a custom meal', async ({ page }) => {
 
 	await gotoHydrated(page, '/fitness/nutrition?add');
 	await modal.locator('.fab-meal-btn').nth(2).click();
-	await modal.locator('.fab-tab').filter({ hasText: /Meals/i }).click();
+	await modal.locator('.pill-tabs button').filter({ hasText: /Meals/i }).click();
 	await modal.locator('.custom-meal-card').filter({ hasText: 'E2E Porridge' }).click();
 	await modal.locator('.cm-detail-btn-confirm').click();
 	await expect.poll(() => bodies.length).toBe(2);

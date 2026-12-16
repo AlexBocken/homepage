@@ -41,20 +41,21 @@ test('stands beside every tab on a wide screen', async ({ page }) => {
 	expect(steps.x + steps.width).toBeLessThanOrEqual(figure.x);
 	expect(steps.y).toBeLessThan(figure.y + figure.height);
 
-	await page.getByRole('button', { name: 'HISTORY' }).click();
+	await page.getByRole('button', { name: 'History' }).click();
 	await expect(page.locator('.instructions')).toHaveCount(0);
 	await expect(loop(page)).toBeVisible();
 });
 
-test('sits between the instructions and the muscle diagram on a phone', async ({ page }) => {
+test('comes before the text on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await gotoHydrated(page, PAGE);
 	const top = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
 	const figure = (await loop(page).boundingBox())!;
-	expect(await top('.instructions')).toBeLessThan(figure.y);
-	expect(await top('.muscle-map')).toBeGreaterThanOrEqual(figure.y + figure.height);
+	expect(figure.y + figure.height / 2).toBeLessThan(844);
+	expect(await top('.instructions')).toBeGreaterThan(figure.y + figure.height / 2);
+	expect(await top('.muscle-map')).toBeGreaterThan(await top('.instructions'));
 
-	await page.getByRole('button', { name: 'HISTORY' }).click();
+	await page.getByRole('button', { name: 'History' }).click();
 	await expect(loop(page)).toBeHidden();
 });
 
@@ -76,6 +77,7 @@ test('the list and the similar exercises show an icon where there is a loop', as
 	expect(await size(row('squat-barbell').locator('.gear'))).toBeGreaterThan(50);
 
 	await gotoHydrated(page, PAGE);
+	expect(await size(page.locator('header.title .figure'))).toBeGreaterThan(50);
 	expect(await size(page.locator('.similar-card[href$="/lunge-dumbbell"] .figure'))).toBeGreaterThan(50);
 });
 
