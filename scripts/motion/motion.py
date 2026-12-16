@@ -341,6 +341,12 @@ def video_commands(slug: str, size: int, frames: str, out: str) -> list[list[str
 	return calls
 
 
+def master_command(slug: str, size: int, frames: str, out: str) -> list[str]:
+	"""The loop at the full size of its frames, transparent: to keep, the site doesn't show it."""
+	return ['ffmpeg', '-nostdin', '-y', '-v', 'error', '-framerate', f'{choreo.EXERCISES[slug].fps:g}', '-i', f'{frames}/%04d.png', '-vf', f'format=rgba{label(slug, size)}',
+		'-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '22', '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', f'{out}/render-4k.webm']
+
+
 def encode_remote(slugs: list[str], size: int) -> None:
 	"""Encode on the GPU host and fetch only the videos: a loop is a hundred megabytes of frames, but one or two of video."""
 	host, remote = gpu_dir(RUN)
@@ -416,6 +422,23 @@ def bulk_work(size: int, samples: int, blender: str) -> None:
 		print(f'{slug}: {-length(QUEUE / "done" / slug)} frames in {time.time() - start:.0f} s on {host}', flush=True)
 
 
+def bulk_masters(size: int) -> None:
+	"""The full-size videos that are still missing, from the frames on MOTION_GPU_HOST: for loops that were rendered before there were any."""
+	host, remote = gpu_dir('bulk')
+	for slug in sorted(f.name for f in (QUEUE / 'done').iterdir()):
+		loop = ASSETS / 'authored' / slug
+		master = loop / 'render-4k.webm'
+		if master.exists() and master.stat().st_mtime >= (loop / 'render.webm').stat().st_mtime:
+			continue
+		n = len(np.load(loop / 'motion.npz')['root_pos'])
+		there = subprocess.run(['ssh', '-T', host, f'cd {remote}/{slug} 2>/dev/null && find {slug} -name "*.png" -size +0 | wc -l'], capture_output=True, text=True).stdout.strip()
+		if there != str(n):
+			continue  # made on another machine
+		run(['ssh', '-T', host, f'cd {remote}/{slug} && mkdir -p videos && nice {shlex.join(master_command(slug, size, slug, "videos"))}'], quiet=True)
+		run(['rsync', '-a', f'{host}:{remote}/{slug}/videos/render-4k.webm', f'{loop}/'], quiet=True)
+		print(f'{slug}: {master.stat().st_size / 1e6:.1f} MB', flush=True)
+
+
 def bulk_one(slug: str, size: int, samples: int, host: str, remote: str, blender: str) -> None:
 	import fcntl
 
@@ -434,7 +457,7 @@ def bulk_one(slug: str, size: int, samples: int, host: str, remote: str, blender
 	scene.unlink()
 	run(['ssh', host, f'cd {at} && {blender} -b --factory-startup -P render.py -- . > render.log 2>&1; '
 		f'test $(find {slug} -name "*.png" -size +0 | wc -l) -eq {n} || {{ echo "{slug}: frames are missing" >&2; tail -3 render.log >&2; exit 1; }}'], quiet=True)
-	calls = ' && '.join(shlex.join(c) for c in video_commands(slug, size, slug, 'videos'))
+	calls = ' && '.join(shlex.join(c) for c in [*video_commands(slug, size, slug, 'videos'), *([master_command(slug, size, slug, 'videos')] if size > SITE_SIZE else [])])
 	run(['ssh', '-T', host, f'cd {at} && mkdir -p videos && {calls} && rm -f {slug}.blend'], quiet=True)
 	run(['rsync', '-a', f'{host}:{at}/videos/', f'{loop}/'], quiet=True)
 	with open(QUEUE / 'publish.lock', 'w') as lock:
@@ -699,7 +722,7 @@ def main() -> None:
 	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
 
 	p = sub.add_parser('bulk', help='render many loops on several machines: `bulk add <slugs>`, then any number of `bulk work`, each on its own MOTION_GPU_HOST')
-	p.add_argument('action', choices=['add', 'work', 'status'])
+	p.add_argument('action', choices=['add', 'work', 'status', 'masters'])
 	p.add_argument('slug', nargs='*', choices=['all', *choreo.EXERCISES, []], metavar='slug')
 	p.add_argument('--size', type=int, default=2160, help='of the frames, which stay on the GPU host; the videos have the size the site shows')
 	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
@@ -727,6 +750,8 @@ def main() -> None:
 	if a.stage == 'bulk':
 		if a.action == 'add':
 			return bulk_add([s for s in choreo.EXERCISES if choreo.EXERCISES[s].reviewed] if 'all' in a.slug else a.slug)
+		if a.action == 'masters':
+			return bulk_masters(a.size)
 		return bulk_work(a.size, a.samples, a.blender) if a.action == 'work' else bulk_status()
 	if a.stage == 'status':
 		return status(a.missing)

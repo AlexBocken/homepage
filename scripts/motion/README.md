@@ -97,7 +97,7 @@ a browser with `authored/review.html`: video players ignore the transparency.
 the other until it is empty, and `bulk status` shows where it stands. Start as many as fit in the GPU's memory (three at 4K in 8 GB), also
 for further machines and while others are at work: `MOTION_GPU_HOST=other pnpm motion bulk work --blender '~/path/to/blender'`. Every machine
 needs the same version of Blender. Frames are 2160 px and stay on the machine that made them (`~/motion-gpu/bulk/<slug>`, about 100 GB for
-all); the videos for the site are scaled down to 1080. Stopped halfway, a loop goes on with its next frame.
+all); the videos for the site are scaled down to 1080, and `authored/<slug>/render-4k.webm` keeps the full size, transparent. Stopped halfway, a loop goes on with its next frame.
 
 **Icons.** `pnpm motion icons [slug...]` draws the flat icon the exercise lists show: `blender/icon.py` renders
 which part each pixel shows and its depth, and `lib/icons.py` cuts a gap wherever something stands clear in

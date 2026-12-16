@@ -107,8 +107,7 @@ def simplify_head(obj, out=None, finer=1.0):
 	bm.free()
 
 	co = coordinates(me)
-	# Everything above the line from the chin to the nape, easing in over 3 cm.
-	mask = smooth((co[:, 2] - (1.598 + (co[:, 1] + 0.10) * 0.50)) / 0.03)
+	mask = head_mask(co)
 	head = mask > 0
 	rel = co - HEAD_CENTRE
 	r = np.linalg.norm(rel, axis=1)
@@ -151,11 +150,72 @@ def simplify_head(obj, out=None, finer=1.0):
 	me.vertices.foreach_set('co', co.astype(np.float32).ravel())
 	me.update()
 	if not out:
+		round_off(me)
 		return
 	# Its baked detail has to go too: ecorche/plain_head.py paints these triangles flat.
 	layer = me.uv_layers.active.data
 	tris = [[tuple(layer[l].uv) for l in p.loop_indices] for p in me.polygons if min(mask[list(p.vertices)]) > 0.3]
 	np.savez_compressed(out / 'head_uv.npz', uv=np.array([t for t in tris if len(t) == 3], np.float32))
+
+
+def head_mask(co):
+	"""Everything above the line from the chin to the nape, easing in over 3 cm."""
+	return smooth((co[:, 2] - (1.598 + (co[:, 1] + 0.10) * 0.50)) / 0.03)
+
+
+def round_off(me):
+	"""Close up, the insides of ears, nostrils and mouth still show on the plain head as pinholes and dimples: they are squashed into a few points.
+	Cut those out, even out the mesh, and lay all of it on the same shape without them."""
+	co = coordinates(me)
+	some = np.nonzero(head_mask(co) > 0.05)[0]
+	some = np.random.default_rng(1).choice(some, min(6000, len(some)), replace=False)
+	d = co[some] - HEAD_CENTRE
+	d = np.concatenate([d, d * [-1, 1, 1]])  # the same on both sides
+	r = np.linalg.norm(d, axis=1)
+	d /= r[:, None]
+	crowd = (d @ d.T > np.cos(np.radians(5))).sum(axis=1)
+
+	def radii(q):
+		out = []
+		for part in np.array_split(q, len(q) // 2000 + 1):
+			w = np.exp((part @ d.T - 1) / np.radians(8) ** 2) / crowd
+			out.append((w * r).sum(axis=1) / w.sum(axis=1))
+		return np.concatenate(out)
+
+	for cut in (False, True, True, True):
+		bm = bmesh.new()
+		bm.from_mesh(me)
+		bm.verts.ensure_lookup_table()
+		top = {bm.verts[k] for k in np.nonzero(head_mask(coordinates(me)) > 0.9)[0]}
+		if cut:
+			centre = Vector(HEAD_CENTRE)
+			bad = {v for f in bm.faces if top.issuperset(f.verts) and (f.calc_area() < 1e-9 or f.normal.dot((f.calc_center_median() - centre).normalized()) < 0.5) for v in f.verts}
+			bmesh.ops.delete(bm, geom=list(bad), context='VERTS')
+			rim = [e for e in bm.edges if e.is_boundary and all(v in top for v in e.verts)]
+			made = bmesh.ops.triangulate(bm, faces=bmesh.ops.holes_fill(bm, edges=rim, sides=0)['faces'])['faces']
+			bmesh.ops.recalc_face_normals(bm, faces=list({f for m in made for v in m.verts for f in v.link_faces}))
+			for f in made:
+				f.smooth = True
+		else:
+			bmesh.ops.remove_doubles(bm, verts=list(top), dist=0.0006)
+		bm.to_mesh(me)
+		bm.free()
+		co = coordinates(me)
+		mask = head_mask(co)
+		whole = mask > 0.5
+		i, j, degree = graph(me)
+		keep = whole[i]
+		i, j = i[keep], j[keep]
+		for _ in range(5):
+			for _ in range(60):
+				co[whole] += (0.7 * mask[:, None] * (neighbour_mean(co, i, j, degree) - co))[whole]
+			q = co[whole] - HEAD_CENTRE
+			far = np.linalg.norm(q, axis=1, keepdims=True)
+			q /= far
+			share = smooth(2 * mask[whole, None] - 1)
+			co[whole] = HEAD_CENTRE + q * (share * radii(q)[:, None] + (1 - share) * far)
+		me.vertices.foreach_set('co', co.astype(np.float32).ravel())
+		me.update()
 
 
 def glute_groups(obj, muscle):
