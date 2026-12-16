@@ -159,7 +159,7 @@ def exaggerate(o, job) -> None:
 		co += np.array([v.normal for v in me.vertices]) * job.get('grow', 0.014)
 		if 'cable_bar' in name:
 			co[:, 0] *= job.get('shorten', 1)
-	elif name in ('rope', 'wheel_axle', 'towel') or name.startswith(('rings_', 'air_bike_lever', 'elliptical_lever', 'elliptical_rod', 'elliptical_mast', 'road_bike_tape', 'road_bike_frame', 'road_bike_fork', 'road_bike_crank')):
+	elif name in ('rope', 'wheel_axle', 'towel') or name.startswith(('rings_', 'oar_', 'air_bike_lever', 'elliptical_lever', 'elliptical_rod', 'elliptical_mast', 'road_bike_tape', 'road_bike_frame', 'road_bike_fork', 'road_bike_crank')):
 		me.update()
 		co += np.array([v.normal for v in me.vertices]) * job.get('grow', 0.014)
 	elif name.startswith('wheel_'):
@@ -235,6 +235,7 @@ def main():
 		if o.name in ('Body', 'Floor') or (o.name.startswith(hide or ('\0',)) and not o.name.startswith(keep or ('\0',))):
 			o.hide_render = True
 			continue
+		o.hide_render = False
 		exaggerate(o, job)
 		items.append((o, equipment_part(o.name.split('.')[0])))
 	if 'bench_length' in job:

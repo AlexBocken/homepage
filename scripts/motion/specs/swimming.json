@@ -1,0 +1,79 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "swimming",
+	"title": "Swimming",
+	"notes": "Front crawl as filmed: a long glide in front, rolling with the stroke, elbows high over the water, a hard kick as each arm begins to pull, breathing to the left as that arm comes out.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.1,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "water",
+			"height_m": 0.86,
+			"ends_m": [
+				-1.70,
+				1.42
+			],
+			"width": 3.0,
+			"flow_m": -7.05,
+			"seconds": 4.7,
+			"front_m": 0.5,
+			"deep_m": 1.0
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "min",
+			"min": 76,
+			"why": "Level in the water"
+		},
+		{
+			"metric": "body_line",
+			"agg": "max",
+			"max": 16,
+			"why": "Stretched out, the hips don't sink"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 45,
+			"why": "The kick comes from the hip"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"min": 70,
+			"why": "High elbow"
+		},
+		{
+			"metric": "elbow_flexion_r",
+			"agg": "max",
+			"min": 70,
+			"why": "High elbow"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"max": 30,
+			"why": "Long reach"
+		},
+		{
+			"metric": "elbow_flexion_r",
+			"agg": "min",
+			"max": 30,
+			"why": "Long reach"
+		}
+	]
+}

@@ -1,0 +1,68 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "rowing-outdoor",
+	"title": "Rowing (Outdoor)",
+	"notes": "Sculling: an oar in each hand. Legs, then trunk, then arms; the way back in reverse and slower. The left hand passes over the right one.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "scull",
+			"pad_gap_m": 0.149
+		},
+		{
+			"type": "water",
+			"height_m": 0.255,
+			"ends_m": [
+				-2.15,
+				2.45
+			],
+			"width": 5.6,
+			"gap_m": 0.165
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "knee_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"min": 110,
+			"why": "Comes well forward"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Legs straight"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 90,
+			"why": "Hands to the lower ribs"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 35,
+			"why": "Long arms while the legs push"
+		},
+		{
+			"metric": "duration_s",
+			"min": 5,
+			"max": 7,
+			"why": "Two steady strokes"
+		}
+	]
+}

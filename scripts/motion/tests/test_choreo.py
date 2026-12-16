@@ -7,7 +7,11 @@ from lib import choreo, figure, metrics, props, quat, rig, skeleton, spec
 # Hops, landings and a pull from the floor: quick by nature.
 FAST = {'jumping-jack', 'mountain-climber', 'clean-and-press-barbell', 'walking-lunge', 'farmers-walk', 'step-up-on-chair',
 	'burpee', 'jump-squat', 'jump-rope', 'v-up', 'squat-thrust', 'dumbbell-burpee', 'dumbbell-jumping-squat', 'dumbbell-clean-and-press',
-	'hiking', 'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber'}
+	'hiking', 'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber',
+	'rowing-outdoor', 'swimming',
+	'butt-kicks', 'jump-split', 'jumping-pistol-squat', 'quick-feet'}
+# Fists and clapping hands stop harder than any leg lands.
+QUICK_HANDS = {'clap-push-up', 'alternate-punching', 'left-hook-boxing', 'right-hook-boxing', 'right-cross-boxing'}
 
 
 @pytest.mark.parametrize('slug', sorted(choreo.EXERCISES))
@@ -19,17 +23,18 @@ def test_authored_loop_is_solvable_and_smooth(slug):
 	pos = np.concatenate([a['root_pos'], a['root_pos'][:2]])
 	assert np.isfinite(q).all()
 	# No pops, the loop seam included.
-	turn, jolt = (30, 130) if slug in FAST else (14, 25)
+	turn, jolt = (30, 200) if slug in QUICK_HANDS else (30, 130) if slug in FAST else (14, 25)
 	assert quat.angle_between(q[1:], q[:-1]).max() < turn
 	joints, _ = skeleton.fk(q, pos, figure.REST)
 	assert (np.linalg.norm(np.diff(joints, 2, axis=0), axis=-1) * choreo.EXERCISES[slug].fps**2).max() < jolt
 
 
-@pytest.mark.parametrize('slug', sorted(set(choreo.EXERCISES) - {'lunge-dumbbell', 'reverse-lunge', 'cable-crossover', 'bulgarian-split-squat-dumbbell', 'split-squat', 'dumbbell-row', 'russian-twist', 'calf-raise-standing', 'neck-circle-stretch', 'side-lunge-stretch', 'shoulder-stretch-behind-back', 'thoracic-bridge', 'hyperextension', 'farmers-walk', 'walking-lunge', 'side-lunge', 'step-up-on-chair', 'mountain-climber', 'jump-rope', 'jump-squat', 'squat', 'goblet-squat-dumbbell', 'sumo-squat', 'squat-thrust', 'hiking',
+@pytest.mark.parametrize('slug', sorted(set(choreo.EXERCISES) - {'lunge-dumbbell', 'kickback-dumbbell', 'reverse-lunge', 'cable-crossover', 'bulgarian-split-squat-dumbbell', 'split-squat', 'dumbbell-row', 'russian-twist', 'calf-raise-standing', 'neck-circle-stretch', 'side-lunge-stretch', 'shoulder-stretch-behind-back', 'thoracic-bridge', 'hyperextension', 'farmers-walk', 'walking-lunge', 'side-lunge', 'step-up-on-chair', 'mountain-climber', 'jump-rope', 'jump-squat', 'squat', 'goblet-squat-dumbbell', 'sumo-squat', 'squat-thrust', 'hiking',
 	'side-toe-touching', 'cross-body-hammer-curl', 'flutter-kicks', 'kneeling-rotational-push-up', 'walking-high-knees-lunge', 'dumbbell-jumping-squat', 'rotating-neck-stretch',
 	'sissy-squat', 'elbow-up-and-down-dynamic-plank',
 	'cycling-indoor', 'cycling-outdoor', 'assault-bike-run', 'elliptical', 'hiking',
-	'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber', 'lever-stepper',
+	'walking', 'walking-on-treadmill', 'walking-on-incline-treadmill', 'running', 'run-on-treadmill', 'stair-up', 'stair-climber', 'lever-stepper', 'rowing-outdoor', 'swimming', 'handstand-push-up',
+	'butt-kicks', 'jump-split', 'jumping-pistol-squat', 'quick-feet', *QUICK_HANDS,
 	'dumbbell-side-bend', 'commando-pull-up', 'alternate-lying-floor-leg-raise', 'lying-scissor-kick', 'front-plank-with-leg-lift', 'front-plank-toe-tap', 'shoulder-tap-push-up'}
 	- {s for s, e in choreo.EXERCISES.items() if e.side}))
 def test_bilateral_exercises_are_symmetric(slug):

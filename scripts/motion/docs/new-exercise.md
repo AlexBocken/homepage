@@ -116,10 +116,13 @@ arms straight, trunk still. Write them from the instructions on the site, not fr
 | `foot_bench`, `back_bench` | across, under one instep or under the shoulder blades (`shift_m`) |
 | `step` (`height_m`), `mat` (`ends_m`) | under the balls of the feet, under the body |
 | `bar`, `parallel_bars`, `lat_bar` + `seat`, `cable`, `cable_bar` | the hands |
+| `towel` | under both heels; with `held` rolled up between the hands, which have to stay the same distance apart |
 | `rings` (`bar_m`: height and depth of the bar) | the hands; the pose has to keep them at the length of the straps |
 | `boots` | worn: the skeleton carries them. The feet have to be placed for their soles (`sole=soles.BOOT` in a `Track`, as for hiking) |
 | `slope` (`slope_deg`, `height_m` under the pelvis, `ends_m`, `width`) | nowhere; its ends fade out |
 | `treadmill` (`height_m` of the belt, `slope_deg`), `stairs` (`mode`: `flight` or `climber`; `tread_m`, `rise_m`, `height_m`, `at_m`, `turns`) | nowhere: the same measures as in the exercise's `Track` or `Gait` |
+| `scull` | the feet and hands: a single scull, its oars turn about the locks of `lib/sculling.py` |
+| `water` (`height_m`, `ends_m`, `width`; `flow_m`, `seconds`, `front_m`, `deep_m` for a swimmer, `gap_m` round a boat) | `author` works it out (`lib/water.py`: waves, foam, spray, bubbles; a minute or two) and keeps it as `water.npz`; `blender/water.py` draws it. It is shown slower than real, at 0.7 of its speed (`SLOW` in `lib/waves.py`), waves and drops with it; the body keeps its own pace |
 | `stepper` | the feet; its arms turn about `STEPPER` in `lib/props.py` |
 | `machine` (`mode`: `spin_bike`, `road_bike`, `air_bike`, `elliptical`; `turns`) | nowhere: these stand still and the body is fitted to them (`lib/cardio.py`) |
 
@@ -167,6 +170,10 @@ Walking and running come from motion capture: `lib/strides.py` takes two strides
 (`uv run python -m lib.strides`). `_recorded()` in `lib/choreo.py` puts them on our body; a `Track` says how upright, how wide and on what ground. Motions put
 together from published angles looked stiff next to them. Stairs still are: a `Gait`, for want of a recording with enough steps.
 The soles roll over the ground (`lib/soles.py`), so that no foot slides.
+
+Punches, kicks and jumps on the spot come the same way from pieces of recordings or of our own tracked clips: an entry in `MOVES` (`lib/moves.py`), then
+`uv run python -m lib.moves <slug>`, and `_moved()` in `lib/choreo.py` puts it on our body; a `Stage` says what differs from the recording. A tracked jump has no usable
+height: read from the pictures when the feet leave and land (`flights`), and the body falls freely in between.
 
 Too fast for 30 frames a second (a jump rope turns 22 degrees in one)? `fps=60` on the `Exercise`, and `clock(seconds, 60)`. A rope also
 gets a soft streak in the final look (`smear()` in `blender/equipment.py`); real motion blur makes it vanish.

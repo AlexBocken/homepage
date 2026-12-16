@@ -230,7 +230,32 @@ export const exerciseOverrides: Record<string, Override> = {
 	'kneeling-push-up-to-child-pose': { name: 'Kneeling Push-Up to Child\'s Pose' },
 	'kneeling-rotational-push-up': { name: 'Kneeling Rotational Push-Up' },
 	'l-pull-up': { name: 'L-Pull-Up' },
-	'left-hook-boxing': { name: 'Left Hook (Boxing)' },
+	'left-hook-boxing': {
+		name: 'Left Hook (Boxing)',
+		instructions: [
+			'Rotate your torso to the right, pivoting on your left foot, to generate power for the hook. Your left shoulder comes forward and your right shoulder pulls back.',
+			'Swing your left arm in a horizontal arc towards your target, keeping your elbow bent at a 90-degree angle and your palm facing down.',
+			'Connect with your target using the knuckles of your index and middle fingers, keeping your wrist straight and firm.',
+			'After making contact, quickly retract your left hand back to its original position to protect your face. Always maintain your guard and balance throughout the movement.',
+		],
+	},
+	'jump-split': {
+		overview: 'Jumping lunge with a leg switch in the air, building explosive leg power, balance and cardiovascular fitness.',
+		instructions: [
+			'Start in a lunge, one foot in front and one behind, with both knees bent to about 90 degrees and your back knee just above the floor.',
+			'Jump up explosively, keeping your core engaged and your back straight.',
+			'Switch legs in the air, so that the back leg comes to the front.',
+			'Land softly on the balls of your feet, sink straight into the next lunge and repeat, switching legs with every jump.',
+		],
+	},
+	'jumping-pistol-squat': {
+		instructions: [
+			'Squat down on your standing leg, bending at the knee and hip, while keeping your other leg extended out in front. Keep your back straight and your chest up.',
+			'At the lowest point, use your leg and core muscles to explosively jump upwards.',
+			'Land softly and under control on the same leg, with the other leg still extended in front of you.',
+			'Go straight into the next squat. Finish your reps, then switch legs.',
+		],
+	},
 	'lever-seated-calf-raise': { name: 'Seated Calf Raise (Machine)' },
 	'lever-stepper': { name: 'Stepper (Machine)' },
 	'lying-double-legs-biceps-curl-towel': { name: 'Lying Double-Leg Biceps Curl with Towel' },
@@ -292,7 +317,15 @@ export const exerciseOverrides: Record<string, Override> = {
 		exerciseType: 'STRENGTH',
 	},
 	'right-cross-boxing': { name: 'Right Cross (Boxing)' },
-	'right-hook-boxing': { name: 'Right Hook (Boxing)' },
+	'right-hook-boxing': {
+		name: 'Right Hook (Boxing)',
+		instructions: [
+			'Stand with your left foot in front and keep your fists up near your face for protection.',
+			'Rotate your hips and torso to the left while pivoting on the ball of your back foot. This gives your punch power.',
+			'Swing your right fist in a hooking motion towards your target, keeping your elbow bent at a 90-degree angle and your palm facing down.',
+			'After the punch, quickly pull your right fist back to its original position near your face for protection.',
+		],
+	},
 	'run-on-treadmill': { name: 'Running (Treadmill)' },
 	'seated-calf-raise-barbell': { name: 'Seated Calf Raise (Barbell)' },
 	'seated-flexion-extension-neck': { name: 'Seated Neck Flexion and Extension' },

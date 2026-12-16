@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "jump-split",
+	"catalogId": "exr_41n2hUVNhvcS73Dt",
+	"title": "Jump Split",
+	"notes": "From a deep lunge straight up, the legs change places in the air, and down into the next lunge.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet", "lock_feet": false },
+	"props": [],
+	"cycle": { "type": "rep", "driver": "knee_flexion", "start": "max", "min_range": 5 },
+	"checks": [
+		{ "metric": "pelvis_height", "agg": "range", "min": 0.4, "why": "A real jump" },
+		{ "metric": "knee_flexion", "agg": "max", "min": 85, "why": "A deep lunge" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 35, "why": "Trunk upright" }
+	]
+}

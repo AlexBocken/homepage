@@ -48,7 +48,6 @@ CLIPS = {
 	'crunch': ('yt-crunch-1', 'spine_flexion', 1.15, 0.25),
 	'chest-fly-dumbbell': ('yt-chest-fly-1', 'wrist_spread', (0.85, 1.05), 0.2),
 	'overhead-tricep-extension-dumbbell': ('yt-overhead-extension-1', 'elbow_flexion', 1.0, 0.2),
-	'kickback-dumbbell': ('yt-kickback-1', 'elbow_flexion', 1.15, 0.25),
 	'leg-extension-machine': ('yt-leg-extension-1', 'knee_flexion', 1.65, 0.3),
 	'leg-press-machine': ('yt-leg-press-1', 'hip_flexion', 0.6, 0.2),
 	'face-pull-cable': ('yt-face-pull-1', 'elbow_flexion', 0.75, 0.3),

@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "quick-feet",
+	"catalogId": "exr_41n2hSMjcavNjk3c",
+	"title": "Quick Feet",
+	"notes": "A low, slightly leaning stance; the feet leave the floor by a few centimetres, as quickly as possible.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet", "lock_feet": false },
+	"props": [],
+	"cycle": { "type": "rep", "driver": "knee_flexion", "start": "min", "min_range": 2 },
+	"checks": [
+		{ "metric": "knee_flexion_l", "agg": "min", "min": 35, "why": "Stays low" },
+		{ "metric": "trunk_lean", "agg": "mean", "min": 8, "max": 35, "why": "Leans forward a little" },
+		{ "metric": "pelvis_height", "agg": "range", "max": 0.05, "why": "The body stays still over quick feet" }
+	]
+}

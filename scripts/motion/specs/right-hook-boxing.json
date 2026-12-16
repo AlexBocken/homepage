@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "right-hook-boxing",
+	"catalogId": "exr_41n2hwio5ECAfLuS",
+	"title": "Right Hook (Boxing)",
+	"notes": "Left foot in front. Pivots on the back foot, the arm follows in a flat arc.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet", "lock_feet": false },
+	"props": [],
+	"cycle": { "type": "rep", "driver": "elbow_flexion", "start": "max", "min_range": 5 },
+	"checks": [
+		{ "metric": "elbow_flexion_r", "agg": "min", "min": 40, "why": "The elbow stays bent all the way" },
+		{ "metric": "elbow_flexion_l", "agg": "min", "min": 90, "why": "The other hand stays up as a guard" },
+		{ "metric": "chest_turn", "agg": "range", "min": 20, "why": "The chest turns further than the hips" }
+	]
+}

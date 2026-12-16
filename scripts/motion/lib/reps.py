@@ -116,9 +116,40 @@ def measure(clips: Path, slug: str) -> dict:
 	return {'clip': c.name, 'curves': {key: [round(float(x), digits.get(key, 1)) for x in v] for key, v in out.items()}}
 
 
+# Arms only: the clip, the frames with the elbows bent and stretched in turns over two reps, and how much longer the way out and the way back take.
+ARMS = {'kickback-dumbbell': ('yt-kickback-1', (72, 95, 128, 153, 186), (1.35, 1.9))}
+
+
+def measure_arms(clips: Path, slug: str) -> dict:
+	"""Elbows (0 bent, 1 stretched, left and right), upper arms and trunk (deg) over two reps."""
+	from scipy.interpolate import PchipInterpolator
+
+	name, turns, slower = ARMS[slug]
+	est = pipeline.load_estimate(clips / name / 'gvhmr.npz')
+	j, _ = skeleton.fk(est['local_q'], est['root_pos'], est['rest_joints'])
+	a, b = turns[0], turns[-1]
+	up = lambda v: np.degrees(np.arccos(np.clip(v[:, 1] / np.linalg.norm(v, axis=1), -1, 1)))  # from straight up
+	raw = {f'elbow_{s}': -metrics.series(j, f'elbow_flexion_{s[0]}') for s in ('left', 'right')}
+	raw |= {'upper': sum(up(j[:, J[f'{s}_elbow']] - j[:, J[f'{s}_shoulder']]) for s in ('left', 'right')) / 2, 'trunk': up(j[:, J['neck']] - j[:, 0])}
+	ends = np.r_[0, np.cumsum([(q - p) / 30 * slower[k % 2] for k, (p, q) in enumerate(zip(turns, turns[1:]))])]
+	seconds = round(float(ends[-1]), 1)
+	ends *= seconds / ends[-1]
+	t = np.arange(round(seconds * RATE)) / RATE
+	# One smooth clock over the seam, so that the pace changes gently at the turns.
+	frames = PchipInterpolator(np.r_[ends[:-1] - seconds, ends, ends[1:] + seconds], np.r_[np.array(turns[:-1]) - (b - a), turns, np.array(turns[1:]) + (b - a)])(t)
+	out = {}
+	for k, v in raw.items():
+		curve = CubicSpline(np.arange(len(v)), gaussian_filter1d(v, 1.5))
+		x = curve(frames) - (curve(b) - curve(a)) * (t / seconds - 0.5)
+		if k.startswith('elbow'):
+			x = (x - np.percentile(x, 3)) / np.ptp(np.percentile(x, (3, 97)))
+		out[k] = [round(float(q), 3) for q in x]
+	return {'clip': name, 'curves': out}
+
+
 if __name__ == '__main__':
 	assets = Path(__file__).resolve().parents[3] / 'motion-assets'
-	found = {slug: measure(assets, slug) for slug in CLIPS}
+	found = {slug: measure(assets, slug) for slug in CLIPS} | {slug: measure_arms(assets, slug) for slug in ARMS}
 	FILE.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in found.items()) + '\n}\n')
 	for slug, x in found.items():
-		print(f"  {slug:24} {len(x['curves']['knee']) / RATE:.1f} s from {x['clip']}")
+		print(f"  {slug:24} {len(next(iter(x['curves'].values()))) / RATE:.1f} s from {x['clip']}")

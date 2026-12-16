@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import cardio
+from . import cardio, sculling, waves
 from .skeleton import J
 
 BARBELL_LENGTH = 2.2
@@ -145,6 +145,10 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		at = [[float(p[:, 0].mean()), 0.0, float(p[:, 2].mean())] for p in (_palm(j, s, palms) for s in ('left', 'right'))]
 		return {'name': name, 'type': kind, 'follow': False, 'top_y': float(prop['height_m']), 'pos': [0.0, 0.0, at[0][2]], 'at': at}
 	if kind == 'towel':
+		if prop.get('held'):
+			# Rolled up and pulled taut between the hands.
+			l, r = _palm(j, 'left', palms), _palm(j, 'right', palms)
+			return {'name': name, 'type': kind, 'follow': True, 'pos': ((l + r) / 2).tolist(), 'dirs': _unit(l - r).tolist(), 'half': float(np.linalg.norm(l - r, axis=1).mean() / 2)}
 		# A folded towel under both heels, sliding along with them.
 		z = (j[:, J['left_ankle'], 2] + j[:, J['right_ankle'], 2]) / 2
 		return {'name': name, 'type': kind, 'follow': True, 'pos': [[0.0, 0.0, float(q)] for q in z], 'width': float(prop.get('width', 0.42))}
@@ -225,6 +229,23 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 	if kind == 'treadmill':
 		# height_m is the belt's under the pelvis; slope_deg tips the whole deck, its back edge on the floor.
 		return {'name': name, 'type': kind, 'follow': False, 'pos': [0.0, float(prop['height_m']), 0.0], 'slope': float(np.radians(prop.get('slope_deg', 0)))}
+	if kind == 'scull':
+		# The boat is joined to the feet (lib/sculling.py); each oar runs from the hand through its oarlock.
+		surge = j[:, J['left_ankle'], 2] - sculling.ANKLE
+		wet, flat = sculling.phases(len(j))
+		oars = []
+		for side in (0, 1):
+			lock = sculling.pin(side) + surge[:, None] * [0, 0, 1]
+			oars.append({'lock': lock.tolist(), 'along': _unit(lock - _palm(j, ('left', 'right')[side], palms)).tolist(), 'flat': flat.tolist()})
+		speed = sculling.hull_speed({n: j[:, i] for n, i in J.items()}, surge)
+		return {'name': name, 'type': kind, 'follow': True, 'pos': j[:, J['pelvis']].tolist(), 'surge': surge.tolist(), 'speed': speed.tolist(), 'seconds': sculling.stored()['seconds'], 'seat': float(j[:, J['pelvis'], 1].min() - prop['pad_gap_m']),
+			'slide': (j[:, J['left_hip'], 2] - surge).tolist(), 'ankle': (j[0, J['left_ankle']] * [1, 1, 0] + [0, 0, sculling.ANKLE]).tolist(), 'oars': oars, 'water': sculling.WATER,
+			'inboard': sculling.INBOARD, 'outboard': sculling.OUTBOARD, 'blade': list(sculling.BLADE)}
+	if kind == 'water':
+		# Its surface, height_m above the floor. Past a swimmer it goes by flow_m per loop of so many seconds, past a boat as sculling.hull_speed() has it.
+		return {'name': name, 'type': kind, 'follow': True, 'pos': [0.0, float(prop['height_m']), 0.0], 'ends': [float(x) for x in prop['ends_m']], 'width': float(prop.get('width', 2.0)),
+			'gap': float(prop.get('gap_m', 0.0))} \
+			| ({'front': float(prop['front_m']), 'deep': float(prop['deep_m']), 'speed': waves.SLOW * float(prop['flow_m']) / float(prop['seconds']), 'seconds': float(prop['seconds']), 'tracks': {n: np.round(j[:, J[n]], 4).tolist() for n in J}} if 'front_m' in prop else {})
 	if kind == 'slope':
 		# A piece of rising ground, height_m above the floor under the pelvis.
 		a = np.radians(prop['slope_deg'])
@@ -260,7 +281,8 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		height = {'high': 2.2, 'mid': 1.2, 'low': 0.15}[prop.get('pulley', 'high')]
 		pulley = np.array([sign * float(prop.get('spread_m', 1.3)), height, float(palm[:, 2].mean())])
 		return {'name': name, 'type': kind, 'follow': True, 'side': side,
-			'pulley': pulley.tolist(), 'pos': palm.tolist()}
+			'pulley': pulley.tolist(), 'pos': palm.tolist(), 'axis': np.asarray(thumbs[0 if side == 'left' else 1]).tolist() if thumbs is not None else [[0.0, 0.0, 1.0]] * len(palm),
+			'fore': _unit(j[:, J[f'{side}_wrist']] - j[:, J[f'{side}_elbow']]).tolist()}
 	if kind == 'dumbbell' and prop.get('upright'):
 		# One dumbbell in both hands, hanging upright from its upper end.
 		l, r = _palm(j, 'left', palms), _palm(j, 'right', palms)

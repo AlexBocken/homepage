@@ -102,13 +102,26 @@ def finger_axis(side: int, finger: str) -> np.ndarray:
 	return rig.unit(np.cross(d, palm))
 
 
-def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, float] = 1.0) -> dict:
+# A thumb that closes round a bar (thumb='wrap'): its joints bend the other way than the fingers do, out past the bar and on towards their tips.
+WRAP = (-8.0, 18.0, 40.0)
+
+
+def wrap_axis(side: int) -> np.ndarray:
+	"""The axis for that, in the sculpted pose."""
+	s, sx = SIDES[side], figure.SIGN[side]
+	pts = figure.finger_points(side)
+	across = rig.unit(pts['index'][0] - pts['little'][0])
+	along = rig.unit(pts['middle'][0] - A_POSE[J[f'{s}_wrist']])
+	d = rig.unit(pts['thumb'][-1] - pts['thumb'][0])
+	return rig.unit(np.cross(d, along - 0.45 * across))
+
+
+def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, float] | np.ndarray = 1.0, thumb: float | str | None = None) -> dict:
 	"""Rig motion (metres) -> the character's bones: local rotations, root, rest heads and tails in metres.
 
-	grip: how far the fingers close, for both hands or (left, right).
+	grip: how far the fingers close, for both hands, (left, right) or (2, T) where it changes. thumb: the same for the thumb alone; below 0 it lies beside a flat hand, 'wrap' round a bar.
 	"""
-	closed = np.broadcast_to(grip, 2)
-	T = len(local_q)
+	closed = np.broadcast_to(np.asarray(grip, float).T, (T := len(local_q), 2)).T
 	_, w = skeleton.fk(local_q, root_pos, figure.REST)
 	world = np.tile(quat.IDENTITY, (T, len(BONE_NAMES), 1))
 	world[:, :len(NAMES)] = w
@@ -135,8 +148,12 @@ def pose(local_q: np.ndarray, root_pos: np.ndarray, grip: float | tuple[float, f
 	for side, s in enumerate(SIDES):
 		for f in figure.finger_points(side):
 			axis = finger_axis(side, f)
-			tight = FIST_THUMB if f == 'thumb' and closed[side] > 1.3 else (1, 1, 1)
+			if f == 'thumb' and thumb == 'wrap' and closed[side].max() >= 0.6:
+				for k, deg in enumerate(WRAP):
+					q[:, B[f'{s}_thumb_{k + 1}']] = quat.from_axis_angle(np.radians(deg * np.clip(closed[side], 0, 1))[:, None] * wrap_axis(side))
+				continue
+			tight = FIST_THUMB if f == 'thumb' and closed[side].max() > 1.3 else (1, 1, 1)
 			for k, deg in enumerate(figure.curl(f)):
-				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * closed[side] * tight[k]) * axis)
+				q[:, B[f'{s}_{f}_{k + 1}']] = quat.from_axis_angle(np.radians(deg * (closed[side] if f != 'thumb' or thumb in (None, 'wrap') else np.full(T, thumb)) * tight[k])[:, None] * axis)
 	return {'names': np.array(BONE_NAMES), 'parents': np.array(BONE_PARENTS), 'rest_joints': HEADS * METRES,
 		'tails': TAILS * METRES, 'local_q': quat.make_continuous(q), 'root_pos': root_pos}

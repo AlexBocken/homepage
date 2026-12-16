@@ -610,13 +610,13 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		],
 	},
 	'jump-split': {
-		name: 'Sprung-Grätsche',
-		overview: 'Intensive Sprungübung für Beinmuskulatur, Gesäss und Rumpf, fördert Ausdauer und Flexibilität.',
+		name: 'Sprung-Ausfallschritt',
+		overview: 'Intensive Sprungübung mit Beinwechsel in der Luft für Beine, Gesäss und Rumpf, fördert Explosivkraft, Balance und Ausdauer.',
 		instructions: [
-			'Beuge die Knie leicht und springe so hoch wie möglich.',
-			'Spreize in der Luft die Beine in eine Grätschposition, Rumpf angespannt, Rücken gerade.',
-			'Bringe die Beine vor der Landung zurück zusammen.',
-			'Lande weich mit leicht gebeugten Knien und wiederhole sofort.',
+			'Beginne im Ausfallschritt, ein Fuss vorn, einer hinten, beide Knie etwa 90 Grad gebeugt, das hintere Knie knapp über dem Boden.',
+			'Springe explosiv nach oben, Rumpf angespannt, Rücken gerade.',
+			'Wechsle in der Luft die Beine, sodass das hintere Bein nach vorn kommt.',
+			'Lande weich auf den Fussballen, gehe direkt in den nächsten Ausfallschritt und wiederhole mit Beinwechsel bei jedem Sprung.',
 		],
 	},
 	'jump-squat': {
@@ -713,7 +713,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Linker Haken (Boxen)',
 		overview: 'Box-Übung, die Beweglichkeit, Koordination und Oberkörperkraft verbessert.',
 		instructions: [
-			'Drehe den Oberkörper nach rechts und schwenke auf dem linken Fuss, um Kraft zu erzeugen. Die rechte Schulter kommt leicht nach vorn, die linke zieht zurück.',
+			'Drehe den Oberkörper nach rechts und schwenke auf dem linken Fuss, um Kraft zu erzeugen. Die linke Schulter kommt nach vorn, die rechte zieht zurück.',
 			'Schwinge den linken Arm in einem horizontalen Bogen zum Ziel, Ellbogen im 90-Grad-Winkel, Handfläche nach unten.',
 			'Ziehe den Arm nach dem Schlag sofort zurück in die Deckung.',
 			'Wiederhole für die gewünschte Anzahl und achte auf die Fussarbeit.',
@@ -964,9 +964,9 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		name: 'Rechter Haken (Boxen)',
 		overview: 'Box-Übung für den ganzen Körper, trainiert Rumpf, Arme und Beine und verbessert Koordination.',
 		instructions: [
-			'Halte die Fäuste oben nah am Gesicht zur Deckung, die rechte Faust leicht nach hinten versetzt.',
-			'Drehe den Körper nach rechts und schwenke auf dem hinteren Fuss – das gibt dem Schlag Kraft.',
-			'Schwinge den rechten Arm in einem horizontalen Bogen, Ellbogen im 90-Grad-Winkel.',
+			'Stelle den linken Fuss nach vorn und halte die Fäuste oben nah am Gesicht zur Deckung.',
+			'Drehe Hüfte und Oberkörper nach links und schwenke auf dem Ballen des hinteren Fusses – das gibt dem Schlag Kraft.',
+			'Schwinge den rechten Arm in einem horizontalen Bogen, Ellbogen im 90-Grad-Winkel, Handfläche nach unten.',
 			'Ziehe den Arm nach dem Schlag sofort in die Ausgangsposition zurück.',
 		],
 	},

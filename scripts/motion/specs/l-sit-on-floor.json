@@ -15,6 +15,7 @@
 	"props": [
 		{
 			"type": "mat",
+			"width": 0.74,
 			"ends_m": [
 				-0.35,
 				0.4

@@ -1,0 +1,16 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "alternate-punching",
+	"catalogId": "exr_41n2hezAZ6CdkAcM",
+	"title": "Alternating Punches",
+	"notes": "Fists at the chin, straight punches left and right from a still stance.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet", "lock_feet": false },
+	"props": [],
+	"cycle": { "type": "rep", "driver": "elbow_flexion", "start": "max", "min_range": 5 },
+	"checks": [
+		{ "metric": "elbow_flexion_l", "agg": "min", "min": 5, "max": 30, "why": "Almost straight at the end of the punch, not locked" },
+		{ "metric": "elbow_flexion_r", "agg": "min", "min": 5, "max": 30, "why": "Almost straight at the end of the punch, not locked" },
+		{ "metric": "foot_slide_cm", "max": 0.5, "why": "The feet stay where they are" }
+	]
+}

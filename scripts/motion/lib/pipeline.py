@@ -122,9 +122,16 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	save_motion(out_dir, m)
 	if before and all(before[0][k].shape == m[k].shape and np.allclose(before[0][k], m[k], atol=1e-5) for k in ('local_q', 'root_pos')):
 		os.utime(file, (before[1].st_atime, before[1].st_mtime))
-	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip))
+	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip if a['closed'] is None else a['closed'], choreo.EXERCISES[slug].thumb))
 	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes, 'delts': choreo.EXERCISES[slug].delts}) + '\n')
-	(out_dir / 'props.json').write_text(json.dumps(props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)) + '\n')
+	placed = props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)
+	for p in placed:
+		if p['type'] == 'water':
+			from . import water
+
+			p['file'] = str(out_dir / 'water.npz')
+			water.keep(p, next((q for q in placed if q['type'] == 'scull'), None), out_dir / 'water.npz')
+	(out_dir / 'props.json').write_text(json.dumps(placed) + '\n')
 	return m
 
 

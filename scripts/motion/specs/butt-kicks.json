@@ -1,0 +1,15 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "butt-kicks",
+	"catalogId": "exr_41n2hZqwsLkCVnzr",
+	"title": "Butt Kicks",
+	"notes": "Jogging on the spot, the heels come up to the glutes, the knees point to the floor.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet", "lock_feet": false },
+	"props": [],
+	"cycle": { "type": "rep", "driver": "knee_flexion", "start": "min", "min_range": 5 },
+	"checks": [
+		{ "metric": "knee_flexion_l", "agg": "max", "min": 125, "why": "The heel comes up to the glutes" },
+		{ "metric": "knee_flexion_r", "agg": "max", "min": 125, "why": "The heel comes up to the glutes" }
+	]
+}

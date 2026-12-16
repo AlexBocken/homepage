@@ -49,6 +49,8 @@ ANGLES = {
 	'lever-seated-calf-raise': (1.0, -0.45, 0.18),
 	'hack-squat-machine': (1.0, -0.40, 0.18),
 	'rowing-machine': (1.0, -0.35, 0.20),
+	'swimming': (1.0, -0.12, 0.16),
+	'rowing-outdoor': (1.0, -0.28, 0.24),
 	'farmers-walk': (0.80, -1.0, 0.12),
 	'walking-lunge': (1.0, -0.45, 0.12),
 	'hiking': (1.0, -0.42, 0.13),
@@ -195,11 +197,22 @@ ANGLES = {
 	'ankle-dorsal-flexion-articulations': (1.0, -0.30, 0.10),
 	'triceps-dips-floor': (1.0, 0.62, 0.16),
 	'single-leg-deadlift-arm-extended': (-1.0, 0.45, 0.14),
+	'alternate-punching': (1.0, -0.62, 0.10),
+	'left-hook-boxing': (0.75, -1.0, 0.12),
+	'right-hook-boxing': (-0.80, -1.0, 0.14),
+	'right-cross-boxing': (-1.0, -0.75, 0.10),
+	'butt-kicks': (1.0, 0.30, 0.08),
+	'clap-push-up': (1.0, -0.62, 0.08),
+	'handstand-push-up': (1.0, 0.35, 0.06),
+	'superman-row-towel': (0.85, -0.75, 0.55),
+	'jump-split': (1.0, -0.40, 0.08),
+	'jumping-pistol-squat': (-0.85, -0.75, 0.14),
+	'quick-feet': (1.0, 0.40, 0.10),
 }
 
 
 # Extra distance for hands that reach out of the picture: it is framed by the joints, not the fingers.
-ROOM = {'downward-facing-dog': 0.19, 'triceps-dips-floor': 0.05}
+ROOM = {'downward-facing-dog': 0.19, 'triceps-dips-floor': 0.05, 'swimming': 0.10, 'rowing-outdoor': 0.27}
 # Small joints: the camera goes close to these, with so many metres around them (and around a dumbbell), and the body fades out at the rim of the picture.
 CLOSE = {
 	'wrist-circles': (('left_elbow', 'right_elbow', 'left_wrist', 'right_wrist'), 0.09),
@@ -209,16 +222,18 @@ CLOSE = {
 	'one-arm-wrist-curl': (('left_elbow', 'left_wrist', 'left_knee'), 0.12),
 	'one-arm-reverse-wrist-curl': (('left_elbow', 'left_wrist', 'left_knee'), 0.12),
 	'feet-ankles-stretch': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.11),
-	'feet-ankles-rotation-stretch': (('left_knee', 'left_foot'), 0.14),
+	'feet-ankles-rotation-stretch': (('left_knee', 'left_foot', 'right_foot'), 0.14),
 	'ankle-plantar-flexion-articulations': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.10),
 	'ankle-dorsal-flexion-articulations': (('left_knee', 'right_knee', 'left_foot', 'right_foot'), 0.10),
 	'forward-flexion-neck-stretch': (('head', 'left_elbow', 'right_elbow'), 0.20),
 	'front-and-back-neck-stretch': (('head', 'left_elbow', 'right_elbow'), 0.20),
 }
 FADE = 0.16  # of the picture's half width
+# Only these sides of the picture fade, where the rest of body and mat is in it; that mat end is kept in the frame.
+FADES = {'feet-ankles-stretch': ('right',), 'feet-ankles-rotation-stretch': ('right', 'top'), 'rowing-outdoor': ('left', 'right')}  # boat and water end together
 
 
-def _soft_rim(cam, data):
+def _soft_rim(cam, data, sides=('left', 'right', 'bottom', 'top')):
 	"""A pane right in front of the camera that only it sees: clear in the middle, and at the rim it takes away what is behind it."""
 	d = 0.2
 	w = d * data.sensor_width / data.lens / 2 * 1.02
@@ -237,19 +252,28 @@ def _soft_rim(cam, data):
 	window, parts, mix, clear, gone, out = (new(k) for k in ('TexCoord', 'SeparateXYZ', 'MixShader', 'BsdfTransparent', 'Holdout', 'OutputMaterial'))
 	t.links.new(window.outputs['Window'], parts.inputs[0])
 	left = []
-	for axis in (0, 1):  # 1 in the middle, 0 at either rim
-		edge, ramp = new('Math'), new('MapRange')
-		edge.operation, edge.inputs[1].default_value = 'PINGPONG', 0.5
+	for axis, side in ((0, 'left'), (0, 'right'), (1, 'bottom'), (1, 'top')):  # 0 at that rim, 1 away from it
+		if side not in sides:
+			continue
+		ramp, far = new('MapRange'), side in ('right', 'top')
 		ramp.interpolation_type = 'SMOOTHSTEP'
 		ramp.inputs['From Min'].default_value, ramp.inputs['From Max'].default_value = 0.004, FADE / 2
-		t.links.new(parts.outputs[axis], edge.inputs[0])
-		t.links.new(edge.outputs[0], ramp.inputs['Value'])
+		at = parts.outputs[axis]
+		if far:
+			edge = new('Math')
+			edge.operation, edge.inputs[0].default_value = 'SUBTRACT', 1.0
+			t.links.new(at, edge.inputs[1])
+			at = edge.outputs[0]
+		t.links.new(at, ramp.inputs['Value'])
 		left.append(ramp.outputs['Result'])
-	both = new('Math')
-	both.operation = 'MULTIPLY'
-	for k in (0, 1):
-		t.links.new(left[k], both.inputs[k])
-	t.links.new(both.outputs[0], mix.inputs[0])
+	both = left[0]
+	for other in left[1:]:
+		times = new('Math')
+		times.operation = 'MULTIPLY'
+		t.links.new(both, times.inputs[0])
+		t.links.new(other, times.inputs[1])
+		both = times.outputs[0]
+	t.links.new(both, mix.inputs[0])
 	t.links.new(gone.outputs[0], mix.inputs[1])
 	t.links.new(clear.outputs[0], mix.inputs[2])
 	t.links.new(mix.outputs[0], out.inputs[0])
@@ -324,5 +348,5 @@ def setup(points, slug: str, side: str, size: int, samples: int, floor):
 	bpy.context.view_layer.update()
 	at, _ = cam.camera_fit_coords(bpy.context.evaluated_depsgraph_get(), [c for p in points for c in p])
 	cam.location = at + view * (0.09 + ROOM.get(slug, 0.0)) * (at - centre).length
-	if slug in CLOSE:
-		_soft_rim(cam, data)
+	if slug in CLOSE or slug in FADES:
+		_soft_rim(cam, data, FADES.get(slug, ('left', 'right', 'bottom', 'top')))

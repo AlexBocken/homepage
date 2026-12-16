@@ -95,8 +95,21 @@ def stand_y(x: float, z: float, pelvis_z: float, flex: float = 5.0, lean: float 
 	return float(ankle[1] + np.sqrt(leg2 - flat) - hip[1])
 
 
+GIVE = np.sin(np.radians(38.0))  # how far a wrist gives to lie square on a handle
+
+
+def _square(along: np.ndarray, handle: np.ndarray, slant: np.ndarray) -> np.ndarray:
+	"""A hand turned square to a handle, or as near as the wrist gives. slant: how much of the hand's way goes along the handle now."""
+	left = np.sign(slant) * 0.06 * np.logaddexp(0, (np.abs(slant) - GIVE) / 0.06)  # eases into the limit
+	return unit(along - slant * handle + left * handle)
+
+
 class Body:
 	"""Solve a pose track. Trunk first, then the limbs hang off it."""
+
+	# What the hands hold, for the exercise at hand (choreo.BARS): the way the handle runs, seen from the left side, and how much thicker than a
+	# barbell it is (metres). Then the hand lies square on it as far as the wrist gives, instead of only following the forearm.
+	bar: tuple | None = None  # (way, thicker, the side that holds it if only one does)
 
 	def __init__(self, T: int, breath: float = 1.0):
 		self.T = T
@@ -106,6 +119,7 @@ class Body:
 		self.miss: dict[str, float] = {}
 		self.palm: dict[int, np.ndarray] = {}  # where each hand really holds
 		self.thumb: dict[int, np.ndarray] = {}  # and which way its thumb points: along a held handle
+		self.closed: dict[int, np.ndarray] = {}  # how far its fingers close, where that changes over the loop (T,); otherwise Exercise.grip
 
 	def _rot(self, axis: str, deg) -> np.ndarray:
 		return quat.axis_rotation(axis, np.broadcast_to(np.asarray(deg, float), (self.T,)))
@@ -163,14 +177,23 @@ class Body:
 		s, sx = SIDES[side], SIGN[side]
 		S, E, W = (J[f'{s}_{n}'] for n in ('shoulder', 'elbow', 'wrist'))
 		root = self.pos[:, S]
+		out, handle = GRIP_OUT, None
+		if self.bar is not None and side in self.bar[2:] + ((side,) if len(self.bar) == 2 else ()):
+			handle = unit(np.asarray(self.bar[0], float) * [sx, 1, 1])
+			handle = handle * np.where(np.sum(thumb * handle, -1, keepdims=True) < 0, -1.0, 1.0)
+			out = GRIP_OUT + self.bar[1] / figure.UNIT
 		# The bar's offset from the wrist turns with the hand, which follows the forearm: settle it by iteration.
 		wrist = palm
 		for _ in range(40):
 			mid, end, hinge, miss = two_bone(root, wrist, pole, UPPER_ARM, LOWER_ARM)
 			fore = unit(end - mid)
 			along = fore if hand is None else unit(hand)
-			across = unit(thumb - np.sum(thumb * along, -1, keepdims=True) * along)
-			grip = GRIP_ALONG * along + GRIP_OUT * sx * np.cross(along, across)
+			if handle is not None:
+				slant = np.sum(along * handle, -1, keepdims=True)
+				along = _square(along, handle, slant)
+			across = thumb if handle is None else handle
+			across = unit(across - np.sum(across * along, -1, keepdims=True) * along)
+			grip = GRIP_ALONG * along + out * sx * np.cross(along, across)
 			wrist = palm - grip
 		self.miss[f'{s}_palm'] = miss
 		self.palm[side] = end + grip
@@ -181,7 +204,7 @@ class Body:
 		turned = align(REST[W] - REST[E], (0.0, 0.0, 1.0), along, across)
 		# The forearm turns as far as the hand does when the bend of the wrist is taken back, and the
 		# forearm itself gets half of it.
-		straight = turned if hand is None else quat.mul(_arc(along, unit(end - mid)), turned)
+		straight = turned if hand is None and handle is None else quat.mul(_arc(along, unit(end - mid)), turned)
 		if hand is not None:
 			# A forearm only turns so far. With the hand fixed on the floor, the upper arm rolls in for the rest.
 			bone, d = unit(mid - root), unit(end - mid)

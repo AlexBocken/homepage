@@ -16,7 +16,7 @@
 		{
 			"type": "machine",
 			"mode": "calf_raise",
-			"pad_gap_m": 0.165
+			"pad_gap_m": 0.157
 		}
 	],
 	"cycle": {

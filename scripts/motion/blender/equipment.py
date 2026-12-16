@@ -15,6 +15,7 @@ Coordinates: pack units (x, y, z) go in, clip metres (+Y up, body faces +Z) come
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 
 import bmesh
@@ -106,7 +107,9 @@ def remap(x, *pairs):
 
 
 class Builder:
-	def __init__(self, v, key_transform, along_x, frames: int, pack_path=None):
+	def __init__(self, v, key_transform, along_x, frames: int, pack_path=None, plain=False):
+		"""plain: without what an icon doesn't show and takes long to build."""
+		self.plain = plain
 		self.v, self.key, self.along_x, self.T = v, key_transform, along_x, frames
 		self.pack = Pack(pack_path) if pack_path else None
 		self.mats = {}
@@ -304,6 +307,27 @@ class Builder:
 		bm.free()
 		return self.add(name, me, mat)
 
+	def run(self, name, line, w, h, ends=(None, None), mat='frame', bevel=0.006):
+		"""One square tube along a line with corners in a plane x = const, w wide and h high, its corners mitred without a gap.
+		ends: the direction a cut end faces, where it isn't square to the tube; an end that lies inside another tube is cut along that one."""
+		q = np.array(line, float)
+		d = np.diff(q, axis=0)
+		d /= np.linalg.norm(d, axis=1, keepdims=True)
+		up = np.stack([0 * d[:, 0], d[:, 2], -d[:, 1]], axis=1)
+		a, b, c = w / 2, h / 2, min(bevel, 0.3 * min(w, h))
+		shape = [(sx * (a - c * i), sy * (b - c * k)) for sx, sy, turns in ((1, 1, ((0, 1), (0.29, 0.29), (1, 0))), (-1, 1, ((1, 0), (0.29, 0.29), (0, 1))),
+			(-1, -1, ((0, 1), (0.29, 0.29), (1, 0))), (1, -1, ((1, 0), (0.29, 0.29), (0, 1)))) for i, k in turns]
+		points = []
+		for i, at in enumerate(q):
+			k = min(i, len(d) - 1)
+			cut = d[i - 1] + d[i] if 0 < i < len(d) else np.array(ends[0 if i == 0 else 1] or d[k], float)
+			for x, y in shape:
+				off = np.array([x, 0, 0]) + y * up[k]
+				points.append(at + off - d[k] * (cut @ off) / (cut @ d[k]))
+		m = len(shape)
+		faces = [((i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k), False) for i in range(len(q) - 1) for k in range(m)]
+		return self.mesh(name, points, faces + [(tuple(range(m)), False), (tuple(range((len(q) - 1) * m, len(q) * m)), False)], mat)
+
 	def sloped_bench(self, p):
 		"""A pad on a slope that rises towards +z, on two legs, with leg rollers if it has any."""
 		at, along, normal = (np.array(p[k], float) for k in ('pos', 'along', 'normal'))
@@ -449,24 +473,29 @@ class Builder:
 			self.cable(f'{name}_hoist', (x, py, z), [(x, y + d, z) for d in pulled])
 			# Carries the top beam, from the tower's own crossmember.
 			self.beam(f'{name}_riser', (px + s * 0.10, py - 0.10, pz - 0.04), (px + s * 0.18, py + 0.09, pz + 0.04))
-			handle = self.lathe(f'{name}_handle', [(-0.065, 0.0), (-0.065, 0.016), (0.065, 0.016), (0.065, 0.0)], 'rubber', 20)
-			for t in range(self.T):
-				self.key(handle, t + 1, self.v(path[t]), self.along_x(self.v((0, 0, 1))))
-			self.cable(f'{name}_cable', c['pulley'], path)
+			self.cable(f'{name}_cable', c['pulley'], self.stirrup(c))  # the handle turns with the hand
 		if len(cables) == 2:
 			(ax, y, z), (bx, _, _) = (c['pulley'] for c in cables)
 			self.beam('crossover_top', (min(ax, bx) - 0.18, y + 0.07, z - 0.04), (max(ax, bx) + 0.18, y + 0.15, z + 0.04))
 
-	def stack(self, pz, top, facing=-1):
-		"""A weight stack between two posts. facing: -1 towards a body behind it, 1 towards one in front."""
+	def stack(self, pz, top, facing=-1, beside=None):
+		"""A weight stack between two posts. facing: -1 towards a body behind it, 1 towards one in front. beside: at this x, to the
+		right of a body, its posts one behind the other."""
 		def fit(x, y, z):
+			if beside is not None:
+				_, up, out = turned(x, y, z)
+				return beside - (out - pz) * facing, up, pz + y * 0.36
+			return turned(x, y, z)
+
+		def turned(x, y, z):
 			return y * 0.36, remap(z, (0, 0), (2.62, 1.05 if top > 1.6 else 0.62), (5.54, top - 0.02), (5.75, top + 0.07)), pz + facing * (x + 0.92) * 0.42
 
 		posts = self._cut(self.pack.take('Armpit', (96,)), ((-0.86, 0, 0), (1, 0, 0)))
 		self.mesh('tower', np.stack(fit(*posts[0].T), axis=-1), posts[1], 'frame')
 		self.part('tower_rods', 'Armpit', (257, 946, 130, 819), fit, 'steel')
 		self.part('tower_stack', 'Armpit', LAT_STACK, fit, 'steel')
-		self.part('tower_wheel', 'Armpit', (335,), fit, 'steel')
+		if beside is None:
+			self.part('tower_wheel', 'Armpit', (335,), fit, 'steel')
 		return fit
 
 	def hoist(self, fit, top, pulled):
@@ -483,7 +512,8 @@ class Builder:
 
 	def leg_machine(self, p):
 		"""Leg extension (sitting) or leg curl (lying): pads for the body, a weight stack and an arm that
-		turns about the knees. The arm is on the far side, where it hides nothing."""
+		turns about the knees. The arm is on the far side, where it hides nothing, and so are the weights: their cable runs over two
+		pulleys on top and down to a wheel that turns with the arm."""
 		knee, pelvis, chest, roller = (np.asarray(p[k], float) for k in ('knee', 'pelvis', 'chest', 'roller'))
 		sitting = p['mode'] == 'extension'
 		top = pelvis[1] - p['pad_gap']
@@ -498,19 +528,17 @@ class Builder:
 			behind = pelvis * [0, 1, 1] + 0.30 * up + 0.22 * back
 			post = behind[2] - 0.03
 			self.tube('leg_back_post', (0, 0.04, post - 0.04), behind - 0.05 * back, 0.06, 0.05)  # up into the pad
-			pz, facing = post - 0.16, -1
 			lo, hi = z0 - 0.12, front - 0.06
 		else:
 			front, far = z1 + 0.10, chest[2] + 0.13
 			self.beam('leg_bench', (-0.21, top - 0.06, front), (0.21, top, far), 'pad', 0.02)
 			lo, hi = front + 0.06, far - 0.10
-			pz, facing = far + 0.62, -1
 		# The frame under the pads, down to a rail along the floor.
 		self.beam('leg_rail', (-0.035, top - 0.12, lo), (0.035, top - 0.06, hi))
 		for z in (lo + 0.05, hi - 0.05):
 			self.tube('leg_post', (0, 0.03, z), (0, top - 0.10, z), 0.06, 0.06)
 			self.beam('leg_foot', (-0.27, 0.0, z - 0.035), (0.27, 0.05, z + 0.035))
-		self.tube('leg_base', (0, 0.03, min(lo, pz)), (0, 0.03, max(hi, pz)), 0.06, 0.05)
+		self.tube('leg_base', (0, 0.03, min(lo, post - 0.07) if sitting else lo), (0, 0.03, hi), 0.06, 0.05)
 		# The arm: an axle through the knees, a lever, a roller across the shins.
 		x = -0.255
 		self.beam('leg_arm_mount', (x - 0.03, top - 0.12, min(z1, hi) - 0.03), (0.03, top - 0.07, min(z1, hi) + 0.03)) if sitting else \
@@ -521,7 +549,7 @@ class Builder:
 		hub = self.lathe('leg_arm_hub', [(-0.03, 0.0), (-0.03, 0.045), (0.03, 0.045), (0.03, 0.0)], 'steel', 28)
 		hub.location = self.v(axle)
 		end = roller.copy()
-		end[:, 0] = x
+		end[:, 0] = x_arm = x
 		self.strand('leg_arm_lever', axle, end, 0.02, 'frame')
 		self.strand('leg_arm_axle', end, roller * [0, 1, 1] + [0.19, 0, 0], 0.012, 'steel')
 		drum = self.lathe('leg_arm_roller', [(-0.18, 0.0), (-0.18, 0.044), (-0.17, 0.052), (0.17, 0.052), (0.18, 0.044), (0.18, 0.0)], 'pad', 36)
@@ -532,8 +560,34 @@ class Builder:
 			self.rod(f'leg_grip_{side}', at + [0, 0, -0.075], at + [0, 0, 0.075], 0.015, 'rubber', 20)
 			self.rod(f'leg_grip_arm_{side}', at + [0, 0, -0.07], (s * 0.03, top - 0.09, at[2] - 0.07), 0.011, 'frame')
 		turn = np.unwrap(np.arctan2(roller[:, 1] - knee[1], roller[:, 2] - knee[2]))
-		high = 1.40 if sitting else 1.45  # sitting: the far upright stays hidden behind the head
-		self.hoist(self.stack(pz, high, facing), high, 0.22 * np.abs(turn - turn[0]))
+		# The weights. Where the cable comes down, the wheel's rim goes down too as the weight is raised.
+		wheel, r, thin, way = 0.15, 0.040, 0.003, -1 if sitting else 1
+		high, tall, beside = 1.40, 1.48, -0.68
+		down = z1 + way * wheel
+		pz = down + way * 0.47
+		fit = self.stack(pz, high, -1, beside)
+		self.hoist(fit, tall, wheel * np.abs(turn - turn[0]))
+		cx = self._point(fit, -1.18, 0.0, 2.64)[0]
+		for z in (pz - way * r, down + way * r):
+			self.sheave('tower_sheave', tall, z, r, cx)
+		self.rod('tower_run', (cx, tall + r, pz - way * r), (cx, tall + r, down + way * r), thin, 'steel', 8)
+		self.rod('tower_run', (cx, tall, down), (cx, knee[1], down), thin, 'steel', 8)
+		for a, b, z in ((np.pi / 2, 0 if way > 0 else np.pi, pz - way * r), (np.pi / 2, np.pi if way > 0 else 0, down + way * r)):
+			self.cord('tower_run', [(cx, tall + r * math.sin(q), z + r * math.cos(q)) for q in np.linspace(a, b, 10)], thin)
+		for x in (cx - 0.027, cx + 0.027):
+			self.beam('tower_arm', (x - 0.005, tall - 0.020, down + way * (r - 0.02)), (x + 0.005, tall + 0.018, pz), 'frame', 0.003)
+		for z in (pz - way * 0.33, pz - way * 0.10):
+			self.beam('tower_arm_foot', (beside, high - 0.06, z - 0.02), (cx + 0.032, tall - 0.012, z + 0.02), 'frame', 0.004)
+		# The wheel on the arm's axle, its bearing on a post of its own, and what ties both to the bench.
+		self.sheave('leg_wheel', knee[1], z1, wheel, cx)
+		self.cord('tower_run', [(cx, knee[1] + wheel * math.sin(q), z1 + wheel * math.cos(q)) for q in (np.linspace(0, -1.2 * np.pi, 40) if way > 0 else np.linspace(np.pi, 2.2 * np.pi, 40))], thin)
+		self.rod('leg_wheel_axle', (cx - 0.04, knee[1], z1), (x_arm, knee[1], z1), 0.016, 'steel', 24)
+		stand = cx + 0.075
+		self.beam('leg_wheel_post', (stand - 0.025, 0.03, z1 - 0.03), (stand + 0.025, knee[1] + 0.035, z1 + 0.03))
+		self.beam('leg_wheel_foot', (stand - 0.03, 0.0, min(z1 - way * 0.05, pz - way * 0.36)), (stand + 0.03, 0.05, max(z1 - way * 0.05, pz - way * 0.36)))
+		at = hi - 0.05 if sitting else lo + 0.05
+		self.beam('leg_foot', (stand, 0.0, at - 0.035), (0, 0.05, at + 0.035))
+		self.beam('leg_foot', (beside, 0.0, pz - way * 0.36 - 0.035), (stand + 0.03, 0.05, pz - way * 0.36 + 0.035))
 
 	def leg_press(self, p):
 		"""The sled press: a reclined seat, rails at 45 degrees and a loaded sled that moves with the feet."""
@@ -553,16 +607,16 @@ class Builder:
 		low, high = under + d * (s.min() - 0.42), under + d * (s.max() + 0.62)
 		low = low + d * max(0.0, (0.07 - low[1]) / d[1])
 		for x in (-0.36, 0.36):
-			self.tube('press_rail', low + [x, 0, 0], high + [x, 0, 0], 0.05, 0.07)
-			self.tube('press_stand', (x, 0.03, high[2] + 0.06), high + [x, 0, 0], 0.055, 0.055)
-			self.tube('press_base', (x, 0.03, hip[2] - 0.30), (x, 0.03, high[2] + 0.10), 0.055, 0.055)
-			self.tube('press_low', (x, 0.03, low[2]), low + [x, 0, 0], 0.05, 0.05)
-		for z in (hip[2] - 0.27, high[2] + 0.06):
+			# Up from the floor and on along the slope in one piece; its upper end is inside the upright.
+			self.run('press_rail', [(x, 0.03, low[2]), low + [x, 0, 0], high + [x, 0, 0]], 0.05, 0.06, (None, (0, 0, 1)))
+			self.beam('press_stand', (x - 0.0275, 0.03, high[2] - 0.0275), (x + 0.0275, high[1] + 0.045, high[2] + 0.0275))
+			self.tube('press_base', (x, 0.03, hip[2] - 0.30), (x, 0.03, high[2] + 0.0275), 0.055, 0.055)
+		for z in (hip[2] - 0.27, high[2]):
 			self.beam('press_cross', (-0.38, 0.0, z - 0.03), (0.38, 0.055, z + 0.03))
-		self.beam('press_top', (-0.38, high[1] - 0.03, high[2] - 0.03), (0.38, high[1] + 0.03, high[2] + 0.03))
-		spine = hip + 0.40 * up + 0.22 * back
+		self.beam('press_top', (-0.38, high[1] - 0.02, high[2] - 0.025), (0.38, high[1] + 0.04, high[2] + 0.025))
+		spine = hip + 0.40 * up + 0.200 * back
 		self.tube('press_back_rail', spine - 0.34 * up, spine + 0.34 * up, 0.06, 0.05)
-		self.tube('press_back_post', (0, 0.03, (spine + 0.22 * up)[2]), spine + 0.22 * up, 0.06, 0.06)
+		self.run('press_back_post', [(0, 0.03, (spine + 0.22 * up)[2]), spine + 0.22 * up], 0.055, 0.06, (None, tuple(-back)))
 		self.tube('press_seat_post', (0, 0.03, hip[2] + 0.05), (0, hip[1] - 0.18, hip[2] + 0.05), 0.06, 0.06)
 		self.tube('press_base_mid', (0, 0.03, hip[2] - 0.30), (0, 0.03, hip[2] + 0.10), 0.06, 0.05)
 		self.beam('press_cross_seat', (-0.38, 0.0, hip[2] + 0.02), (0.38, 0.055, hip[2] + 0.08))
@@ -646,13 +700,13 @@ class Builder:
 			start = start(path)
 		self.cable('tower_cable', start, path)
 
-	def sheave(self, name, y, z, r):
-		"""A grooved pulley in the plane x = 0; r: where the cable lies in it."""
+	def sheave(self, name, y, z, r, x=0.0):
+		"""A grooved pulley in a plane x = const; r: where the cable lies in it."""
 		rim = [(-0.013, 0.0), (-0.013, r + 0.008), (-0.008, r + 0.008), (0.0, r - 0.002), (0.008, r + 0.008), (0.013, r + 0.008), (0.013, 0.0)]
 		o = self.lathe(name, [q for q in rim for _ in (0, 1)], 'steel', 40)
-		o.location = self.v((0, y, z))
+		o.location = self.v((x, y, z))
 		pin = self.rod(name + '_pin', (-0.032, 0, 0), (0.032, 0, 0), 0.009, 'frame', 20)
-		pin.location = self.v((0, y, z))
+		pin.location = self.v((x, y, z))
 
 	def low_pulley(self, p, behind, top):
 		"""A pulley near the floor: the cable comes in under it, runs up in front of the weights, over a second one at the
@@ -712,13 +766,18 @@ class Builder:
 		spread = np.linalg.norm(hands[0] - hands[1], axis=1) / 2
 		to = np.asarray(p['pulley']) - middle
 		ring = middle + to / np.linalg.norm(to, axis=1, keepdims=True) * np.sqrt(np.maximum(p.get('strand', 0.27)**2 - spread**2, 0.1**2))[:, None]
-		for side, hand in zip(('left', 'right'), hands):
-			d = hand - ring
-			d /= np.linalg.norm(d, axis=1, keepdims=True)
-			self.strand(f'{n}_{side}_rope', ring, hand + 0.055 * d, 0.0135, 'rubber')
+		# It is soft: through the fist it follows the hand, and bends towards the ring above it.
+		for k, (side, hand) in enumerate(zip(('left', 'right'), hands)):
+			u = np.asarray(p['thumbs'][k])
+			u = u * np.where(np.sum(u * (ring - hand), axis=1, keepdims=True) < 0, -1.0, 1.0)
+			above = hand + 0.048 * u
+			self.strand(f'{n}_{side}_rope', ring, above, 0.0135, 'rubber')
+			self.strand(f'{n}_{side}_rope_grip', above, hand - 0.055 * u, 0.0135, 'rubber')
+			bend = self.lathe(f'{n}_{side}_rope_bend', [(0.0135 * math.cos(i * math.pi / 8), 0.0135 * math.sin(i * math.pi / 8)) for i in range(9)], 'rubber', 16)
 			knob = self.lathe(f'{n}_{side}_knob', [(-0.02, 0.0), (-0.02, 0.018), (-0.012, 0.026), (0.016, 0.026), (0.022, 0.02), (0.022, 0.0)], 'rubber', 20)
 			for t in range(self.T):
-				self.key(knob, t + 1, self.v(hand[t] + 0.065 * d[t]), self.along_x(self.v(d[t])))
+				self.key(bend, t + 1, self.v(above[t]))
+				self.key(knob, t + 1, self.v(hand[t] - 0.065 * u[t]), self.along_x(self.v(-u[t])))
 		eye = self.lathe(f'{n}_ring', [(-0.022, 0.0), (-0.022, 0.018), (0.022, 0.018), (0.022, 0.0)], 'steel', 16)
 		for t in range(self.T):
 			self.key(eye, t + 1, self.v(ring[t]), self.along_x(self.v(to[t])))
@@ -743,7 +802,18 @@ class Builder:
 		n, hand, u = p['name'], np.asarray(p['pos']), np.asarray(p['axis'])
 		to = np.asarray(p['pulley']) - hand
 		to -= np.sum(to * u, axis=1, keepdims=True) * u
-		eye = hand + 0.15 * to / np.linalg.norm(to, axis=1, keepdims=True)
+		to /= np.linalg.norm(to, axis=1, keepdims=True)
+		if 'fore' in p:
+			# Pulled back along the forearm, its arms lie against the wrist instead of going through it: at least 40 degrees from the bone.
+			back = -np.asarray(p['fore'])
+			back -= np.sum(back * u, axis=1, keepdims=True) * u
+			back /= np.linalg.norm(back, axis=1, keepdims=True)
+			off = np.cross(u, back)
+			turn = np.arctan2(np.sum(to * off, axis=1), np.sum(to * back, axis=1))
+			side = np.sign(np.median(turn))
+			turn = side * np.maximum(side * turn, math.radians(40))[:, None]
+			to = np.cos(turn) * back + np.sin(turn) * off
+		eye = hand + 0.15 * to
 		self.strand(f'{n}_handle', hand - 0.062 * u, hand + 0.062 * u, 0.015, 'rubber')
 		for k, end in enumerate((-0.058, 0.058)):
 			self.strand(f'{n}_handle_arm{k}', hand + end * u, eye, 0.006, 'steel')
@@ -962,37 +1032,63 @@ class Builder:
 		return self.mesh(name, np.array(rings), faces, mat)
 
 	def strap(self, p):
-		"""A flat strap from one hand round the sole, under the ball of the foot, to the other; its ends hang from the fists."""
+		"""A flat strap from one hand round the sole, under the ball of the foot, to the other; its ends hang from the fists.
+
+		One band in one piece, shaped anew for every frame: beside the foot it bends from the sole's way into the pull."""
 		wide, thin, half = 0.034, 0.004, 0.055
-		ball, toes, palms, thumbs = (np.asarray(p[k]) for k in ('pos', 'toes', 'palms', 'thumbs'))
+		unit = lambda q: q / np.linalg.norm(q, axis=-1, keepdims=True)
+		ball, toes, palms, thumbs = (np.asarray(p[k], float) for k in ('pos', 'toes', 'palms', 'thumbs'))
 		sole = np.stack([0 * toes[:, 0], -toes[:, 2], toes[:, 1]], axis=1)
 
-		def band(name, at, turn):
-			"""points (x, y) of the middle line in the plane across the foot; the band's width stands square to it."""
-			at = np.array(at, float)
-			way = np.gradient(at, axis=0)
-			out = np.stack([way[:, 1], -way[:, 0]], axis=1) / np.linalg.norm(way, axis=1)[:, None] * thin / 2
-			rings = [(q[0] + s * o[0], q[1] + s * o[1], w * wide / 2) for q, o in zip(at, out) for s, w in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
-			n = len(at)
-			faces = [((4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k), False) for i in range(n - 1) for k in range(4)]
-			me = bpy.data.meshes.new(name)
-			me.from_pydata(rings, [], [f for f, _ in faces] + [(3, 2, 1, 0), (4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1)])
-			o = self.add(name, me, 'frame')
-			for t in range(self.T):
-				where, x, up, length = turn(t)
-				x, up = (Vector(self.v(c)).normalized() for c in (x, up))
-				y = up.cross(x).normalized()
-				self.key(o, t + 1, self.v(where), Matrix((x, y, x.cross(y))).transposed().to_quaternion(), (length, 1, 1))
+		def ribbon(line, up):
+			"""The corners along a middle line, four to a point; the width stands square to the line, towards up."""
+			step = unit(np.diff(line, axis=0))
+			way = unit(np.concatenate([step[:1], step[:-1] + step[1:], step[-1:]]))
+			w = unit(up - (way @ up)[:, None] * way)
+			out = np.cross(way, w) * thin / 2
+			return np.stack([line + s * out + q * w * wide / 2 for s, q in ((1, 1), (1, -1), (-1, -1), (-1, 1))], axis=1).reshape(-1, 3)
 
-		# Under the sole: down one side, across, up the other.
-		a = np.linspace(0, np.pi, 25)
-		u = np.stack([half * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.45, 0.037 * np.sin(a) ** 0.45], axis=1)
-		flip = -1 if Vector(self.v(toes[0])).cross(Vector((1, 0, 0))).dot(Vector(self.v(sole[0]))) < 0 else 1
-		band('strap_sole', u * [1, flip], lambda t: (ball[t], (1, 0, 0), toes[t], 1))
-		for k, s in enumerate((1, -1)):
-			edge = ball + [s * half, 0, 0]
-			band('strap_side', [(0, 0), (1, 0)], lambda t: (edge[t], palms[k][t] - edge[t], toes[t], float(np.linalg.norm(palms[k][t] - edge[t]))))
-			band('strap_end', [(0, 0), (0.5, 0), (1, 0)], lambda t: (palms[k][t], -thumbs[k][t] * [0.2, 1, 0.2], (1.0, 0, 0.3), 0.12))
+		# Under the sole from side to side, as (across, away from the foot).
+		a = np.linspace(0, np.pi, 121)
+		under = np.stack([half * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.45, 0.037 * np.sin(a) ** 0.45], axis=1)
+		u = np.linspace(0, 1, 24)[:, None]
+
+		def line(t):
+			x = np.array([1.0, 0, 0])
+			middle = ball[t] + under[:, :1] * x + under[:, 1:] * sole[t]
+			bends = []
+			for k, s in enumerate((1, -1)):
+				edge = ball[t] + s * half * x
+				corner = edge - 0.030 * sole[t]
+				bends.append((1 - u) ** 2 * edge + 2 * u * (1 - u) * corner + u ** 2 * (corner + 0.030 * unit(palms[k][t] - corner)))
+			loop = np.concatenate([bends[0][::-1], middle[1:-1], bends[1]])
+			far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(loop, axis=0), axis=1))])
+			even = np.stack([np.interp(np.linspace(0, far[-1], 90), far, c) for c in loop.T], axis=1)
+			return np.concatenate([palms[0][t][None], even, palms[1][t][None]])
+
+		self.shaped('strap', [ribbon(line(t), toes[t]) for t in range(self.T)], 'frame')
+		for k in (0, 1):
+			tails = []
+			for t in range(self.T):
+				down = unit(-thumbs[k][t] * [0.2, 1, 0.2])
+				tails.append(ribbon(palms[k][t] + np.array([[0], [0.06], [0.12]]) * down, np.array([1.0, 0, 0.3])))
+			self.shaped('strap_end', tails, 'frame')
+
+	def shaped(self, name, frames, mat, faces=None):
+		"""Something that changes its shape: its points in clip metres for every frame. Without faces, a band of four corners to a point."""
+		n = len(frames[0]) // 4
+		band = [((4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k), False) for i in range(n - 1) for k in range(4)]
+		band += [((3, 2, 1, 0), False), ((4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1), False)]
+		o = self.mesh(name, frames[0], faces or band, mat)
+		way = np.array([self.v(q) for q in np.eye(3)])
+		o.shape_key_add(name='rest')
+		for t, points in enumerate(frames):
+			key = o.shape_key_add(name=f'frame_{t + 1}')
+			key.data.foreach_set('co', (np.asarray(points) @ way).astype(np.float32).ravel())
+			for at, value in ((t, 0.0), (t + 1, 1.0), (t + 2, 0.0)):
+				key.value = value
+				key.keyframe_insert('value', frame=at)
+		return o
 
 	def ab_wheel(self, p):
 		"""A wheel with a grip on each side, turning as it rolls."""
@@ -1177,18 +1273,17 @@ class Builder:
 		body += [(body[-1][0], body[-1][1])] * 2 + [(body[-1][0] + 0.004, 0.0)]
 		parts = [self.lathe(f'{n}_bell', body, 'rubber', 48)]
 		# The handle: across through the hands, then down into the bell on both sides.
-		line = [(0.0, x) for x in np.linspace(-0.052, 0.052, 5)]
-		side = [(0.008, 0.070), (0.028, 0.080), (0.060, 0.076), (0.105, 0.060)]
+		line = [(0.0, x) for x in np.linspace(-0.060, 0.060, 5)]
+		side = [(0.004, 0.071), (0.013, 0.081), (0.030, 0.087), (0.060, 0.082), (0.105, 0.064)]
 		line = [(q, -x) for q, x in reversed(side)] + line + side
 		handle = self.bent(f'{n}_handle', [(q, x, 0.0) for q, x in line], 0.0165, 'steel')
 		import mathutils
 		for t in range(self.T):
-			# Local x hangs down, local y lies across the body.
+			# Local x hangs down, local z (the clip's y, as the handle is drawn) lies across the body.
 			x = self.v(down[t]).normalized()
-			y = self.v((1.0, 0.0, 0.0))
-			y = (y - x * y.dot(x)).normalized()
-			z = x.cross(y)
-			rot = mathutils.Matrix((x, y, z)).transposed().to_quaternion()
+			z = self.v((1.0, 0.0, 0.0))
+			z = (z - x * z.dot(x)).normalized()
+			rot = mathutils.Matrix((x, z.cross(x), z)).transposed().to_quaternion()
 			for o in (parts[0], handle):
 				self.key(o, t + 1, self.v(pos[t]), rot)
 
@@ -1246,7 +1341,7 @@ class Builder:
 		"""A pec deck: each arm turns about an upright axle above the shoulder and ends in an upright handle."""
 		_, wall, high = self.deck_frame(p)
 		palms = p['palms']
-		turned = None
+		turned, wide = None, 0.0
 		for k, side in enumerate(('left', 'right')):
 			xz = palms[k][:, [0, 2]]
 			# The handle goes round in a circle: its middle is the axle.
@@ -1255,6 +1350,7 @@ class Builder:
 			y = float(palms[k][:, 1].mean())
 			axle = np.array([cx, high - 0.10, cz])
 			self.beam(f'deck_boom_{side}', (cx - 0.035, high - 0.06, wall - 0.04), (cx + 0.035, high, cz + 0.05))
+			wide = max(wide, abs(cx))
 			self.rod(f'deck_axle_{side}', axle + [0, 0.06, 0], axle - [0, 0.10, 0], 0.032, 'steel', 28)
 			out = (palms[k] - axle) * [1, 0, 1]
 			r = np.linalg.norm(out, axis=1)
@@ -1263,14 +1359,15 @@ class Builder:
 			low = y - axle[1]
 			# Drawn with the axle at the origin and the arm along x, outwards, then turned.
 			s = 1 if k == 0 else -1
-			arm = [self.tube_free('deck_arm', (0, -0.04, 0), (s * (r - 0.12), -0.06, 0), 0.022), self.tube_free('deck_arm', (s * (r - 0.12), -0.06, 0), (s * (r + 0.055), -0.24, 0), 0.022),
-				self.tube_free('deck_arm', (s * (r + 0.055), -0.24, 0), (s * (r + 0.055), low - 0.13, 0), 0.022)]
+			# One tube, bent twice.
+			arm = [self.rail('deck_arm', [(0, -0.05, 0), (s * (r - 0.12), -0.06, 0), (s * (r + 0.055), -0.24, 0), (s * (r + 0.055), low - 0.13, 0)], 0.022, 'frame', 24)]
 			for h in (-0.10, 0.10):
 				arm.append(self.tube_free('deck_arm_link', (s * (r + 0.055), low + h, 0), (s * r, low + h, 0), 0.010))
 			arm.append(self.tube_free('deck_handle', (s * r, low - 0.11, 0), (s * r, low + 0.11, 0), 0.016, 'rubber'))
 			for o in arm:
 				self.moving(o, np.tile(axle, (self.T, 1)), s * d)
 			turned = np.unwrap(np.arctan2(out[:, 2], np.abs(out[:, 0]) * np.sign(out[:, 0]) * (1 if k == 0 else -1)))
+		self.beam('deck_boom_cross', (-wide - 0.035, high - 0.061, wall - 0.045), (wide + 0.035, high + 0.001, wall + 0.03))  # from one boom to the other, over the mast
 		self.raise_deck(high, 0.20 * np.abs(turned - turned[0]))
 
 	def tube_free(self, name, a, b, r, mat='frame'):
@@ -1289,6 +1386,7 @@ class Builder:
 		wide = x + 0.135
 		for s in (-1, 1):
 			self.beam('press_boom', (s * 0.16 - 0.03, cy - 0.03, wall - 0.04), (s * 0.16 + 0.03, cy + 0.03, cz + 0.04))
+		self.beam('press_boom_cross', (-0.19, cy - 0.031, wall - 0.045), (0.19, cy + 0.031, wall + 0.06))  # what the booms are fixed to
 		self.rod('press_axle', (-wide - 0.03, cy, cz), (wide + 0.03, cy, cz), 0.024, 'steel', 28)
 		axle = np.array([0.0, cy, cz])
 		for k, s in enumerate((1, -1)):
@@ -1411,14 +1509,15 @@ class Builder:
 		s = (hip - hip.mean(axis=0)) @ d
 		home = hip.mean(axis=0)
 		track = home + 0.235 * n
-		low, high = track + d * (0.06 - track[1]) / d[1], track + d * (s.max() + 0.85)  # up from the floor
+		low, high = track + d * (0.03 - track[1]) / d[1], track + d * (s.max() + 0.85)  # up from the floor
 		ball, ankle = p['foot'].mean(axis=0) * [0, 1, 1], p['ankle'].mean(axis=0) * [0, 1, 1]
 		for x in (-0.30, 0.30):
-			self.tube('hack_rail', low + [x, 0, 0], high + [x, 0, 0], 0.05, 0.06)
-			self.tube('hack_stand', (x, 0.03, high[2] + 0.05), high + [x, 0, 0] - 0.03 * d, 0.055, 0.055)
-			self.tube('hack_base', (x, 0.03, high[2] + 0.02), (x, 0.03, ball[2] + 0.16), 0.055, 0.05)
-		self.beam('hack_top', (-0.32, high[1] - 0.06, high[2] + 0.01), (0.32, high[1], high[2] + 0.07))
-		for z in (high[2] + 0.05, ball[2] + 0.13):
+			# The rail ends inside the tube along the floor and inside the upright, cut along both.
+			self.run('hack_rail', [low + [x, 0, 0], high + [x, 0, 0]], 0.05, 0.06, ((0, 1, 0), (0, 0, -1)))
+			self.beam('hack_stand', (x - 0.0275, 0.03, high[2] - 0.0275), (x + 0.0275, high[1] + 0.045, high[2] + 0.0275))
+			self.tube('hack_base', (x, 0.03, high[2] - 0.0275), (x, 0.03, ball[2] + 0.16), 0.055, 0.05)
+		self.beam('hack_top', (-0.32, high[1] - 0.02, high[2] - 0.025), (0.32, high[1] + 0.04, high[2] + 0.025))
+		for z in (high[2], ball[2] + 0.13):
 			self.beam('hack_cross', (-0.33, 0.0, z - 0.03), (0.33, 0.055, z + 0.03))
 		# The plate under the soles, held from the floor.
 		along = ball - ankle
@@ -1539,17 +1638,19 @@ class Builder:
 
 	def stairs(self, p):
 		"""Solid steps that come down towards the feet, always the same picture after one step. A flight fades out above and below;
-		on the machine both ends disappear in its housing."""
+		the machine has steps of its own."""
 		(_, y, z), tread, rise, w = p['pos'], p['tread'], p['rise'], p['width'] / 2
+		if p['mode'] == 'climber':
+			return self.climber(p)
 		slope = np.array([0.0, rise, tread]) / math.hypot(rise, tread)
-		below, above = (4, 4) if p['mode'] == 'flight' else (2, 2)
+		below, above = 4, 4
 		# One solid flight, cut in steps above and even below, and a tread on every step.
 		line = []
 		for q in range(-below, above + 1):
 			lo, hi = z + q * tread, y + q * rise - 0.012
 			line += [(hi - rise, lo), (hi, lo)]
 		line.append((hi, lo + tread))
-		under = 0.10 if p['mode'] == 'flight' else 0.015
+		under = 0.10
 		outline = line + [(line[-1][0] - under, line[-1][1]), (line[0][0] - under, line[0][1])]  # parallel to the way it moves, or it would jump with every step
 		n = len(outline)
 		points = [(x, u, d) for x in (-w, w) for u, d in outline]
@@ -1567,35 +1668,61 @@ class Builder:
 		for o, framed in moving:
 			for t, share in enumerate(p['share']):
 				self.key(o, t + 1, self.v((0.0, -share * rise, -share * tread)))
-			if p['mode'] == 'flight':
-				o.data.materials[0] = self._fading(o.data.materials[0], self.v((0, y + 0.01, 0.18)), self.v(slope), 0.88, 0.42)
+			o.data.materials[0] = self._fading(o.data.materials[0], self.v((0, y + 0.01, 0.18)), self.v(slope), 0.88, 0.42)
 			if not framed:
 				o['fades'] = True
-		if p['mode'] == 'climber':
-			self.climber(p, slope)
 
-	def climber(self, p, slope):
-		"""What stands around the rotating steps: a box behind that they sink into, a housing in front that they come out of, skirts along
-		their sides below the feet, and rails at the hands."""
-		(_, y, z), w = p['pos'], p['width'] / 2
-		out = w + 0.045
-		back, front = z - 0.72, z + 0.37
-		self.beam('climb_back', (-out - 0.02, 0.0, back - 0.09), (out + 0.02, y - 0.47, back + 0.28), 'frame', 0.02)
-		self.beam('climb_housing', (-out - 0.02, 0.0, front), (out + 0.02, y + 0.50, front + 0.38), 'frame', 0.03)
-		self.beam('climb_base', (-out - 0.012, 0.003, back + 0.2), (out + 0.012, 0.09, front + 0.1), 'frame', 0.01)
-		under = np.array([0.0, slope[2], -slope[1]]) * -0.125
-		at = lambda q: np.array([0.0, y + q * p['rise'], z + q * p['tread']]) + under
-		for x in (-out, out):
-			side = np.array([x, 0, 0])
-			self.tube('climb_skirt', at(-2.35) + side, at(1.75) + side, 0.05, 0.20, 'frame', 0.012)
+	def climber(self, p):
+		"""Steps on an endless chain, as on an escalator: down the slope, round a drum near the floor, where each of them tips over, and
+		back up inside. Closed sides down to the floor, a housing in front that the steps come out of, and rails at the hands."""
+		(_, y, z), tread, rise, w = p['pos'], p['tread'], p['rise'], p['width'] / 2
+		long = math.hypot(rise, tread)
+		e, n = np.array([0.0, rise, tread]) / long, np.array([0.0, tread, -rise]) / long  # up the slope, and out of it
+		r, level = 0.13, -1.55 * long  # of the drum; how far down a step stays level: the rear foot has left it by then
+		first = np.array([0.0, y - rise, z]) + e * long / 2  # the middle of a step's foot line, which the chain carries
+		drum = first + e * level - n * r
+		far = level - math.pi * r
+		for q in range(math.floor(far / long) - 1, 3):
+			wedge = [first * 0 - e * long / 2, e * long / 2 + [0, -0.012, 0], -e * long / 2 + [0, rise - 0.012, 0]]
+			inside = '_inside' if q * long < level - 1.5 * r else ''  # when the loop starts
+			body = self.mesh(f'climb{inside}_step', [c + [x, 0, 0] for x in (-w, w) for c in wedge], [((0, 1, 2), False), ((3, 5, 4), False), ((0, 2, 5, 3), False), ((2, 1, 4, 5), False), ((1, 0, 3, 4), False)], 'frame')
+			corner = -e * long / 2 + [0, rise, 0]
+			board = self.beam(f'climb{inside}_tread', corner + [-w - 0.004, -0.022, -0.014], corner + [w + 0.004, 0.0, tread - 0.002], 'pad', 0.006)
+			for o in (body, board):
+				o['fades'] = True
+				for t, share in enumerate(p['share']):
+					at = (q - share) * long
+					a = min(max(level - at, 0.0) / r, math.pi)
+					where = first + e * at if at > level else drum + r * (n * math.cos(a) - e * math.sin(a)) + e * max(far - at, 0.0)
+					self.key(o, t + 1, self.v(where), Quaternion((1, 0, 0), -a))
+		out, front = w + 0.035, z + 0.37
+		self.rod('climb_drum', drum - [w, 0, 0], drum + [w, 0, 0], r - 0.012, 'rubber', 48)
+		# The sides follow the chain a little below the edges of the steps, round the drum and straight down to the floor.
+		edge = r + rise * tread / long - 0.030
+		bend = [drum + edge * (n * math.cos(a) - e * math.sin(a)) for a in np.linspace(0, math.atan2(n[1], -n[2]), 14)]
+		top = bend[0] + e * ((front + 0.06 - bend[0][2]) / e[2])
+		rear = float(bend[-1][2])
+		outline = [top, *bend, np.array([0, 0.0, rear]), np.array([0, 0.0, front + 0.06])]
+		m = len(outline)
+		for s in (-1, 1):
+			points = [c + [x, 0, 0] for x in (s * out - 0.025, s * out + 0.025) for c in outline]
+			self._soften(self.mesh('climb_side' if s > 0 else 'climb_far_side', points, [(tuple(range(m)), False), (tuple(range(2 * m - 1, m - 1, -1)), False)] + [((i, (i + 1) % m, m + (i + 1) % m, m + i), 0 < i < m - 3) for i in range(m)], 'frame'))
+		self.beam('climb_back', (-out, 0.0, rear + 0.002), (out, 0.12, rear + 0.020), 'frame', 0.004)  # what the steps go down behind
+		self.beam('climb_housing', (-out - 0.04, 0.0, front), (out + 0.04, y + 0.50, front + 0.38), 'frame', 0.03)
+		self.beam('climb_base', (-out - 0.035, 0.0, rear - 0.012), (out + 0.035, 0.045, front + 0.1), 'frame', 0.008)
 		hand = np.abs(p['palms']).mean(axis=0)
 		for s in (-1, 1):
 			x, h, d = s * hand[0], hand[1], hand[2]
-			line = [(x, h + 0.10, front + 0.16), (x, h + 0.04, d + 0.14), (x, h, d + 0.02), (x, h - 0.01, d - 0.12), (x, h - 0.07, d - 0.20)]
-			self.rail('climb_rail', line, 0.018)
+			self.rail('climb_rail', [(x - s * 0.10, h + 0.10, front + 0.16), (x - s * 0.10, h + 0.06, d + 0.18), *self.handlebar(s, hand)], 0.018)
 		self.tube('climb_mast', (0, y + 0.45, front + 0.20), (0, hand[1] + 0.16, front + 0.12), 0.16, 0.07)
 		self.beam('climb_bridge', (-hand[0], hand[1] + 0.075, front + 0.13), (hand[0], hand[1] + 0.125, front + 0.19))
 		self.tube('climb_screen', (0, hand[1] + 0.12, front + 0.17), (0, hand[1] + 0.38, front + 0.10), 0.36, 0.045, 'pad', 0.01)
+
+	@staticmethod
+	def handlebar(s, hand):
+		"""The end of a rail, turned outwards through the hand, so that a forearm comes square to it (RAIL in lib/choreo.py)."""
+		way, at = np.array([-0.87 * s, 0.10, 0.48]), hand * [s, 1, 1]
+		return [at + 0.12 * way, at - 0.11 * way, at - 0.11 * way + [0.02 * s, -0.035, -0.055]]
 
 	def rail(self, name, line, radius, mat='steel', segs=16):
 		"""A bent tube through points in space, its corners rounded."""
@@ -1638,8 +1765,7 @@ class Builder:
 				self.moving(o, np.broadcast_to(start, to.shape), to - start)
 			hanger = self.beam('step_hanger', (-0.02, -0.13, -0.04), (0.02, 0.0, 0.01), 'frame', 0.004)
 			self.moving(hanger, pin)
-			line = [(s * 0.06, hand[1] + 0.06, ahead - 0.02), (s * hand[0], hand[1] + 0.04, hand[2] + 0.24), (s * hand[0], hand[1], hand[2] + 0.03), (s * hand[0], hand[1] - 0.02, hand[2] - 0.14), (s * hand[0], hand[1] - 0.06, hand[2] - 0.17)]
-			self.rail('step_rail', line, 0.018)
+			self.rail('step_rail', [(s * 0.06, hand[1] + 0.06, ahead - 0.02), (s * (hand[0] - 0.10), hand[1] + 0.05, hand[2] + 0.19), *self.handlebar(s, hand)], 0.018)
 		self.rod('step_axle', axle - [0.19, 0.045, 0], axle + [0.19, -0.045, 0], 0.022, 'steel', 24)
 		self.beam('step_body', (-0.07, 0.04, ahead - 0.03), (0.07, up + 0.10, ahead + 0.13), 'frame', 0.02)
 		self.tube('step_post', (0, up + 0.05, ahead + 0.05), (0, hand[1] + 0.10, ahead - 0.02), 0.07, 0.08)
@@ -1782,8 +1908,7 @@ class Builder:
 		self.tube('row_neck', (0, rail, inlet - 0.08), mouth - [0, 0.0, 0.0], 0.06, 0.06)
 		self.beam('row_mouth', mouth - [0.04, 0.035, 0.05], mouth + [0.04, 0.035, 0.07])
 		arm = [mouth + [0, 0, 0.02], mouth + [0, 0.32, 0.04], mouth + [0, 0.42, -0.12]]
-		self.tube('row_monitor_arm', arm[0], arm[1], 0.035, 0.035)
-		self.tube('row_monitor_arm', arm[1], arm[2], 0.035, 0.035)
+		self.run('row_monitor_arm', arm, 0.035, 0.035)
 		self.tube('row_monitor', arm[2] + [0, -0.07, -0.03], arm[2] + [0, 0.08, 0.0], 0.17, 0.03, 'pad')
 		# Foot plates at the feet's slope.
 		along = np.array([0.0, math.sin(math.radians(38)), math.cos(math.radians(38))])
@@ -1803,6 +1928,140 @@ class Builder:
 		self.moving(bar, hands)
 		self.cable('row_chain', mouth - [0, 0, 0.04], hands)
 
+	def scull(self, p):
+		"""A single scull (measures in lib/sculling.py): a slim hull that runs out of the picture at bow and stern (studio.FADES), an open cockpit with a seat on rails
+		and a stretcher for the feet, a rigger on each side and two oars. Everything but the oars hangs on one empty, which surges."""
+		self.boat, self.sheer = p, True  # for the water
+		water, seat, ankle = p['water'], p['seat'], np.array(p['ankle'])
+		boat = self.empty('scull')
+		for t, z in enumerate(p['surge']):
+			self.key(boat, t + 1, self.v((0.0, 0.0, z)))
+		first = len(self.objects)
+
+		# The hull, a ring of points every few centimetres: round the keel from gunwale to gunwale, and back over the deck or along the cockpit's floor.
+		rim, keel, floor = water + 0.095, water - 0.115, water - 0.085
+		aft, fore = -0.80, 0.84  # of the cockpit
+		z = np.unique(np.r_[np.linspace(-2.2, aft - 0.06, 22), np.linspace(aft - 0.06, aft, 4), np.linspace(aft, fore, 24), np.linspace(fore, fore + 0.06, 4), np.linspace(fore + 0.06, 2.4, 22)])
+		under, over = np.radians(np.linspace(-90, 90, 19)), np.radians(np.linspace(88, -88, 15))
+		rings = []
+		for d in z:
+			slim = 1 - (abs(d - 0.05) / 4.2) ** 2
+			half = 0.180 * slim
+			low = keel + 0.10 * (abs(d - 0.05) / 4.2) ** 1.6
+			shut = 1 - np.clip((d - aft + 0.03) / 0.03, 0, 1) * np.clip((fore + 0.03 - d) / 0.03, 0, 1)
+			rings += [(half * math.sin(w), rim - (rim - low) * math.cos(w) ** 0.75, d) for w in under]
+			for w in over:  # inside, the cockpit follows the hull down to a level floor
+				deck, well = rim + 0.035 * math.cos(w) ** 2, rim if abs(w) > 1.5 else max(floor, rim - 0.90 * (rim - low) * math.cos(w) ** 0.75)
+				rings.append((0.95 * half * math.sin(w), shut * deck + (1 - shut) * well, d))
+		n, m = len(under) + len(over), len(z)
+		faces = [((i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k), k < len(under) - 1) for i in range(m - 1) for k in range(n)]
+		faces += [(tuple(range(n)), False), (tuple(range((m - 1) * n, m * n)), False)]
+		hull = self.mesh('scull_hull', np.array(rings), faces, 'frame')
+		bm = bmesh.new()
+		bm.from_mesh(hull.data)
+		for e in bm.edges:  # gunwales and the cockpit's corners stay crisp
+			e.smooth = e.calc_face_angle(0) < 0.6
+		bm.to_mesh(hull.data)
+		bm.free()
+		hull['fades'] = True
+
+		# What the seat runs on.
+		rail = seat - 0.078
+		self.beam('scull_deck', (-0.085, floor - 0.005, aft + 0.04), (0.085, rail - 0.022, 0.12), 'pad', 0.008)
+		for x in (-0.06, 0.06):
+			self.beam('scull_rail', (x - 0.008, rail - 0.026, aft + 0.06), (x + 0.008, rail - 0.006, 0.27), 'steel', 0.003)
+
+		# The stretcher at the feet's slope, with a strap over each instep.
+		along = np.array([0.0, math.sin(math.radians(38)), math.cos(math.radians(38))])
+		below = np.array([0.0, -along[2], along[1]])
+		for s in (-1, 1):
+			c = ankle * [s, 1, 1] + 0.101 * below
+			self.tube('scull_foot', c - 0.03 * along, c + 0.21 * along + [s * 0.008, 0, 0], 0.085, 0.018, 'pad')
+		c = ankle * [0, 1, 1] + 0.118 * below
+		for far in (0.02, 0.14):
+			self.rod('scull_bar', c + far * along - [0.10, 0, 0], c + far * along + [0.10, 0, 0], 0.009, 'steel')
+
+		# The riggers: two stays to the foot of the pin, and one to its head.
+		for s, oar in zip((1, -1), p['oars']):
+			lock = np.array(oar['lock'][0]) - [0, 0, p['surge'][0]]
+			foot, head = lock - [0, 0.060, 0], lock + [0, 0.062, 0]
+			for d in (-0.06, 0.60):
+				self.rod('scull_stay', (s * 0.170, rim - 0.060, lock[2] + d), foot + [0, -0.004, 0], 0.011, 'steel', 20)
+			self.rod('scull_stay', (s * 0.172, rim - 0.050, lock[2] + 0.60), head, 0.007, 'steel', 16)
+			self.rod('scull_pin', foot - [0, 0.016, 0], head + [0, 0.010, 0], 0.0075, 'steel', 16)
+			self.beam('scull_shoe', foot - [0.02, 0.018, 0.02], foot + [0.02, 0.004, 0.02], 'frame', 0.004)
+		for o in self.objects[first:]:
+			o.parent = boat
+
+		saddle = [self.beam('scull_seat', (-0.135, seat - 0.030, -0.105), (0.135, seat, 0.105), 'pad', 0.013), self.beam('scull_carriage', (-0.075, seat - 0.052, -0.080), (0.075, seat - 0.028, 0.080), 'frame', 0.004)]
+		for o in saddle:
+			o.parent = boat
+			for t, d in enumerate(p['slide']):
+				self.key(o, t + 1, self.v((0.0, 0.0, d + 0.005)))
+
+		for k, (s, oar) in enumerate(zip((1, -1), p['oars'])):
+			self.oar(s, oar, p['inboard'], p['outboard'], p['blade'])
+
+	def oar(self, s, p, inboard, outboard, blade):
+		"""One oar, drawn from its lock outwards along x, its blade upright with the hollow side towards the stern. s: 1 on the left."""
+		twice = lambda q: [c for c in q for _ in (0, 1)]
+		grip = (-inboard - 0.060, -inboard + 0.075)
+		shaft = [self.lathe('oar_grip', twice([(grip[0], 0.0), (grip[0], 0.014), (grip[0] + 0.006, 0.0175), (grip[1], 0.0175), (grip[1], 0.0)]), 'rubber', 28),
+			self.lathe('oar_loom', [(grip[1], 0.0145), (grip[1] + 0.05, 0.0205), (0.10, 0.0205), (outboard - blade[0] / 2 + 0.02, 0.0125)], 'steel', 28),
+			self.lathe('oar_ring', twice([(-0.115, 0.020), (-0.115, 0.0265), (0.085, 0.0265), (0.085, 0.020)]), 'rubber', 28),
+			self.lathe('oar_button', twice([(-0.040, 0.026), (-0.040, 0.044), (-0.027, 0.044), (-0.027, 0.026)]), 'rubber', 32)]
+		# The blade: from the shaft it widens quickly, mostly downwards, and ends nearly square. Hollow along its length.
+		length, height = blade
+		u, w = np.linspace(0, 1, 22), np.linspace(-1, 1, 11)
+		wide = np.clip(u / 0.45, 0, 1)
+		wide = wide * wide * (3 - 2 * wide) * (1 - 0.16 * np.clip((u - 0.90) / 0.10, 0, 1) ** 2)
+		upper, lower = 0.012 + (0.40 * height - 0.012) * wide, 0.012 + (0.60 * height - 0.012) * wide
+		points, thick = [], 0.0035
+		for face in (1, -1):
+			for i, q in enumerate(u):
+				for c in w:
+					hollow = 0.030 * (2 * q - 1) ** 2 - 0.016 + 0.010 * c * c * wide[i]
+					points.append((outboard - length / 2 + length * q, (upper[i] if c > 0 else lower[i]) * c, s * (hollow + face * thick)))
+		n, total = len(w), len(u) * len(w)
+		faces = [((f * total + i * n + k, f * total + i * n + k + 1, f * total + (i + 1) * n + k + 1, f * total + (i + 1) * n + k), True) for f in (0, 1) for i in range(len(u) - 1) for k in range(n - 1)]
+		edge = [k for k in range(n)] + [i * n + n - 1 for i in range(1, len(u))] + [(len(u) - 1) * n + k for k in range(n - 2, -1, -1)] + [i * n for i in range(len(u) - 2, 0, -1)]
+		faces += [((a, b, b + total, a + total), False) for a, b in zip(edge, edge[1:] + edge[:1])]
+		shaft.append(self.mesh('oar_blade', np.array(points), faces, 'steel'))
+		# The gate goes round the sleeve and turns about the pin, but doesn't roll with the oar.
+		gate = [self.beam('oar_gate', (-0.022, lo, a), (0.022, hi, b), 'frame', 0.004) for lo, hi, a, b in ((-0.040, 0.040, -0.041, -0.028), (-0.040, 0.040, 0.028, 0.041), (-0.041, -0.028, -0.041, 0.041), (0.028, 0.041, -0.041, 0.041))]
+
+		turn = np.array([self.v(c) for c in np.eye(3)]).T  # clip axes to Blender's
+		for parts, rolls in ((shaft, True), (gate, False)):
+			before = None
+			for t in range(self.T):
+				a = np.array(p['along'][t])
+				up = np.array([0.0, 1.0, 0.0]) - a[1] * a
+				up /= np.linalg.norm(up)
+				if rolls:  # the hollow side turns up
+					hollow, f = s * np.cross(a, up), math.radians(86) * p['flat'][t]
+					up = math.cos(f) * up - math.sin(f) * hollow
+				q = Matrix((turn @ np.stack([a, up, np.cross(a, up)], axis=1) @ turn.T).tolist()).to_quaternion()
+				if before and q.dot(before) < 0:
+					q.negate()
+				before = q
+				for o in parts:
+					self.key(o, t + 1, self.v(p['lock'][t]), q)
+
+	def water_sign(self, near, far, y):
+		"""Only for the icon, which can't show a faint sheet: a wave under the swimmer."""
+		u = np.linspace(near * 0.55, far * 0.62, 90)
+		line = y - 0.40 + 0.035 * np.sin(2 * np.pi * u / 0.46)
+		sign = self.mesh('water_sign', [(0.3, h, d) for d, c in zip(u, line) for h in (c - 0.022, c + 0.022)], [((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2), False) for i in range(len(u) - 1)], 'frame')
+		sign['fades'] = sign.hide_render = True
+
+	def water(self, p):
+		"""Water around a swimmer or a boat: worked out by lib/water.py, drawn by blender/water.py."""
+		from water import Water
+
+		self.water_sign(*p['ends'], p['pos'][1])
+		if not self.plain:
+			Water(self, p).draw()
+
 	def build(self, placed):
 		"""Everything in props.json. Returns the objects, or the props it can't build without the pack."""
 		kinds = {}
@@ -1820,7 +2079,7 @@ class Builder:
 			self.beam('step_top', (-w, top - 0.02, z - 0.010), (w, top, z + 0.305), 'pad', 0.006)
 		for p in kinds.get('machine', []):
 			getattr(self, p['mode'])({k: np.asarray(x, float) if isinstance(x, list) else x for k, x in p.items()})
-		for kind in ('boots', 'slope', 'treadmill', 'stairs', 'stepper', 'ab_wheel', 'ankle_bar', 'jump_rope', 'rings', 'preacher', 'hyper_bench', 'landmine', 'kettlebell'):
+		for kind in ('boots', 'slope', 'treadmill', 'stairs', 'stepper', 'ab_wheel', 'ankle_bar', 'jump_rope', 'rings', 'preacher', 'hyper_bench', 'landmine', 'kettlebell', 'scull', 'water'):
 			for p in kinds.get(kind, []):
 				getattr(self, kind)(p)
 		for p in kinds.get('box', []):
@@ -1828,6 +2087,19 @@ class Builder:
 			self.beam('box', (-w, 0.0, z), (w, top - 0.03, z + 0.46), 'frame', 0.010)
 			self.beam('box_top', (-w - 0.005, top - 0.035, z - 0.005), (w + 0.005, top, z + 0.465), 'pad', 0.010)
 		for p in kinds.get('towel', []):
+			if 'half' in p:
+				# Wrung like a rope, thin where the fists squeeze it, and fanned out a little past them.
+				h, round_ = p['half'], 30
+				along = np.concatenate([np.linspace(-h - 0.12, -h + 0.07, 20), np.linspace(-h + 0.07, h - 0.07, 60)[1:-1], np.linspace(h - 0.07, h + 0.12, 20)])
+				thick = np.interp(np.abs(along), (0, h - 0.06, h - 0.035, h + 0.035, h + 0.07, h + 0.115, h + 0.12), (0.026, 0.024, 0.014, 0.014, 0.024, 0.034, 0.026))
+				a = 2 * np.pi * np.arange(round_) / round_
+				r = thick[:, None] * (1 + 0.13 * np.cos(3 * a[None] + 42 * along[:, None]))
+				points = [(x, q * math.cos(b), q * math.sin(b)) for x, ring in zip(along, r) for q, b in zip(ring, a)]
+				faces = [((i * round_ + k, i * round_ + (k + 1) % round_, (i + 1) * round_ + (k + 1) % round_, (i + 1) * round_ + k), True) for i in range(len(along) - 1) for k in range(round_)]
+				faces += [(tuple(range(round_))[::-1], False), (tuple(range(len(points) - round_, len(points))), False)]
+				self.paint({'cloth': ((0.42, 0.44, 0.47), 0.0, 0.95)})
+				self.moving(self.mesh('towel', points, faces, 'cloth'), p['pos'], p['dirs'])
+				continue
 			w = p['width'] / 2
 			self.moving(self.beam('towel', (-w, 0.0005, -0.09), (w, 0.010, 0.20), 'frame', 0.004), p['pos'])
 		for p in kinds.get('blocks', []):

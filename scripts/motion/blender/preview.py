@@ -632,7 +632,7 @@ def main():
 		if delts := json.loads((out / 'muscles.json').read_text()).get('delts', 0.0):
 			fill_delts(body, arm, Path(a.body).parent, joints, [str(n) for n in d['names']], delts)
 	if a.equipment:
-		builder = Builder(v, key_transform, along_x, T, a.equipment)
+		builder = Builder(v, key_transform, along_x, T, a.equipment, plain=a.no_render)
 		prop_objs = builder.build(placed)
 	else:
 		prop_objs = build_props(placed, mats, T)
@@ -657,6 +657,10 @@ def main():
 			for t in range(1, T + 1, 8):
 				bpy.context.scene.frame_set(t)
 				points += [o.matrix_world @ Vector(c) for o in prop_objs if o.name.startswith('dumbbell') for c in o.bound_box]
+			if spec['slug'] in studio.FADES:  # the end of the mat past the feet, with a little air
+				mat = [o.matrix_world @ Vector(c) for o in prop_objs if o.name.startswith('mat') for c in o.bound_box]
+				end = min(q.y for q in mat)
+				points += [q + Vector((0.03 if q.x > 0 else -0.03, -0.03, 0)) for q in mat if q.y < end + 1e-3]
 		studio.setup(points, spec['slug'], 'back' if 'back' in spec.get('views', []) else 'front', a.size, a.samples, floor)
 		if a.equipment:
 			builder.smear()
