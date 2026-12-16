@@ -95,7 +95,7 @@
 
 {#snippet muscleMap()}
 	<MuscleMap
-		primaryGroups={[exercise?.target].filter(Boolean)}
+		primaryGroups={[exercise?.target, ...(exercise?.alsoTargets ?? [])].filter(Boolean)}
 		secondaryGroups={exercise?.secondaryMuscles ?? []}
 		{lang}
 	/>
@@ -107,6 +107,9 @@
 		{#if exercise?.localTarget}
 			<span class="muscle-pill primary">{exercise.localTarget}</span>
 		{/if}
+		{#each exercise?.localAlsoTargets ?? [] as muscle, i (i)}
+			<span class="muscle-pill primary">{muscle}</span>
+		{/each}
 		{#each exercise?.localSecondaryMuscles ?? [] as muscle, i (i)}
 			<span class="muscle-pill secondary">{muscle}</span>
 		{/each}
@@ -195,6 +198,9 @@
 							<div class="primary">
 								<dt>{t.primary_muscles}</dt>
 								<dd>{exercise.localTarget}</dd>
+								{#each exercise.localAlsoTargets ?? [] as muscle, i (i)}
+									<dd>{muscle}</dd>
+								{/each}
 							</div>
 						{/if}
 						{#if exercise?.localSecondaryMuscles?.length}

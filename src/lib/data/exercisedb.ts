@@ -37,6 +37,8 @@ export interface EnrichedExercise extends Exercise {
 	overview: string | null;
 	tips: string[];
 	variations: string[];
+	/** Further main muscles; `target` is the first one. */
+	alsoTargets: string[];
 	targetMusclesDetailed: string[];
 	secondaryMusclesDetailed: string[];
 	heroImage: string | null;
@@ -49,6 +51,8 @@ export interface LocalizedEnrichedExercise extends LocalizedExercise {
 	overview: string | null;
 	tips: string[];
 	variations: string[];
+	alsoTargets: string[];
+	localAlsoTargets: string[];
 	targetMusclesDetailed: string[];
 	secondaryMusclesDetailed: string[];
 	heroImage: string | null;
@@ -91,17 +95,14 @@ function edbToEnriched(edb: EdbRawExercise, slug: string, staticEx?: Exercise): 
 			...(de ? { de } : {}),
 		};
 
-	// For static exercises, merge in EDB secondary muscles if richer
-	if (staticEx && edb.secondaryMuscles && edb.secondaryMuscles.length > staticEx.secondaryMuscles.length) {
-		base.secondaryMuscles = secondaryGroups.filter(g => !targetGroups.includes(g));
-	}
-
 	return {
 		...base,
 		edbId: edb.exerciseId,
 		overview: edb.overview ?? null,
 		tips: edb.exerciseTips ?? [],
 		variations: edb.variations ?? [],
+		// A hand-written exercise names its muscles itself; a scraped one can have several main ones.
+		alsoTargets: staticEx ? [] : targetGroups.slice(1),
 		targetMusclesDetailed: edb.targetMuscles ?? [],
 		secondaryMusclesDetailed: edb.secondaryMuscles ?? [],
 		heroImage: `/fitness/exercises/${edb.exerciseId}/720p.jpg`,
@@ -132,6 +133,7 @@ for (const ex of staticExercises) {
 			overview: staticOverviews[ex.id] ?? null,
 			tips: [],
 			variations: [],
+			alsoTargets: [],
 			targetMusclesDetailed: [],
 			secondaryMusclesDetailed: [],
 			heroImage: ex.imageUrl ?? null,
@@ -146,6 +148,8 @@ for (const [id, fix] of Object.entries(exerciseOverrides)) {
 	const e = allEnriched.get(id);
 	if (!e) continue;
 	Object.assign(e, fix);
+	if (fix.target) e.alsoTargets = [];
+	else if (fix.secondaryMuscles) e.alsoTargets = e.alsoTargets.filter((m) => !e.secondaryMuscles.includes(m));
 	if (fix.target || fix.secondaryMuscles) {
 		e.targetMusclesDetailed = [];
 		e.secondaryMusclesDetailed = [];
@@ -165,6 +169,8 @@ export function localizeEnriched(e: EnrichedExercise, lang: 'en' | 'de'): Locali
 		overview: (de?.overview) ?? e.overview,
 		tips: e.tips,
 		variations: e.variations,
+		alsoTargets: e.alsoTargets,
+		localAlsoTargets: e.alsoTargets.map((m) => translateTerm(m, lang)),
 		targetMusclesDetailed: e.targetMusclesDetailed,
 		secondaryMusclesDetailed: e.secondaryMusclesDetailed,
 		heroImage: e.heroImage,

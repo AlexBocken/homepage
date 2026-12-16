@@ -39,8 +39,23 @@
 		'calves':           { groups: ['calves'],                                  label: { en: 'Calves', de: 'Waden' } },
 	};
 
-	const primarySet = $derived(new Set(primaryGroups));
-	const secondarySet = $derived(new Set(secondaryGroups));
+	/** Wider words in our own exercises, and the groups they light up. The videos read them the same way (scripts/motion/lib/muscles.py).
+	 * @type {Record<string, string[]>} */
+	const WIDER = {
+		core: ['abdominals', 'obliques'],
+		shoulders: ['anterior deltoids', 'lateral deltoids', 'rear deltoids'],
+		deltoids: ['anterior deltoids', 'lateral deltoids', 'rear deltoids'],
+		rhomboids: ['traps'],
+		spine: ['erector spinae'],
+		chest: ['pectorals'],
+		quads: ['quadriceps'],
+		grip: ['forearms'],
+		'achilles tendon': ['calves'],
+	};
+	/** @param {string[]} names */
+	const groupSet = (names) => new Set(names.flatMap((n) => WIDER[n] ?? [n]));
+	const primarySet = $derived(groupSet(primaryGroups));
+	const secondarySet = $derived(groupSet(secondaryGroups));
 
 	/** @param {string[]} groups */
 	function regionState(groups) {

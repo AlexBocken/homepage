@@ -142,7 +142,11 @@ export const exerciseOverrides: Record<string, Override> = {
 	'dumbbell-clean-and-press': { name: 'Clean and Press (Dumbbell)' },
 	'dumbbell-decline-one-arm-hammer-press': { name: 'One-Arm Neutral-Grip Decline Bench Press (Dumbbell)' },
 	'dumbbell-incline-one-arm-hammer-press': { name: 'One-Arm Neutral-Grip Incline Bench Press (Dumbbell)' },
-	'dumbbell-jumping-squat': { name: 'Jump Squat (Dumbbell)' },
+	'dumbbell-jumping-squat': {
+		name: 'Jump Squat (Dumbbell)',
+		target: 'quadriceps',
+		secondaryMuscles: ['glutes', 'calves', 'hamstrings'],
+	},
 	'dumbbell-row': {
 		overview: 'One-arm dumbbell row with a bench for support, targeting the lats, middle back and rear shoulders.',
 		secondaryMuscles: ['rhomboids', 'rear deltoids', 'biceps', 'brachioradialis'],
@@ -299,7 +303,16 @@ export const exerciseOverrides: Record<string, Override> = {
 		exerciseType: 'STRENGTH',
 	},
 	'pull-up-bent-knee-chairs': { name: 'Pull-Up with Bent Knees between Chairs' },
-	'push-up-on-forearms': { name: 'Push-Up on Forearms' },
+	'push-up-on-forearms': {
+		name: 'Push-Up on Forearms',
+		overview: 'Push-up from the forearms to straight arms that mainly trains the triceps. Chest and front shoulders assist, and the core keeps the body straight.',
+		instructions: [
+			'Start in a high plank: arms straight, hands shoulder-width apart and slightly in front of the shoulders, body in one line from head to heels.',
+			'Bend both elbows at the same time and lower yourself with control until your forearms rest on the floor. Your hands stay where they are.',
+			'Press through your palms and straighten both arms together until you are back in the high plank.',
+			'Keep your core and glutes tight throughout, so that your hips neither sag nor rise.',
+		],
+	},
 	'reverse-lunge': {
 		name: 'Reverse Lunge',
 		overview: 'Lower body exercise targeting quads, glutes, and hamstrings while improving balance and coordination.',

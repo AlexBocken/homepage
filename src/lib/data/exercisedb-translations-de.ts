@@ -921,12 +921,12 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'push-up-on-forearms': {
 		name: 'Liegestütz auf Unterarmen',
-		overview: 'Liegestütz auf Unterarmen für Brust, Schultern, Trizeps und Rumpf.',
+		overview: 'Liegestütz von den Unterarmen auf gestreckte Arme, der vor allem den Trizeps trainiert. Brust und vordere Schultern helfen mit, der Rumpf hält den Körper gerade.',
 		instructions: [
-			'Halte den Körper gerade und steif von Kopf bis Fersen – das ist die Ausgangsposition.',
-			'Senke den Körper zum Boden, indem du die Ellbogen beugst, Unterarme parallel zum Boden.',
-			'Drücke dich zurück in die Ausgangsposition und halte den Rumpf angespannt.',
-			'Wiederhole für die gewünschte Anzahl.',
+			'Beginne im hohen Stütz: Arme gestreckt, Hände schulterbreit und etwas vor den Schultern, Körper von Kopf bis Fersen in einer Linie.',
+			'Beuge beide Ellbogen gleichzeitig und senke dich kontrolliert ab, bis die Unterarme auf dem Boden liegen. Die Hände bleiben, wo sie sind.',
+			'Drücke dich über die Handflächen hoch und strecke beide Arme gleichzeitig, bis du wieder im hohen Stütz bist.',
+			'Halte Rumpf und Gesäss die ganze Zeit angespannt, damit die Hüfte weder durchhängt noch nach oben ausweicht.',
 		],
 	},
 	'quick-feet': {
