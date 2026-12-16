@@ -74,7 +74,6 @@ export const exerciseDbMap: Record<string, string> = {
 	'exr_41n2haNJ3NA8yCE2': 'dumbbell-incline-one-arm-hammer-press', // Dumbbell Incline One Arm Hammer Press
 	'exr_41n2huf7mAC2rhfC': 'dumbbell-jumping-squat',              // Dumbbell Jumping Squat
 	'exr_41n2hbLX4XH8xgN7': 'dumbbell-single-leg-calf-raise',     // Dumbbell Single Leg Calf Raise
-	'exr_41n2hQtaWxPLNFwX': 'dumbbell-standing-calf-raise',        // Dumbbell Standing Calf Raise
 	'exr_41n2hTCBiQVsEfZ7': 'dumbbell-side-bend',                  // Dumbbell Side Bend
 	'exr_41n2hQp1pR7heQq9': 'dumbbell-stiff-leg-deadlift',         // Dumbbell Stiff Leg Deadlift
 	'exr_41n2hek6i3exMARx': 'elbow-flexion-articulations',         // Elbow - Flexion - Articulations
@@ -186,6 +185,7 @@ export const exerciseDbMap: Record<string, string> = {
  * exercises of their own here; ExerciseDB's lists of related exercises still point to them.
  */
 export const mergedExerciseDbIds: Record<string, string> = {
+	'exr_41n2hQtaWxPLNFwX': 'calf-raise-standing',
 	'exr_41n2hvzxocyjoGgL': 'barbell-standing-calf-raise',
 	'exr_41n2hUKc7JPrtJQj': 'bench-dip-on-floor',
 	'exr_41n2hcm5HH6H684G': 'calf-raise-standing',
@@ -198,7 +198,7 @@ export const mergedExerciseDbIds: Record<string, string> = {
 	'exr_41n2hdCBvmbCPaVE': 'diamond-push-up',
 	'exr_41n2hnbt5GwwY7gr': 'diamond-push-up',
 	'exr_41n2hHdjQpnyNdie': 'dumbbell-row',
-	'exr_41n2hdWu3oaCGdWT': 'dumbbell-standing-calf-raise',
+	'exr_41n2hdWu3oaCGdWT': 'calf-raise-standing',
 	'exr_41n2hcw2FN534HcA': 'dumbbell-stiff-leg-deadlift',
 	'exr_41n2hfa11fPnk8y9': 'elliptical',
 	'exr_41n2hpTMDhTxYkvi': 'elliptical',

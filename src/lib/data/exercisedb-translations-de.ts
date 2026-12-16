@@ -407,16 +407,6 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 			'Wiederhole für die gewünschte Anzahl und wechsle dann den Fuss.',
 		],
 	},
-	'dumbbell-standing-calf-raise': {
-		name: 'Wadenheben stehend (Kurzhantel)',
-		overview: 'Stehende Wadenkräftigung mit Kurzhanteln für Kraft, Ausdauer und Stabilität.',
-		instructions: [
-			'Halte in jeder Hand eine Kurzhantel und stelle die Füsse schulterbreit auf, Zehen geradeaus oder leicht nach aussen.',
-			'Atme aus und hebe langsam die Fersen, drücke dabei durch die Fussballen. Die Bewegung geht gerade nach oben, nicht nach vorn oder hinten.',
-			'Halte oben kurz inne, die Waden sind ganz angespannt.',
-			'Atme ein und senke die Fersen kontrolliert.',
-		],
-	},
 	'dumbbell-stiff-leg-deadlift': {
 		name: 'Gestrecktes Kreuzheben (Kurzhantel)',
 		overview: 'Trainiert hintere Oberschenkel, Gesäss und unteren Rücken – fördert Kraft und Rumpfstabilität.',
@@ -1488,7 +1478,7 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 	},
 	'calf-raise-standing': {
 		name: '',  // uses static exercises.ts name
-		overview: 'Einfache Wadenkräftigung mit Eigengewicht für Kraft, Balance und Muskeldefinition.',
+		overview: 'Wadenheben auf einer Stufe mit einer Kurzhantel, für kräftige Waden über den vollen Bewegungsumfang.',
 		instructions: [],  // uses static exercises.ts instructions
 	},
 	'chest-dip': {

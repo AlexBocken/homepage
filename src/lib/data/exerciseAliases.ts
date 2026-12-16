@@ -5,6 +5,7 @@
  * No imports: the browser uses this too.
  */
 export const exerciseAliases: Record<string, string> = {
+	'dumbbell-standing-calf-raise': 'calf-raise-standing',
 	'standing-one-arm-circling': 'circles-arm',
 	'standing-alternate-arms-circling': 'circles-arm',
 	'bridge-mountain-climber': 'mountain-climber',
@@ -18,7 +19,7 @@ export const exerciseAliases: Record<string, string> = {
 	'diamond-press': 'diamond-push-up',
 	'diamond-push-up-alt': 'diamond-push-up',
 	'one-arm-bent-over-row': 'dumbbell-row',
-	'standing-calf-raise-dumbbell': 'dumbbell-standing-calf-raise',
+	'standing-calf-raise-dumbbell': 'calf-raise-standing',
 	'dumbbell-stiff-leg-deadlift-alt': 'dumbbell-stiff-leg-deadlift',
 	'elliptical-machine-walk': 'elliptical',
 	'elliptical-machine-walk-alt': 'elliptical',

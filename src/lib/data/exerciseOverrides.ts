@@ -56,7 +56,7 @@ export const exerciseOverrides: Record<string, Override> = {
 	'cable-seated-neck-extension': { name: 'Seated Neck Extension (Cable)' },
 	'cable-seated-neck-flexion': { name: 'Seated Neck Flexion (Cable)' },
 	'calf-raise-standing': {
-		overview: 'Bodyweight standing calf raise targeting the gastrocnemius for lower leg strength without equipment.',
+		overview: 'Standing calf raise on a step with one dumbbell, for strong calves through the full range.',
 		secondaryMuscles: [],
 		exerciseType: 'STRENGTH',
 	},
@@ -150,21 +150,6 @@ export const exerciseOverrides: Record<string, Override> = {
 	},
 	'dumbbell-side-bend': { name: 'Side Bend (Dumbbell)' },
 	'dumbbell-single-leg-calf-raise': { name: 'Single-Leg Calf Raise (Dumbbell)' },
-	'dumbbell-standing-calf-raise': {
-		name: 'Standing Calf Raise (Dumbbell)',
-		overview: 'Standing calf raise with dumbbells targeting the gastrocnemius for lower leg strength.',
-		instructions: [
-			'Hold a dumbbell in each hand and stand with your feet shoulder-width apart, toes straight ahead or slightly outwards.',
-			'Breathe out and slowly raise your heels, pushing through the balls of your feet. Move straight up, not forward or backward.',
-			'Pause for a moment at the top with your calves fully contracted.',
-			'Breathe in and lower your heels with control.',
-		],
-		bodyPart: 'legs',
-		equipment: 'dumbbell',
-		target: 'calves',
-		secondaryMuscles: [],
-		exerciseType: 'STRENGTH',
-	},
 	'dumbbell-stiff-leg-deadlift': {
 		name: 'Stiff-Leg Deadlift (Dumbbell)',
 		overview: 'Dumbbell hip hinge with nearly straight legs, targeting the hamstrings, glutes and lower back.',

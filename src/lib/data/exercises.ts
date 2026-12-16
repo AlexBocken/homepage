@@ -1410,26 +1410,26 @@ export const exercises: Exercise[] = [
 		}},
 	{
 		id: 'calf-raise-standing',
-		name: 'Standing Calf Raise',
+		name: 'Standing Calf Raise (Dumbbell)',
 		bodyPart: 'legs',
-		equipment: 'body weight',
+		equipment: 'dumbbell',
 		target: 'calves',
 		secondaryMuscles: [],
 		instructions: [
-			'Stand on a step or platform with the balls of your feet on the edge. Hold on to a wall or chair for balance if needed.',
-			'Lower your heels below the platform.',
+			'Stand on a step with the balls of your feet on the edge. Hold a dumbbell in front of you in one hand and keep your balance with the other, for example on a rack or a wall.',
+			'Lower your heels below the step until you feel a stretch in your calves.',
 			'Push up onto your toes as high as possible and hold briefly.',
-			'Lower with control.'
+			'Lower with control. Switch hands from set to set. It also works without a weight.'
 		]
 	,
 		de: {
-			name: 'Wadenheben stehend',
+			name: 'Wadenheben stehend (Kurzhantel)',
 			instructions: [
-			'Auf einer Stufe oder Plattform stehen, Fussballen auf der Kante. Bei Bedarf an einer Wand oder Stuhllehne festhalten.',
-			'Die Fersen unter die Plattform absenken.',
+			'Mit den Fussballen auf der Kante einer Stufe stehen. In einer Hand eine Kurzhantel vor dem Körper halten, mit der anderen das Gleichgewicht sichern, zum Beispiel an einem Rack oder einer Wand.',
+			'Die Fersen unter die Stufe absenken, bis die Waden gedehnt werden.',
 			'Auf die Zehenspitzen drücken, so hoch wie möglich, und kurz halten.',
-			'Kontrolliert absenken.'
-			]
+			'Kontrolliert absenken. Die Hand von Satz zu Satz wechseln. Geht auch ohne Gewicht.'
+		]
 		}},
 	{
 		id: 'nordic-hamstring-curl',
