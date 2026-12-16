@@ -88,6 +88,23 @@ for (const paused of [false, true]) {
 	});
 }
 
+test('a run started without a connection goes on, though the server has it paused', async ({ page, request }) => {
+	// The server last heard of it on the setup screen; the page's own copy is older still.
+	const res = await request.put('/api/fitness/workout/active', {
+		data: { name: 'E2E GPS Run', mode: 'gps', activityType: 'running', exercises: [], paused: true, elapsed: 0, savedAt: Date.now() - 9 * 60_000 }
+	});
+	expect(res.ok()).toBe(true);
+	await installFakeApp(page, { seedWorkout: true, paused: false, staleCopy: true });
+	try {
+		await gotoHydrated(page, '/fitness/workout/active');
+		await expect.poll(async () => (await (await request.get('/api/fitness/workout/active')).json()).workout?.paused).toBe(false);
+		await expect(page.locator('.gps-overlay-pause svg')).toHaveClass(/pause/);
+		expect((await fakeState(page)).paused).toBe(false);
+	} finally {
+		await request.delete('/api/fitness/workout/active');
+	}
+});
+
 test('the distance keeps growing after a reload and after moving between pages', async ({ page, request }) => {
 	await installFakeApp(page, { seedWorkout: true, paused: false });
 	const km = async () => Number((await distance(page).textContent())?.trim());

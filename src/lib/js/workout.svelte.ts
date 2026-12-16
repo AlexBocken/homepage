@@ -122,8 +122,12 @@ export function createWorkout() {
 	let _startedAt: number | null = null;
 	let startTime: Date | null = $state(null);
 	let _pausedElapsed = $state(0); // seconds accumulated before current run
-	/** When the restored copy was saved, until pausing or resuming overtakes it. */
+	/** When the copy restored on opening the page was saved. */
 	let _restoredFrom: number | null = null;
+	/** When the elapsed time of a taken-over copy was right, until pausing or resuming. */
+	let _elapsedAsOf: number | null = null;
+	/** The GPS recording found on opening the page, until pausing or resuming overtakes it. */
+	let _recording: { paused: boolean; startTimeMs: number } | null = null;
 	let _elapsed = $state(0);
 	let _restSeconds = $state(0);
 	let _restTotal = $state(0);
@@ -335,6 +339,7 @@ export function createWorkout() {
 		exercises = stored.exercises;
 		_startedAt = stored.startedAt ?? null;
 		_restoredFrom = stored.savedAt;
+		_elapsedAsOf = stored.savedAt;
 
 		if (stored.paused) {
 			// Was paused: elapsed is exactly what was saved
@@ -478,7 +483,8 @@ export function createWorkout() {
 		if (!active || paused) return;
 		_computeElapsed();
 		_pausedElapsed = _elapsed;
-		_restoredFrom = null;
+		_recording = null;
+		_elapsedAsOf = null;
 		paused = true;
 		startTime = null;
 		_stopTimer();
@@ -489,17 +495,23 @@ export function createWorkout() {
 	 * Take over whether the GPS recording is paused. After a sudden end (empty battery,
 	 * killed app) the copy restored here can be older than the last pause or start,
 	 * as the browser writes it to disk late; the recorder saves its state at once.
+	 * Without an argument: once more, after the server's copy was taken over.
 	 */
-	function followRecording(recording: { paused: boolean; startTimeMs: number }) {
-		if (!active || recording.paused === paused) return;
+	function followRecording(recording = _recording) {
+		if (!recording || !active) return;
+		if (recording.paused !== paused) _takeOver(recording);
+		_recording = recording;
+	}
+
+	function _takeOver(recording: { paused: boolean; startTimeMs: number }) {
 		if (recording.paused) {
 			pauseTimer();
 			return;
 		}
-		if (_restoredFrom !== null) {
+		if (_elapsedAsOf !== null) {
 			// Running since about the time of that copy, but a GPS workout not for
 			// longer than its recording.
-			let seconds = _pausedElapsed + Math.max(0, Math.floor((Date.now() - _restoredFrom) / 1000));
+			let seconds = _pausedElapsed + Math.max(0, Math.floor((Date.now() - _elapsedAsOf) / 1000));
 			if (mode === 'gps') seconds = Math.min(seconds, Math.max(0, Math.floor((Date.now() - recording.startTimeMs) / 1000)));
 			_pausedElapsed = Math.max(_pausedElapsed, seconds);
 			_elapsed = _pausedElapsed;
@@ -509,7 +521,8 @@ export function createWorkout() {
 
 	function resumeTimer() {
 		if (!active || !paused) return;
-		_restoredFrom = null;
+		_recording = null;
+		_elapsedAsOf = null;
 		paused = false;
 		startTime = new Date();
 		_startTimer();
@@ -733,6 +746,9 @@ export function createWorkout() {
 		exercises = [];
 		startTime = null;
 		_startedAt = null;
+		_restoredFrom = null;
+		_elapsedAsOf = null;
+		_recording = null;
 		_pausedElapsed = 0;
 		_elapsed = 0;
 		clearStorage();
@@ -756,6 +772,7 @@ export function createWorkout() {
 		exercises = remote.exercises;
 		// Not shared between devices, and only of use to the one recording.
 		if (!active) _startedAt = null;
+		_elapsedAsOf = remote.savedAt;
 
 		if (remote.paused) {
 			_stopTimer();
@@ -828,6 +845,7 @@ export function createWorkout() {
 			intervalTemplateId,
 			exercises: JSON.parse(JSON.stringify(exercises)),
 			elapsed: _elapsed,
+			startedAt: _startedAt,
 			savedAt: Date.now(),
 			restStartedAt: _restActive ? _restStartedAt : null,
 			restTotal: _restTotal,
@@ -868,6 +886,7 @@ export function createWorkout() {
 		get elapsedSeconds() { return _elapsed; },
 		/** When the workout began, or null if this device doesn't know. */
 		get startedAt() { return _startedAt; },
+		get restoredFrom() { return _restoredFrom; },
 		get restTimerSeconds() { return _restSeconds; },
 		get restTimerTotal() { return _restTotal; },
 		get restTimerActive() { return _restActive; },

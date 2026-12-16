@@ -46,7 +46,10 @@ test('body-change tiles round-trip a reference period and body-fat unit', async 
 	await tiles.last().click();
 	await expect(page.getByRole('heading', { name: /Body-fat change/i })).toBeVisible();
 	await page.getByRole('button', { name: /% points/i }).click();
+	// The dialog doesn't wait for the server, and leaving earlier would cancel the saving.
+	const saved = page.waitForResponse((r) => r.url().endsWith('/api/fitness/dashboard') && r.request().method() === 'PUT');
 	await page.getByRole('button', { name: /^Save$/i }).click();
+	expect((await saved).ok()).toBe(true);
 
 	// The choice is persisted server-side, so it survives a reload.
 	await gotoHydrated(page, '/fitness/stats');

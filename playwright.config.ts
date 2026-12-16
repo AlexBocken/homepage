@@ -36,7 +36,7 @@ const DEV = process.env.E2E_SERVER === 'dev';
 const SCRATCH = /\/\.tmp\//;
 
 /** Specs that start, finish or discard e2e_fitness's active workout. */
-const ACTIVE_WORKOUT_SPECS = /fitness\/(workout|workout-edit|gps-reattach|snap-to-paths)\.spec\.ts$/;
+const ACTIVE_WORKOUT_SPECS = /fitness\/(workout|workout-edit|workout-restore|gps-reattach|snap-to-paths)\.spec\.ts$/;
 /** The service worker: needs the build, and a server of its own per test. */
 const PWA_SPECS = /\/pwa\/.*\.spec\.ts$/;
 const BASE_URL = `http://localhost:${PORT}`;

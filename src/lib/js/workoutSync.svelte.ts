@@ -45,6 +45,10 @@ export function createWorkoutSync() {
   let reconnectDelay = 1000;
   let _applying = false; // guard against re-entrant syncs
   let _localFinishing = false; // true between a local finish/cancel and its own 'finished' echo
+  /** Between opening the page and knowing the server's copy: a change made now waits,
+   *  or an outdated workout would replace the newer one before they are compared. */
+  let _comparing = false;
+  let _changedMeanwhile = false;
   let _hasConnected = false; // true once the SSE stream has opened at least once
   let _onlineHandler: (() => void) | null = null;
 
@@ -144,6 +148,10 @@ export function createWorkoutSync() {
   }
 
   function debouncedPush() {
+    if (_comparing) {
+      _changedMeanwhile = true;
+      return;
+    }
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => pushToServer(), 200);
   }
@@ -162,7 +170,8 @@ export function createWorkoutSync() {
         mode: doc.mode ?? 'manual',
         activityType: doc.activityType ?? null,
         templateId: doc.templateId,
-        intervalTemplateId: doc.intervalTemplateId ?? null,
+        // The server doesn't keep this one
+        intervalTemplateId: doc.intervalTemplateId ?? workout.intervalTemplateId,
         exercises: doc.exercises,
         paused: doc.paused,
         elapsed: doc.elapsed,
@@ -319,8 +328,18 @@ export function createWorkoutSync() {
     lastFinishedSession = null;
   }
 
+  /** Is the copy this page opened with older than the server's? Browsers write
+   *  localStorage to disk late, so after an empty battery it can lack the last sets.
+   *  The version alone doesn't tell: a set ticked off just before a reload is newer
+   *  than what the server has, though its last answer never arrived. */
+  function openedWithOlder(doc: ServerWorkout): boolean {
+    return doc.version > loadPersistedVersion() && doc.savedAt > (workout.restoredFrom ?? Infinity);
+  }
+
   /** Called on app load — reconcile local vs server state */
   async function init() {
+    _comparing = true;
+    _changedMeanwhile = false;
     try {
       const res = await fetch('/api/fitness/workout/active');
       if (res.status === 401) {
@@ -349,9 +368,14 @@ export function createWorkoutSync() {
 
       if (data?.active && data.workout) {
         const serverDoc = data.workout as ServerWorkout;
+        const older = workout.active && openedWithOlder(serverDoc);
         setServerVersion(serverDoc.version);
 
-        if (workout.active) {
+        if (older) {
+          applyServerState(serverDoc);
+          // Started or paused without a connection: the recorder knows better still.
+          workout.followRecording();
+        } else if (workout.active) {
           // Both local and server have active workout — push local state to
           // update server (will handle conflicts).
           await pushToServer();
@@ -394,6 +418,9 @@ export function createWorkoutSync() {
     } catch {
       // Server unreachable — continue with local-only
       status = 'offline';
+    } finally {
+      _comparing = false;
+      if (_changedMeanwhile && workout.active) debouncedPush();
     }
   }
 
