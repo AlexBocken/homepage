@@ -11,7 +11,18 @@
 		"mode": "feet",
 		"lock_feet": false
 	},
-	"props": [],
+	"props": [
+		{
+			"type": "slope",
+			"slope_deg": 0,
+			"height_m": 0.003,
+			"ends_m": [
+				-1.0,
+				1.08
+			],
+			"width": 0.95
+		}
+	],
 	"cycle": {
 		"type": "rep",
 		"driver": "pelvis_height",

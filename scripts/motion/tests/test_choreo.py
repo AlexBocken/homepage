@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -244,3 +247,9 @@ def test_recorded_walks_have_no_jolt_in_the_hips(slug):
 	hips = a['root_pos']
 	push = np.linalg.norm(np.roll(hips, -1, axis=0) - 2 * hips + np.roll(hips, 1, axis=0), axis=1) * choreo.EXERCISES[slug].fps ** 2
 	assert push.max() < 9  # m/s2; where two recordings were joined it was 17
+
+
+def test_fading_floors_are_not_level_with_the_studio_floor():
+	for f in (Path(__file__).parents[1] / 'specs').glob('*.json'):
+		for p in json.loads(f.read_text()).get('props', []):
+			assert p.get('type') != 'slope' or p['height_m'] >= 0.002, f.stem

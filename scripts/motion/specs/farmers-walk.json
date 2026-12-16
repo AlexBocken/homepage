@@ -21,6 +21,16 @@
 			"type": "dumbbell",
 			"name": "dumbbell_right",
 			"side": "right"
+		},
+		{
+			"type": "slope",
+			"slope_deg": 0,
+			"height_m": 0.003,
+			"ends_m": [
+				-0.8,
+				0.9
+			],
+			"width": 0.95
 		}
 	],
 	"cycle": {

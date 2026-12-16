@@ -1849,7 +1849,8 @@ class Builder:
 		bm.free()
 
 	def slope(self, p):
-		"""A piece of plain rising ground that fades out on all sides, so that the trail goes on: with ends it is a ramp or a treadmill."""
+		"""A piece of plain rising ground that fades out on all sides, so that the trail goes on: with ends it is a ramp or a treadmill.
+		Keep it a little above 0, where the studio's floor is: at the same height the two flicker through each other."""
 		at, along, w = np.array(p['pos']), np.array(p['along']), p['width'] / 2
 		far, across = np.linspace(*p['ends'], 72), np.linspace(-w, w, 32)
 		e, x = (c.ravel() for c in np.meshgrid(far, across, indexing='ij'))
