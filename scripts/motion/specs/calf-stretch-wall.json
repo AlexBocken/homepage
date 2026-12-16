@@ -1,0 +1,31 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "calf-stretch-wall",
+	"title": "Calf Stretch against Wall",
+	"notes": "Hands on the wall, the back leg straight with its heel down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"props": [
+		{
+			"type": "wall"
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 12,
+			"why": "The back leg is straight"
+		}
+	]
+}

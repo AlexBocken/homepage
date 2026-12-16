@@ -1,0 +1,26 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "shoulder-stretch-behind-back",
+	"title": "Shoulder Stretch behind the Back",
+	"notes": "One hand over the shoulder, one from below, they meet between the shoulder blades.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 8,
+			"why": "Standing upright"
+		}
+	]
+}

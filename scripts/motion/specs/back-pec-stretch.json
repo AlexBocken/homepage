@@ -1,0 +1,26 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "back-pec-stretch",
+	"title": "Back Pec Stretch",
+	"notes": "Fingers laced behind the back, straight arms lifted, chest out.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 25,
+			"why": "Arms straight"
+		}
+	]
+}

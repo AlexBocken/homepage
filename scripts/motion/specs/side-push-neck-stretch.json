@@ -1,0 +1,26 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "side-push-neck-stretch",
+	"title": "Side Neck Stretch",
+	"notes": "One hand over the head draws it to the shoulder, the other shoulder stays down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 6,
+			"why": "Only the head leans"
+		}
+	]
+}

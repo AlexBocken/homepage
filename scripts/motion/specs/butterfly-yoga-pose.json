@@ -1,0 +1,36 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "butterfly-yoga-pose",
+	"title": "Butterfly",
+	"notes": "Sitting tall, soles together, knees out.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.35,
+				0.65
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 25,
+			"why": "Back straight"
+		}
+	]
+}

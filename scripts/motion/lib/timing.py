@@ -66,6 +66,12 @@ CLIPS = {
 }
 
 
+# Where the filmed speed looks odd in a loop: (the measure that returns at an even speed, how much slower the way out is).
+EVEN_RETURN = {
+	'deadlift-barbell': ('wrist_height', 1.15),  # the lifter lowers slowly to the knees and then lets the bar drop
+}
+
+
 def load(name: str) -> np.ndarray:
 	"""s over one loop. timing.json is written by `pnpm motion timing` and needs no footage to read."""
 	return np.array(json.loads(FILE.read_text())[name]['s'])
@@ -81,7 +87,11 @@ def measure(clips: Path, own) -> dict:
 			continue
 		m = own(slug, metric)
 		progress, reps = curve(clips / clip / 'gvhmr.npz', metric, m, slower, hold)
-		out[slug] = {'clip': clip, 'phases_measured': len(reps), 's': [round(float(x), 4) for x in solve(progress, m)]}
+		s = solve(progress, m)
+		if slug in EVEN_RETURN:
+			even, slow = EVEN_RETURN[slug]
+			s = even_return(s, own(slug, even), slow)
+		out[slug] = {'clip': clip, 'phases_measured': len(reps), 's': [round(float(x), 4) for x in s]}
 	return out
 
 
@@ -148,4 +158,21 @@ def solve(progress: np.ndarray, own: np.ndarray) -> np.ndarray:
 	s = np.interp(progress, m / m[-1], np.linspace(0, 1, len(m)))
 	# Round the corners where the averaged pieces meet. The loop has no ends, so blur around them.
 	s = gaussian_filter1d(s, 2.2, mode='wrap')
+	return (s - s.min()) / np.ptp(s)
+
+
+def even_return(s: np.ndarray, own: np.ndarray, slower: float) -> np.ndarray:
+	"""The same loop with the way out `slower` times as long and a way back, as long as before, at an even speed.
+
+	own: the measure that should move evenly, in our body for s = 0..1."""
+	s = np.roll(s, -int(np.argmin(s)))
+	still = np.nonzero(s > 0.995)[0]
+	a, b = still[0], still[-1]
+	out = np.interp(np.linspace(0, a, int(round(a * slower)) + 1), np.arange(a + 1), s[:a + 1])
+	n = len(s) - b
+	speed = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (0.15 * n), 0, 1)  # gets going, stays, slows down
+	way = np.cumsum(speed) / speed.sum()
+	m = np.maximum.accumulate((own - own[0]) / (own[-1] - own[0])) + np.linspace(0, 1e-6, len(own))
+	home = np.interp(1 - way, m / m[-1], np.linspace(0, 1, len(m)))
+	s = gaussian_filter1d(np.concatenate([out, s[a + 1:b], home]), 1.5, mode='wrap')
 	return (s - s.min()) / np.ptp(s)

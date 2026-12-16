@@ -115,14 +115,14 @@ def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
 	# This body is thicker than the one a spec assumes.
 	spec = {**spec, 'props': [{'pad_gap_m': figure.PAD_GAP[p['type']], **p} if p['type'] in figure.PAD_GAP else p
 		for p in spec.get('props', [])]}
-	# `status` compares dates: an unchanged motion keeps its own.
+	# `status` compares dates: a motion that only differs by rounding keeps its own.
 	file = out_dir / 'motion.npz'
-	before = (file.read_bytes(), file.stat()) if file.exists() else None
+	before = (load_motion(out_dir), file.stat()) if file.exists() and (out_dir / 'cut.json').exists() else None
 	save_motion(out_dir, m)
-	if before and file.read_bytes() == before[0]:
+	if before and all(before[0][k].shape == m[k].shape and np.allclose(before[0][k], m[k], atol=1e-5) for k in ('local_q', 'root_pos')):
 		os.utime(file, (before[1].st_atime, before[1].st_mtime))
 	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip))
-	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side}) + '\n')
+	(out_dir / 'muscles.json').write_text(json.dumps({**muscles.worked(slug), 'side': choreo.EXERCISES[slug].side, 'glutes': choreo.EXERCISES[slug].glutes}) + '\n')
 	(out_dir / 'props.json').write_text(json.dumps(props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)) + '\n')
 	return m
 

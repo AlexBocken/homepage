@@ -1,0 +1,32 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "side-lunge-stretch",
+	"title": "Side Lunge Stretch",
+	"notes": "Weight on one bent leg, the other straight to the side, back straight.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "min",
+			"min": 75,
+			"why": "The standing leg is bent deeply"
+		},
+		{
+			"metric": "knee_flexion_r",
+			"agg": "max",
+			"max": 22,
+			"why": "The other leg is straight"
+		}
+	]
+}

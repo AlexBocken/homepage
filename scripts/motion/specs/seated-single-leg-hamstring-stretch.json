@@ -1,0 +1,36 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-single-leg-hamstring-stretch",
+	"title": "Seated Single-Leg Hamstring Stretch",
+	"notes": "One leg straight, the other sole at the thigh, reaching for the foot.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.3,
+				1.1
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"max": 15,
+			"why": "The stretched leg is straight"
+		}
+	]
+}

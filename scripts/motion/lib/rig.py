@@ -63,6 +63,14 @@ def align(rest_dir, rest_axis, world_dir, world_axis) -> np.ndarray:
 	return Rotation.from_matrix(frame(world_dir, world_axis) @ r0.T).as_quat()
 
 
+def _arc(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+	"""The shortest rotation (T, 4) from one unit direction to another."""
+	return quat.normalize(np.concatenate([np.cross(a, b), 1 + np.sum(a * b, -1, keepdims=True)], axis=-1))
+
+
+FOREARM_TURN = np.radians(70)
+
+
 def two_bone(root: np.ndarray, target: np.ndarray, pole: np.ndarray, a: float, b: float):
 	"""Middle joint and hinge axis of a two-bone chain, plus how far the target is out of reach (m)."""
 	line = target - root
@@ -108,12 +116,13 @@ class Body:
 		off = np.broadcast_to(REST[i] - REST[p], (self.T, 3))
 		self.pos[:, i] = self.pos[:, p] + quat.rotate(self.world[:, p], off)
 
-	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0, twist=0.0):
+	def trunk(self, y, z, lean, spine=0.0, head=0.0, shrug=0.0, protract=0.0, x=0.0, side=0.0, twist=0.0, tilt=0.0):
 		"""Pelvis position and trunk angles, in degrees; positive pitches forward.
 
 		lean: pelvis pitch. spine: extra forward bend spread over the three spine joints.
 		head: world pitch of the head. shrug / protract: shoulder girdle up / forward.
 		side: the chest leans towards the left (+x) over a level pelvis. twist: the chest turns to the left; the head a little less.
+		tilt: the head leans towards the left shoulder.
 		"""
 		lean, spine, head = (np.broadcast_to(np.asarray(a, float), (self.T,)) for a in (lean, spine, head))
 		# One breath per loop, and a head that follows the trunk by a moment: nobody is ever quite still.
@@ -126,9 +135,10 @@ class Body:
 			self._attach(n)
 			self.world[:, J[n]] = quat.mul(quat.mul(self._rot('z', -np.asarray(side, float) * (k + 1) / 3), self._rot('x', lean + spine * (k + 1) / 3)), turn((k + 1) / 3))
 		self._attach('neck')
-		self.world[:, J['neck']] = quat.mul(self._rot('x', (lean + spine + head) / 2), turn(0.9))
+		over = lambda share: self._rot('z', -np.asarray(tilt, float) * share)
+		self.world[:, J['neck']] = quat.mul(quat.mul(over(0.5), self._rot('x', (lean + spine + head) / 2)), turn(0.9))
 		self._attach('head')
-		self.world[:, J['head']] = quat.mul(self._rot('x', head), turn(0.75))
+		self.world[:, J['head']] = quat.mul(quat.mul(over(1.0), self._rot('x', head)), turn(0.75))
 		for s, sx in zip(SIDES, SIGN):
 			self._attach(f'{s}_collar')
 			girdle = quat.mul(self._rot('y', -sx * np.asarray(protract, float)), self._rot('z', sx * np.asarray(shrug, float)))
@@ -163,10 +173,21 @@ class Body:
 		rest_hinge = (0.0, -sx, 0.0)
 		self.world[:, S] = align(REST[E] - REST[S], rest_hinge, mid - root, hinge)
 		fore = align(REST[W] - REST[E], rest_hinge, end - mid, hinge)
-		straight = align(REST[W] - REST[E], (0.0, 0.0, 1.0), end - mid, thumb)
-		# The forearm itself turns when the hand does: give it half of the twist.
+		turned = align(REST[W] - REST[E], (0.0, 0.0, 1.0), along, across)
+		# The forearm turns as far as the hand does when the bend of the wrist is taken back, and the
+		# forearm itself gets half of it.
+		straight = turned if hand is None else quat.mul(_arc(along, unit(end - mid)), turned)
+		if hand is not None:
+			# A forearm only turns so far. With the hand fixed on the floor, the upper arm rolls in for the rest.
+			bone, d = unit(mid - root), unit(end - mid)
+			turn = quat.mul(straight, quat.inv(fore))
+			angle = 2 * np.arctan2(np.sum(turn[:, :3] * d, -1), turn[:, 3])
+			angle = (angle + np.pi) % (2 * np.pi) - np.pi
+			rest = np.sign(angle) * np.maximum(np.abs(angle) - FOREARM_TURN, 0.0)
+			fore = quat.mul(quat.from_axis_angle(rest[:, None] * d), fore)
+			self.world[:, S] = quat.mul(quat.from_axis_angle(0.6 * rest[:, None] * bone), self.world[:, S])
 		self.world[:, E] = quat.slerp(fore, straight, 0.5)
-		self.world[:, W] = straight if hand is None else align(REST[W] - REST[E], (0.0, 0.0, 1.0), hand, thumb)
+		self.world[:, W] = turned
 		self._attach(f'{s}_elbow')
 		self._attach(f'{s}_wrist')
 
@@ -184,10 +205,11 @@ class Body:
 		for n in ('knee', 'ankle', 'foot'):
 			self._attach(f'{s}_{n}')
 
-	def plant(self, side: int, x, z, y=0.0, turn=0.0, heel=0.0, knee_out=0.0):
+	def plant(self, side: int, x, z, y=0.0, turn=0.0, heel=0.0, knee_out=0.0, lying=False):
 		"""Foot by the ball of the foot: x is the distance from the midline, y the height off the floor.
 
 		turn: toes further out (deg). heel: heel lift (deg). knee_out: knees wider than the toes (deg).
+		lying: on the back, where a knee bends up instead of forward.
 		"""
 		s, sx = SIDES[side], SIGN[side]
 		flat = self._rot('y', sx * np.asarray(turn, float))
@@ -196,7 +218,7 @@ class Body:
 		to_ball = np.broadcast_to(REST[J[f'{s}_foot']] - REST[J[f'{s}_ankle']], (self.T, 3))
 		yaw = np.radians(TOE_OUT + np.asarray(turn, float) + np.asarray(knee_out, float))
 		# Forward and a little up, so the knee still has a side to bend to with a horizontal shin or thigh.
-		pole = vec(sx * np.sin(yaw), 0.15, np.cos(yaw), self.T)
+		pole = vec(sx * np.sin(yaw), 1.0, 0.0, self.T) if lying else vec(sx * np.sin(yaw), 0.15, np.cos(yaw), self.T)
 		# The toes stay flat on the floor when the heel comes up.
 		self.leg(side, ball - quat.rotate(q, to_ball), pole, q, flat)
 

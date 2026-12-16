@@ -1,0 +1,26 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "elbow-flexor-stretch",
+	"title": "Elbow Flexor Stretch",
+	"notes": "One arm straight in front, palm up, the other hand draws the fingers down.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": true
+	},
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"max": 20,
+			"why": "The stretched arm is straight"
+		}
+	]
+}

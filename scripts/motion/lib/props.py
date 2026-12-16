@@ -124,6 +124,10 @@ def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarra
 		top = float(j[:, J['spine3'], 1].min() - prop['pad_gap_m'])
 		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': top, 'length': float(prop.get('length', 1.2)), 'width': 0.3,
 			'pos': [0.0, top, float(back[2] + prop.get('shift_m', 0.0))], 'dir': [1.0, 0.0, 0.0]}
+	if kind == 'wall':
+		# Upright, where the palms are (or, with at_m, at a fixed depth).
+		z = float(prop['at_m']) if 'at_m' in prop else float(max(_palm(j, s, palms)[:, 2].max() for s in ('left', 'right'))) + 0.012
+		return {'name': name, 'type': kind, 'follow': False, 'pos': [0.0, 0.0, z], 'facing': -1 if z > 0 else 1, 'width': float(prop.get('width', 1.0)), 'height': float(prop.get('height_m', 1.9))}
 	if kind == 'post':
 		# An upright in one hand, for balance.
 		palm = _palm(j, prop['side'], palms).mean(axis=0)

@@ -46,7 +46,7 @@
 				"additionalProperties": false,
 				"required": ["type"],
 				"properties": {
-					"type": { "enum": ["barbell", "bar", "bench", "cable", "dumbbell", "parallel_bars", "lat_bar", "seat", "cable_bar", "sloped_bench", "foot_bench", "knee_bench", "back_bench", "step", "mat", "row_bench", "leg_machine", "leg_press", "post"] },
+					"type": { "enum": ["barbell", "bar", "bench", "cable", "dumbbell", "parallel_bars", "lat_bar", "seat", "cable_bar", "sloped_bench", "foot_bench", "knee_bench", "back_bench", "step", "mat", "row_bench", "leg_machine", "leg_press", "post", "wall"] },
 					"name": { "type": "string", "description": "Defaults to the type; must be unique." },
 					"anchor": {
 						"enum": ["palms", "upper_back"],
@@ -67,6 +67,7 @@
 					"grip": { "enum": ["bar", "rope", "row"], "description": "cable_bar: what hangs on the cable. row: the close handle of a seated row." },
 					"mode": { "enum": ["extension", "curl"], "description": "leg_machine: which one." },
 					"gap_m": { "type": "number", "description": "leg_machine: from the shin bone to the middle of the roller. leg_press: from the foot's joints to the plate." },
+					"at_m": { "type": "number", "description": "wall: its depth, when no hand is on it." },
 					"posts": { "enum": ["front", "behind"], "description": "bar: where the rig's posts stand." },
 					"rollers": { "type": "boolean", "description": "sloped_bench: leg rollers." },
 					"pad_gap_m": { "type": "number", "description": "bench, seat: distance from the pelvis (bench: or spine3) joint down to the pad." }

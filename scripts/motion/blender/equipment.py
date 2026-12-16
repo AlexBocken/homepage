@@ -45,7 +45,7 @@ DIP_HANDLES = (134, 426)
 DIP_PADS = (80, 372, 232)
 # The upright knee-raise grips (72, 104, 364, 396) are left out: they'd be where the shoulders go.
 DIP_FRAME = (0, 4, 12, 20, 188, 196, 198, 220, 262, 312, 480, 488, 490, 512)
-COLUMN = 0.30  # from a pulley on its own column back to the tower
+BEHIND = 0.16  # from a pulley at hand height back to the tower
 DUMBBELL = (254,)  # on the "Dumbbell stand"
 
 
@@ -208,6 +208,22 @@ class Builder:
 
 	# ── equipment ────────────────────────────────────────────────────────────
 
+	def plates(self, n, s, start, count=1):
+		"""45 cm bumper plates and a collar on one end (s = -1 or 1) of a sleeve along x, from `start` outwards."""
+		def lathe(name, shift, points, mat, segs):
+			return self.lathe(name, [q for x, r in points for q in [(s * (x - 0.690 + shift), r)] * 2], mat, segs)
+
+		parts = []
+		for k in range(count):
+			x = start + k * 0.064
+			# Rim, recessed face, raised hub.
+			parts.append(lathe(f'{n}_plate', x, [(0.690, 0.026), (0.690, 0.060), (0.697, 0.066), (0.697, 0.165), (0.690, 0.178),
+				(0.690, 0.217), (0.698, 0.225), (0.744, 0.225), (0.752, 0.217), (0.752, 0.178), (0.745, 0.165),
+				(0.745, 0.066), (0.752, 0.060), (0.752, 0.026)], 'rubber', 72))
+			parts.append(lathe(f'{n}_hub', x, [(0.689, 0.026), (0.689, 0.048), (0.753, 0.048), (0.753, 0.026)], 'steel', 32))
+		parts.append(lathe(f'{n}_collar', start + (count - 1) * 0.064, [(0.756, 0.026), (0.756, 0.038), (0.792, 0.038), (0.792, 0.026)], 'frame', 32))
+		return parts
+
 	def barbell(self, p):
 		"""A 2.2 m Olympic bar with one 45 cm plate and a collar per side."""
 		n = p['name']
@@ -222,12 +238,8 @@ class Builder:
 				return out
 			parts.append(self.lathe(f'{n}_sleeve', at([(0.655, 0.0), (0.655, 0.036), (0.685, 0.036), (0.685, 0.025),
 				(half - 0.004, 0.025), (half, 0.021), (half, 0.0)]), 'steel', 32))
-			# Rim, recessed face, raised hub: the profile of a bumper plate. Centred where preview.py keeps plates.
-			parts.append(self.lathe(f'{n}_plate', at([(0.690, 0.026), (0.690, 0.060), (0.697, 0.066), (0.697, 0.165), (0.690, 0.178),
-				(0.690, 0.217), (0.698, 0.225), (0.744, 0.225), (0.752, 0.217), (0.752, 0.178), (0.745, 0.165),
-				(0.745, 0.066), (0.752, 0.060), (0.752, 0.026)]), 'rubber', 72))
-			parts.append(self.lathe(f'{n}_hub', at([(0.689, 0.026), (0.689, 0.048), (0.753, 0.048), (0.753, 0.026)]), 'steel', 32))
-			parts.append(self.lathe(f'{n}_collar', at([(0.756, 0.026), (0.756, 0.038), (0.792, 0.038), (0.792, 0.026)]), 'frame', 32))
+			# Centred where preview.py keeps plates.
+			parts += self.plates(n, s, 0.690)
 		for o in parts:
 			o.parent = root
 		for t in range(self.T):
@@ -542,11 +554,10 @@ class Builder:
 		sled.append(self.tube('sled_cross', under + d * 0.04 - 0.02 * flat, under + d * 0.10 - 0.02 * flat, 0.72, 0.05))
 		sled.append(self.tube('sled_arm', under + d * 0.07, mid + 0.03 * d - 0.14 * flat, 0.10, 0.05))
 		hub = under + d * 0.30 - 0.02 * flat
-		sled.append(self.rod('sled_horn', hub - [0.60, 0, 0], hub + [0.60, 0, 0], 0.024, 'steel', 24))
-		for x in (-0.50, 0.50):
-			for k in (-0.026, 0.026):
-				o = self.lathe('sled_weight', [(-0.022, 0.026), (-0.022, 0.19), (-0.014, 0.205), (0.014, 0.205), (0.022, 0.19), (0.022, 0.026)], 'rubber', 56)
-				o.data.transform(Matrix.Translation(self.v(hub + [x + k, 0, 0])))
+		sled.append(self.rod('sled_horn', hub - [0.66, 0, 0], hub + [0.66, 0, 0], 0.025, 'steel', 32))
+		for side in (-1, 1):
+			for o in self.plates('sled_weight', side, 0.425, 2):
+				o.data.transform(Matrix.Translation(self.v(hub)))
 				sled.append(o)
 		for o in sled:
 			for t in range(self.T):
@@ -560,29 +571,40 @@ class Builder:
 		if high:
 			top = py
 
-		# A pulley at the height of the hands has a column of its own in front of the weights: they need the
-		# room behind it to go up and down.
-		column = 0.5 <= py and not high
-		behind = pz + (COLUMN if column else 0.0)
+		# A pulley at the height of the hands hangs on a bar in front of the weights, which need the room
+		# behind it to go up and down.
+		front = 0.5 <= py and not high
+		behind = pz + (BEHIND if front else 0.0)
 		fit = self.stack(behind, top)
 
-		def moved(x, y, z):
-			x, h, d = fit(x, y, z)
-			return x, h - top + py, d - behind + pz
+		def wheel(name, y, z):
+			"""A copy of the tower's upper wheel with its middle at (y, z)."""
+			def at(*p):
+				x, h, d = fit(*p)
+				return x, h - (top + 0.015) + y, d - (behind + 0.03) + z
+			self.part(name, 'Armpit', (335,), at, 'steel')
 
-		if not high:
-			self.part('low_wheel', 'Armpit', (335,), moved, 'steel')
-			if column:
-				# The cable turns down at the pulley, runs to the floor and back to the tower along the rail.
-				self.beam('low_post', (-0.03, 0.0, pz + 0.07), (0.03, py + 0.10, pz + 0.13))
-				self.beam('low_mount', (-0.04, py - 0.03, pz + 0.03), (0.04, py + 0.07, pz + 0.14))
-				self.part('low_wheel_floor', 'Armpit', (335,), lambda x, y, z: (lambda q: (q[0], q[1] - py + 0.11, q[2]))(moved(x, y, z)), 'steel')
-				self.rod('tower_run', (0, py, pz), (0, 0.12, pz), 0.003, 'steel', 8)
-				self.beam('low_base', (-0.03, 0.0, pz + 0.07), (0.03, 0.05, behind + 0.07))
-				self.beam('low_tie', (-0.40, 0.0, behind + 0.04), (0.40, 0.05, behind + 0.10))
-			else:
-				self.beam('low_mount', (-0.04, 0.02, pz + 0.03), (0.04, py + 0.02, pz + 0.16))
-				self.rod('tower_run', (0, py, pz - 0.03), (0, top, pz - 0.03), 0.003, 'steel', 8)
+		if front:
+			# The cable comes in under the wheel and turns up, to a spool that sticks out at the top, and over it
+			# and the tower's own wheel down to the weights.
+			r, run, up = 0.035, pz + 0.035, top + 0.015
+			wheel('low_wheel', py + r, pz)
+			wheel('low_spool', up, run + r)
+			line = lambda name, p, q: self.rod(name, p, q, 0.003, 'steel', 8)
+			line('tower_run', (0, py + r, run), (0, up, run))
+			line('tower_run', (0, up + r, run + r), (0, up + r, behind + 0.03))
+			line('tower_run', (0, up + r, behind + 0.03), (0, top, behind + 0.11))
+			for x in (-0.034, 0.034):
+				self.beam('low_fork', (x - 0.006, py - 0.085, pz - 0.022), (x + 0.006, py + r + 0.02, pz + 0.022), 'frame', 0.003)
+				self.beam('low_arm', (x - 0.008, up - 0.02, run), (x + 0.008, up + 0.02, behind + 0.06), 'frame', 0.004)
+			self.beam('low_bar', (-0.40, py - 0.125, pz - 0.025), (0.40, py - 0.075, pz + 0.025))
+			for x in (-0.385, 0.385):  # from the bar back to the tower's posts
+				self.beam('low_bracket', (x - 0.025, py - 0.125, pz - 0.025), (x + 0.025, py - 0.075, behind + 0.07))
+			self.beam('low_tie', (-0.40, 0.0, behind + 0.04), (0.40, 0.05, behind + 0.10))
+		elif not high:
+			wheel('low_wheel', py + 0.015, pz + 0.03)
+			self.beam('low_mount', (-0.04, 0.02, pz + 0.03), (0.04, py + 0.02, pz + 0.16))
+			self.rod('tower_run', (0, py, pz - 0.03), (0, top, pz - 0.03), 0.003, 'steel', 8)
 		path = {'bar': self.straight_bar, 'rope': self.rope, 'row': self.row_handle}[p.get('grip', 'bar')](p)
 		out = np.linalg.norm(path - p['pulley'], axis=1)
 		self.hoist(fit, top, out - out.min())
@@ -642,7 +664,7 @@ class Builder:
 		"""The seat of the cable row, its rail towards the tower and a plate per foot."""
 		top, z = p['top_y'], p['pos'][2]
 		a, b = (z + e for e in p['ends'])
-		end = tower['pulley'][2] + 0.10 if tower else b + 0.6  # into the column of the pulley
+		end = tower['pulley'][2] + BEHIND + 0.07 if tower else b + 0.6  # into the bar between the tower's feet
 		self.beam('row_seat', (-0.15, top - 0.055, a), (0.15, top, b), 'pad', 0.018)
 		self.tube('row_rail', (0, top - 0.09, a + 0.06), (0, top - 0.09, b - 0.04), 0.06, 0.06)
 		for x in (a + 0.10, b - 0.10):
@@ -719,6 +741,9 @@ class Builder:
 			z, w, top = p['pos'][2], p['width'] / 2, p['top_y']
 			self.beam('step', (-w, 0.0, z - 0.005), (w, top - 0.012, z + 0.30), 'frame', 0.012)
 			self.beam('step_top', (-w, top - 0.02, z - 0.010), (w, top, z + 0.305), 'pad', 0.006)
+		for p in kinds.get('wall', []):
+			w, z, d = p['width'] / 2, p['pos'][2], -p['facing'] * 0.05
+			self.beam('wall', (-w, 0.0, min(z, z + d)), (w, p['height'], max(z, z + d)), 'frame', 0.006)
 		for p in kinds.get('post', []):
 			x, _, z = p['pos']
 			self.rod('post', (x, 0.04, z), (x, p['height'], z), 0.019, 'steel', 28)

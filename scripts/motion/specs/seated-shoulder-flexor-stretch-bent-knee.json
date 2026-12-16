@@ -1,0 +1,36 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "seated-shoulder-flexor-stretch-bent-knee",
+	"title": "Seated Shoulder Flexor Stretch",
+	"notes": "Hands far behind, fingers away from the body, arms straight, hips forward.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-0.8,
+				0.75
+			]
+		}
+	],
+	"cycle": {
+		"type": "hold",
+		"seconds": 4.4
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 30,
+			"why": "Arms straight"
+		}
+	]
+}

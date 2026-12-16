@@ -18,12 +18,12 @@
 			"grip": "row",
 			"pulley_m": [
 				0.95,
-				1.16
+				1.36
 			]
 		},
 		{
 			"type": "row_bench",
-			"pad_gap_m": 0.148,
+			"pad_gap_m": 0.172,
 			"ends_m": [
 				-0.24,
 				0.46

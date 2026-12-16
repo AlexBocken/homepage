@@ -126,7 +126,7 @@ def relax_glutes(obj):
 			m.factor = 0.0
 
 
-def key_glutes(obj, joints, names):
+def key_glutes(obj, joints, names, flatten=GLUTE_FLAT):
 	"""Drive it from the angle between trunk and thigh, frame by frame."""
 	at = {n: joints[:, i] for i, n in enumerate(names)}
 	trunk = at['spine1'] - at['pelvis']
@@ -135,13 +135,15 @@ def key_glutes(obj, joints, names):
 		if not m:
 			continue
 		flat = obj.data.shape_keys.key_blocks[f'flat_{s}']
+		flat.slider_min = -2.0  # below zero it gets fuller than standing: somebody sits on it
+		pull = GLUTE_PULL * min(max(flatten / GLUTE_FLAT, 0.3), 1.0)  # smoothing takes volume away
 		thigh = at[f'{s}_knee'] - at[f'{s}_hip']
 		cos = (trunk * thigh).sum(1) / np.linalg.norm(trunk, axis=1) / np.linalg.norm(thigh, axis=1)
 		x = np.clip((160 - np.degrees(np.arccos(np.clip(cos, -1, 1)))) / 80, 0, 1)
 		for t, f in enumerate(x * x * (3 - 2 * x)):
-			flat.value = GLUTE_FLAT * float(f)
+			flat.value = flatten * float(f)
 			flat.keyframe_insert('value', frame=t + 1)
-			m.factor = GLUTE_PULL * float(f)
+			m.factor = pull * float(f)
 			m.keyframe_insert('factor', frame=t + 1)
 
 
@@ -586,7 +588,7 @@ def main():
 	body = load_body(a.body, arm, mats['body']) if a.body else build_mannequin(arm, names, rest, mats['body'])
 	animate(arm, names, local_q, root_pos, rest)
 	if a.body:
-		key_glutes(body, joints, [str(n) for n in d['names']])
+		key_glutes(body, joints, [str(n) for n in d['names']], json.loads((out / 'muscles.json').read_text()).get('glutes', GLUTE_FLAT))
 	if a.equipment:
 		prop_objs = Builder(v, key_transform, along_x, T, a.equipment).build(placed)
 	else:
