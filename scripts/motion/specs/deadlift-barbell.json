@@ -1,0 +1,27 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "deadlift-barbell",
+	"title": "Barbell Deadlift",
+	"notes": "Conventional stance, hands just outside the knees, arms straight. Film from the side. Bar starts over midfoot and travels straight up.",
+	"views": ["side", "back"],
+	"ground": { "mode": "feet" },
+	"props": [
+		{ "type": "barbell", "anchor": "palms" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "barbell", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "barbell", "max_cm": 10 }
+	],
+	"cycle": { "type": "rep", "driver": "hip_flexion", "start": "max" },
+	"checks": [
+		{ "metric": "hip_flexion", "agg": "max", "min": 85, "why": "Starts with the plates on the floor" },
+		{ "metric": "hip_flexion", "agg": "min", "max": 15, "level": "warn", "why": "Hips locked out at the top" },
+		{ "metric": "knee_flexion", "agg": "min", "max": 15, "level": "warn", "why": "Knees locked out at the top" },
+		{ "metric": "elbow_flexion", "agg": "max", "max": 20, "level": "warn", "why": "Arms stay straight" },
+		{ "metric": "wrist_height", "agg": "range", "min": 0.4, "why": "Full range of motion" },
+		{ "metric": "spine_flexion", "agg": "max", "max": 30, "level": "warn", "why": "Neutral back" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "level": "warn", "why": "Even left/right" },
+		{ "metric": "foot_slide_cm", "max": 2, "why": "Feet stay planted" },
+		{ "metric": "duration_s", "min": 1.5, "max": 6, "level": "warn", "why": "A plausible rep tempo" }
+	]
+}

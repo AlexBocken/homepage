@@ -13,6 +13,8 @@ DEFAULT_CHECKS = [
 	{'metric': 'seam_root_cm', 'max': 1.5, 'level': 'warn', 'why': 'The body does not jump at the loop seam'},
 	{'metric': 'fk_error_cm', 'max': 1.0,
 		'why': "Our forward kinematics reproduces SMPL-X's joints (skipped for synthetic clips)"},
+	{'metric': 'reach_miss_cm', 'max': 0.5,
+		'why': 'Hands and feet can reach where the choreography puts them (authored loops only)'},
 	{'metric': 'penetration_cm', 'max': 2.0, 'level': 'warn', 'why': 'Nothing sinks into the floor'},
 ]
 
@@ -53,7 +55,7 @@ def evaluate(spec: dict, local_q, root_pos, rest_joints, fps: float, contacts: n
 
 	results = []
 	for c in checks:
-		if c['metric'] == 'fk_error_cm' and 'fk_error_cm' not in scalar:
+		if c['metric'] in ('fk_error_cm', 'reach_miss_cm') and c['metric'] not in scalar:
 			continue
 		try:
 			v = _value(c['metric'], c.get('agg'), series, scalar)

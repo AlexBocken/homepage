@@ -1,0 +1,78 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lateral-raise-dumbbell",
+	"catalogId": "exr_41n2hjuGpcex14w7",
+	"title": "Dumbbell Lateral Raise",
+	"notes": "Nearly straight arms to shoulder height, not higher.",
+	"views": [
+		"front",
+		"side"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "shoulder_elevation",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "shoulder_elevation",
+			"agg": "max",
+			"min": 78,
+			"max": 98,
+			"why": "Up to shoulder height"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 35,
+			"why": "Arms nearly straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 8,
+			"why": "No swinging",
+			"level": "warn"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted",
+			"level": "warn"
+		}
+	]
+}

@@ -4,12 +4,12 @@
 	"catalogId": "exr_41n2hsBtDXapcADg",
 	"title": "Pull-up",
 	"notes": "Overhand grip slightly wider than the shoulders. Film from the side. Start each rep from a full dead hang, chin over the bar, no kipping.",
-	"views": ["side", "front"],
+	"views": ["side", "back"],
 	"ground": { "mode": "lowest", "clearance_m": 0.25, "lock_feet": false },
 	"props": [{ "type": "bar" }],
 	"contacts": [
-		{ "joint": "left_wrist", "prop": "bar", "max_cm": 8 },
-		{ "joint": "right_wrist", "prop": "bar", "max_cm": 8 }
+		{ "joint": "left_wrist", "prop": "bar", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "bar", "max_cm": 10 }
 	],
 	"cycle": { "type": "rep", "driver": "elbow_flexion", "start": "min" },
 	"checks": [

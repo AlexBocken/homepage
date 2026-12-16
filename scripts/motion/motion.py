@@ -2,27 +2,33 @@
 
     pnpm motion <stage> <slug> [options]
 
-Stages: ingest, extract, clean, qa, preview, all (= extract..preview), synth, check-specs.
+Stages: ingest, extract, clean, qa, preview, all (= extract..preview), author, synth, check-specs.
 Artefacts live in motion-assets/<slug>/ at the repository root (gitignored).
 """
 
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 ASSETS = REPO / 'motion-assets'
+SITE = REPO / 'static' / 'fitness' / 'motion'  # what the exercise pages show
+EQUIPMENT = ASSETS / 'equipment' / 'source' / 'equipment.blend'
+BODY = ASSETS / 'ecorche' / 'build' / 'body.blend'
 sys.path.insert(0, str(HERE))
 
-from lib import pipeline, spec as specs, synth  # noqa: E402
+from lib import choreo, pipeline, spec as specs, synth  # noqa: E402
 
 
 def load_env() -> None:
@@ -38,14 +44,15 @@ def load_env() -> None:
 		os.environ.setdefault(k.strip(), v.strip().strip('"\''))
 
 
-def clip_dir(slug: str) -> Path:
-	d = ASSETS / slug
+def clip_dir(slug: str, base: Path = ASSETS) -> Path:
+	d = base / slug
 	d.mkdir(parents=True, exist_ok=True)
 	return d
 
 
-def run(cmd: list[str], **kw) -> None:
-	print('$', ' '.join(shlex.quote(c) for c in cmd), flush=True)
+def run(cmd: list[str], quiet: bool = False, **kw) -> None:
+	if not quiet:
+		print('$', ' '.join(shlex.quote(c) for c in cmd), flush=True)
 	subprocess.run(cmd, check=True, **kw)
 
 
@@ -102,8 +109,8 @@ def clean(slug: str) -> None:
 		f"({len(c['reps'])} reps found)")
 
 
-def qa(slug: str) -> bool:
-	d = clip_dir(slug)
+def qa(slug: str, d: Path | None = None) -> bool:
+	d = d or clip_dir(slug)
 	need(d / 'motion.npz', f'run: pnpm motion clean {slug}')
 	r = pipeline.run_qa(d, specs.load(slug))
 	marks = {'pass': 'ok  ', 'warn': 'WARN', 'fail': 'FAIL'}
@@ -119,12 +126,17 @@ def blender_bin() -> str:
 	return os.environ.get('MOTION_BLENDER', 'blender')
 
 
-def preview(slug: str, size: int) -> None:
-	d = clip_dir(slug)
+def preview(slug: str, size: int, d: Path | None = None, quiet: bool = False) -> None:
+	d = d or clip_dir(slug)
 	need(d / 'motion.npz', f'run: pnpm motion clean {slug}')
 	spec_path = specs.SPECS / f'{slug}.json'
-	run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
-		'--dir', str(d), '--spec', str(spec_path), '--size', str(size)], stdout=subprocess.DEVNULL)
+	cmd = [blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
+		'--dir', str(d), '--spec', str(spec_path), '--size', str(size)]
+	if BODY.exists() and (d / 'character.npz').exists():
+		cmd += ['--body', str(BODY)]
+	if EQUIPMENT.exists():
+		cmd += ['--equipment', str(EQUIPMENT)]
+	run(cmd, quiet, stdout=subprocess.DEVNULL)
 	views = json.loads(spec_path.read_text()).get('views', ['side', 'front'])
 	inputs = []
 	for v in views:
@@ -134,12 +146,282 @@ def preview(slug: str, size: int) -> None:
 	# Three passes of the loop, so a reviewer sees the seam twice.
 	run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex',
 		f'{stack},loop=loop=2:size={frames}:start=0,format=yuv420p[v]', '-map', '[v]',
-		'-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', str(d / 'preview.mp4')])
+		'-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', str(d / 'preview.mp4')], quiet)
 	step = max(1, frames // 8)
 	run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex',
 		f"{stack},select='not(mod(n\\,{step}))',scale={320 * len(views)}:-1,tile=4x2[v]", '-map', '[v]',
-		'-frames:v', '1', str(d / 'contact.png')])
-	print(f'{slug}: {d.relative_to(REPO)}/preview.mp4, contact.png, motion.glb')
+		'-frames:v', '1', str(d / 'contact.png')], quiet)
+	if not quiet:
+		print(f'{slug}: {d.relative_to(REPO)}/preview.mp4, contact.png, motion.glb')
+
+
+def author(slugs: list[str], size: int, render: bool) -> bool:
+	"""Build hand-authored loops, check them like any other clip and render them."""
+	base = ASSETS / 'authored'
+	ok = True
+	for slug in slugs:
+		d = clip_dir(slug, base)
+		spec = specs.load(slug)
+		pipeline.run_author(d, slug, spec)
+		r = pipeline.run_qa(d, spec)
+		bad = [f"{c['metric']} = {c['value']}" for c in r['checks'] if c['status'] != 'pass']
+		print(f"{r['verdict'].upper():5}{slug:32}{len(r['checks'])} checks  {', '.join(bad)}", flush=True)
+		ok &= r['verdict'] != 'fail'
+	if render:
+		print('rendering...', flush=True)
+		with ThreadPoolExecutor(4) as pool:
+			list(pool.map(lambda s: preview(s, size, base / s, quiet=True), slugs))
+		if len(slugs) > 1:
+			overview(slugs, base)
+		print('watch:', (base / 'overview.mp4' if len(slugs) > 1 else base / slugs[0] / 'preview.mp4').relative_to(REPO))
+	return ok
+
+
+def overview(slugs: list[str], base: Path, seconds: int = 14, cols: int = 5, cell: int = 360) -> None:
+	"""Every loop side by side in one video, each in its spec's first view."""
+	inputs, chains, layout = [], [], []
+	for i, slug in enumerate(slugs):
+		frames = base / slug / f"frames_{specs.load(slug).get('views', ['side'])[0]}"
+		inputs += ['-framerate', '30', '-i', str(frames / '%04d.png')]
+		chains.append(f"[{i}:v]loop=-1:size={len(list(frames.glob('*.png')))},scale={cell}:{cell},"
+			f"drawtext=text='{slug}':x=8:y=8:fontsize=18[v{i}]")
+		layout.append(f'{i % cols * cell}_{i // cols * cell}')
+	stack = ''.join(f'[v{i}]' for i in range(len(slugs)))
+	graph = ';'.join(chains) + f";{stack}xstack=inputs={len(slugs)}:layout={'|'.join(layout)}:fill=gray,format=yuv420p"
+	run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', graph, '-t', str(seconds),
+		'-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', str(base / 'overview.mp4')], quiet=True)
+
+
+def page_colours() -> dict[str, str]:
+	"""The site's page background per theme, from app.css, as ffmpeg colours."""
+	css = (REPO / 'src' / 'app.css').read_text()
+	m = re.search(r'--color-bg-primary:\s*light-dark\((#[0-9a-fA-F]{3,6}),\s*(#[0-9a-fA-F]{3,6})\)', css)
+	if not m:
+		sys.exit('no --color-bg-primary: light-dark(#..., #...) in src/app.css')
+	full = [c if len(c) == 7 else '#' + ''.join(2 * x for x in c[1:]) for c in m.groups()]
+	return {'light': '0x' + full[0][1:], 'dark': '0x' + full[1][1:]}
+
+
+def label(slug: str, size: int) -> str:
+	"""Filter that marks a loop nobody has reviewed yet, or '' when it needs no mark."""
+	ex = choreo.EXERCISES[slug]
+	if ex.reviewed:
+		return ''
+	return (f",drawtext=text='ARTIFICIAL MOTION - NEEDS REVIEW':x=(w-tw)/2:y=h*0.97-th:fontsize={size // 30}:fontcolor=white"
+		f":box=1:boxcolor=0xBF616A:boxborderw={size // 70}")
+
+
+# Blend in RGB, then convert and label as sRGB, so a browser shows exactly the page's colour.
+TO_MP4 = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709'
+MP4 = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-movflags', '+faststart']
+
+
+def render(slugs: list[str], size: int, samples: int) -> None:
+	"""Final look: the authored loops on a transparent background, rendered with Cycles on the GPU host."""
+	render_frames(slugs, size, samples)
+	encode(slugs)
+
+
+def proof(slugs: list[str]) -> None:
+	"""The final look of two frames per loop, start and turnaround, on both page colours: to judge light and camera before a full render."""
+	import cv2
+	import numpy as np
+
+	shown = {s: sorted({1, int(np.argmax(choreo.EXERCISES[s].tempo)) + 1} if not choreo.EXERCISES[s].alternate else {1, 43}) for s in slugs}
+	folder = ASSETS / 'authored' / 'proof'
+	render_frames(slugs, 720, 32, folder, shown)
+	for s in slugs:
+		rows = []
+		for colour in page_colours().values():
+			bg = np.array([int(colour[k:k + 2], 16) for k in (6, 4, 2)], float)
+			img = [cv2.imread(str(folder / s / f'{f:04d}.png'), cv2.IMREAD_UNCHANGED).astype(float) for f in shown[s]]
+			rows.append(np.hstack([i[..., :3] * i[..., 3:] / 255 + bg * (1 - i[..., 3:] / 255) for i in img]))
+		cv2.imwrite(str(folder / f'{s}.jpg'), np.vstack(rows))
+		shutil.rmtree(folder / s)
+		print((folder / f'{s}.jpg').relative_to(REPO))
+
+
+def render_frames(slugs: list[str], size: int, samples: int, local: Path | None = None, only: dict[str, list[int]] | None = None) -> None:
+	host = os.environ.get('MOTION_GPU_HOST')
+	if not host:
+		sys.exit('MOTION_GPU_HOST is not set (an ssh alias for the NVIDIA machine; see README.md)')
+	for f in (BODY, EQUIPMENT):
+		need(f, 'the studio render needs the character and the equipment (see README.md)')
+	remote = f"{os.environ.get('MOTION_GPU_DIR') or '~/motion-gpu'}/{'proof' if only else 'render'}"
+	base = ASSETS / 'authored'
+	local = local or base / 'render'
+	local.mkdir(parents=True, exist_ok=True)
+	for s in slugs:
+		shutil.rmtree(local / s, ignore_errors=True)
+
+	def scene(slug: str) -> None:
+		need(base / slug / 'character.npz', f'run: pnpm motion author {slug}')
+		run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
+			'--dir', str(base / slug), '--spec', str(specs.SPECS / f'{slug}.json'), '--body', str(BODY),
+			'--equipment', str(EQUIPMENT), '--size', str(size), '--samples', str(samples),
+			'--studio', str(local / f'{slug}.blend')], quiet=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+		need(local / f'{slug}.blend', 'Blender could not build the scene')
+
+	with ThreadPoolExecutor(4) as pool:
+		list(pool.map(scene, slugs))
+	frames = '--frames ' + ','.join(f'{s}:{f}' for s, fs in only.items() for f in fs) if only else ''
+	print(f'rendering on {host}...', flush=True)
+	run(['ssh', host, f'rm -rf {remote} && mkdir -p {remote}'], quiet=True)
+	run(['rsync', '-a', *(str(local / f'{s}.blend') for s in slugs), str(HERE / 'remote' / 'render.py'), f'{host}:{remote}/'], quiet=True)
+	run(['ssh', host, f"cd {remote} && blender -b --factory-startup -P render.py -- . {frames} | grep --line-buffered '^RENDER'"], quiet=True)
+	run(['rsync', '-a', '--exclude=*.blend', '--exclude=render.py', f'{host}:{remote}/', f'{local}/'], quiet=True)
+
+	for s in slugs:
+		(local / f'{s}.blend').unlink()
+
+
+def encode(slugs: list[str]) -> None:
+	"""Videos from the rendered frames. The frames stay clean: the review label is only added here."""
+	base = ASSETS / 'authored'
+	local = base / 'render'
+
+	def one(slug: str) -> None:
+		first = local / slug / '0001.png'
+		need(first, f'run: pnpm motion render {slug}')
+		size = int.from_bytes(first.read_bytes()[16:20], 'big')  # the PNG's width
+		mark = label(slug, size)
+		frames = ['-framerate', '30', '-i', str(local / slug / '%04d.png')]
+		run(['ffmpeg', '-y', '-v', 'error', *frames, '-vf', f'format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
+			'-row-mt', '1', str(base / slug / 'render.webm')], quiet=True)
+		# Safari doesn't reliably show transparent WebM: the same frames on each theme's page colour.
+		for theme, colour in page_colours().items():
+			run(['ffmpeg', '-y', '-v', 'error', *frames, '-filter_complex',
+				f'color=c={colour}:s={size}x{size}:r=30,format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
+				'-map', '[v]', *MP4, str(base / slug / f'render-{theme}.mp4')], quiet=True)
+
+	with ThreadPoolExecutor(4) as pool:
+		list(pool.map(one, slugs))
+	icons(slugs)
+	print('open in a browser:', review_page(base).relative_to(REPO))
+	publish()
+
+
+def icons(slugs: list[str]) -> bool:
+	"""The flat icon of each exercise for the site's lists (lib/icons.py), drawn from its loop. True when all passed their checks."""
+	from lib import icons as ic
+
+	tools = {'blender': blender_bin(), 'script': HERE / 'blender' / 'icon.py', 'body': BODY, 'equipment': EQUIPMENT}
+
+	def one(slug: str) -> list[str]:
+		if slug not in ic.ICONS:
+			return ['no icon yet: add a view to ICONS in lib/icons.py']
+		loop = ASSETS / 'authored' / slug
+		need(loop / 'character.npz', f'run: pnpm motion author {slug}')
+		return ic.draw(slug, loop / 'icon.webp', loop, **tools)
+
+	with ThreadPoolExecutor(4) as pool:
+		lost = dict(zip(slugs, pool.map(one, slugs)))
+	for slug, problems in lost.items():
+		print(f"{'FAIL' if problems else 'PASS'} icon {slug}", *(f'     - {p}' for p in problems), sep='\n')
+	return not any(lost.values())
+
+
+def publish() -> None:
+	"""Copy every finished loop to the site's static files; the exercise pages show whatever is there (src/lib/fitness/exerciseMotion.ts).
+
+	Unreviewed loops carry a label, so they stay out, and what was published before they needed a review goes."""
+	SITE.mkdir(parents=True, exist_ok=True)
+	wanted = {}
+	for slug, ex in choreo.EXERCISES.items():
+		loop = ASSETS / 'authored' / slug
+		videos = {SITE / f'{slug}{part}': loop / f'render{part}' for part in ('.webm', '-light.mp4', '-dark.mp4')}
+		if ex.reviewed and all(v.exists() for v in videos.values()):
+			wanted |= videos
+			if (loop / 'icon.webp').exists():
+				wanted[SITE / f'{slug}.webp'] = loop / 'icon.webp'
+	for old in set(SITE.iterdir()) - set(wanted):
+		old.unlink()
+	changed = [(to, src) for to, src in wanted.items() if not to.exists() or not filecmp.cmp(src, to, shallow=False)]
+	for to, src in changed:
+		part = to.with_name(f'.{to.name}')  # never a half-written file under the real name
+		shutil.copyfile(src, part)
+		part.replace(to)
+	print(f'{SITE.relative_to(REPO)}: {sum(f.suffix == '.webm' for f in wanted)} exercises, {len(changed)} files updated')
+
+
+def review_page(base: Path) -> Path:
+	"""All transparent clips on the site's page colours, those that need a review first. Video players drop the alpha channel, which
+	leaves hard edges; a browser shows what the site would."""
+	light, dark = (c.replace('0x', '#') for c in page_colours().values())
+	clips = ''.join(f'<figure><video src="{s}/render.webm" autoplay loop muted playsinline></video><figcaption>{s}</figcaption></figure>'
+		for s in sorted(choreo.EXERCISES, key=lambda s: choreo.EXERCISES[s].reviewed) if (base / s / 'render.webm').exists())
+	out = base / 'review.html'
+	out.write_text(f"""<!doctype html><meta charset="utf-8"><title>Exercise loops</title>
+<style>
+body {{ margin: 0; padding: 1rem; background: {dark}; color: #e5e5e5; font: 14px Helvetica, Arial, sans-serif; }}
+body:has(#light:checked) {{ background: {light}; color: #2a2a2a; }}
+main {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }}
+figure {{ margin: 0; text-align: center; }} video {{ width: 100%; }}
+</style>
+<label><input type="checkbox" id="light"> light page</label><main>{clips}</main>
+""")
+	return out
+
+
+def body() -> None:
+	"""Rebuild the character from the purchased ecorche: muscle map, skeleton, skin, baked detail."""
+	src = BODY.parents[1]
+	need(src / 'male_ecorche.OBJ', 'the ecorche files go there (see README.md)')
+	for script in ('segment.py', 'muscles.py', 'bones.py'):
+		run([sys.executable, str(HERE / 'ecorche' / script)])
+	run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'skin.py'), '--',
+		'--src', str(src / 'male_ecorche.OBJ'), '--bones', str(BODY.parent / 'bones.npz'),
+		'--muscles', str(BODY.parent / 'muscles.npz'), '--out', str(BODY.parent), '--bake', '2048'], stdout=subprocess.DEVNULL)
+	run([sys.executable, str(HERE / 'ecorche' / 'plain_head.py')])
+
+
+def look(slug: str, views: list[str], at: list[float], zoom: list[float] | None, contacts: bool) -> None:
+	"""A sheet of stills (one row per view) and what touches what -> motion-assets/authored/<slug>/look.png"""
+	import cv2
+	import numpy as np
+
+	d = ASSETS / 'authored' / slug
+	need(d / 'character.npz', f'run: pnpm motion author {slug}')
+	s = choreo.EXERCISES[slug].tempo
+	count = len(np.load(d / 'motion.npz')['root_pos'])
+	if np.ptp(s) > 1.01 or choreo.EXERCISES[slug].alternate:  # paced by time, not by s
+		frames = [int(a * (count - 1)) + 1 for a in at]
+	else:
+		frames = [int(np.abs(s[:np.argmax(s) + 1] - a).argmin()) + 1 for a in at]
+	out = d / 'look'
+	job = {'dir': str(d), 'spec': str(specs.SPECS / f'{slug}.json'), 'body': str(BODY), 'equipment': str(EQUIPMENT), 'out': str(out), 'size': 560,
+		'shots': [{'view': v, 'frame': f, 'zoom': zoom} for v in views for f in frames], 'contacts': contacts}
+	(d / 'look.json').write_text(json.dumps(job))
+	p = subprocess.run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'look.py'), '--', str(d / 'look.json')], capture_output=True, text=True)
+	(d / 'look.json').unlink()
+	for line in p.stdout.splitlines():
+		if line.startswith('CONTACT'):
+			print(' ', line[8:])
+	stills = [Path(f'{out}-{k:02d}.png') for k in range(len(job['shots']))]
+	if not all(f.exists() for f in stills):
+		sys.exit((p.stdout + p.stderr)[-2000:])
+	if stills:
+		img = [cv2.imread(str(f)) for f in stills]
+		cv2.imwrite(str(d / 'look.png'), np.vstack([np.hstack(img[k:k + len(frames)]) for k in range(0, len(img), len(frames))]))
+		for f in stills:
+			f.unlink()
+		print(' ', (d / 'look.png').relative_to(REPO))
+
+
+def timing() -> None:
+	"""Read the speed of each rep from the tracked clips -> lib/timing.json"""
+	import numpy as np
+
+	from lib import figure, metrics, skeleton, timing as tm
+
+	def own(slug, metric):
+		q, pos = choreo.EXERCISES[slug].pose(np.linspace(0, 1, 61)).solve()
+		return metrics.series(skeleton.fk(q, pos * figure.UNIT, figure.REST)[0], metric)
+
+	found = tm.measure(ASSETS, own)
+	tm.FILE.write_text(json.dumps(found) + '\n')
+	for slug, x in found.items():
+		print(f"  {slug:32} {len(x['s']) / tm.FPS:.1f} s  from {x['clip']}")
 
 
 def check_specs() -> None:
@@ -163,6 +445,21 @@ def main() -> None:
 	p.add_argument('--end', type=float, help='trim end (s)')
 	p.add_argument('--mirror', action='store_true', help='flip horizontally')
 
+	p = sub.add_parser('track', help='a reference clip: trim it and track the person on the GPU host -> motion-assets/<name>/gvhmr.npz')
+	p.add_argument('name', help="by convention yt-<exercise>-<n>")
+	p.add_argument('--src', required=True, help='the clip, e.g. motion-assets/footage/<slug>.mp4')
+	p.add_argument('--start', type=float, help='trim start (s)')
+	p.add_argument('--end', type=float, help='trim end (s)')
+	p = sub.add_parser('measure', help='print the poses at both ends of a rep in a tracked clip')
+	p.add_argument('name')
+	p.add_argument('metric', help='what changes most: elbow_flexion, pelvis_height, hip_flexion, shoulder_elevation, ... (lib/metrics.py)')
+	p = sub.add_parser('look', help='stills of an authored loop and its contacts, while working on it -> look.png')
+	p.add_argument('slug', choices=list(choreo.EXERCISES), metavar='slug')
+	p.add_argument('--views', default='side,fq', help='comma separated: front, back, side, other, fq, bq (from 3/4), top')
+	p.add_argument('--at', default='0,0.5,1', help='moments as s (lunge: share of the loop)')
+	p.add_argument('--zoom', metavar='X,H,HALF', help='metres on the picture; write --zoom=-0.1,0.2,0.3 when it starts with a minus')
+	p.add_argument('--contacts', action='store_true', help='also measure where skin touches equipment (slow)')
+
 	for name, help_ in [('extract', 'GVHMR on the GPU host -> gvhmr.npz'), ('clean', '-> motion.npz, props.json'),
 			('qa', '-> qa.json'), ('preview', '-> preview.mp4, contact.png, motion.glb'),
 			('all', 'extract, clean, qa, preview')]:
@@ -173,14 +470,58 @@ def main() -> None:
 		if name == 'all':
 			p.add_argument('--skip-extract', action='store_true', help='reuse gvhmr.npz')
 
+	p = sub.add_parser('author', help='hand-authored loop from lib/choreo.py -> motion-assets/authored/<slug>/')
+	p.add_argument('slug', choices=['all', *choreo.EXERCISES], metavar='slug', help="an exercise in lib/choreo.py, or 'all'")
+	p.add_argument('--size', type=int, default=720, help='preview size per view (px)')
+	p.add_argument('--no-preview', action='store_true', help='solve and check only')
+
+	p = sub.add_parser('render', help='final look of the authored loops, transparent, on the GPU host -> render.webm')
+	p.add_argument('slug', nargs='+', choices=['all', *choreo.EXERCISES], metavar='slug', help="authored exercises, or 'all'")
+	p.add_argument('--proof', action='store_true', help='only two frames each, to check light and camera -> motion-assets/authored/proof/')
+	p.add_argument('--encode-only', action='store_true', help='reuse the rendered frames, e.g. after a review')
+	p.add_argument('--size', type=int, default=1080)
+	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
+
+	p = sub.add_parser('icons', help='redraw the list icons, check them, then publish (render does this too)')
+	p.add_argument('slugs', nargs='*', help='all exercises by default')
+	sub.add_parser('publish', help='copy the finished loops to static/fitness/motion/ (render does this too)')
+	sub.add_parser('timing', help='speed of each rep from the tracked clips -> lib/timing.json')
 	p = sub.add_parser('synth', help='write a synthetic gvhmr.npz (no GPU needed)')
 	p.add_argument('slug')
 	p.add_argument('--kind', default='squat')
+	sub.add_parser('body', help='rebuild the character from motion-assets/ecorche/')
 	sub.add_parser('check-specs', help='validate every spec')
 
 	a = ap.parse_args()
 	if a.stage == 'check-specs':
 		return check_specs()
+	if a.stage == 'icons':
+		passed = icons(a.slugs or list(choreo.EXERCISES))
+		publish()
+		sys.exit(0 if passed else 1)
+	if a.stage == 'publish':
+		return publish()
+	if a.stage == 'track':
+		ingest(a.name, a.src, a.start, a.end, False)
+		return extract(a.name)
+	if a.stage == 'measure':
+		from lib import measure
+		return print(measure.describe(ASSETS / a.name, a.metric))
+	if a.stage == 'look':
+		zoom = [float(x) for x in a.zoom.split(',')] if a.zoom else None
+		return look(a.slug, a.views.split(','), [float(x) for x in a.at.split(',')], zoom, a.contacts)
+	if a.stage == 'timing':
+		return timing()
+	if a.stage == 'body':
+		return body()
+	if a.stage == 'render':
+		slugs = list(choreo.EXERCISES) if 'all' in a.slug else a.slug
+		if a.proof:
+			return proof(slugs)
+		return encode(slugs) if a.encode_only else render(slugs, a.size, a.samples)
+	if a.stage == 'author':
+		slugs = list(choreo.EXERCISES) if a.slug == 'all' else [a.slug]
+		sys.exit(0 if author(slugs, a.size, not a.no_preview) else 1)
 	if a.stage == 'synth':
 		synth.write(clip_dir(a.slug) / 'gvhmr.npz', a.kind)
 		print(f'{a.slug}: wrote synthetic gvhmr.npz')

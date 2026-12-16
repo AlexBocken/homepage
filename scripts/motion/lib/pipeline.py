@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import cycle, filters, ground, ik, props, qa, skeleton
+from . import character, choreo, cycle, figure, filters, ground, ik, muscles, props, qa, rig, skeleton
 
 FPS = 30.0
 
@@ -98,6 +98,29 @@ def run_clean(out_dir: Path, spec: dict) -> dict:
 	return m
 
 
+def run_author(out_dir: Path, slug: str, spec: dict) -> dict:
+	"""A hand-authored loop (lib/choreo.py) in the same files as a cleaned clip."""
+	a = choreo.build(slug)
+	q, pos, rest = a['local_q'], a['root_pos'], figure.REST
+	joints, _ = skeleton.fk(q, pos, rest)
+	standing = spec.get('ground', {}).get('mode', 'feet') == 'feet'
+	m = {
+		'local_q': q, 'root_pos': pos, 'rest_joints': rest, 'joints': joints, 'fps': FPS,
+		'contacts': ground.foot_contacts(joints, FPS) if standing else np.zeros((len(q), 2), bool),
+		'cut': {'kind': 'authored', 'start': 0, 'end': len(q), 'frames': len(q), 'reps': [None] * a['reps'],
+			'miss_cm': a['miss_cm'], 'references': a['references'],
+			'derived': choreo.EXERCISES[slug].derived, 'reviewed': choreo.EXERCISES[slug].reviewed},
+	}
+	# This body is thicker than the one a spec assumes.
+	spec = {**spec, 'props': [{'pad_gap_m': figure.PAD_GAP[p['type']], **p} if p['type'] in figure.PAD_GAP else p
+		for p in spec.get('props', [])]}
+	save_motion(out_dir, m)
+	np.savez_compressed(out_dir / 'character.npz', **character.pose(q, pos, choreo.EXERCISES[slug].grip))
+	(out_dir / 'muscles.json').write_text(json.dumps(muscles.worked(slug)) + '\n')
+	(out_dir / 'props.json').write_text(json.dumps(props.place_all(spec, joints, rig.BACK_OFFSET, a['palms'], a['thumbs'], rig.BACK_LIFT)) + '\n')
+	return m
+
+
 def run_qa(out_dir: Path, spec: dict) -> dict:
 	m = load_motion(out_dir)
 	placed = json.loads((out_dir / 'props.json').read_text())
@@ -105,6 +128,8 @@ def run_qa(out_dir: Path, spec: dict) -> dict:
 	extra = {'rep_count': float(len(cut['reps']))}
 	if 'fk_error_cm' in cut:
 		extra['fk_error_cm'] = cut['fk_error_cm']
+	if 'miss_cm' in cut:
+		extra['reach_miss_cm'] = max(cut['miss_cm'].values())
 	report = qa.evaluate(spec, m['local_q'], m['root_pos'], m['rest_joints'], m['fps'], m['contacts'], placed, extra)
 	report['cut'] = cut
 	(out_dir / 'qa.json').write_text(json.dumps(report, indent='\t') + '\n')

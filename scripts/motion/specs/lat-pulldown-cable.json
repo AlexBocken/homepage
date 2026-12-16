@@ -1,0 +1,26 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lat-pulldown-cable",
+	"title": "Lat Pulldown",
+	"notes": "Seated, thighs under the roller, wide overhand grip, bar to the upper chest. Film from the side.",
+	"views": ["side", "back"],
+	"ground": { "mode": "feet" },
+	"props": [
+		{ "type": "lat_bar" },
+		{ "type": "seat" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "lat_bar", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "lat_bar", "max_cm": 10 }
+	],
+	"cycle": { "type": "rep", "driver": "elbow_flexion", "start": "min" },
+	"checks": [
+		{ "metric": "elbow_flexion", "agg": "min", "max": 30, "level": "warn", "why": "Full stretch at the top" },
+		{ "metric": "elbow_flexion", "agg": "max", "min": 100, "why": "Bar reaches the chest" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 30, "level": "warn", "why": "Leans back a little, no more" },
+		{ "metric": "wrist_height", "agg": "range", "min": 0.35, "why": "Full range of motion" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "level": "warn", "why": "Even left/right" },
+		{ "metric": "foot_slide_cm", "max": 2, "why": "Feet stay planted" },
+		{ "metric": "duration_s", "min": 1.5, "max": 6, "level": "warn", "why": "A plausible rep tempo" }
+	]
+}

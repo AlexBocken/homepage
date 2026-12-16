@@ -1,0 +1,24 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lunge-dumbbell",
+	"catalogId": "exr_41n2hYXWwoxiUk57",
+	"title": "Dumbbell Reverse Lunge",
+	"notes": "Alternating reverse lunge. Film from the side. Back knee to just above the floor, front shin near vertical, trunk upright.",
+	"views": ["side", "front"],
+	"ground": { "mode": "feet" },
+	"props": [
+		{ "type": "dumbbell", "name": "dumbbell_left", "side": "left" },
+		{ "type": "dumbbell", "name": "dumbbell_right", "side": "right" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "dumbbell_left", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "dumbbell_right", "max_cm": 10 }
+	],
+	"cycle": { "type": "rep", "driver": "pelvis_height", "start": "max", "min_range": 0.2 },
+	"checks": [
+		{ "metric": "knee_flexion", "agg": "max", "min": 85, "why": "Both knees reach about 90 degrees" },
+		{ "metric": "pelvis_height", "agg": "range", "min": 0.3, "why": "Full depth" },
+		{ "metric": "trunk_lean", "agg": "max", "max": 25, "level": "warn", "why": "Trunk stays upright" },
+		{ "metric": "foot_slide_cm", "max": 3, "level": "warn", "why": "Planted feet stay planted" }
+	]
+}

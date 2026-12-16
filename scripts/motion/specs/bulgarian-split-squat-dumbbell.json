@@ -1,0 +1,77 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "bulgarian-split-squat-dumbbell",
+	"catalogId": "exr_41n2hpLLs1uU5atr",
+	"title": "Dumbbell Bulgarian Split Squat",
+	"notes": "Rear instep on a bench, front thigh to parallel, trunk slightly forward.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "foot_bench",
+			"name": "bench",
+			"side": "right",
+			"pad_gap_m": 0.029
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_right",
+			"side": "right"
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_wrist",
+			"prop": "dumbbell_left",
+			"max_cm": 10
+		},
+		{
+			"joint": "right_wrist",
+			"prop": "dumbbell_right",
+			"max_cm": 10
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "max",
+		"min_range": 0.2
+	},
+	"checks": [
+		{
+			"metric": "knee_flexion_l",
+			"agg": "max",
+			"min": 85,
+			"why": "Front thigh reaches parallel"
+		},
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.3,
+			"why": "Full depth"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "max",
+			"max": 35,
+			"why": "Trunk stays fairly upright",
+			"level": "warn"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Front foot stays planted",
+			"level": "warn"
+		}
+	]
+}

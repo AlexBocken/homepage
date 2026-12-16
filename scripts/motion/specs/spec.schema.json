@@ -46,22 +46,30 @@
 				"additionalProperties": false,
 				"required": ["type"],
 				"properties": {
-					"type": { "enum": ["barbell", "bar", "bench", "cable"] },
+					"type": { "enum": ["barbell", "bar", "bench", "cable", "dumbbell", "parallel_bars", "lat_bar", "seat", "cable_bar", "sloped_bench", "foot_bench", "back_bench", "step", "mat"] },
 					"name": { "type": "string", "description": "Defaults to the type; must be unique." },
 					"anchor": {
 						"enum": ["palms", "upper_back"],
 						"description": "barbell: what it follows each frame."
 					},
-					"side": { "enum": ["left", "right"], "description": "cable: which hand." },
+					"side": { "enum": ["left", "right"], "description": "cable, dumbbell: which hand. foot_bench: which foot." },
 					"pulley": { "enum": ["high", "mid", "low"], "description": "cable: pulley height." },
 					"spread_m": { "type": "number", "description": "cable: pulley distance from the midline." },
 					"length": { "type": "number" },
 					"width": { "type": "number" },
-					"pad_gap_m": { "type": "number", "description": "bench: distance from the pelvis/spine3 joints down to the pad." }
+					"slope_deg": { "type": "number", "description": "sloped_bench: how steeply it rises towards +z." },
+					"ends_m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "sloped_bench: where the pad ends, along the slope from the pelvis; the low end first." },
+					"seat_m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "sloped_bench: a level seat, from and to, in front of the pelvis." },
+					"height_m": { "type": "number", "description": "step: its height." },
+					"shift_m": { "type": "number", "description": "back_bench: how far its middle is in front of the upper spine." },
+					"upright": { "type": "boolean", "description": "dumbbell: one, held upright in both hands." },
+					"rollers": { "type": "boolean", "description": "sloped_bench: leg rollers." },
+					"pad_gap_m": { "type": "number", "description": "bench, seat: distance from the pelvis (bench: or spine3) joint down to the pad." }
 				},
 				"allOf": [
 					{ "if": { "properties": { "type": { "const": "barbell" } } }, "then": { "required": ["anchor"] } },
-					{ "if": { "properties": { "type": { "const": "cable" } } }, "then": { "required": ["side", "name"] } }
+					{ "if": { "properties": { "type": { "const": "cable" } } }, "then": { "required": ["side", "name"] } },
+					{ "if": { "properties": { "type": { "const": "dumbbell" } } }, "then": { "required": ["side", "name"] } }
 				]
 			}
 		},

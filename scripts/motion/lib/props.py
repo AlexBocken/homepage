@@ -15,15 +15,22 @@ import numpy as np
 from .skeleton import J
 
 BARBELL_LENGTH = 2.2
+PLATE_RADIUS = 0.225
 # The bar sits in the palm, a little past the wrist joint along the forearm.
 PALM_OFFSET = 0.05
+# How far a bar on the upper back sits behind the spine joints.
+BACK_OFFSET = 0.09
+# And how far above the middle between neck and upper spine joint.
+BACK_LIFT = 0.02
 
 
 def _unit(v):
 	return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 
-def _palm(j, side):
+def _palm(j, side, palms=None):
+	if palms is not None:
+		return palms[0 if side == 'left' else 1]
 	w = j[:, J[f'{side}_wrist']]
 	e = j[:, J[f'{side}_elbow']]
 	return w + PALM_OFFSET * _unit(w - e)
@@ -36,31 +43,32 @@ def _torso_frame(j):
 	return lateral, up, forward
 
 
-def anchor_point(j: np.ndarray, anchor: str) -> tuple[np.ndarray, np.ndarray]:
+def anchor_point(j: np.ndarray, anchor: str, back: float = BACK_OFFSET, palms=None, lift: float = BACK_LIFT) -> tuple[np.ndarray, np.ndarray]:
 	"""(T, 3) position and (T, 3) bar axis for a named anchor."""
 	if anchor == 'palms':
-		l, r = _palm(j, 'left'), _palm(j, 'right')
+		l, r = _palm(j, 'left', palms), _palm(j, 'right', palms)
 		return (l + r) / 2.0, _unit(l - r)
 	if anchor == 'upper_back':
 		# High-bar position: across the traps, just behind and below the neck joint.
 		lateral, up, forward = _torso_frame(j)
 		base = (j[:, J['neck']] + j[:, J['spine3']]) / 2.0
-		return base - 0.09 * forward + 0.02 * up, lateral
+		return base - back * forward + lift * up, lateral
 	raise ValueError(f'unknown anchor {anchor!r}')
 
 
-def place(prop: dict, j: np.ndarray) -> dict:
+def place(prop: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarray | None = None, thumbs: np.ndarray | None = None,
+		lift: float = BACK_LIFT) -> dict:
 	kind = prop['type']
 	name = prop.get('name', kind)
 	if kind == 'barbell':
-		pos, axis = anchor_point(j, prop['anchor'])
+		pos, axis = anchor_point(j, prop['anchor'], back, palms, lift)
 		return {'name': name, 'type': kind, 'follow': True, 'length': BARBELL_LENGTH,
 			'pos': pos.tolist(), 'axis': axis.tolist()}
 	if kind == 'bar':
 		# A fixed bar (pull-up): where the palms are at their highest, axis left-right.
-		pos, _ = anchor_point(j, 'palms')
+		pos, _ = anchor_point(j, 'palms', palms=palms)
 		i = int(np.argmax(pos[:, 1]))
-		center = pos[i] + np.array([0.0, 0.02, 0.0])
+		center = pos[i] + np.array([0.0, 0.02 if palms is None else 0.0, 0.0])
 		return {'name': name, 'type': kind, 'follow': False, 'length': float(prop.get('length', 1.2)),
 			'pos': center.tolist(), 'axis': [1.0, 0.0, 0.0]}
 	if kind == 'bench':
@@ -78,20 +86,98 @@ def place(prop: dict, j: np.ndarray) -> dict:
 		return {'name': name, 'type': kind, 'follow': False, 'top_y': top, 'length': length,
 			'width': float(prop.get('width', 0.3)), 'pos': [float(center[0]), top, float(center[2])],
 			'dir': d.tolist()}
+	if kind == 'sloped_bench':
+		# A pad rising towards +z, under the back (feet up) or the chest (head up). With rollers, the legs hook in:
+		# one behind the knees, one over the ankles.
+		a = np.radians(prop['slope_deg'])
+		along, normal = np.array([0.0, np.sin(a), np.cos(a)]), np.array([0.0, np.cos(a), -np.sin(a)])
+		pel = j[:, J['pelvis']].mean(axis=0) * [0, 1, 1]
+		pos = pel - prop['pad_gap_m'] * normal
+		out = {'name': name, 'type': kind, 'follow': False, 'pos': pos.tolist(), 'along': along.tolist(), 'normal': normal.tolist(),
+			'ends': [float(x) for x in prop['ends_m']], 'width': float(prop.get('width', 0.3)), 'rollers': []}
+		if prop.get('seat_m'):  # a level seat in front of the backrest, under the pelvis
+			out['seat'] = float(pel[1] - 0.168), [float(pel[2] + x) for x in prop['seat_m']]
+		if prop.get('rollers'):
+			knee, ankle = (((j[:, J[f'left_{n}']] + j[:, J[f'right_{n}']]) / 2).mean(axis=0) * [0, 1, 1] for n in ('knee', 'ankle'))
+			shin = _unit(ankle - knee)
+			front = np.array([0.0, shin[2], -shin[1]]) * np.sign(shin[2])
+			out['rollers'] = [(knee + 0.10 * shin - 0.115 * front).tolist(), (ankle - 0.06 * shin + 0.10 * front).tolist()]
+		return out
+	if kind == 'foot_bench':
+		# A flat bench standing across, behind the body, with one instep on it.
+		ankle = j[:, J[f"{prop['side']}_ankle"]].mean(axis=0)
+		# The front edge is just behind the ankle, or the shin would pass through it at the bottom.
+		top, middle = float(ankle[1] - prop['pad_gap_m']), float(ankle[2] - 0.185)
+		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': top, 'length': float(prop.get('length', 1.2)), 'width': 0.3,
+			'pos': [float(ankle[0]), top, middle], 'dir': [1.0, 0.0, 0.0]}
+	if kind == 'back_bench':
+		# A flat bench standing across, under the shoulder blades.
+		back = j[:, J['spine3']].mean(axis=0)
+		top = float(j[:, J['spine3'], 1].min() - prop['pad_gap_m'])
+		return {'name': name, 'type': 'bench', 'follow': False, 'top_y': top, 'length': float(prop.get('length', 1.2)), 'width': 0.3,
+			'pos': [0.0, top, float(back[2] + prop.get('shift_m', 0.0))], 'dir': [1.0, 0.0, 0.0]}
+	if kind == 'step':
+		# A block whose edge is under the balls of the feet, the heels behind it in the air.
+		ball = (j[:, J['left_foot']] + j[:, J['right_foot']]).mean(axis=0) / 2
+		return {'name': name, 'type': kind, 'follow': False, 'top_y': float(prop['height_m']), 'pos': [0.0, 0.0, float(ball[2])], 'width': float(prop.get('width', 0.6))}
+	if kind == 'mat':
+		pel = j[:, J['pelvis']].mean(axis=0)
+		return {'name': name, 'type': kind, 'follow': False, 'pos': [0.0, 0.0, float(pel[2])], 'ends': [float(x) for x in prop['ends_m']], 'width': float(prop.get('width', 0.62))}
 	if kind == 'cable':
 		# One cable per side: a fixed pulley, a handle in the palm, the cable between.
 		side = prop['side']
-		palm = _palm(j, side)
+		palm = _palm(j, side, palms)
 		sign = 1.0 if side == 'left' else -1.0
 		height = {'high': 2.2, 'mid': 1.2, 'low': 0.15}[prop.get('pulley', 'high')]
 		pulley = np.array([sign * float(prop.get('spread_m', 1.3)), height, float(palm[:, 2].mean())])
 		return {'name': name, 'type': kind, 'follow': True, 'side': side,
 			'pulley': pulley.tolist(), 'pos': palm.tolist()}
+	if kind == 'dumbbell' and prop.get('upright'):
+		# One dumbbell in both hands, hanging upright from its upper end.
+		l, r = _palm(j, 'left', palms), _palm(j, 'right', palms)
+		up = _unit(j[:, J['neck']] - j[:, J['pelvis']]) + np.array([0.0, 1.5, 0.0])
+		up = _unit(up)
+		return {'name': name, 'type': kind, 'follow': True, 'side': 'left', 'pos': ((l + r) / 2 - 0.075 * up).tolist(), 'axis': up.tolist()}
+	if kind == 'dumbbell':
+		# In one hand, the handle along the thumb; fore-aft (neutral grip) when the hand's turn isn't known.
+		palm = _palm(j, prop['side'], palms)
+		axis = np.broadcast_to([0.0, 0.0, 1.0], palm.shape)
+		if thumbs is not None:
+			axis = thumbs[0 if prop['side'] == 'left' else 1]
+			# A handle has no front end: take the direction that stays away from -x, where its rotation is undefined.
+			axis = axis if axis[:, 0].min() >= (-axis[:, 0]).min() else -axis
+		return {'name': name, 'type': kind, 'follow': True, 'side': prop['side'],
+			'pos': palm.tolist(), 'axis': axis.tolist()}
+	if kind == 'parallel_bars':
+		# Fixed dip bars under the hands' average position, running fore-aft.
+		l, r = _palm(j, 'left', palms).mean(axis=0), _palm(j, 'right', palms).mean(axis=0)
+		half = float((l[0] - r[0]) / 2.0)
+		return {'name': name, 'type': kind, 'follow': False, 'length': float(prop.get('length', 0.6)),
+			'half_width': half, 'pos': ((l + r) / 2.0).tolist(), 'axis': [0.0, 0.0, 1.0]}
+	if kind == 'lat_bar':
+		# A bar in the palms on one cable, under a pulley above its average position.
+		pos, axis = anchor_point(j, 'palms', palms=palms)
+		pulley = [0.0, float(pos[:, 1].max()) + 0.35, float(pos[:, 2].mean())]
+		return {'name': name, 'type': kind, 'follow': True, 'length': float(prop.get('length', 1.1)),
+			'pulley': pulley, 'pos': pos.tolist(), 'axis': axis.tolist()}
+	if kind == 'cable_bar':
+		# A straight bar in the palms on a cable from a low pulley in front.
+		pos, axis = anchor_point(j, 'palms', palms=palms)
+		return {'name': name, 'type': kind, 'follow': True, 'length': float(prop.get('length', 0.9)),
+			'pulley': [0.0, 0.14, 0.95], 'pos': pos.tolist(), 'axis': axis.tolist()}
+	if kind == 'seat':
+		# A machine seat under the pelvis, with a roller holding the thighs down.
+		pel = j[:, J['pelvis']].mean(axis=0)
+		thigh = (j[:, J['left_knee']] + j[:, J['right_knee']]).mean(axis=0) / 2.0
+		return {'name': name, 'type': kind, 'follow': False, 'top_y': float(pel[1] - prop.get('pad_gap_m', 0.11)),
+			'pos': pel.tolist(), 'roller': (thigh + np.array([0.0, 0.115, -0.07])).tolist()}
 	raise ValueError(f'unknown prop type {kind!r}')
 
 
-def place_all(spec: dict, j: np.ndarray) -> list[dict]:
-	return [place(p, j) for p in spec.get('props', [])]
+def place_all(spec: dict, j: np.ndarray, back: float = BACK_OFFSET, palms: np.ndarray | None = None, thumbs: np.ndarray | None = None,
+		lift: float = BACK_LIFT) -> list[dict]:
+	"""palms: (2, T, 3) exact grip points, when they are known; otherwise they're guessed from the forearms."""
+	return [place(p, j, back, palms, thumbs, lift) for p in spec.get('props', [])]
 
 
 def _dist_to_line(p, center, axis):
@@ -105,17 +191,21 @@ def contact_distance_cm(contact: dict, placed: list[dict], j: np.ndarray) -> np.
 	if prop is None:
 		raise KeyError(f"contact names unknown prop {contact['prop']!r}")
 	pt = j[:, J[contact['joint']]]
-	if prop['type'] in ('barbell', 'bar'):
+	if prop['type'] in ('barbell', 'bar', 'lat_bar', 'cable_bar', 'dumbbell', 'parallel_bars'):
 		center = np.asarray(prop['pos'], float)
 		axis = _unit(np.asarray(prop['axis'], float))
+		if prop['type'] == 'parallel_bars':
+			center = center + np.array([prop['half_width'] * (1.0 if contact['joint'].startswith('left') else -1.0), 0.0, 0.0])
 		if center.ndim == 1:
 			center = np.broadcast_to(center, pt.shape)
 		if axis.ndim == 1:
 			axis = np.broadcast_to(axis, pt.shape)
 		return _dist_to_line(pt, center, axis) * 100.0
-	if prop['type'] == 'bench':
+	if prop['type'] in ('bench', 'seat', 'step'):
 		# Height above the pad (the joint is inside the body, so some gap is expected).
 		return np.abs(pt[:, 1] - prop['top_y']) * 100.0
+	if prop['type'] == 'sloped_bench':
+		return np.abs((pt - np.asarray(prop['pos'])) @ np.asarray(prop['normal'])) * 100.0
 	if prop['type'] == 'cable':
 		return np.linalg.norm(pt - np.asarray(prop['pos']), axis=-1) * 100.0
 	raise ValueError(prop['type'])

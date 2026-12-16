@@ -1,5 +1,10 @@
 # Exercise motion pipeline
 
+- **[A new exercise, from a video to the site](docs/new-exercise.md)**: start here. The whole workflow, step by step.
+- **[Exercise icons](docs/icons.md)**: how to get a good one, and what not to try again.
+
+This page is the reference: every command, how the parts work, and the one-time setup.
+
 Filmed exercise clip → clean, seamlessly looping, QA-checked motion on the SMPL-X
 body skeleton → preview video + `motion.glb`. This is phase 1 of the exercise
 animations. Phase 2 moves this motion onto our own character, and phase 3 shows it
@@ -12,6 +17,16 @@ pnpm motion clean   <slug>      # smooth, ground, IK, cut loop -> motion.npz, pr
 pnpm motion qa      <slug>      # spec checks                  -> qa.json   (exit 1 on fail)
 pnpm motion preview <slug>      # Blender + ffmpeg             -> preview.mp4, contact.png, motion.glb
 pnpm motion all     <slug>      # extract .. preview  (--skip-extract to reuse gvhmr.npz)
+pnpm motion author  <slug|all>  # hand-authored loops (lib/choreo.py), no clip needed -> authored/<slug>/
+pnpm motion track   <name> --src clip.mp4     # a reference clip: trim it and track the person -> <name>/gvhmr.npz
+pnpm motion measure <name> <metric>           # the poses at both ends of a rep in a tracked clip
+pnpm motion timing              # the speed of each rep from the tracked clips -> lib/timing.json
+pnpm motion look    <slug> [--contacts]       # stills while working on a loop, and what touches what -> look.png
+pnpm motion render  <slug|all>  # final look, transparent background, on the GPU host -> authored/<slug>/render.webm
+pnpm motion render  <slug> --proof            # two frames of it, to judge light and camera
+pnpm motion icons   [slug...]   # flat icons for the site's lists
+pnpm motion publish             # copy finished loops and icons to static/fitness/motion/
+pnpm motion body               # rebuild the character from the ecorche model -> ecorche/build/
 pnpm motion synth   <slug>      # synthetic gvhmr.npz, no GPU or clip needed (squat only)
 pnpm motion check-specs
 pnpm motion:test
@@ -36,13 +51,72 @@ Conventions:
 - `local_q[:, 0]` is the global orientation.
 - `root_pos` is the pelvis joint's world position.
 
+## Authored loops and the character
+
+`author` doesn't clean a clip. It builds the loop from key poses in `lib/choreo.py`,
+measured from GVHMR estimates of reference clips. `lib/rig.py` solves arms and legs
+exactly, so hands stay on the bar and planted feet stay put. Output goes to
+`motion-assets/authored/<slug>/`, next to a filmed version, not over it.
+
+The character is Chris Fischer's "Male Ecorche" (purchased; keep the files out of git).
+Its OBJ and `diffuse.jpeg` belong in `motion-assets/ecorche/`, which is gitignored.
+`pnpm motion body` turns them into `ecorche/build/`:
+- `ecorche/segment.py` and `muscles.py` split the body into the site's muscle groups, from
+  the flat colours of the texture -> `muscles.png`, an index map.
+- `blender/skin.py` reduces the mesh to 50k triangles, skins it and bakes a normal map.
+  It also gives it a plain mannequin head, a flat shape for each glute (blended in as the hip
+  bends, videos only) and elbows with a sharp crease inside and a round outside.
+- `ecorche/plain_head.py` clears the head's baked detail.
+
+Equipment: `blender/equipment.py` fits the machines of `motion-assets/equipment/source/equipment.blend`
+(gitignored, textures unused) to the body: bench with rack, lat pulldown, dip station, dumbbells and
+cable towers. The barbell, the pull-up rig, the sloped benches, step and mat are modelled in code. Without that file the preview
+falls back to plain shapes.
+
+`lib/figure.py` holds its joints and `HEIGHT` (1.85 m; equipment keeps its real size).
+`lib/character.py` adds twist and elbow helpers and gripping fingers. The highlighted muscles are
+`target` (the site's blue) and `secondaryMuscles` (a lighter blue) from `src/lib/data/exercises.ts`.
+
+`render` is the final look (`blender/studio.py`): a white floor and surroundings light the
+body but are hidden from the camera, so it floats on a transparent background. The laptop
+builds the scenes, and Cycles renders them on the GPU host (`sudo pacman -S blender` there).
+`ANGLES` sets the camera where the default view hides the working muscles. Next to `render.webm`
+it writes `render-light.mp4` and `render-dark.mp4` for Safari, which doesn't reliably show
+transparent WebM: the same frames on the page colours of `app.css` (`--color-bg-primary`). Check the clips in
+a browser with `authored/review.html`: video players ignore the transparency.
+
+**Icons.** `pnpm motion icons [slug...]` draws the flat icon the exercise lists show: `blender/icon.py` renders
+which part each pixel shows and its depth, and `lib/icons.py` cuts a gap wherever something stands clear in
+front of something else. `ICONS` there holds the view, the moment and what is exaggerated; a new exercise
+needs an entry. The checks compare the icon with the render and report what got lost (a bar eaten by the gaps
+around it, say). They can't tell whether it looks good. The file is a sprite of two masks, figure and
+equipment, which the site colours per theme.
+
+**On the site.** `render` draws the icons too and ends with `publish`: every reviewed loop is copied to `static/fitness/motion/`
+(gitignored; `scripts/deploy.sh` ships it with the rest of `static/`). The exercise pages show whatever is
+there: `virtual:exercise-motion` (vite.config.ts) lists the folder with content hashes, so a re-rendered
+loop gets a new URL and no list has to be kept. After a fresh clone, `pnpm motion publish` fills the folder
+again from `motion-assets/authored/`. WebKit gets the MP4s, everyone else the WebM
+(`src/lib/fitness/exerciseMotion.ts`).
+
+**Derived loops.** Those made with `_derived` in `lib/choreo.py` vary another exercise's motion
+by hand, with no footage behind them. Their videos carry the label "ARTIFICIAL MOTION - NEEDS
+REVIEW" until the entry gets `reviewed=True`; then `pnpm motion render <slug> --encode-only`
+writes clean videos from the same frames.
+
+**Timing.** `pnpm motion timing` measures how fast each rep moves in its tracked clip (`CLIPS` in
+`lib/timing.py`) and writes `lib/timing.json`: s is solved so that the same joint angle moves at the
+same speed in our body. Derived exercises use the pace of the one they come from. The lunge has a
+timeline of its own in `choreo.py`, because hips, feet and trunk don't move in step there. A breath
+and a slightly trailing head keep the body from freezing between reps.
+
 ## Specs
 
 `specs/<slug>.json` holds everything the pipeline needs that the clip itself
 doesn't tell it, validated by `specs/spec.schema.json`:
 - views
 - ground mode (`feet`, or `lowest` for a dead hang)
-- props and how they're anchored (`barbell` on `palms` or `upper_back`, a fixed `bar`, `bench`, `cable` per side)
+- props and how they're anchored (the table in [docs/new-exercise.md](docs/new-exercise.md))
 - contacts
 - the cycle (`rep` with a driver metric and start extreme, or `hold`)
 - checks on any metric in `lib/metrics.py`, or on the scalars `foot_slide_cm`, `seam_ratio`, `seam_root_cm`, `penetration_cm`, `duration_s`, `jerk` and `rep_count`

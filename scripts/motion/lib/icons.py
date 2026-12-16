@@ -1,0 +1,216 @@
+"""Exercise icons for lists: a flat figure, its equipment in a second colour, recognisable at 56 px.
+
+blender/icon.py renders which part every pixel shows and how deep it lies. Here a gap is cut wherever
+something stands clear in front of something else: that is what makes a flat figure readable. The gap
+follows the depth, so it swells and runs out by itself.
+
+The result is a sprite of two masks side by side, figure and equipment, which the site fills with
+its own colours (ExerciseThumbnail.svelte), so one file serves the light and the dark theme.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from . import choreo, pipeline, rig, spec as specs
+
+GAP = 17  # pixels of 1024
+STANDS_CLEAR = 0.07  # metres
+HANDS = 0.14  # as in blender/icon.py
+SPRITE = 256
+PARTS = {1: 'head', 2: 'torso', 3: 'left arm', 4: 'right arm', 5: 'left leg', 6: 'right leg', 8: 'bar', 9: 'plates', 10: 'equipment'}
+BAR, PLATES = 8, 9
+
+# Barbell seen from the front or at an angle. join: no gap between bar and plates, where it would eat the bar.
+FRONT = {'plates_at': 0.5, 'bar': 2.4, 'thick': 1.6, 'end': 0.4}
+ANGLED = {'plates_at': 0.56, 'bar': 2.4, 'end': 0.4, 'join': True}
+RIG = {'tuck': True, 'margin': 1.15, 'hide': ['rig_post', 'rig_arm', 'rig_stay', 'rig_foot', 'rig_brace', 'rig_tie', 'rig_top']}
+TORSO = {'cut': 0.93}
+DUMBBELLS = {'dumbbell': 1.35}
+
+# view: direction to the camera (Blender axes; the body faces -Y, its left is +X). at: the moment, as s on the
+# way out, or {'frame': n}. Everything else is an option of blender/icon.py. ok: what the checks may find missing,
+# after somebody has looked: mostly a far limb that the near one almost hides.
+ICONS: dict[str, dict] = {
+	'squat-barbell': {'view': (0, -1, 0.08), 'at': {'frame': 47}, **FRONT},
+	'bench-press-barbell': {'view': (1, -0.35, 0.25), 'at': {'frame': 1}, **ANGLED},
+	'bench-press-close-grip-barbell': {'view': (1, -0.75, 0.25), 'at': {'frame': 1}, **ANGLED},
+	'bench-press-dumbbell': {'view': (1, -0.5, 0.25), 'at': 0.45},
+	'deadlift-barbell': {'view': (0, -1, 0.10), 'at': 0.1, **FRONT},
+	'romanian-deadlift-barbell': {'view': (1, -0.7, 0.12), **ANGLED},
+	'romanian-deadlift-dumbbell': {'view': (1, -0.55, 0.12)},
+	'bent-over-row-barbell': {'view': (0.6, -1, 0.12), **ANGLED},
+	'overhead-press-barbell': {'view': (0, -1, 0.04), 'at': 0.9, **FRONT, 'plates_at': 0.6, 'bar': 2.2, **TORSO},
+	'overhead-press-dumbbell': {'view': (0, -1, 0.04), 'at': 0.5, **DUMBBELLS, **TORSO},
+	'bicep-curl-barbell': {'view': (0.6, -1, 0.10), 'at': 0.75, **ANGLED, 'plates_at': 0.5, 'bar': 2.2, **TORSO},
+	'bicep-curl-dumbbell': {'view': (0.6, -1, 0.10), 'at': 0.75, **DUMBBELLS, **TORSO},
+	'hammer-curl-dumbbell': {'view': (0.6, -1, 0.10), 'at': 0.75, **DUMBBELLS, **TORSO},
+	'cable-curl': {'view': (0.75, -1, 0.08), 'at': 0.75, 'hide': ['tower', 'low'], 'keep': ['tower_cable'], 'cable': 6, 'fit': 'body', 'margin': 1.35,
+		'grow': 0.016, 'shorten': 0.62, 'cut': 0.80},
+	'lunge-dumbbell': {'view': (1, -0.35, 0.08), 'at': {'frame': 127}},
+	'bulgarian-split-squat-dumbbell': {'view': (1, -0.22, 0.08), 'bench_length': 0.55, **DUMBBELLS, 'ok': ['right arm']},
+	'chest-dip': {'view': (0.8, -1, 0.08), 'hide': ['dip_frame', 'dip_pads'], 'grow': 0.012},
+	'tricep-dip': {'view': (1, -0.15, 0.06), 'hide': ['dip_frame', 'dip_pads'], 'grow': 0.012, 'ok': ['right leg']},
+	# Told apart by the arms: flat and wide here, a right angle at the elbow from the side there.
+	'pull-up': {'view': (0.6, -1, 0.15), 'at': {'frame': 33}, 'bar': 2.6, 'rig_width': 0.8, **RIG},
+	'chin-up': {'view': (1, 0, 0.03), 'at': 0.6, 'bar': 4.2, **RIG},
+	'lat-pulldown-cable': {'view': (0.55, 1, 0.10), 'at': 0.35, 'hide': ['lat_frame', 'lat_stack', 'lat_run', 'lat_lifted', 'lat_hoist', 'lat_seat', 'lat_roller'],
+		'cable': 7, 'fit': 'body', 'margin': 1.6, 'grow': 0.012, 'cut': 0.62},
+	'cable-crossover': {'view': (0, -1, 0.05), 'at': 0.75, 'hide': ['cable_left', 'cable_right', 'crossover'],
+		'keep': ['cable_left_cable', 'cable_right_cable', 'cable_left_handle', 'cable_right_handle'], 'cable': 7, 'fit': 'body', 'margin': 1.75, **TORSO},
+	'incline-bench-press-barbell': {'view': (1, -0.5, 0.22), 'at': {'frame': 1}, **ANGLED},
+	'skullcrusher-dumbbell': {'view': (1, -0.35, 0.20), 'at': 0.75},
+	'calf-raise-standing': {'view': (1, -0.12, 0.04), 'top': 0.95, 'ok': ['right leg']},
+	'flat-leg-raise': {'view': (1, 0, 0.03), 'hide': ['mat']},
+	'lateral-raise-dumbbell': {'view': (0, -1, 0.04), 'dumbbell': 1.6, **TORSO},
+	'front-raise-dumbbell': {'view': (1, -0.15, 0.05), **DUMBBELLS, **TORSO, 'ok': ['right arm']},
+	'upright-row-barbell': {'view': (0, -1, 0.04), **FRONT, **TORSO},
+	'goblet-squat-dumbbell': {'view': (0, -1, 0.06), **DUMBBELLS},
+	'hip-thrust-barbell': {'view': (1, -0.12, 0.06), **ANGLED, 'plate': 0.7, 'bench_length': 0.5, 'ok': ['right leg', 'torso']},
+	'decline-crunch': {'view': (1, -0.35, 0.20), 'ok': ['right leg', 'piece of equipment']},
+	'incline-row-dumbbell': {'view': (1, -0.2, 0.02), 'ok': ['right leg']},
+	'plank': {'view': (1, -0.30, 0.10), 'at': {'frame': 1}, 'ok': ['right arm']},
+	'shrug-barbell': {'view': (0, -1, 0.04), **FRONT, 'cut': 0.72, 'traps': 0.13},
+	'shrug-dumbbell': {'view': (0, -1, 0.04), **DUMBBELLS, 'cut': 0.72, 'traps': 0.13},
+}
+
+
+def frame(slug: str) -> int:
+	"""The frame of the loop to draw, counted from 1 like Blender's."""
+	at = ICONS[slug].get('at', 1)
+	if isinstance(at, dict):
+		return at['frame']
+	s = choreo.EXERCISES[slug].tempo
+	return int(np.abs(s[:np.argmax(s) + 1] - at).argmin()) + 1
+
+
+def tucked(slug: str, folder: Path) -> Path:
+	"""The exercise with the knees bent: straight legs under a bar look like someone standing behind it."""
+	dangle = rig.Body.dangle
+	rig.Body.dangle = lambda self, side, **_: dangle(self, side, thigh=38, knee=100, spread=9, point=35)
+	try:
+		pipeline.run_author(folder, slug, specs.load(slug))
+	finally:
+		rig.Body.dangle = dangle
+	return folder
+
+
+def render(slug: str, loop: Path, blender: str, script: Path, body: Path, equipment: Path, folder: Path) -> dict:
+	"""The passes of blender/icon.py as one scene: part, depth, body_depth."""
+	job = {k: v for k, v in ICONS[slug].items() if k not in ('at', 'ok', 'join', 'tuck')}
+	if ICONS[slug].get('tuck'):
+		loop = tucked(slug, folder)
+	job |= {'dir': str(loop), 'spec': str(specs.SPECS / f'{slug}.json'), 'body': str(body), 'equipment': str(equipment), 'out': str(folder / 'icon'), 'frame': frame(slug)}
+	(folder / 'job.json').write_text(json.dumps(job))
+	p = subprocess.run([blender, '-b', '--factory-startup', '-P', str(script), '--', str(folder / 'job.json')], capture_output=True, text=True)
+	if not (folder / 'icon-hands-depth.png').exists():
+		raise RuntimeError(f'{slug}: Blender could not render the icon\n{(p.stdout + p.stderr)[-2000:]}')
+	rows = json.loads((folder / 'icon.json').read_text())
+	plain, hands = (_read(folder / f'icon{tag}', *rows) for tag in ('', '-hands'))
+	# Hands a step closer win against the bar, but must not look detached from their own arm.
+	same = is_body(plain['part']) == is_body(hands['part'])
+	hands['body_depth'] = np.where(same, plain['depth'], np.where(is_body(hands['part']), hands['depth'] + HANDS, hands['depth'])).astype(np.float32)
+	return _square(hands)
+
+
+def is_body(part: np.ndarray) -> np.ndarray:
+	return (part > 0) & (part < BAR)
+
+
+def _read(path: Path, top: float | None, cut: float | None) -> dict:
+	part, depth = (cv2.imread(f'{path}-{k}.png', cv2.IMREAD_UNCHANGED) for k in ('part', 'depth'))
+	there = part[..., 3] > 3e4
+	if cut is not None:
+		there[int(np.clip(cut, 0, 1) * len(there)):] = False
+	if top is not None:
+		there[:int(np.clip(top, 0, 1) * len(there))] = False
+	return {'part': np.where(there, np.round(part[..., 0] / 4096), 0).astype(int), 'depth': np.where(there, depth[..., 0] / 65535 * 6 + 3, 99).astype(np.float32)}
+
+
+def _square(scene: dict, margin: float = 0.03) -> dict:
+	"""Cropped to what is there, back at 1024 px."""
+	y, x = np.nonzero(scene['part'])
+	side = int(max(np.ptp(x), np.ptp(y)) * (1 + 2 * margin))
+	top, left = ((v.min() + v.max()) // 2 + side - side // 2 for v in (y, x))
+	out = {}
+	for k, v in scene.items():
+		v = np.pad(v, side, constant_values=0 if k == 'part' else 99)[top:top + side, left:left + side]
+		out[k] = cv2.resize(v.astype(np.float32), (1024, 1024), interpolation=cv2.INTER_NEAREST)
+	out['part'] = np.round(out['part']).astype(int)
+	return out
+
+
+def _disc(r: int) -> np.ndarray:
+	return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2)
+
+
+def _blur(m: np.ndarray, sigma: float) -> np.ndarray:
+	return cv2.GaussianBlur(m.astype(np.float32), (0, 0), sigma)
+
+
+def gaps(scene: dict, join: bool) -> np.ndarray:
+	"""Where something further back ends short of what stands in front of it."""
+	part, depth, own = scene['part'], scene['depth'], scene['body_depth']
+	there, body = part > 0, is_body(part)
+	gear = there & ~body
+	gap = there & (own - cv2.erode(own, _disc(GAP)) > STANDS_CLEAR)
+	if join:
+		iron = np.isin(part, (BAR, PLATES))
+		others = np.where(iron, 99, depth).astype(np.float32)
+		gap &= ~(iron & ~(depth - cv2.erode(others, _disc(GAP)) > STANDS_CLEAR))
+	for far, near in ((body, gear), (gear, body)):  # two colours never touch, however little lies between them
+		gap |= far & (depth - cv2.erode(np.where(near, depth, 99).astype(np.float32), _disc(GAP)) > 0.002)
+	return gap
+
+
+def _round(m: np.ndarray, least: int = 1300) -> np.ndarray:
+	"""Softened corners, and no specks or pinholes."""
+	m = cv2.morphologyEx((_blur(m, 4) > 0.5).astype(np.uint8), cv2.MORPH_OPEN, _disc(7)) > 0
+	for holes in (False, True):
+		_, label, stats, _ = cv2.connectedComponentsWithStats((m ^ holes).astype(np.uint8), connectivity=4)
+		m = m ^ np.isin(label, np.nonzero(stats[1:, 4] < least)[0] + 1)
+	return m
+
+
+def compose(scene: dict, join: bool) -> tuple[np.ndarray, np.ndarray]:
+	"""(figure, equipment) as masks."""
+	gap, body = gaps(scene, join), is_body(scene['part'])
+	return _round(body & ~gap), _round((scene['part'] > 0) & ~body & ~gap)
+
+
+def check(scene: dict, figure: np.ndarray, gear: np.ndarray) -> list[str]:
+	"""What the render shows but the icon has lost. An icon can pass and still look wrong: look at it too."""
+	lost = []
+	part = scene['part']
+	for k, name in PARTS.items():
+		m, drawn = part == k, figure if k < BAR else gear
+		if m.sum() < (5000 if k < BAR else 1500):
+			continue
+		share = (drawn & m).sum() / m.sum()
+		if share < (0.5 if k < BAR else 0.45):
+			lost.append(f'{name}: only {share:.0%} of it is drawn')
+		if k in (BAR, 10):
+			count, label, stats, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8))
+			for i in range(1, count):
+				if stats[i, 4] > 1400 and (gear & (label == i)).sum() < 0.35 * stats[i, 4]:
+					lost.append(f"piece of {'the bar' if k == BAR else 'equipment'} missing")
+	if not figure.any():
+		lost.append('no figure')
+	return lost
+
+
+def draw(slug: str, out: Path, loop: Path, **tools) -> list[str]:
+	"""Write the sprite; returns what the checks found."""
+	with tempfile.TemporaryDirectory(prefix='icon-') as tmp:
+		scene = render(slug, loop, folder=Path(tmp), **tools)
+	masks = compose(scene, ICONS[slug].get('join', False))
+	small = [cv2.resize(_blur(m, 1.2), (SPRITE, SPRITE), interpolation=cv2.INTER_AREA) for m in masks]
+	alpha = (np.hstack(small) * 255).round().astype(np.uint8)
+	cv2.imwrite(str(out), np.dstack([np.zeros((*alpha.shape, 3), np.uint8), alpha]), [cv2.IMWRITE_WEBP_QUALITY, 101])
+	return [x for x in check(scene, *masks) if not x.startswith(tuple(ICONS[slug].get('ok', ())) or ('\0',))]

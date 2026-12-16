@@ -1,0 +1,27 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "romanian-deadlift-dumbbell",
+	"catalogId": "exr_41n2hn8rpbYihzEW",
+	"title": "Dumbbell Romanian Deadlift",
+	"notes": "Dumbbells in front of the thighs and down along the legs.",
+	"views": ["side", "back"],
+	"ground": { "mode": "feet" },
+	"props": [
+		{ "type": "dumbbell", "name": "dumbbell_left", "side": "left" },
+		{ "type": "dumbbell", "name": "dumbbell_right", "side": "right" }
+	],
+	"contacts": [
+		{ "joint": "left_wrist", "prop": "dumbbell_left", "max_cm": 10 },
+		{ "joint": "right_wrist", "prop": "dumbbell_right", "max_cm": 10 }
+	],
+	"cycle": { "type": "rep", "driver": "hip_flexion", "start": "min" },
+	"checks": [
+		{ "metric": "hip_flexion", "agg": "max", "min": 75, "why": "A real hinge" },
+		{ "metric": "knee_flexion", "agg": "max", "max": 50, "level": "warn", "why": "A hinge, not a squat" },
+		{ "metric": "elbow_flexion", "agg": "max", "max": 20, "level": "warn", "why": "Arms stay straight" },
+		{ "metric": "spine_flexion", "agg": "max", "max": 30, "level": "warn", "why": "Neutral back" },
+		{ "metric": "lr_asymmetry", "agg": "p95", "max": 12, "level": "warn", "why": "Even left/right" },
+		{ "metric": "foot_slide_cm", "max": 2, "why": "Feet stay planted" },
+		{ "metric": "duration_s", "min": 1.5, "max": 6, "level": "warn", "why": "A plausible rep tempo" }
+	]
+}

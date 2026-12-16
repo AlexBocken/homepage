@@ -24,6 +24,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from equipment import Builder  # noqa: E402
+
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # clip (+Y up) -> Blender (+Z up)
 C_INV = C.transposed()
 
@@ -57,6 +60,12 @@ def args():
 	ap.add_argument('--spec', required=True)
 	ap.add_argument('--size', type=int, default=720)
 	ap.add_argument('--no-render', action='store_true')
+	ap.add_argument('--body', help='skinned character (body.blend) to use instead of the capsule mannequin')
+	ap.add_argument('--equipment', help='equipment.blend to build machines from, instead of plain shapes')
+	ap.add_argument('--no-glb', action='store_true', help='skip motion.glb')
+	ap.add_argument('--studio', help='save a scene for the final render here, instead of rendering previews')
+	ap.add_argument('--samples', type=int, default=64, help='studio: light samples per pixel')
+	ap.add_argument('--step', type=int, default=1, help='render every n-th frame')
 	return ap.parse_args(argv)
 
 
@@ -72,7 +81,7 @@ def reset_scene():
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def build_armature(names, parents, rest):
+def build_armature(names, parents, rest, tails=None):
 	arm_data = bpy.data.armatures.new('Skeleton')
 	arm = bpy.data.objects.new('Skeleton', arm_data)
 	bpy.context.scene.collection.objects.link(arm)
@@ -82,7 +91,9 @@ def build_armature(names, parents, rest):
 	for i, n in enumerate(names):
 		b = arm_data.edit_bones.new(n)
 		b.head = v(rest[i])
-		if n in PRIMARY_CHILD:
+		if tails is not None:
+			b.tail = v(tails[i])
+		elif n in PRIMARY_CHILD:
 			b.tail = v(rest[idx[PRIMARY_CHILD[n]]])
 		elif n == 'head':
 			b.tail = b.head + Vector((0, 0, 0.12))
@@ -97,6 +108,121 @@ def build_armature(names, parents, rest):
 			arm_data.edit_bones[n].parent = arm_data.edit_bones[names[parents[i]]]
 	bpy.ops.object.mode_set(mode='OBJECT')
 	return arm
+
+
+GLUTE_FLAT = 0.8  # how far towards the flat shape at full bend
+GLUTE_ROUNDS = 40  # then smooth the fold of the thigh
+GLUTE_PULL = 0.5
+
+
+def relax_glutes(obj):
+	"""Standing, a glute is bunched up behind the hip. Bent, it is stretched between sacrum and thigh and
+	lies flat: skin.py made that shape. On top, smooth the posed surface, the more the hip bends. Videos only, like the shape correction."""
+	for s in ('left', 'right'):
+		if f'glute_{s}' in obj.vertex_groups:
+			m = obj.modifiers.new(f'Glute {s}', 'SMOOTH')
+			m.vertex_group = f'glute_{s}'
+			m.iterations = GLUTE_ROUNDS
+			m.factor = 0.0
+
+
+def key_glutes(obj, joints, names):
+	"""Drive it from the angle between trunk and thigh, frame by frame."""
+	at = {n: joints[:, i] for i, n in enumerate(names)}
+	trunk = at['spine1'] - at['pelvis']
+	for s in ('left', 'right'):
+		m = obj.modifiers.get(f'Glute {s}')
+		if not m:
+			continue
+		flat = obj.data.shape_keys.key_blocks[f'flat_{s}']
+		thigh = at[f'{s}_knee'] - at[f'{s}_hip']
+		cos = (trunk * thigh).sum(1) / np.linalg.norm(trunk, axis=1) / np.linalg.norm(thigh, axis=1)
+		x = np.clip((160 - np.degrees(np.arccos(np.clip(cos, -1, 1)))) / 80, 0, 1)
+		for t, f in enumerate(x * x * (3 - 2 * x)):
+			flat.value = GLUTE_FLAT * float(f)
+			flat.keyframe_insert('value', frame=t + 1)
+			m.factor = GLUTE_PULL * float(f)
+			m.keyframe_insert('factor', frame=t + 1)
+
+
+def load_body(path, arm, mat):
+	"""The skinned character from skin.py, bound to our armature."""
+	with bpy.data.libraries.load(path) as (src, dst):
+		dst.objects = ['Body']
+	obj = dst.objects[0]
+	bpy.context.scene.collection.objects.link(obj)
+	obj.data.materials.clear()
+	obj.data.materials.append(mat)
+	for p in obj.data.polygons:
+		p.material_index = 0
+	obj.modifiers.new('Armature', 'ARMATURE').object = arm
+	# Bending crumples skin; this brings the sculpted surface back (delta mush). Videos only: glTF has no such thing.
+	mush = obj.modifiers.new('Shape', 'CORRECTIVE_SMOOTH')
+	mush.rest_source = 'ORCO'
+	mush.smooth_type = 'LENGTH_WEIGHTED'
+	mush.factor = 0.6
+	mush.iterations = 40
+	mush.vertex_group = 'soft'
+	obj.parent = arm
+	relax_glutes(obj)
+	return obj
+
+
+# Must match ecorche/muscles.py, which writes 10 x the index into muscles.png.
+GROUPS = ['none', 'neck', 'traps', 'anterior deltoids', 'lateral deltoids', 'rear deltoids', 'rotator cuff', 'pectorals',
+	'serratus', 'biceps', 'brachioradialis', 'triceps', 'forearms', 'lats', 'erector spinae', 'abdominals', 'obliques',
+	'hip flexors', 'glutes', 'quadriceps', 'adductors', 'hamstrings', 'calves']
+
+
+def srgb(code: str) -> np.ndarray:
+	return np.array([int(code[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+
+
+# The site's blue (--nord10, as in MuscleMap.svelte) on unglazed plaster. These are paint colours, chosen
+# so that the target reads as that blue once lit: lighting makes a surface darker and greyer than its paint.
+# The secondary muscles are a lighter blue, not a mix with the body, which reads as one more shadow.
+BODY = srgb('#d5d1c9')
+TARGET = srgb('#5680b3')
+SECONDARY = srgb('#a6c0da')
+
+
+def body_material(folder: Path, worked: dict):
+	"""Neutral skin with the worked muscles coloured in, and the baked detail."""
+	index = bpy.data.images.load(str(folder / 'muscles.png'))
+	index.colorspace_settings.name = 'Non-Color'
+	w, h = index.size
+	px = np.empty(w * h * 4, np.float32)
+	index.pixels.foreach_get(px)
+	group = np.round(px.reshape(h, w, 4)[..., 0] * 25.5).astype(int)
+	rgb = np.empty((h, w, 3), np.float32)
+	rgb[:] = BODY
+	for names, colour in ((worked['secondary'], SECONDARY), (worked['target'], TARGET)):
+		rgb[np.isin(group, [GROUPS.index(n) for n in names])] = colour
+	for axis in (0, 1):  # soften the borders by a pixel or two
+		for _ in range(2):
+			rgb = (np.roll(rgb, 1, axis) + 2 * rgb + np.roll(rgb, -1, axis)) / 4
+	img = bpy.data.images.new('muscles', w, h)
+	img.pixels.foreach_set(np.dstack([rgb, np.ones((h, w), np.float32)]).ravel())
+	img.pack()
+	bpy.data.images.remove(index)
+	m = bpy.data.materials.new('body')
+	m.use_nodes = True
+	t = m.node_tree
+	bsdf = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+	bsdf.inputs['Roughness'].default_value = 0.55
+	detail = folder / 'normal.png'
+	if detail.exists():
+		n = t.nodes.new('ShaderNodeTexImage')
+		n.image = bpy.data.images.load(str(detail))
+		n.image.colorspace_settings.name = 'Non-Color'
+		k = t.nodes.new('ShaderNodeNormalMap')
+		t.links.new(n.outputs['Color'], k.inputs['Color'])
+		t.links.new(k.outputs['Normal'], bsdf.inputs['Normal'])
+	c = t.nodes.new('ShaderNodeTexImage')
+	c.image = img
+	t.links.new(c.outputs['Color'], bsdf.inputs['Base Color'])
+	t.nodes.active = c
+	return m
 
 
 def add_capsule(bm, a: Vector, b: Vector, r: float, segs=16):
@@ -259,6 +385,57 @@ def build_props(placed, mats, T):
 			leg.location = (c.x, c.y, (top - 0.08) / 2)
 			leg.rotation_euler = (0, 0, yaw)
 			objs += [pad, leg]
+		elif p['type'] == 'dumbbell':
+			root = empty(p['name'])
+			handle = cylinder(p['name'] + '_handle', 0.015, 0.16, mats['metal'])
+			heads = [cylinder(p['name'] + '_head', 0.055, 0.09, mats['plate'], 32) for _ in range(2)]
+			for part, off in ((handle, 0.0), (heads[0], -0.12), (heads[1], 0.12)):
+				part.rotation_euler = (0, math.pi / 2, 0)
+				part.location = (off, 0, 0)
+				part.parent = root
+			for t in range(T):
+				key_transform(root, t + 1, v(p['pos'][t]), along_x(v(p['axis'])))
+			objs += [root, handle, *heads]
+		elif p['type'] == 'parallel_bars':
+			c = v(p['pos'])
+			for sx in (-1, 1):
+				x = c.x + sx * p['half_width']
+				rail = cylinder(p['name'] + '_rail', 0.02, p['length'], mats['metal'])
+				rail.location = (x, c.y, c.z)
+				rail.rotation_euler = (math.pi / 2, 0, 0)
+				objs.append(rail)
+				for sy in (-1, 1):
+					post = cylinder(p['name'] + '_post', 0.02, c.z, mats['metal'])
+					post.location = (x, c.y + sy * p['length'] / 2, c.z / 2)
+					objs.append(post)
+		elif p['type'] == 'lat_bar':
+			pul = v(p['pulley'])
+			root = empty(p['name'])
+			bar = cylinder(p['name'] + '_bar', 0.014, p['length'], mats['metal'])
+			bar.rotation_euler = (0, math.pi / 2, 0)
+			bar.parent = root
+			wheel = cylinder(p['name'] + '_pulley', 0.06, 0.03, mats['metal'])
+			wheel.location = pul
+			wheel.rotation_euler = (0, math.pi / 2, 0)
+			cable = cylinder(p['name'] + '_cable', 0.004, 1.0, mats['metal'], 8)
+			for t in range(T):
+				h = v(p['pos'][t])
+				key_transform(root, t + 1, h, along_x(v(p['axis'][t])))
+				d = h - pul
+				key_transform(cable, t + 1, (h + pul) / 2, Vector((0, 0, 1)).rotation_difference(d.normalized()),
+					(1, 1, d.length))
+			objs += [root, bar, wheel, cable]
+		elif p['type'] == 'seat':
+			c, top = v(p['pos']), p['top_y']
+			pad = box(p['name'] + '_pad', (0.36, 0.36, 0.07), mats['pad'])
+			pad.location = (c.x, c.y - 0.04, top - 0.035)
+			leg = box(p['name'] + '_frame', (0.07, 0.07, top - 0.07), mats['metal'])
+			leg.location = (c.x, c.y - 0.04, (top - 0.07) / 2)
+			r = v(p['roller'])
+			roller = cylinder(p['name'] + '_roller', 0.05, 0.5, mats['pad'])
+			roller.rotation_euler = (0, math.pi / 2, 0)
+			roller.location = r
+			objs += [pad, leg, roller]
 		elif p['type'] == 'cable':
 			pul = v(p['pulley'])
 			wheel = cylinder(p['name'] + '_pulley', 0.06, 0.03, mats['metal'])
@@ -284,7 +461,7 @@ def setup_render(size):
 	scene.render.engine = 'BLENDER_WORKBENCH'
 	shading = scene.display.shading
 	shading.light = 'STUDIO'
-	shading.color_type = 'MATERIAL'
+	shading.color_type = 'TEXTURE'  # falls back to the material colour where there is none
 	shading.show_shadows = True
 	shading.show_cavity = True
 	shading.cavity_type = 'BOTH'
@@ -310,13 +487,20 @@ VIEW_DIRS = {
 }
 
 
-def frame_bounds(joints, placed):
-	pts = [v(p) for p in joints.reshape(-1, 3)]
+def frame_bounds(joints, placed, objs=()):
+	# Joints sit inside the body: leave room for the flesh around them and the top of the head.
+	pad = Vector((0.1, 0.1, 0.16))
+	pts = [q for p in joints.reshape(-1, 3) for q in (v(p) - pad, v(p) + pad)]
 	for p in placed:
 		pos = np.asarray(p['pos'])
 		pts += [v(x) for x in (pos.reshape(-1, 3) if pos.ndim > 1 else [pos])]
-		if p['type'] == 'cable':
+		if p['type'] == 'barbell':
+			r = Vector((0.76, 0.23, 0.23))
+			pts += [v(x) + k * r for x in pos.reshape(-1, 3) for k in (-1, 1)]
+		if 'pulley' in p:
 			pts.append(v(p['pulley']))
+	bpy.context.view_layer.update()
+	pts += [o.matrix_world @ Vector(c) for o in objs if o.type == 'MESH' for c in o.bound_box]
 	lo = Vector((min(p.x for p in pts), min(p.y for p in pts), 0.0))
 	hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 	return lo, hi
@@ -336,6 +520,23 @@ def add_camera(view, lo, hi):
 	return cam
 
 
+def export_glb(out, arm, body, prop_objs):
+	"""Skeleton, skin, equipment and their motion, for a 3D viewer."""
+	bpy.ops.object.select_all(action='DESELECT')
+	for o in [arm, body, *prop_objs]:
+		o.select_set(True)
+	bpy.context.view_layer.objects.active = arm
+	extra = [m for m in body.modifiers if m.type != 'ARMATURE']
+	for m in extra:  # glTF can't hold them, and computing them for every frame takes minutes
+		m.show_viewport = False
+	bpy.ops.export_scene.gltf(filepath=str(out / 'motion.glb'), export_format='GLB', use_selection=True,
+		export_animations=True, export_yup=True,
+		# One clip for body and equipment together: as separate clips a viewer would play only one of them.
+		export_animation_mode='SCENE', export_anim_scene_split_object=False)
+	for m in extra:
+		m.show_viewport = True
+
+
 def main():
 	a = args()
 	out = Path(a.dir)
@@ -346,6 +547,11 @@ def main():
 	rest, local_q, root_pos, joints = d['rest_joints'], d['local_q'], d['root_pos'], d['joints']
 	placed = json.loads((out / 'props.json').read_text())
 	T = len(local_q)
+	tails = None
+	if a.body:
+		c = np.load(out / 'character.npz')
+		names, parents = [str(n) for n in c['names']], [int(p) for p in c['parents']]
+		rest, tails, local_q, root_pos = c['rest_joints'], c['tails'], c['local_q'], c['root_pos']
 
 	reset_scene()
 	mats = {
@@ -355,26 +561,41 @@ def main():
 		'pad': material('pad', (0.18, 0.2, 0.24)),
 		'floor': material('floor', (0.88, 0.89, 0.9)),
 	}
-	arm = build_armature(names, parents, rest)
-	body = build_mannequin(arm, names, rest, mats['body'])
+	arm = build_armature(names, parents, rest, tails)
+	if a.body:
+		mats['body'] = body_material(Path(a.body).parent, json.loads((out / 'muscles.json').read_text()))
+	body = load_body(a.body, arm, mats['body']) if a.body else build_mannequin(arm, names, rest, mats['body'])
 	animate(arm, names, local_q, root_pos, rest)
-	prop_objs = build_props(placed, mats, T)
+	if a.body:
+		key_glutes(body, joints, [str(n) for n in d['names']])
+	if a.equipment:
+		prop_objs = Builder(v, key_transform, along_x, T, a.equipment).build(placed)
+	else:
+		prop_objs = build_props(placed, mats, T)
 
 	floor = box('Floor', (8, 8, 0.01), mats['floor'])
 	floor.location = (0, 0, -0.005)
 
-	# Skeleton-only animation + mannequin + props: the input to phase 2's retarget.
-	bpy.ops.object.select_all(action='DESELECT')
-	for o in [arm, body, *prop_objs]:
-		o.select_set(True)
-	bpy.context.view_layer.objects.active = arm
-	bpy.ops.export_scene.gltf(filepath=str(out / 'motion.glb'), export_format='GLB', use_selection=True,
-		export_animations=True, export_yup=True)
+	if not a.studio and not a.no_glb:
+		export_glb(out, arm, body, prop_objs)
 
+	if a.studio:
+		import studio
+		points = [v(p) + k * Vector((0.1, 0.1, 0.14)) for p in joints[::4].reshape(-1, 3) for k in (-1, 1)]
+		for t in range(1, T + 1, 8):
+			bpy.context.scene.frame_set(t)
+			bpy.context.view_layer.update()
+			points += [o.matrix_world @ Vector(c) for o in prop_objs if o.type == 'MESH' for c in o.bound_box]
+		studio.setup(points, spec['slug'], 'back' if 'back' in spec.get('views', []) else 'front', a.size, a.samples, floor)
+		bpy.context.scene.frame_set(1)
+		bpy.ops.file.pack_all()
+		bpy.ops.wm.save_as_mainfile(filepath=a.studio, compress=True)
+		return
 	if a.no_render:
 		return
 	setup_render(a.size)
-	lo, hi = frame_bounds(joints, placed)
+	bpy.context.scene.frame_step = a.step
+	lo, hi = frame_bounds(joints, placed, prop_objs)
 	for view in spec.get('views', ['side', 'front']):
 		cam = add_camera(view, lo, hi)
 		bpy.context.scene.camera = cam

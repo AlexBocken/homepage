@@ -1,0 +1,55 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "decline-crunch",
+	"title": "Decline Crunch",
+	"notes": "Lower back stays on the pad, the upper back curls up. Hands behind the ears without pulling.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.1
+	},
+	"props": [
+		{
+			"type": "sloped_bench",
+			"name": "bench",
+			"slope_deg": 22,
+			"pad_gap_m": 0.14,
+			"ends_m": [
+				-0.95,
+				0.22
+			],
+			"rollers": true
+		}
+	],
+	"contacts": [
+		{
+			"joint": "pelvis",
+			"prop": "bench",
+			"max_cm": 18
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "spine_flexion",
+		"start": "min",
+		"min_range": 15
+	},
+	"checks": [
+		{
+			"metric": "spine_flexion",
+			"agg": "range",
+			"min": 20,
+			"why": "The upper back curls up"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}

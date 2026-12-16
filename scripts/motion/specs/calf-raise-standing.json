@@ -1,0 +1,60 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "calf-raise-standing",
+	"catalogId": "exr_41n2hSGs9Q3NVGhs",
+	"title": "Standing Calf Raise",
+	"notes": "Balls of the feet on the edge of a step: heels below it, then as high as possible. Knees straight.",
+	"views": [
+		"side",
+		"back"
+	],
+	"ground": {
+		"mode": "feet",
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "step",
+			"height_m": 0.14
+		}
+	],
+	"contacts": [
+		{
+			"joint": "left_foot",
+			"prop": "step",
+			"max_cm": 8
+		},
+		{
+			"joint": "right_foot",
+			"prop": "step",
+			"max_cm": 8
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "pelvis_height",
+		"start": "min",
+		"min_range": 0.05
+	},
+	"checks": [
+		{
+			"metric": "pelvis_height",
+			"agg": "range",
+			"min": 0.07,
+			"why": "Full stretch to full height"
+		},
+		{
+			"metric": "knee_flexion",
+			"agg": "max",
+			"max": 15,
+			"why": "Only the ankles move"
+		},
+		{
+			"metric": "lr_asymmetry",
+			"agg": "p95",
+			"max": 12,
+			"why": "Even left/right",
+			"level": "warn"
+		}
+	]
+}
