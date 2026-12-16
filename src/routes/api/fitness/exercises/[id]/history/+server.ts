@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
-import { getEnrichedExerciseById } from '#lib/data/exercisedb.ts';
+import { getExerciseById } from '#lib/data/exerciseLookup.ts';
 import { entriesOf, exerciseIdsFor } from '#lib/data/exerciseAliases.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -8,7 +8,7 @@ import { WorkoutSession } from '#models/WorkoutSession.ts';
 export const GET: RequestHandler = async ({ params, url, locals }) => {
 	const user = await requireAuth(locals);
 
-	const exercise = getEnrichedExerciseById(params.id);
+	const exercise = getExerciseById(params.id);
 	if (!exercise) {
 		return Response.json({ error: 'Exercise not found' }, { status: 404 });
 	}

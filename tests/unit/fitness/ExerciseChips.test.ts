@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import ExerciseChips from '#lib/components/fitness/ExerciseChips.svelte';
-import { searchAllExercises } from '#lib/data/exercisedb.ts';
+import { getExerciseById } from '#lib/data/exerciseLookup.ts';
 
 /** The chip labels currently rendered, in order. */
 function chips(): string[] {
@@ -10,7 +10,7 @@ function chips(): string[] {
 
 /** @param id exercise id */
 function exercise(id: string) {
-	const e = searchAllExercises({ lang: 'en' }).find(x => x.id === id);
+	const e = getExerciseById(id);
 	if (!e) throw new Error(`fixture exercise missing: ${id}`);
 	return e;
 }
@@ -40,7 +40,7 @@ describe('ExerciseChips', () => {
 	});
 
 	it('types the exercises that previously had no type chip at all', () => {
-		// These 55 static-only entries rendered three chips instead of four before.
+		// These rendered three chips instead of four before.
 		for (const id of ['squat-barbell', 'deadlift-barbell', 'ab-wheel-rollout']) {
 			const { unmount } = render(ExerciseChips, { exercise: exercise(id), lang: 'en', showTarget: true });
 			expect(chips()[0], id).toBe('Strength');
@@ -62,7 +62,7 @@ describe('ExerciseChips', () => {
 describe('ExerciseChips (German)', () => {
 	/** @param id exercise id */
 	function deExercise(id: string) {
-		const e = searchAllExercises({ lang: 'de' }).find(x => x.id === id);
+		const e = getExerciseById(id, 'de');
 		if (!e) throw new Error(`fixture exercise missing: ${id}`);
 		return e;
 	}

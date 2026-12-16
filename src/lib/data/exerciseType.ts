@@ -1,9 +1,5 @@
-/**
- * Exercise-type helpers with no data behind them. Split out of `exercisedb.ts`
- * so a component that only wants to know "is this a stretch?" does not drag
- * the whole ExerciseDB JSON into the client bundle.
- */
-import type { ExerciseType } from './exercises';
+/** Exercise-type helpers with no data behind them. */
+import type { ExerciseType } from './exercises.ts';
 
 /** True if exercise is a stretch or yoga-style flexibility pose */
 export function isStretchType(t: ExerciseType | string | null | undefined): boolean {

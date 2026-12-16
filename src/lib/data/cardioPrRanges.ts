@@ -19,6 +19,10 @@ const CATEGORY_MAP: Record<string, CardioCategory> = {
 	'rowing-outdoor': 'rowing',
 	'elliptical': 'running',
 	'stair-climber': 'running',
+	'run-on-treadmill': 'running',
+	'walking-on-treadmill': 'hiking',
+	'walking-on-incline-treadmill': 'hiking',
+	'assault-bike-run': 'cycling',
 };
 
 const PACE_RANGES: Record<CardioCategory, PaceRange[]> = {

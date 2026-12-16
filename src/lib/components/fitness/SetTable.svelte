@@ -4,7 +4,8 @@
 	import X from '@lucide/svelte/icons/x';
 	import Play from '@lucide/svelte/icons/play';
 	import Square from '@lucide/svelte/icons/square';
-	import { METRIC_LABELS } from '#lib/data/exercises.ts';
+	import { loggedMetrics, METRIC_LABELS } from '#lib/data/exerciseLookup.ts';
+	import { setLabel } from '#lib/fitness/setSummary.ts';
 	import { page } from '$app/state';
 	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
 
@@ -15,7 +16,7 @@
 	 * @type {{
 	 *   sets: Array<{ reps?: number | null, weight?: number | null, rpe?: number | null, distance?: number | null, duration?: number | null, completed?: boolean }>,
 	 *   previousSets?: Array<Record<string, any>> | null,
-	 *   metrics?: Array<'weight' | 'reps' | 'rpe' | 'distance' | 'duration'>,
+	 *   metrics?: readonly import('#lib/data/exercises.ts').MetricField[],
 	 *   editable?: boolean,
 	 *   holdAfterSet?: number,
 	 *   holdSeconds?: number,
@@ -64,6 +65,9 @@
 
 	/** Format a previous set for display: "weight × reps@rpe" or "distance × duration@rpe" */
 	function formatPrev(/** @type {Record<string, any>} */ prev) {
+		const logged = loggedMetrics({ metrics }, [prev]);
+		// From when the exercise was logged differently: the columns don't fit, so it needs units.
+		if (logged !== metrics) return setLabel(prev, logged, lang);
 		const parts = [];
 		for (const m of mainMetrics) {
 			if (prev[m] != null) {

@@ -209,6 +209,8 @@ export const en = {
 	estimated_1rm: "Estimated 1RM",
 	max_volume: "Max Volume",
 	max_weight: "Max Weight",
+	longest_distance: "Longest Distance",
+	longest_duration: "Longest Duration",
 	rep_records: "Rep Records",
 	reps: "REPS",
 	best_performance: "BEST PERFORMANCE",

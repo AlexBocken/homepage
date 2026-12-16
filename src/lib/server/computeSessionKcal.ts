@@ -3,7 +3,7 @@
  * Uses the best available method: GPS track > distance+duration > flat rate.
  * Fetches user demographics from DB for strength estimation.
  */
-import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '#lib/data/kcalEstimate.ts';
 import { estimateCardioKcal } from '#lib/data/cardioKcalEstimate.ts';
 import { FitnessGoal } from '#models/FitnessGoal.ts';
@@ -38,7 +38,7 @@ export async function computeSessionKcal(
 
 	for (const ex of exercises) {
 		const exercise = getExerciseById(ex.exerciseId);
-		const metrics = getExerciseMetrics(exercise);
+		const metrics = loggedMetrics(exercise, ex.sets);
 
 		if (metrics.includes('distance')) {
 			let dist = ex.totalDistance ?? 0;

@@ -6,7 +6,7 @@ import { SegmentEffort } from '#models/SegmentEffort.ts';
 import { optedOutUsernames } from '#lib/server/segments.ts';
 import { removeRunFromGrid } from '#lib/server/segmentGrid.ts';
 import { canonicalExerciseId, withCanonicalIds } from '#lib/data/exerciseAliases.ts';
-import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { assertObjectId } from '#lib/server/ownedResource.ts';
 
@@ -149,7 +149,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       let totalDistance = 0;
       for (const ex of exercises) {
         const exercise = getExerciseById(ex.exerciseId);
-        const metrics = getExerciseMetrics(exercise);
+        const metrics = loggedMetrics(exercise, ex.sets ?? []);
         const isCardio = metrics.includes('distance');
         const isBilateral = exercise?.bilateral ?? false;
         for (const s of (ex.sets ?? [])) {

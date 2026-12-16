@@ -1,6 +1,6 @@
 <script>
 	import { fetchCatalog, fetchCatalogFilters } from '#lib/fitness/exerciseCatalog.ts';
-	import { translateTerm } from '#lib/data/exercises.ts';
+	import { translateTerm } from '#lib/data/exerciseLookup.ts';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import Cable from '@lucide/svelte/icons/cable';

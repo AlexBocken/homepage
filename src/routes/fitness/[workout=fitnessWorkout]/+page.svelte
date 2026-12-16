@@ -26,8 +26,8 @@
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const sl = $derived(fitnessSlugs(lang));
-	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
-	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
+	import { getExerciseById, getExerciseMetrics, loggedMetrics, METRIC_LABELS, withHeldMetrics } from '#lib/data/exerciseLookup.ts';
+	import { setLabel } from '#lib/fitness/setSummary.ts';
 	import PillTabs from '#lib/components/PillTabs.svelte';
 	import ExerciseIcon from '#lib/components/fitness/ExerciseIcon.svelte';
 	import TemplateCard from '#lib/components/fitness/TemplateCard.svelte';
@@ -72,7 +72,7 @@
 	/** @type {any} */
 	let editingTemplate = $state(null);
 	let editorName = $state('');
-	/** @type {Array<{ exerciseId: string, sets: Array<Record<string, any>>, restTime: number }>} */
+	/** @type {Array<{ exerciseId: string, metrics: readonly import('#lib/data/exercises.ts').MetricField[], sets: Array<Record<string, any>>, restTime: number }>} */
 	let editorExercises = $state([]);
 	let editorPicker = $state(false);
 	let editorSaving = $state(false);
@@ -117,31 +117,6 @@
 			openLibrary();
 		}
 	});
-
-	/**
-	 * One planned set → "60 kg × 10". A template set can leave any metric blank,
-	 * so only the filled ones are rendered; RPE is left out to keep the preview
-	 * readable. Timed sets carry their own unit ("45 s" / "1:30").
-	 * @param {Record<string, any>} set
-	 * @param {import('#lib/data/exercises.ts').MetricField[]} metrics
-	 */
-	function formatTemplateSet(set, metrics) {
-		const timed = isTimedMetrics(metrics);
-		/** @type {string[]} */
-		const parts = [];
-		for (const metric of metrics) {
-			const v = set[metric];
-			if (metric === 'rpe' || v == null) continue;
-			if (metric === 'weight') parts.push(`${v} kg`);
-			else if (metric === 'reps') parts.push(String(v));
-			else if (metric === 'distance') parts.push(`${v} km`);
-			else if (metric === 'duration') parts.push(timed ? formatSetDuration(v) : `${v} min`);
-		}
-		if (parts.length === 0) return '—';
-		// A lone rep count needs its unit; alongside a weight the "×" already says it.
-		if (parts.length === 1 && set.reps != null && set.weight == null) return `${set.reps} ${t.coach_reps}`;
-		return parts.join(' × ');
-	}
 
 	/** @param {any} template */
 	function openTemplateDetail(template) {
@@ -237,6 +212,7 @@
 		editorIntervalId = template.intervalTemplateId ?? null;
 		editorExercises = (template.exercises ?? []).map((/** @type {any} */ ex) => ({
 			exerciseId: ex.exerciseId,
+			metrics: withHeldMetrics(getExerciseMetrics(getExerciseById(ex.exerciseId)), ex.sets),
 			sets: ex.sets.map((/** @type {any} */ s) => ({ ...s })),
 			restTime: ex.restTime ?? 120
 		}));
@@ -256,6 +232,7 @@
 		for (const m of metrics) emptySet[m] = null;
 		editorExercises = [...editorExercises, {
 			exerciseId,
+			metrics,
 			sets: [emptySet],
 			restTime: 120
 		}];
@@ -277,10 +254,9 @@
 
 	/** @param {number} exIdx */
 	function editorAddSet(exIdx) {
-		const metrics = getExerciseMetrics(getExerciseById(editorExercises[exIdx].exerciseId));
 		/** @type {Record<string, any>} */
 		const emptySet = {};
-		for (const m of metrics) emptySet[m] = null;
+		for (const m of editorExercises[exIdx].metrics) emptySet[m] = null;
 		editorExercises[exIdx].sets = [...editorExercises[exIdx].sets, emptySet];
 	}
 
@@ -305,13 +281,12 @@
 				exercises: []
 			} : {}),
 			...(!isGps ? { exercises: editorExercises.map((ex) => {
-				const metrics = getExerciseMetrics(getExerciseById(ex.exerciseId));
 				return {
 					exerciseId: ex.exerciseId,
 					sets: ex.sets.map((s) => {
 						/** @type {Record<string, any>} */
 						const set = {};
-						for (const m of metrics) {
+						for (const m of ex.metrics) {
 							if (s[m] != null) set[m] = s[m];
 						}
 						return set;
@@ -573,7 +548,7 @@
 					<ul class="template-exercises">
 						{#each selectedTemplate.exercises as ex, exIdx (exIdx)}
 							{@const exercise = getExerciseById(ex.exerciseId, lang)}
-							{@const metrics = getExerciseMetrics(exercise)}
+							{@const metrics = loggedMetrics(exercise, ex.sets)}
 							<li>
 								<ExerciseIcon exerciseId={ex.exerciseId} />
 								<div class="tex-body">
@@ -583,7 +558,7 @@
 									</div>
 									<ul class="tex-sets">
 										{#each ex.sets as set, setIdx (setIdx)}
-											<li>{formatTemplateSet(set, metrics)}</li>
+											<li>{setLabel(set, metrics, lang)}</li>
 										{/each}
 									</ul>
 								</div>
@@ -684,8 +659,8 @@
 				{#if editorMode === 'manual'}
 				{#each editorExercises as ex, exIdx (exIdx)}
 					{@const exercise = getExerciseById(ex.exerciseId, lang)}
-					{@const exMetrics = getExerciseMetrics(exercise).filter((/** @type {string} */ m) => m !== 'rpe')}
-				{@const hasRpe = getExerciseMetrics(exercise).includes('rpe')}
+					{@const exMetrics = ex.metrics.filter((/** @type {string} */ m) => m !== 'rpe')}
+				{@const hasRpe = ex.metrics.includes('rpe')}
 					<div class="editor-exercise">
 						<div class="editor-ex-header">
 							<span class="editor-ex-name">{exercise?.localName ?? ex.exerciseId}</span>

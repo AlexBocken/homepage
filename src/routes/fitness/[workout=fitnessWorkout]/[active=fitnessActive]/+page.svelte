@@ -45,7 +45,7 @@
 	import { activeRoute, getGpsTracker, trackDistance, flattenIntervals } from '#lib/js/gps.svelte.ts';
 	import { smoothTrackAltitudes } from '#lib/hikes/elevation.ts';
 	import { canonicalExerciseId } from '#lib/data/exerciseAliases.ts';
-	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+	import { getExerciseById, getExerciseMetrics, isHeldMetrics, loggedMetrics, withHeldMetrics } from '#lib/data/exerciseLookup.ts';
 	import { formatPr } from '#lib/fitness/prLabel.ts';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';
 	import { queueSession, updateQueuedSession } from '#lib/offline/fitnessQueue.ts';
@@ -156,11 +156,7 @@
 	const activeMetrics = $derived(
 		activeExercise ? getExerciseMetrics(getExerciseById(activeExercise.exerciseId)) : []
 	);
-	const activeIsDurationOnly = $derived(
-		activeMetrics.includes('duration') &&
-			!activeMetrics.includes('weight') &&
-			!activeMetrics.includes('reps')
-	);
+	const activeIsDurationOnly = $derived(isHeldMetrics(activeMetrics));
 	/** On mobile the coach also applies to timed holds, not just pose-config lifts. */
 	const coachAvailableMobile = $derived(
 		!!activeExercise &&
@@ -816,12 +812,14 @@
 		}
 	});
 
-	/** Check if any exercise in the workout is cardio */
+	/** @param {string} exerciseId */
+	function coversDistance(exerciseId) {
+		return getExerciseMetrics(getExerciseById(exerciseId)).includes('distance');
+	}
+
+	/** Check if any exercise in the workout covers a distance */
 	function hasCardioExercise() {
-		return workout.exercises.some((/** @type {any} */ e) => {
-			const exercise = getExerciseById(e.exerciseId);
-			return exercise?.bodyPart === 'cardio';
-		});
+		return workout.exercises.some((/** @type {any} */ e) => coversDistance(e.exerciseId));
 	}
 
 	let _prestartGps = false;
@@ -925,9 +923,10 @@
 		workout.addExercise(exerciseId);
 		fetchPreviousData([exerciseId]);
 
-		// Auto-start GPS when adding a cardio exercise
-		const exercise = getExerciseById(exerciseId);
-		if (exercise?.bodyPart === 'cardio' && gps.available && !useGps && !gps.isTracking) {
+		// Auto-start GPS when adding a cardio exercise, but not for a machine: standing on a
+		// treadmill it would record a few wrong metres and put them in place of the typed ones.
+		const outdoors = coversDistance(exerciseId) && getExerciseById(exerciseId)?.equipment !== 'machine';
+		if (outdoors && gps.available && !useGps && !gps.isTracking) {
 			useGps = await gps.start(getVoiceGuidanceConfig());
 			if (useGps) maybeWarnCadence();
 		}
@@ -1053,8 +1052,7 @@
 
 			if (filteredTrack.length > 0) {
 				for (const ex of sessionData.exercises) {
-					const exercise = getExerciseById(ex.exerciseId);
-					if (exercise?.bodyPart === 'cardio') {
+					if (coversDistance(ex.exerciseId)) {
 						/** @type {any} */ (ex).gpsTrack = filteredTrack;
 						/** @type {any} */ (ex).totalDistance = filteredDistance;
 					}
@@ -1143,9 +1141,9 @@
 
 		const exerciseSummaries = local.exercises.map((/** @type {any} */ ex) => {
 			const exercise = getExerciseById(ex.exerciseId, lang);
-			const metrics = getExerciseMetrics(exercise);
+			const metrics = loggedMetrics(exercise, ex.sets);
 			const isCardio = metrics.includes('distance');
-			const isDurationOnly = metrics.includes('duration') && !metrics.includes('weight') && !metrics.includes('reps');
+			const isDurationOnly = isHeldMetrics(metrics);
 			const isBilateral = exercise?.bilateral ?? false;
 			const weightMul = isBilateral ? 2 : 1;
 
@@ -1244,10 +1242,10 @@
 				if (!tmplEx) continue;
 
 				const exercise = getExerciseById(actual.exerciseId, lang);
-				const metrics = getExerciseMetrics(exercise);
+				const metrics = loggedMetrics(exercise, actual.sets);
 				if (metrics.includes('distance')) continue; // skip cardio
 
-				const isDurOnly = metrics.includes('duration') && !metrics.includes('weight') && !metrics.includes('reps');
+				const isDurOnly = isHeldMetrics(metrics);
 				const completedSets = actual.sets.filter((/** @type {any} */ s) => s.completed);
 				if (completedSets.length === 0) continue;
 
@@ -2000,7 +1998,7 @@
 					targetReps={activePrevSet?.reps ?? 0}
 					weight={activeSet?.weight ?? undefined}
 					rpe={activeSet?.rpe ?? undefined}
-					last={activePrevSet && !activeIsDurationOnly
+					last={activePrevSet && !activeIsDurationOnly && (activePrevSet.weight != null || activePrevSet.reps != null)
 						? { weight: activePrevSet.weight ?? 0, reps: activePrevSet.reps ?? 0, rpe: activePrevSet.rpe ?? 0 }
 						: null}
 					repCount={activeSet?.reps ?? 0}
@@ -2204,9 +2202,6 @@
 
 			<main class="workout-stage">
 				{#if activeExercise}
-					{@const exMetrics = getExerciseMetrics(getExerciseById(activeExercise.exerciseId))}
-					{@const isDurationOnly = exMetrics.includes('duration') && !exMetrics.includes('weight') && !exMetrics.includes('reps')}
-
 					<WorkoutFocusCard
 						exerciseId={activeExercise.exerciseId}
 						bodyPart={activeExerciseMeta?.localBodyPart ?? null}
@@ -2246,9 +2241,9 @@
 						<SetTable
 							sets={activeExercise.sets}
 							previousSets={previousData[activeExercise.exerciseId] ?? []}
-							metrics={exMetrics}
+							metrics={withHeldMetrics(activeMetrics, activeExercise.sets)}
 							editable={true}
-							timedHold={isDurationOnly}
+							timedHold={activeIsDurationOnly}
 							holdAfterSet={workout.holdTimerActive && workout.holdExerciseIdx === activeIdx ? workout.holdSetIdx : -1}
 							holdSeconds={workout.holdTimerSeconds}
 							holdTotal={workout.holdTimerTotal}
@@ -2262,7 +2257,7 @@
 									workout.cancelHoldTimer();
 									return;
 								}
-								if (isDurationOnly && set?.duration && !set.completed) {
+								if (activeIsDurationOnly && set?.duration && !set.completed) {
 									workout.startHoldTimer(Math.round(set.duration * 60), activeIdx, setIdx);
 									return;
 								}

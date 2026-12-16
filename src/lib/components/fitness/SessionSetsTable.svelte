@@ -1,5 +1,5 @@
 <script>
-	import { getExerciseById, getExerciseMetrics, isTimedMetrics, METRIC_LABELS } from '#lib/data/exercises.ts';
+	import { getExerciseById, loggedMetrics, METRIC_LABELS, withHeldMetrics } from '#lib/data/exerciseLookup.ts';
 	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
 	import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
 	import { m } from '#lib/js/fitnessI18n.ts';
@@ -16,10 +16,10 @@
 	let { exerciseId, sets, lang = 'en', formatTimed = true } = $props();
 
 	const t = $derived(m[lang]);
-	const metrics = $derived(getExerciseMetrics(getExerciseById(exerciseId)));
+	const metrics = $derived(withHeldMetrics(loggedMetrics(getExerciseById(exerciseId), sets), sets));
 	const mainMetrics = $derived(metrics.filter((/** @type {string} */ mm) => mm !== 'rpe'));
 	const showEst1rm = $derived(metrics.includes('weight') && metrics.includes('reps'));
-	const timed = $derived(formatTimed && isTimedMetrics(metrics));
+	const timed = $derived(formatTimed && !metrics.includes('distance'));
 </script>
 
 <table class="sets-table">

@@ -5,7 +5,7 @@
 	import Weight from '@lucide/svelte/icons/weight';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import { m } from '#lib/js/fitnessI18n.ts';
-	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { getExerciseById } from '#lib/data/exerciseLookup.ts';
 	import { prTypeLongLabel, prValueLabel } from '#lib/fitness/prLabel.ts';
 	import { formatDurationMin } from '#lib/fitness/segmentFormat.ts';
 	import ExerciseName from '#lib/components/fitness/ExerciseName.svelte';

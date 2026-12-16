@@ -2,8 +2,9 @@ import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession, type IWorkoutSession } from '#models/WorkoutSession.ts';
-import { getEnrichedExerciseById, isStretchType } from '#lib/data/exercisedb.ts';
-import { edbMuscleToSimple, MUSCLE_GROUPS } from '#lib/data/muscleMap.ts';
+import { getExerciseById } from '#lib/data/exerciseLookup.ts';
+import { isStretchType } from '#lib/data/exerciseType.ts';
+import { MUSCLE_GROUPS, musclesWorked } from '#lib/data/muscleMap.ts';
 
 /**
  * GET /api/fitness/stats/muscle-heatmap?weeks=8
@@ -59,44 +60,19 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		const bucket = weeklyData[weekIdx].muscles;
 
 		for (const ex of session.exercises) {
-			const enriched = getEnrichedExerciseById(ex.exerciseId);
-			if (!enriched) continue;
+			const exercise = getExerciseById(ex.exerciseId);
+			if (!exercise) continue;
 
 			// Stretches/yoga are mobility work, not loading volume — exclude
 			// them so they don't skew the muscle-balance heatmap.
-			if (isStretchType(enriched.exerciseType)) continue;
+			if (isStretchType(exercise.exerciseType)) continue;
 
 			const setCount = ex.sets?.filter((s: any) => s.completed !== false).length ?? 0;
 			if (setCount === 0) continue;
 
-			// Primary muscles
-			const primaryGroups = new Set<string>();
-			if (enriched.targetMusclesDetailed?.length) {
-				for (const m of enriched.targetMusclesDetailed) {
-					const group = edbMuscleToSimple(m);
-					primaryGroups.add(group);
-					if (bucket[group]) bucket[group].primary += setCount;
-				}
-			} else if (enriched.target) {
-				primaryGroups.add(enriched.target);
-				if (bucket[enriched.target]) bucket[enriched.target].primary += setCount;
-			}
-
-			// Secondary muscles
-			if (enriched.secondaryMusclesDetailed?.length) {
-				for (const m of enriched.secondaryMusclesDetailed) {
-					const group = edbMuscleToSimple(m);
-					if (!primaryGroups.has(group) && bucket[group]) {
-						bucket[group].secondary += setCount;
-					}
-				}
-			} else if (enriched.secondaryMuscles) {
-				for (const m of enriched.secondaryMuscles) {
-					if (!primaryGroups.has(m) && bucket[m]) {
-						bucket[m].secondary += setCount;
-					}
-				}
-			}
+			const { primary, secondary } = musclesWorked(exercise);
+			for (const group of primary) if (bucket[group]) bucket[group].primary += setCount;
+			for (const group of secondary) if (bucket[group]) bucket[group].secondary += setCount;
 		}
 	}
 

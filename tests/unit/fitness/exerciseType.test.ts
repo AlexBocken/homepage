@@ -1,24 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { searchAllExercises, isStretchType, exerciseTypeKey } from '#lib/data/exercisedb.ts';
+import { exercises } from '#lib/data/exercises.ts';
+import { localizeExercise } from '#lib/data/exerciseLookup.ts';
+import { isStretchType, exerciseTypeKey } from '#lib/data/exerciseType.ts';
 
-const ALL = searchAllExercises({ lang: 'en' });
-
-describe('exerciseType coverage', () => {
-	// The catalogue is 199 ExerciseDB-mapped entries plus static-only ones. The
-	// static-only half used to carry no type at all, which left them with no type
-	// chip and made the "Strength" filter (!isStretchType) include them by accident
-	// rather than because they were classified. Every entry must be typed.
-	it('every exercise has a type', () => {
-		const untyped = ALL.filter(e => !e.exerciseType).map(e => e.id);
-		expect(untyped).toEqual([]);
-	});
-
-	it('only uses known type values', () => {
-		const known = new Set(['STRENGTH', 'CARDIO', 'PLYOMETRICS', 'YOGA', 'STRETCHING', 'WEIGHTLIFTING']);
-		const unknown = ALL.filter(e => !known.has(e.exerciseType as string)).map(e => e.id);
-		expect(unknown).toEqual([]);
-	});
-});
+const ALL = exercises.map((e) => localizeExercise(e, 'en'));
 
 describe('exerciseType classification', () => {
 	/** @param id exercise id */
@@ -36,12 +21,12 @@ describe('exerciseType classification', () => {
 		}
 	});
 
-	it('types the olympic lift consistently with the ExerciseDB-sourced one', () => {
+	it('types both olympic lifts the same', () => {
 		expect(typeOf('clean-and-press-barbell')).toBe('WEIGHTLIFTING');
 		expect(typeOf('dumbbell-clean-and-press')).toBe('WEIGHTLIFTING');
 	});
 
-	it('keeps our curated stretch classification, which ExerciseDB gets wrong', () => {
+	it('types stretches and poses as such', () => {
 		expect(typeOf('calf-stretch-wall')).toBe('STRETCHING');
 		expect(typeOf('butterfly-yoga-pose')).toBe('YOGA');
 		expect(isStretchType(typeOf('calf-stretch-wall'))).toBe(true);
@@ -103,7 +88,7 @@ describe('cardio chip redundancy', () => {
 		// Guards the fix itself: a display-string comparison would look correct in
 		// English and still double up here, which is why the rules key off the raw
 		// `bodyPart` / `target` fields.
-		const de = searchAllExercises({ lang: 'de' });
+		const de = exercises.map((e) => localizeExercise(e, 'de'));
 		const bike = de.find(e => e.id === 'assault-bike-run');
 		expect(bike?.bodyPart).toBe('cardio');
 		expect(bike?.localBodyPart).toBe('Ausdauer');

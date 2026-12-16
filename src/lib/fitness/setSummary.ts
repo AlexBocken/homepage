@@ -7,7 +7,8 @@
  * re-deriving which metric matters for which exercise.
  */
 
-import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, isTimedMetrics, loggedMetrics } from '#lib/data/exerciseLookup.ts';
+import type { MetricField } from '#lib/data/exercises.ts';
 import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
 import { m } from '#lib/js/fitnessI18n.ts';
 
@@ -19,6 +20,32 @@ export type LoggedSet = {
 	/** Minutes — see formatSetDuration. */
 	duration?: number;
 };
+
+/**
+ * One set → "60 kg × 10". Any metric can be blank, so only the filled ones are
+ * rendered; RPE is left out to keep it readable. Timed sets carry their own unit
+ * ("45 s" / "1:30").
+ */
+export function setLabel(
+	set: Partial<Record<MetricField, number | null>>,
+	metrics: readonly MetricField[],
+	lang: 'en' | 'de'
+): string {
+	const timed = !metrics.includes('distance');
+	const parts: string[] = [];
+	for (const metric of metrics) {
+		const v = set[metric];
+		if (metric === 'rpe' || v == null) continue;
+		if (metric === 'weight') parts.push(`${v} kg`);
+		else if (metric === 'reps') parts.push(String(v));
+		else if (metric === 'distance') parts.push(`${v} km`);
+		else if (metric === 'duration') parts.push(timed ? formatSetDuration(v) : `${v} min`);
+	}
+	if (parts.length === 0) return '—';
+	// A lone rep count needs its unit; alongside a weight the "×" already says it.
+	if (parts.length === 1 && set.reps != null && set.weight == null) return `${set.reps} ${m[lang].coach_reps}`;
+	return parts.join(' × ');
+}
 
 /**
  * Summarise the most notable set of an exercise, picking the metric the exercise
@@ -35,7 +62,7 @@ export function bestSetLabel(
 ): string | null {
 	if (!sets?.length) return null;
 
-	const metrics = getExerciseMetrics(getExerciseById(exerciseId, lang));
+	const metrics = loggedMetrics(getExerciseById(exerciseId), sets);
 	const t = m[lang];
 
 	if (metrics.includes('distance')) {

@@ -301,6 +301,14 @@ const FLAT_RATE: Record<string, number> = {
 	'rowing-outdoor':  0.6,
 };
 
+/** Indoors, estimated like the same thing outdoors or on another machine. */
+const ESTIMATED_AS: Record<string, string> = {
+	'run-on-treadmill': 'running',
+	'walking-on-treadmill': 'walking',
+	'walking-on-incline-treadmill': 'walking',
+	'assault-bike-run': 'cycling-indoor',
+};
+
 // ── Main cardio estimation interface ─────────────────────────────────────
 
 export interface CardioEstimateResult {
@@ -331,6 +339,7 @@ export function estimateCardioKcal(
 	}
 ): CardioEstimateResult {
 	const { gpsTrack, distanceKm, durationMin } = options;
+	exerciseId = ESTIMATED_AS[exerciseId] ?? exerciseId;
 
 	// Determine activity category
 	const isRunning = exerciseId === 'running';

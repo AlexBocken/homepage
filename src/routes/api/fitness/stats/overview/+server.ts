@@ -3,7 +3,7 @@ import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession, type IWorkoutSession } from '#models/WorkoutSession.ts';
 import { BodyMeasurement } from '#models/BodyMeasurement.ts';
-import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 import { estimateWorkoutKcal, type ExerciseData, type Demographics } from '#lib/data/kcalEstimate.ts';
 import { estimateCardioKcal, type CardioEstimateResult } from '#lib/data/cardioKcalEstimate.ts';
 import { FitnessGoal } from '#models/FitnessGoal.ts';
@@ -83,7 +83,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		// Accumulate tonnage and cardio km
 		for (const ex of s.exercises) {
 			const exercise = getExerciseById(ex.exerciseId);
-			const metrics = getExerciseMetrics(exercise);
+			const metrics = loggedMetrics(exercise, ex.sets);
 			const isCardio = metrics.includes('distance');
 			const weightMultiplier = exercise?.bilateral ? 2 : 1;
 			if (isCardio) {
@@ -109,7 +109,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 			const cardioKcalResults: CardioEstimateResult[] = [];
 			for (const ex of s.exercises) {
 				const exercise = getExerciseById(ex.exerciseId);
-				const metrics = getExerciseMetrics(exercise);
+				const metrics = loggedMetrics(exercise, ex.sets);
 				if (metrics.includes('distance')) {
 					let dist = (ex as any).totalDistance ?? 0;
 					let dur = 0;

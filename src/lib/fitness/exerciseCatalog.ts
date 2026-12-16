@@ -1,9 +1,9 @@
 /**
  * The exercise catalogue as the browser sees it.
  *
- * The full catalogue (`#lib/data/exercisedb.ts`, ~750 kB of JSON) stays on the
- * server; the list and the picker ask `/api/fitness/exercises/catalog` and get
- * back this slim summary per exercise — the handful of fields a row shows.
+ * Searching is up to the server, which also has the icons: the list and the
+ * picker ask `/api/fitness/exercises/catalog` and get back this slim summary per
+ * exercise — the handful of fields a row shows.
  * This module is universal: query shape, its URL encoding, and the fetchers.
  * The server-side search lives in `#lib/server/exerciseCatalog.ts`.
  */
@@ -14,7 +14,7 @@ export type ExerciseSummary = {
 	id: string;
 	name: string;
 	localName: string;
-	exerciseType?: ExerciseType;
+	exerciseType: ExerciseType;
 	bodyPart: string;
 	equipment: string;
 	target: string;

@@ -30,7 +30,9 @@ for (const kind of ['ios', 'standalone', 'tauri'] as const) {
 		for (const mystery of ['joyful', 'luminous', 'sorrowful', 'glorious']) {
 			expect(cached.filter((p) => p.startsWith(`/glaube/${mystery}/`))).toHaveLength(5);
 		}
-		expect(cached.filter((p) => p.startsWith('/fitness/') || p.startsWith('/glaube/fathers/'))).toEqual([]);
+		// Of fitness only the file with all exercise icons, where there are any.
+		const media = cached.filter((p) => p.startsWith('/fitness/') || p.startsWith('/glaube/fathers/'));
+		expect(media.filter((p) => p !== '/fitness/motion/icons.svg')).toEqual([]);
 		expect(cached.length).toBeLessThan(60);
 	});
 }

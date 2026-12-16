@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
-import { getExerciseById, getExerciseMetrics, isTimedMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, getExerciseMetrics, isHeldMetrics, isTimedMetrics } from '#lib/data/exerciseLookup.ts';
 import { bestSetLabel } from '#lib/fitness/setSummary.ts';
 
 describe('formatSetDuration', () => {
@@ -69,6 +69,15 @@ describe('isTimedMetrics', () => {
 		for (const id of stretches) {
 			expect(isTimedMetrics(metricsOf(id)), id).toBe(true);
 		}
+	});
+});
+
+describe('isHeldMetrics', () => {
+	it('is for holds, not for everything with a time', () => {
+		const held = (id: string) => isHeldMetrics(getExerciseMetrics(getExerciseById(id)));
+		for (const id of ['plank', 'wall-sit', 'calves-stretch']) expect(held(id), id).toBe(true);
+		// A run was once entered in seconds, with a countdown.
+		for (const id of ['running', 'run-on-treadmill', 'jump-rope', 'burpee']) expect(held(id), id).toBe(false);
 	});
 });
 

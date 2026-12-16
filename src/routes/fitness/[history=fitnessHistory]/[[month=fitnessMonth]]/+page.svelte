@@ -17,7 +17,7 @@
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
 	import StretchIcon from '#lib/components/fitness/StretchIcon.svelte';
 	import { detectFitnessLang, m } from '#lib/js/fitnessI18n.ts';
-	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { getExerciseById } from '#lib/data/exerciseLookup.ts';
 	import { getQueuedSessions, flushQueue } from '#lib/offline/fitnessQueue.ts';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';

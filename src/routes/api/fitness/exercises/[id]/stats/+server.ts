@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
 import { requireAuth } from '#lib/server/middleware/auth.ts';
-import { getEnrichedExerciseById, getExerciseMetrics } from '#lib/data/exercisedb.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 import { entriesOf, exerciseIdsFor } from '#lib/data/exerciseAliases.ts';
 import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
@@ -9,7 +9,7 @@ import { estimatedOneRepMax } from '#lib/fitness/strength.ts';
 export const GET: RequestHandler = async ({ params, locals }) => {
 	const user = await requireAuth(locals);
 
-	const exercise = getEnrichedExerciseById(params.id);
+	const exercise = getExerciseById(params.id);
 	if (!exercise) {
 		return Response.json({ error: 'Exercise not found' }, { status: 404 });
 	}
@@ -23,41 +23,22 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 		.sort({ startTime: 1 })
 		.lean();
 
-	const metrics = getExerciseMetrics(exercise);
-	const isCardio = metrics.includes('distance');
+	const setsOf = (session: (typeof sessions)[0]) =>
+		entriesOf(session.exercises, params.id).flatMap((e) => e.sets).filter((s) => s.completed);
 
-	if (isCardio) {
-		// Cardio stats: distance and duration over time
-		const distanceOverTime: { date: Date; value: number }[] = [];
-		const durationOverTime: { date: Date; value: number }[] = [];
-		let bestDistance = 0;
-		let bestDuration = 0;
-
-		for (const session of sessions) {
-			const sets = entriesOf(session.exercises, params.id).flatMap((e) => e.sets);
-			const completedSets = sets.filter((s) => s.completed);
-			if (completedSets.length === 0) continue;
-
-			let sessionDistance = 0;
-			let sessionDuration = 0;
-			for (const set of completedSets) {
-				sessionDistance += set.distance ?? 0;
-				sessionDuration += set.duration ?? 0;
-			}
-
-			if (sessionDistance > 0) distanceOverTime.push({ date: session.startTime, value: sessionDistance });
-			if (sessionDuration > 0) durationOverTime.push({ date: session.startTime, value: sessionDuration });
-
-			bestDistance = Math.max(bestDistance, sessionDistance);
-			bestDuration = Math.max(bestDuration, sessionDuration);
-		}
-
-		return Response.json({
-			charts: { distanceOverTime, durationOverTime },
-			personalRecords: { bestDistance, bestDuration },
-			records: [],
-			totalSessions: sessions.length
-		});
+	// Distance and time. Whatever the sets hold counts, as what an exercise logs can have changed since.
+	// A run in three parts is one run, but of three holds only the longest says something.
+	const isCardio = loggedMetrics(exercise, sessions.flatMap(setsOf)).includes('distance');
+	const distanceOverTime: { date: Date; value: number }[] = [];
+	const durationOverTime: { date: Date; value: number }[] = [];
+	for (const session of sessions) {
+		const sets = setsOf(session);
+		const total = (values: number[]) => Math.round(values.reduce((sum, v) => sum + v, 0) * 100) / 100;
+		const distance = total(sets.map((s) => s.distance ?? 0));
+		const durations = sets.map((s) => s.duration ?? 0);
+		const duration = isCardio ? total(durations) : Math.max(0, ...durations);
+		if (distance > 0) distanceOverTime.push({ date: session.startTime, value: distance });
+		if (duration > 0) durationOverTime.push({ date: session.startTime, value: duration });
 	}
 
 	// Strength stats
@@ -74,8 +55,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	let bestMaxVolume = 0;
 
 	for (const session of sessions) {
-		const sets = entriesOf(session.exercises, params.id).flatMap((e) => e.sets);
-		const completedSets = sets.filter((s) => s.completed && s.weight && s.reps && s.reps > 0);
+		const completedSets = setsOf(session).filter((s) => s.weight && s.reps && s.reps > 0);
 		if (completedSets.length === 0) continue;
 
 		let sessionBestEst1rm = 0;
@@ -126,12 +106,16 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 		charts: {
 			est1rmOverTime,
 			maxWeightOverTime,
-			totalVolumeOverTime
+			totalVolumeOverTime,
+			distanceOverTime,
+			durationOverTime
 		},
 		personalRecords: {
 			estimatedOneRepMax: bestEst1rm,
 			maxWeight: bestMaxWeight,
-			maxVolume: bestMaxVolume
+			maxVolume: bestMaxVolume,
+			bestDistance: Math.max(0, ...distanceOverTime.map((p) => p.value)),
+			bestDuration: Math.max(0, ...durationOverTime.map((p) => p.value))
 		},
 		records,
 		totalSessions: sessions.length

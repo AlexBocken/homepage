@@ -15,6 +15,8 @@
 	import ExerciseThumbnail from '#lib/components/fitness/ExerciseThumbnail.svelte';
 	import ExerciseMotion from '#lib/components/fitness/ExerciseMotion.svelte';
 	import MuscleMap from '#lib/components/fitness/MuscleMap.svelte';
+	import SessionSetsTable from '#lib/components/fitness/SessionSetsTable.svelte';
+	import { formatSetDuration } from '#lib/fitness/segmentFormat.ts';
 	import { timeDecayedTrend, TREND_TAU_DAYS_STRENGTH } from '#lib/fitness/trend.ts';
 
 	let { data } = $props();
@@ -80,6 +82,24 @@
 			labels: points.map((/** @type {any} */ p) => new Date(p.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
 			datasets: [{ label: 'Total Volume (kg)', data: points.map((/** @type {any} */ p) => p.value), borderColor: '#EBCB8B' }]
 		}, '#EBCB8B', points.map((/** @type {any} */ p) => p.date));
+	});
+
+	const distanceChartData = $derived.by(() => {
+		const points = charts.distanceOverTime ?? [];
+		return withTrend({
+			labels: points.map((/** @type {any} */ p) => new Date(p.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
+			datasets: [{ label: `${t.distance} (km)`, data: points.map((/** @type {any} */ p) => p.value), borderColor: primary }]
+		}, primary, points.map((/** @type {any} */ p) => p.date));
+	});
+
+	// Stored in minutes, but a hold is a matter of seconds
+	const isHold = $derived(!exercise?.metrics?.includes('distance') && !charts.distanceOverTime?.length);
+	const durationChartData = $derived.by(() => {
+		const points = charts.durationOverTime ?? [];
+		return withTrend({
+			labels: points.map((/** @type {any} */ p) => new Date(p.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
+			datasets: [{ label: `${t.duration} (${isHold ? 's' : 'min'})`, data: points.map((/** @type {any} */ p) => isHold ? Math.round(p.value * 60) : p.value), borderColor: '#A3BE8C' }]
+		}, '#A3BE8C', points.map((/** @type {any} */ p) => p.date));
 	});
 
 	// Date-aware, heavily-smoothed trend (same EMA as the weight/body-fat charts
@@ -274,21 +294,7 @@
 							<strong>{entry.sessionName || 'Workout'}</strong>
 							<span class="history-date">{new Date(entry.date).toLocaleDateString()}</span>
 						</div>
-						<table class="history-sets">
-							<thead>
-								<tr><th>{t.set}</th><th>{t.kg}</th><th>{t.reps}</th><th>{t.est_1rm}</th></tr>
-							</thead>
-							<tbody>
-								{#each entry.sets as set, i (i)}
-									<tr>
-										<td>{i + 1}</td>
-										<td>{set.weight}</td>
-										<td>{set.reps}{#if set.rpe} <span class="rpe">@{set.rpe}</span>{/if}</td>
-										<td>{estimatedOneRepMax(set.weight, set.reps)} kg</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
+						<SessionSetsTable exerciseId={exercise.id} sets={entry.sets} {lang} />
 					</div>
 				{/each}
 			{/if}
@@ -299,7 +305,14 @@
 				<FitnessChart data={est1rmChartData} title={t.best_set_1rm} yUnit=" kg" />
 				<FitnessChart data={maxWeightChartData} title={t.best_set_max} yUnit=" kg" />
 				<FitnessChart data={volumeChartData} title={t.total_volume} yUnit=" kg" />
-			{:else}
+			{/if}
+			{#if charts.distanceOverTime?.length}
+				<FitnessChart data={distanceChartData} title={t.distance} yUnit=" km" />
+			{/if}
+			{#if charts.durationOverTime?.length}
+				<FitnessChart data={durationChartData} title={t.duration} yUnit={isHold ? ' s' : ' min'} />
+			{/if}
+			{#if !charts.est1rmOverTime?.length && !charts.distanceOverTime?.length && !charts.durationOverTime?.length}
 				<p class="empty">{t.not_enough_data}</p>
 			{/if}
 		</div>
@@ -322,6 +335,18 @@
 					<div class="record-card">
 						<span class="record-label">{t.max_weight}</span>
 						<span class="record-value">{prs.maxWeight} kg</span>
+					</div>
+				{/if}
+				{#if prs.bestDistance}
+					<div class="record-card">
+						<span class="record-label">{t.longest_distance}</span>
+						<span class="record-value">{prs.bestDistance} km</span>
+					</div>
+				{/if}
+				{#if prs.bestDuration}
+					<div class="record-card">
+						<span class="record-label">{t.longest_duration}</span>
+						<span class="record-value">{isHold ? formatSetDuration(prs.bestDuration) : `${prs.bestDuration} min`}</span>
 					</div>
 				{/if}
 			</div>
@@ -679,22 +704,6 @@
 	.history-date {
 		color: var(--color-text-secondary);
 		font-size: 0.8rem;
-	}
-	.history-sets {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.8rem;
-	}
-	.history-sets th {
-		text-align: center;
-		font-size: 0.7rem;
-		color: var(--color-text-secondary);
-		padding: 0.25rem;
-		letter-spacing: 0.05em;
-	}
-	.history-sets td {
-		text-align: center;
-		padding: 0.25rem;
 	}
 	.rpe {
 		color: var(--orange);

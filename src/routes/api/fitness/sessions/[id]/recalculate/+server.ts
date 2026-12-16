@@ -3,7 +3,7 @@ import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 import type { IPr } from '#models/WorkoutSession.ts';
 import { entriesOf, exerciseIdsFor, setsByExercise } from '#lib/data/exerciseAliases.ts';
-import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 import { detectCardioPrs } from '#lib/data/cardioPrRanges.ts';
 import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
 import { computeSessionKcal } from '#lib/server/computeSessionKcal.ts';
@@ -38,7 +38,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		// → exact track length; multiple sets → scaled proportionally (same rule
 		// the snap endpoint uses).
 		for (const ex of workoutSession.exercises) {
-			const isCardio = getExerciseMetrics(getExerciseById(ex.exerciseId)).includes('distance');
+			const isCardio = loggedMetrics(getExerciseById(ex.exerciseId), ex.sets).includes('distance');
 			if (!isCardio || !ex.gpsTrack || ex.gpsTrack.length < 2) continue;
 			const gpsDist = Math.round(trackDistance(ex.gpsTrack) * 100) / 100;
 			const completedWithDist = ex.sets.filter((s) => s.completed && (s.distance ?? 0) > 0);
@@ -58,7 +58,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		for (let i = 0; i < workoutSession.exercises.length; i++) {
 			const ex = workoutSession.exercises[i];
 			const exercise = getExerciseById(ex.exerciseId);
-			const metrics = getExerciseMetrics(exercise);
+			const metrics = loggedMetrics(exercise, ex.sets);
 			const isCardio = metrics.includes('distance');
 			const isBilateral = exercise?.bilateral ?? false;
 			for (const s of ex.sets) {
@@ -80,7 +80,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		const prs: IPr[] = [];
 		for (const ex of setsByExercise(workoutSession.exercises)) {
 			const exercise = getExerciseById(ex.exerciseId);
-			const metrics = getExerciseMetrics(exercise);
+			const metrics = loggedMetrics(exercise, ex.sets);
 			const isCardio = metrics.includes('distance');
 
 			const completedSets = ex.sets.filter(s => s.completed);

@@ -10,7 +10,7 @@
 	 *
 	 * Type, body part and equipment are set on every exercise in the catalogue, so
 	 * every row gets the same three chips. A missing type is still rendered as a
-	 * gap rather than guessed at — see the classification note in data/exercises.ts.
+	 * gap rather than guessed at — see exerciseTypeKey() in data/exerciseType.ts.
 	 */
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
 	import ActivityIcon from '#lib/components/fitness/ActivityIcon.svelte';

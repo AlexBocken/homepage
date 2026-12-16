@@ -26,7 +26,7 @@
 	const lang = $derived(detectFitnessLang(page.url.pathname));
 	const t = $derived(m[lang]);
 	const sl = $derived(fitnessSlugs(lang));
-	import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+	import { getExerciseById, getExerciseMetrics, withHeldMetrics } from '#lib/data/exerciseLookup.ts';
 	import { prTypeLongLabel, prValueLabel } from '#lib/fitness/prLabel.ts';
 	import { createTrackHover } from '#lib/stores/trackHover.svelte.ts';
 	import { attachTrackMap } from '#lib/fitness/gpsTrackHover.svelte.ts';
@@ -184,6 +184,15 @@
 	/** @type {any} */
 	let editData = $state(null);
 
+	/**
+	 * What can be edited: what the exercise logs, and what these sets hold besides. Fixed while editing, or a column
+	 * would go as soon as its last value is deleted.
+	 * @param {any} ex
+	 */
+	function editableMetrics(ex) {
+		return withHeldMetrics(getExerciseMetrics(getExerciseById(ex.exerciseId)), ex.sets);
+	}
+
 	function startEdit() {
 		editData = {
 			name: session.name,
@@ -194,6 +203,7 @@
 				exerciseId: ex.exerciseId,
 				name: ex.name,
 				restTime: ex.restTime,
+				metrics: editableMetrics(ex),
 				sets: ex.sets.map((/** @type {any} */ s) => ({ ...s }))
 			}))
 		};
@@ -248,6 +258,7 @@
 				exerciseId,
 				name: exercise?.localName ?? exerciseId,
 				restTime: 120,
+				metrics: getExerciseMetrics(exercise),
 				sets: [{ completed: true }]
 			}
 		];
@@ -333,6 +344,7 @@
 				exerciseId: ex.exerciseId,
 				name: ex.name,
 				restTime: ex.restTime,
+				metrics: editableMetrics(ex),
 				sets: ex.sets.map((/** @type {any} */ s) => ({ ...s }))
 			}));
 		}
@@ -365,8 +377,7 @@
 
 	/** @param {string} exerciseId */
 	function isCardio(exerciseId) {
-		const exercise = getExerciseById(exerciseId);
-		return exercise?.bodyPart === 'cardio';
+		return getExerciseMetrics(getExerciseById(exerciseId)).includes('distance');
 	}
 
 	let uploading = $state(-1);
@@ -656,7 +667,7 @@
 
 				<SetTable
 					sets={ex.sets}
-					metrics={getExerciseMetrics(getExerciseById(ex.exerciseId))}
+					metrics={ex.metrics}
 					editable={true}
 					onUpdate={(setIdx, d) => updateSetInEdit(exIdx, setIdx, d)}
 					onToggleComplete={(setIdx) => {

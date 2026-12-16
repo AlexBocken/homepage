@@ -19,7 +19,7 @@
 	import BicepsFlexed from '@lucide/svelte/icons/biceps-flexed';
 	import Layers from '@lucide/svelte/icons/layers';
 	import { catalogParams, fetchCatalog } from '#lib/fitness/exerciseCatalog.ts';
-	import { translateTerm } from '#lib/data/exercises.ts';
+	import { translateTerm } from '#lib/data/exerciseLookup.ts';
 	import { detectFitnessLang, fitnessSlugs, m } from '#lib/js/fitnessI18n.ts';
 	import { MUSCLE_GROUPS, MUSCLE_GROUP_DE } from '#lib/data/muscleMap.ts';
 	import MuscleFilter from '#lib/components/fitness/MuscleFilter.svelte';

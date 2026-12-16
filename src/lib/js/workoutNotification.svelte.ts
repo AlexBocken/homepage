@@ -17,7 +17,7 @@
 
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
-import { getExerciseById, getExerciseMetrics } from '#lib/data/exercises.ts';
+import { getExerciseById, getExerciseMetrics, isHeldMetrics } from '#lib/data/exerciseLookup.ts';
 import type { getWorkout } from '#lib/js/workout.svelte.ts';
 
 type Workout = ReturnType<typeof getWorkout>;
@@ -71,9 +71,7 @@ function buildStateJson(workout: Workout, lang: Lang): string {
 	for (let ei = 0; ei < exs.length; ei++) {
 		const ex = exs[ei];
 		const meta = getExerciseById(ex.exerciseId, lang);
-		const metrics = getExerciseMetrics(getExerciseById(ex.exerciseId));
-		const isDuration =
-			metrics.includes('duration') && !metrics.includes('weight') && !metrics.includes('reps');
+		const isDuration = isHeldMetrics(getExerciseMetrics(meta));
 		for (let si = 0; si < ex.sets.length; si++) {
 			const s = ex.sets[si];
 			if (s.completed) continue;

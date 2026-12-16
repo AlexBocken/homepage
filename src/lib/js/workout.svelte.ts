@@ -4,7 +4,8 @@
  * Saved to server on finish via POST /api/fitness/sessions.
  */
 
-import { getExerciseById } from '#lib/data/exercises.ts';
+import { exerciseEntry, getExerciseById } from '#lib/data/exerciseLookup.ts';
+import type { MetricField } from '#lib/data/exercises.ts';
 
 export interface WorkoutSet {
 	reps: number | null;
@@ -397,20 +398,26 @@ export function createWorkout() {
 		templateId = template._id;
 		intervalTemplateId = null;
 		mode = 'manual';
-		exercises = template.exercises.map((e) => ({
-			exerciseId: e.exerciseId,
-			sets: e.sets.length > 0
-				? e.sets.map((s) => ({
-						reps: s.reps ?? null,
-						weight: s.weight ?? null,
-						rpe: s.rpe ?? null,
-						distance: s.distance ?? null,
-						duration: s.duration ?? null,
-						completed: false
-					}))
-				: [createEmptySet()],
-			restTime: e.restTime ?? 120
-		}));
+		exercises = template.exercises.map((e) => {
+			// Planned before the exercise was logged the way it is now: those values would be saved along unseen.
+			const metrics = exerciseEntry(e.exerciseId)?.metrics;
+			const planned = (s: TemplateData['exercises'][0]['sets'][0], metric: MetricField) =>
+				!metrics || metrics.includes(metric) ? (s[metric] ?? null) : null;
+			return {
+				exerciseId: e.exerciseId,
+				sets: e.sets.length > 0
+					? e.sets.map((s) => ({
+							reps: planned(s, 'reps'),
+							weight: planned(s, 'weight'),
+							rpe: planned(s, 'rpe'),
+							distance: planned(s, 'distance'),
+							duration: planned(s, 'duration'),
+							completed: false
+						}))
+					: [createEmptySet()],
+				restTime: e.restTime ?? 120
+			};
+		});
 		startTime = new Date();
 		_pausedElapsed = 0;
 		_elapsed = 0;

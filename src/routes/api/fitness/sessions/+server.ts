@@ -3,9 +3,10 @@ import { dbConnect } from '#utils/db.ts';
 import { WorkoutSession } from '#models/WorkoutSession.ts';
 import type { IPr } from '#models/WorkoutSession.ts';
 import { WorkoutTemplate } from '#models/WorkoutTemplate.ts';
-import { getExerciseById, getExerciseMetrics, exercises } from '#lib/data/exercises.ts';
+import { exercises } from '#lib/data/exercises.ts';
+import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
+import { isStretchType } from '#lib/data/exerciseType.ts';
 import { entriesOf, exerciseIdsFor, setsByExercise, withCanonicalIds } from '#lib/data/exerciseAliases.ts';
-import { searchAllExercises } from '#lib/data/exercisedb.ts';
 import { detectCardioPrs } from '#lib/data/cardioPrRanges.ts';
 import { simplifyTrack } from '#lib/server/simplifyTrack.ts';
 import { computeSessionKcal } from '#lib/server/computeSessionKcal.ts';
@@ -25,7 +26,7 @@ const GPS_ACTIVITIES = new Set(['running', 'walking', 'cycling', 'hiking']);
 // Stretch/yoga exercise ids (memoised) — a "stretching" session contains one.
 let _stretchIds: string[] | null = null;
 function stretchExerciseIds(): string[] {
-  if (!_stretchIds) _stretchIds = searchAllExercises({ stretchFilter: 'stretch' }).flatMap((e) => exerciseIdsFor(e.id));
+  if (!_stretchIds) _stretchIds = exercises.filter((e) => isStretchType(e.type)).flatMap((e) => exerciseIdsFor(e.id));
   return _stretchIds;
 }
 
@@ -39,8 +40,7 @@ function exerciseIdsMatching(query: string): string[] {
   if (needle.length < 2) return [];
   const ids: string[] = [];
   for (const e of exercises) {
-    const names = [e.name, e.de?.name].filter(Boolean) as string[];
-    if (names.some((nm) => normName(nm).includes(needle))) ids.push(...exerciseIdsFor(e.id));
+    if ([e.name.en, e.name.de].some((nm) => normName(nm).includes(needle))) ids.push(...exerciseIdsFor(e.id));
   }
   return ids;
 }
@@ -210,8 +210,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     let totalDistance = gpsDistance ?? 0;
     for (const ex of (exercises ?? [])) {
       const exercise = getExerciseById(ex.exerciseId);
-      const metrics = getExerciseMetrics(exercise);
-      const isCardio = metrics.includes('distance');
+      const isCardio = loggedMetrics(exercise, ex.sets ?? []).includes('distance');
       const isBilateral = exercise?.bilateral ?? false;
       for (const s of (ex.sets ?? [])) {
         if (!s.completed) continue;
@@ -227,8 +226,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     const prs: IPr[] = [];
     for (const ex of setsByExercise<any>(exercises ?? [])) {
       const exercise = getExerciseById(ex.exerciseId);
-      const metrics = getExerciseMetrics(exercise);
-      const isCardio = metrics.includes('distance');
+      const isCardio = loggedMetrics(exercise, ex.sets).includes('distance');
 
       const completedSets = ex.sets.filter((s: { completed: boolean }) => s.completed);
       if (completedSets.length === 0) continue;

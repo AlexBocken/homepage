@@ -1,7 +1,7 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { getExerciseById } from '#lib/data/exercises.ts';
+	import { getExerciseById, loggedMetrics } from '#lib/data/exerciseLookup.ts';
 	import { formatDurationMin, formatPaceKm } from '#lib/fitness/segmentFormat.ts';
 	import { bestSetLabel } from '#lib/fitness/setSummary.ts';
 	import { sessionParam } from '#lib/fitness/prettyUrl.ts';
@@ -98,19 +98,15 @@
 	/** Use server-computed kcal estimate (stored at save/recalculate time) */
 	const kcalResult = $derived(session.kcalEstimate ?? null);
 
-	/** Check if this session has any cardio exercise with GPS data */
-	const hasGpsCardio = $derived(session.exercises.some(ex => {
-		const exercise = getExerciseById(ex.exerciseId, lang);
-		return exercise?.bodyPart === 'cardio' && ex.totalDistance;
-	}));
+	/** The exercises of this session that cover a distance */
+	const cardio = $derived(session.exercises.filter((ex) => loggedMetrics(getExerciseById(ex.exerciseId), ex.sets).includes('distance')));
+	const hasGpsCardio = $derived(cardio.some((ex) => ex.totalDistance));
 
 	/** Get cardio summary: total distance and average pace */
 	const cardioSummary = $derived.by(() => {
 		let dist = 0;
 		let dur = 0;
-		for (const ex of session.exercises) {
-			const exercise = getExerciseById(ex.exerciseId, lang);
-			if (exercise?.bodyPart !== 'cardio') continue;
+		for (const ex of cardio) {
 			if (ex.totalDistance) {
 				dist += ex.totalDistance;
 			}

@@ -209,6 +209,8 @@ export const de = {
 	estimated_1rm: "Geschätztes 1RM",
 	max_volume: "Max. Volumen",
 	max_weight: "Max. Gewicht",
+	longest_distance: "Längste Distanz",
+	longest_duration: "Längste Dauer",
 	rep_records: "Wiederholungsrekorde",
 	reps: "WDH",
 	best_performance: "BESTLEISTUNG",

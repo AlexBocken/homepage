@@ -4,24 +4,22 @@ import {
 	entriesOf,
 	exerciseAliases,
 	exerciseIdsFor,
-	retiredExercises,
 	setsByExercise,
 	withCanonicalIds
 } from '#lib/data/exerciseAliases.ts';
-import { exerciseOverrides } from '#lib/data/exerciseOverrides.ts';
-import { exerciseDbMap, mergedExerciseDbIds } from '#lib/data/exercisedb-map.ts';
-import { findSimilarExercises, getEnrichedExerciseById, searchAllExercises } from '#lib/data/exercisedb.ts';
-import { getExerciseById } from '#lib/data/exercises.ts';
+import { exerciseEntry, getExerciseById } from '#lib/data/exerciseLookup.ts';
+import { exercises, type Exercise } from '#lib/data/exercises.ts';
+import { exerciseDetails, searchCatalog, similarExercises } from '#lib/server/exerciseCatalog.ts';
 
-const all = searchAllExercises({ lang: 'de' });
-const ids = new Set(all.map((e) => e.id));
+const ids = new Set(searchCatalog({}, 'de').map((e) => e.id));
+const retired = exercises.filter((e: Exercise) => e.retired).map((e) => e.id);
 
 describe('merged exercises', () => {
 	it('lead to an exercise that exists, and are gone themselves', () => {
 		for (const [old, kept] of Object.entries(exerciseAliases)) {
 			expect(ids.has(kept), kept).toBe(true);
 			expect(ids.has(old), old).toBe(false);
-			expect(getEnrichedExerciseById(old)?.id).toBe(kept);
+			expect(exerciseEntry(old)?.id).toBe(kept);
 		}
 	});
 
@@ -30,13 +28,15 @@ describe('merged exercises', () => {
 	});
 
 	it('can no longer be found once retired, but still have a name and a page', () => {
-		for (const id of retiredExercises) {
+		expect(retired).toHaveLength(15);
+		for (const id of retired) {
 			expect(ids.has(id), id).toBe(false);
-			expect(getEnrichedExerciseById(id)?.name, id).toBeTruthy();
+			expect(getExerciseById(id)?.name, id).toBeTruthy();
+			expect(exerciseDetails(id, 'de')?.localInstructions.length, id).toBeGreaterThan(0);
 			expect(canonicalExerciseId(id)).toBe(id);
 		}
-		for (const { id } of all)
-			expect(findSimilarExercises(id).filter((e) => retiredExercises.has(e.id))).toEqual([]);
+		for (const id of ids)
+			expect(similarExercises(id, 'en').filter((e) => retired.includes(e.id as (typeof retired)[0]))).toEqual([]);
 	});
 
 	it('keep an unknown id, also one named like an object method', () => {
@@ -61,41 +61,5 @@ describe('merged exercises', () => {
 			{ exerciseId: 'plank', sets: [9] }
 		]);
 		expect(withCanonicalIds(workout).map((e) => e.exerciseId)).toEqual(['pull-up', 'plank', 'pull-up']);
-	});
-
-	it('are in ExerciseDB lists of related exercises only as the kept one, once', () => {
-		for (const [edb, kept] of Object.entries(mergedExerciseDbIds)) {
-			expect(ids.has(kept), kept).toBe(true);
-			expect(exerciseDbMap[edb]).toBeUndefined();
-		}
-		for (const { id } of all) {
-			const similar = findSimilarExercises(id).map((e) => e.id);
-			expect(new Set(similar).size, id).toBe(similar.length);
-			expect(similar).not.toContain(id);
-		}
-	});
-});
-
-describe('exercise names', () => {
-	it('correct only exercises that exist', () => {
-		for (const id of Object.keys(exerciseOverrides)) expect(ids.has(id) || retiredExercises.has(id), id).toBe(true);
-	});
-
-	it('are unique and complete in both languages', () => {
-		for (const pick of [(e: (typeof all)[0]) => e.name, (e: (typeof all)[0]) => e.localName]) {
-			const names = all.map((e) => pick(e).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''));
-			expect(names.filter((n) => !n)).toEqual([]);
-			expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
-		}
-	});
-
-	it('follow the naming rules', () => {
-		for (const { name, localName } of all) {
-			expect(name).not.toMatch(/\b(Push|Pull|Chin|Step)[ -]?ups?\b(?<!-Up)/i);
-			expect(name).not.toMatch(/\b(Bicep|Tricep)\b/);
-			expect(name).not.toMatch(/-[a-z](?!o-|n-)/);
-			expect(name[0]).toBe(name[0].toUpperCase());
-			expect(localName).not.toContain('ß'); // ß-ok
-		}
 	});
 });

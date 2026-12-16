@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogParams, catalogQueryFromParams } from '../../../src/lib/fitness/exerciseCatalog';
-import { catalogFilters, exerciseNames, searchCatalog, toSummary, withIcons } from '../../../src/lib/server/exerciseCatalog';
-import { getEnrichedExerciseById } from '../../../src/lib/data/exercisedb';
+import { catalogFilters, exerciseDetails, searchCatalog, similarExercises, toSummary, withIcons } from '../../../src/lib/server/exerciseCatalog';
+import { exercises, type Exercise } from '../../../src/lib/data/exercises';
 
 describe('catalog query encoding', () => {
 	it('round-trips through URL parameters in a stable order', () => {
@@ -29,11 +29,9 @@ describe('server catalogue', () => {
 		const first = all[0];
 		expect(Object.keys(first).sort()).toEqual(
 			['bodyPart', 'equipment', 'exerciseType', 'id', 'localBodyPart', 'localEquipment', 'localName', 'localTarget', 'name', 'target']
-				.filter((k) => k !== 'exerciseType' || 'exerciseType' in first)
 				.sort()
 		);
 		expect(first).not.toHaveProperty('overview');
-		expect(first).not.toHaveProperty('tips');
 	});
 
 	it('has a thumbnail only where there is an animation', () => {
@@ -62,18 +60,43 @@ describe('server catalogue', () => {
 		const de = searchCatalog({ q: 'squat' }, 'de');
 		expect(en.length).toBeGreaterThan(0);
 		expect(de.length).toBeGreaterThan(0);
-		const sample = getEnrichedExerciseById(en[0].id, 'de');
+		const sample = exerciseDetails(en[0].id, 'de');
 		expect(sample).toBeDefined();
 		expect(toSummary(sample!).localName).toBe(sample!.localName);
 	});
 
-	it('lists filter options and resolves names for known ids only', () => {
+	it('lists filter options', () => {
 		const f = catalogFilters();
-		expect(f.bodyParts.length).toBeGreaterThan(0);
-		expect(f.equipment.length).toBeGreaterThan(0);
-		const id = searchCatalog({}, 'en')[0].id;
-		const names = exerciseNames([id, 'not-an-exercise'], 'en');
-		expect(names[id]).toBeTruthy();
-		expect(names).not.toHaveProperty('not-an-exercise');
+		expect(f.bodyParts).toEqual(['arms', 'back', 'cardio', 'chest', 'core', 'legs', 'shoulders']);
+		expect(f.equipment).toContain('kettlebell');
+		expect(f.targets).toContain('quadriceps');
+	});
+
+	it('filters by the muscles the page shows, wide words included', () => {
+		const ids = (muscle: string) => searchCatalog({ muscles: [muscle] }, 'en').map((e) => e.id);
+		// "core" on its page
+		expect(ids('obliques')).toContain('squat-barbell');
+		// a further main muscle
+		expect(ids('hip flexors')).toContain('bridge-pose-setu-bandhasana');
+		expect(ids('adductors')).toContain('butterfly-yoga-pose');
+		expect(ids('hamstrings')).not.toContain('butterfly-yoga-pose');
+	});
+
+	it('gives an exercise page its texts in the language asked for', () => {
+		const de = exerciseDetails('pull-up-alt', 'de');
+		expect(de?.id).toBe('pull-up');
+		expect(de?.localInstructions.length).toBe(exerciseDetails('pull-up', 'en')?.localInstructions.length);
+		expect(de?.overview).not.toBe(exerciseDetails('pull-up', 'en')?.overview);
+		expect(exerciseDetails('not-an-exercise', 'de')).toBeUndefined();
+	});
+
+	it('suggests the exercises an entry names, and fills up with those for the same muscle', () => {
+		const entry: Exercise = exercises.find((e) => e.id === 'squat-barbell')!;
+		expect(similarExercises('squat-barbell', 'en').map((e) => e.id)).toEqual(entry.similar);
+		const more = similarExercises('squat-barbell', 'en', 10);
+		expect(more).toHaveLength(10);
+		expect(new Set(more.map((e) => e.id)).size).toBe(10);
+		expect(more.map((e) => e.id)).not.toContain('squat-barbell');
+		expect(more.slice(4).every((e) => e.target === 'quadriceps')).toBe(true);
 	});
 });

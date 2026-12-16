@@ -42,7 +42,8 @@ export default defineConfig({
 			'virtual:exercise-icons': resolve('./tests/mocks/exerciseIcons.ts'),
 			'$app/env/private': resolve('./tests/mocks/appEnvPrivate.ts'),
 			// Same for `$app/env`; tests that care about `browser` vi.mock it.
-			'$app/env': resolve('./tests/mocks/appEnvironment.ts')
+			'$app/env': resolve('./tests/mocks/appEnvironment.ts'),
+			'$app/state': resolve('./tests/mocks/appState.ts')
 		}
 	}
 });

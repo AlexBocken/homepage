@@ -3,7 +3,7 @@ import { requireAuth } from '#lib/server/middleware/auth.ts';
 import { catalogQueryFromParams } from '#lib/fitness/exerciseCatalog.ts';
 import { searchCatalog } from '#lib/server/exerciseCatalog.ts';
 
-// GET /api/fitness/exercises/catalog — search the static ExerciseDB catalogue.
+// GET /api/fitness/exercises/catalog — search the exercises.
 // Params: q, type (all|non-stretch|cardio|stretch), eq[], muscle[], bodyPart[],
 // target, lang. Returns the slim per-row summary; the full record is at
 // /api/fitness/exercises/[id].
