@@ -17,6 +17,16 @@
 			"type": "machine",
 			"mode": "road_bike",
 			"turns": 2
+		},
+		{
+			"type": "slope",
+			"slope_deg": 0,
+			"height_m": 0.003,
+			"ends_m": [
+				-0.92,
+				1.06
+			],
+			"width": 0.8
 		}
 	],
 	"cycle": {

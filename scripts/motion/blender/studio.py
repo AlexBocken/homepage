@@ -212,7 +212,7 @@ ANGLES = {
 
 
 # Extra distance for hands that reach out of the picture: it is framed by the joints, not the fingers.
-ROOM = {'downward-facing-dog': 0.19, 'triceps-dips-floor': 0.05, 'swimming': 0.10, 'rowing-outdoor': 0.27}
+ROOM = {'cow-stretch': 0.08, 'downward-facing-dog': 0.19, 'triceps-dips-floor': 0.05, 'swimming': 0.20, 'rowing-outdoor': 0.27}
 # Small joints: the camera goes close to these, with so many metres around them (and around a dumbbell), and the body fades out at the rim of the picture.
 CLOSE = {
 	'wrist-circles': (('left_elbow', 'right_elbow', 'left_wrist', 'right_wrist'), 0.09),
@@ -230,7 +230,7 @@ CLOSE = {
 }
 FADE = 0.16  # of the picture's half width
 # Only these sides of the picture fade, where the rest of body and mat is in it; that mat end is kept in the frame.
-FADES = {'feet-ankles-stretch': ('right',), 'feet-ankles-rotation-stretch': ('right', 'top'), 'rowing-outdoor': ('left', 'right')}  # boat and water end together
+FADES = {'feet-ankles-stretch': ('right',), 'feet-ankles-rotation-stretch': ('right', 'top'), 'rowing-outdoor': ('left', 'right'), 'swimming': ('left', 'right')}  # boat and water end together
 
 
 def _soft_rim(cam, data, sides=('left', 'right', 'bottom', 'top')):

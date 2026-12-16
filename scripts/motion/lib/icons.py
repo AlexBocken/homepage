@@ -209,7 +209,7 @@ ICONS: dict[str, dict] = {
 	'dumbbell-jumping-squat': {'view': (0.35, -1, 0.05), 'at': {'frame': 3}, 'dumbbell': 1.35},
 	'dumbbell-clean-and-press': {'view': (0.35, -1, 0.05), 'at': {'frame': 42}, 'dumbbell': 1.25},
 	'cycling-indoor': {'view': (1, -0.10, 0.05), 'at': {'frame': 22}, 'hide': ['spin_bike_console', 'spin_bike_saddle'], 'ok': ['right arm']},
-	'cycling-outdoor': {'view': (1, -0.08, 0.04), 'at': {'frame': 22}, 'hide': ['road_bike_spokes', 'road_bike_chain', 'road_bike_brake', 'road_bike_saddle', 'road_bike_tape', 'road_bike_hood'], 'grow': 0.008, 'ok': ['right arm']},
+	'cycling-outdoor': {'view': (1, -0.08, 0.04), 'at': {'frame': 22}, 'hide': ['road_bike_spokes', 'road_bike_chain', 'road_bike_brake', 'road_bike_saddle', 'road_bike_tape', 'road_bike_hood', 'slope'], 'grow': 0.008, 'ok': ['right arm']},
 	'assault-bike-run': {'view': (1, -0.30, 0.05), 'at': {'frame': 40}, 'hide': ['air_bike_rod', 'air_bike_console', 'air_bike_crank', 'air_bike_saddle']},
 	'elliptical': {'view': (1, -0.12, 0.05), 'at': {'frame': 10}, 'hide': ['elliptical_handlebar', 'elliptical_console', 'elliptical_crank']},
 	'wall-sit': {'view': (1, 0, 0.03), 'at': {'frame': 60}, 'ok': ['right leg', 'right arm']},
