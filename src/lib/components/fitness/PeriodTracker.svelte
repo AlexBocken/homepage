@@ -170,10 +170,11 @@
 	/** @param {Date} dt */
 	function midnight(dt) { return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime(); }
 
-	/** Parse a date string (ISO or YYYY-MM-DD) to local-midnight timestamp */
+	/** Parse a date string (ISO or YYYY-MM-DD) to local-midnight timestamp. The day in an
+	 *  ISO string is the one in UTC: the day before, for a start at half past midnight. */
 	/** @param {string} s */
 	function parseLocal(s) {
-		const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+		const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 		if (m) return new Date(+m[1], +m[2] - 1, +m[3]).getTime();
 		return midnight(new Date(s));
 	}

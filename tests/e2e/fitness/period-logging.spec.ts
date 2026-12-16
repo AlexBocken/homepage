@@ -54,6 +54,28 @@ test('start a period, confirm it persists on reload, end it, then delete it', as
 	await expect.poll(() => items(page).count()).toBe(before);
 });
 
+test.describe('just after midnight', () => {
+	test.use({ timezoneId: 'Europe/Zurich' });
+
+	test('a period started then is on its first day', async ({ page }) => {
+		const night = new Date();
+		night.setUTCHours(0, 0, 0, 0);
+		await page.clock.setFixedTime(night.getTime() - 50 * 60_000); // 00:10, or 01:10 in summer
+		await gotoHydrated(page, '/fitness/check-in');
+		await endOngoing(page);
+		await openHistory(page);
+		const before = await items(page).count();
+		await page.getByRole('button', { name: /^Start Period$/i }).click();
+		await expect(page.locator('.ongoing-hero')).toHaveText(/Day 1$/);
+
+		await page.getByRole('button', { name: /period ended/i }).click();
+		await expect.poll(() => items(page).count()).toBe(before + 1);
+		await items(page).first().locator('button[aria-label="Delete"]').click();
+		await page.locator('button.confirm-btn.confirm').click();
+		await expect.poll(() => items(page).count()).toBe(before);
+	});
+});
+
 test('edit a period entry date and see the change persist', async ({ page }) => {
 	await gotoHydrated(page, '/fitness/check-in');
 	await openHistory(page);
