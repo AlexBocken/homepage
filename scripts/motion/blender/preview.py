@@ -238,6 +238,142 @@ def load_body(path, arm, mat):
 	return obj
 
 
+def fine_tie(body):
+	"""Geometry nodes that put each vertex of the fine body back in its place on the skinned one (see fine.py), with less relief where the
+	skin is squeezed together: in a groin or the crook of an elbow, muscles at their full height would come out through each other."""
+	g = bpy.data.node_groups.new('Tie', 'GeometryNodeTree')
+	for way in ('INPUT', 'OUTPUT'):
+		g.interface.new_socket('Geometry', in_out=way, socket_type='NodeSocketGeometry')
+
+	def node(kind, *inputs, **settings):
+		n = g.nodes.new(kind)
+		for k, x in settings.items():
+			setattr(n, k, x)
+		free = [s for s in n.inputs if s.enabled]
+		for s, x in zip(free, inputs):
+			if isinstance(x, bpy.types.NodeSocket):
+				g.links.new(x, s)
+			elif x is not None:
+				s.default_value = x
+		return next((s for s in n.outputs if s.enabled), None)
+
+	def named(name, kind):
+		return node('GeometryNodeInputNamedAttribute', name, data_type=kind)
+
+	def maths(operation, *x):
+		return node('ShaderNodeMath', *x, operation=operation)
+
+	def vector(operation, *x):
+		return node('ShaderNodeVectorMath', *x, operation=operation)
+
+	def scale(v, f):
+		n = g.nodes.new('ShaderNodeVectorMath')
+		n.operation = 'SCALE'
+		g.links.new(v, n.inputs[0])
+		g.links.new(f, n.inputs['Scale'])
+		return n.outputs['Vector']
+
+	info = g.nodes.new('GeometryNodeObjectInfo')
+	info.transform_space = 'RELATIVE'
+	info.inputs['Object'].default_value = body
+	posed = info.outputs['Geometry']
+	parts = g.nodes.new('ShaderNodeSeparateXYZ')
+	g.links.new(named('share', 'FLOAT_VECTOR'), parts.inputs[0])
+	axes = g.nodes.new('ShaderNodeSeparateXYZ')
+	g.links.new(named('relief', 'FLOAT_VECTOR'), axes.inputs[0])
+	place, facing = g.nodes.new('GeometryNodeInputPosition').outputs[0], g.nodes.new('GeometryNodeInputNormal').outputs[0]
+	area = maths('DIVIDE', node('GeometryNodeInputMeshFaceArea'), named('sculpted_area', 'FLOAT'))
+	area = node('GeometryNodeBlurAttribute', area, 3, data_type='FLOAT')
+	corners = [named(f'corner_{k}', 'INT') for k in range(3)]
+
+	def sample(value, kind):
+		return [node('GeometryNodeSampleIndex', posed, value, c, data_type=kind, domain='POINT') for c in corners]
+
+	def blend(values):
+		a, b, c = (scale(x, w) for x, w in zip(values, parts.outputs))
+		return vector('ADD', vector('ADD', a, b), c)
+
+	P = sample(place, 'FLOAT_VECTOR')
+	n = vector('NORMALIZE', blend(sample(facing, 'FLOAT_VECTOR')))
+	edge = vector('SUBTRACT', P[1], P[0])
+	t = vector('NORMALIZE', vector('SUBTRACT', edge, scale(n, vector('DOT_PRODUCT', edge, n))))
+	b = vector('CROSS_PRODUCT', n, t)
+	squeezed = [maths('MULTIPLY', x, w) for x, w in zip(sample(area, 'FLOAT'), parts.outputs)]
+	squeezed = maths('MINIMUM', maths('ADD', maths('ADD', *squeezed[:2]), squeezed[2]), 1.0)
+	relief = [scale(x, w) for x, w in zip((t, b, n), axes.outputs)]
+	relief = scale(vector('ADD', vector('ADD', *relief[:2]), relief[2]), squeezed)
+	put = g.nodes.new('GeometryNodeSetPosition')
+	g.links.new(g.nodes.new('NodeGroupInput').outputs[0], put.inputs['Geometry'])
+	g.links.new(vector('ADD', blend(P), relief), put.inputs['Position'])
+	g.links.new(put.outputs[0], g.nodes.new('NodeGroupOutput').inputs[0])
+	return g
+
+
+EDGE_ROUNDS = 12  # more wipes out the thin tendons between the abdominals
+
+
+def paint_fine_body(me, tree, worked: dict):
+	"""The muscles' colours from the mesh itself. How much of its surroundings is at work, for every vertex, is a smooth field; where it
+	passes a half is the muscle's edge, which the shader finds between the vertices: no steps, however close the camera."""
+	from skin import graph, neighbour_mean
+	muscle = np.empty(len(me.vertices), np.int32)
+	me.attributes['muscle'].data.foreach_get('value', muscle)
+	main = np.isin(muscle, indices(worked['target']))
+	field = np.stack([main, np.isin(muscle, indices(worked['secondary'])) & ~main], axis=1).astype(float)
+	i, j, degree = graph(me)
+	for _ in range(EDGE_ROUNDS):
+		field = (field + neighbour_mean(field, i, j, degree)) / 2
+	both = field.sum(axis=1)
+	field = {'at_work': both, 'main_share': field[:, 0] / np.maximum(both, 1e-6)}
+	old = tree.nodes['Muscles'].outputs['Color']
+	colour = None
+	for name, plain, full in (('main_share', SECONDARY, TARGET), ('at_work', BODY, None)):
+		me.attributes.new(name, 'FLOAT', 'POINT').data.foreach_set('value', field[name].astype(np.float32))
+		value = tree.nodes.new('ShaderNodeAttribute')
+		value.attribute_name = name
+		edge = tree.nodes.new('ShaderNodeMapRange')
+		edge.inputs['From Min'].default_value, edge.inputs['From Max'].default_value = 0.44, 0.56
+		tree.links.new(value.outputs['Fac'], edge.inputs['Value'])
+		mix = tree.nodes.new('ShaderNodeMix')
+		mix.data_type = 'RGBA'
+		a, b = (next(s for s in mix.inputs if s.name == n and s.type == 'RGBA') for n in 'AB')
+		a.default_value = linear(plain)
+		if full is None:
+			tree.links.new(colour, b)
+		else:
+			b.default_value = linear(full)
+		tree.links.new(edge.outputs['Result'], mix.inputs['Factor'])
+		colour = next(s for s in mix.outputs if s.type == 'RGBA')
+	for link in list(old.links):
+		tree.links.new(colour, link.to_socket)
+
+
+def lay_fine_body(body, path: Path, worked: dict):
+	"""The original's detail (fine.py) on the skinned body, which does all the bending and is no longer seen itself. Videos only.
+	Nothing may smooth it afterwards: the muscles are surfaces of their own, and their edges would come apart."""
+	with bpy.data.libraries.load(str(path)) as (src, dst):
+		dst.objects = ['Fine']
+	fine = dst.objects[0]
+	bpy.context.scene.collection.objects.link(fine)
+	mat = body.data.materials[0].copy()  # without the baked relief: here it is real
+	bsdf = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+	for link in list(bsdf.inputs['Normal'].links):
+		mat.node_tree.links.remove(link)
+	paint_fine_body(fine.data, mat.node_tree, worked)
+	fine.data.materials.clear()
+	fine.data.materials.append(mat)
+	co = np.empty(len(fine.data.vertices) * 3, np.float32)
+	fine.data.vertices.foreach_get('co', co)
+	fine.data.attributes.new('across', 'FLOAT', 'POINT').data.foreach_set('value', co[::3].copy())
+	area = np.empty(len(body.data.polygons), np.float32)
+	body.data.polygons.foreach_get('area', area)
+	body.data.attributes.new('sculpted_area', 'FLOAT', 'FACE').data.foreach_set('value', np.maximum(area, 1e-9))
+	fine.matrix_world = body.matrix_world
+	fine.modifiers.new('Tie', 'NODES').node_group = fine_tie(body)
+	for k in ('camera', 'shadow', 'diffuse', 'glossy', 'transmission', 'volume_scatter'):
+		setattr(body, f'visible_{k}', False)
+
+
 # Must match ecorche/muscles.py, which writes 10 x the index into muscles.png.
 GROUPS = ['none', 'neck', 'traps', 'anterior deltoids', 'lateral deltoids', 'rear deltoids', 'rotator cuff', 'pectorals',
 	'serratus', 'biceps', 'brachioradialis', 'triceps', 'forearms', 'lats', 'erector spinae', 'abdominals', 'obliques',
@@ -256,6 +392,16 @@ TARGET = srgb('#5680b3')
 SECONDARY = srgb('#a6c0da')
 
 
+def indices(names) -> list[int]:
+	names = [*names, 'nape'] if 'traps' in names else names  # the trapezius goes on up the neck
+	return [GROUPS.index(n) for n in names]
+
+
+def linear(colour: np.ndarray) -> tuple:
+	"""For a node: images are stored as sRGB and converted on use, plain values aren't."""
+	return (*np.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4), 1)
+
+
 def body_material(folder: Path, worked: dict):
 	"""Neutral skin with the worked muscles coloured in, and the baked detail."""
 	index = bpy.data.images.load(str(folder / 'muscles.png'))
@@ -267,8 +413,7 @@ def body_material(folder: Path, worked: dict):
 	rgb = np.empty((h, w, 3), np.float32)
 	rgb[:] = BODY
 	for names, colour in ((worked['secondary'], SECONDARY), (worked['target'], TARGET)):
-		names = [*names, 'nape'] if 'traps' in names else names  # the trapezius goes on up the neck
-		rgb[np.isin(group, [GROUPS.index(n) for n in names])] = colour
+		rgb[np.isin(group, indices(names))] = colour
 	for axis in (0, 1):  # soften the borders by a pixel or two
 		for _ in range(2):
 			rgb = (np.roll(rgb, 1, axis) + 2 * rgb + np.roll(rgb, -1, axis)) / 4
@@ -290,7 +435,7 @@ def body_material(folder: Path, worked: dict):
 		t.links.new(n.outputs['Color'], k.inputs['Color'])
 		t.links.new(k.outputs['Normal'], bsdf.inputs['Normal'])
 	c = t.nodes.new('ShaderNodeTexImage')
-	c.image = img
+	c.image, c.name = img, 'Muscles'
 	colour = c.outputs['Color']
 	if worked.get('side'):
 		# Only one side works: past the body's midline it stays plain. load_body stores how far across a point is.
@@ -303,8 +448,7 @@ def body_material(folder: Path, worked: dict):
 		mix = t.nodes.new('ShaderNodeMix')
 		mix.data_type = 'RGBA'
 		socket = lambda sockets, name: next(s for s in sockets if s.name == name and s.type == 'RGBA')
-		# The image is stored as sRGB and converted on use; a plain value isn't.
-		socket(mix.inputs, 'A').default_value = (*np.where(BODY <= 0.04045, BODY / 12.92, ((BODY + 0.055) / 1.055) ** 2.4), 1)
+		socket(mix.inputs, 'A').default_value = linear(BODY)
 		t.links.new(colour, socket(mix.inputs, 'B'))
 		t.links.new(edge.outputs['Result'], mix.inputs['Factor'])
 		colour = socket(mix.outputs, 'Result')
@@ -674,6 +818,8 @@ def main():
 
 	if a.studio:
 		import studio
+		if a.body and (fine := Path(a.body).with_name('fine.blend')).exists():
+			lay_fine_body(body, fine, json.loads((out / 'muscles.json').read_text()))
 		points = [v(p) + k * Vector((0.1, 0.1, 0.14)) for p in joints[::4].reshape(-1, 3) for k in (-1, 1)]
 		for t in range(1, T + 1, 8):
 			bpy.context.scene.frame_set(t)

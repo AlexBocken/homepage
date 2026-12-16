@@ -434,6 +434,10 @@
 		min-width: 0;
 		--figure-width: 10rem;
 	}
+	/* Adductors and neck are not on the figure */
+	.muscle-row-map:not(:has(:global(.figure))) {
+		display: none;
+	}
 	.muscle-key {
 		flex: 1 0 6.75rem;
 		display: flex;

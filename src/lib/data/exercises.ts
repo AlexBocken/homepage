@@ -53,6 +53,7 @@ const termsDe: Record<string, string> = {
 	other: 'Sonstiges',
 	// target + secondaryMuscles
 	abdominals: 'Bauchmuskeln',
+	adductors: 'Adduktoren',
 	'anterior deltoids': 'Vordere Deltamuskeln',
 	biceps: 'Bizeps',
 	brachioradialis: 'Oberarmspeichenmuskel',
@@ -66,6 +67,7 @@ const termsDe: Record<string, string> = {
 	'hip flexors': 'Hüftbeuger',
 	'lateral deltoids': 'Seitliche Deltamuskeln',
 	lats: 'Latissimus',
+	neck: 'Nacken',
 	obliques: 'Schräge Bauchmuskeln',
 	pectorals: 'Brustmuskel',
 	quadriceps: 'Quadrizeps',
@@ -131,19 +133,19 @@ export const exercises: Exercise[] = [
 		target: 'pectorals',
 		secondaryMuscles: ['triceps', 'anterior deltoids'],
 		instructions: [
-			'Lie flat on the bench holding the barbell with a shoulder-width pronated grip.',
-			'Retract scapula and have elbows between 45 to 90 degree angle.',
-			'Lower the bar to mid-chest level.',
-			'Press the bar back up to the starting position, fully extending the arms.'
+			'Lie on the bench with your feet flat on the floor. Grip the bar slightly wider than your shoulders.',
+			'Pull your shoulder blades back and down, then lift the bar out of the rack and hold it over your shoulders.',
+			'Lower the bar with control to the middle of your chest, your elbows pointing diagonally down rather than straight out to the sides.',
+			'Press the bar back up until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Bankdrücken (Langhantel)',
 			instructions: [
-			'Flach auf die Bank legen und die Langhantel mit schulterbreitem Obergriff greifen.',
-			'Schulterblätter zusammenziehen, Ellbogen in einem 45- bis 90-Grad-Winkel halten.',
-			'Die Stange bis zur Brustmitte absenken.',
-			'Die Stange zurück in die Ausgangsposition drücken und die Arme vollständig strecken.'
+				'Lege dich auf die Bank, die Füsse stehen flach auf dem Boden. Greife die Stange etwas breiter als schulterbreit.',
+				'Ziehe die Schulterblätter nach hinten unten, hebe die Stange aus der Ablage und halte sie über den Schultern.',
+				'Senke die Stange kontrolliert zur Brustmitte, die Ellbogen zeigen schräg nach unten statt gerade zur Seite.',
+				'Drücke die Stange wieder hoch, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -163,10 +165,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schrägbankdrücken (Langhantel)',
 			instructions: [
-			'Die Bank auf 30-45 Grad Neigung einstellen.',
-			'Zurücklehnen und die Langhantel etwas breiter als schulterbreit greifen.',
-			'Die Stange zur oberen Brust absenken.',
-			'Zurück in die volle Streckung drücken.'
+				'Stelle die Bank auf 30–45 Grad Neigung.',
+				'Lehne dich zurück und greife die Langhantel etwas breiter als schulterbreit.',
+				'Senke die Stange zur oberen Brust.',
+				'Drücke sie hoch, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -186,10 +188,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Negativ-Bankdrücken (Langhantel)',
 			instructions: [
-			'Die Bank in eine negative Neigung bringen und die Beine sichern.',
-			'Die Langhantel etwas breiter als schulterbreit greifen.',
-			'Die Stange zur unteren Brust absenken.',
-			'Zurück in die volle Streckung drücken.'
+				'Stelle die Bank auf eine negative Neigung und sichere die Beine.',
+				'Greife die Langhantel etwas breiter als schulterbreit.',
+				'Senke die Stange zur unteren Brust.',
+				'Drücke sie hoch, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -208,9 +210,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Enges Bankdrücken (Langhantel)',
 			instructions: [
-			'Flach auf die Bank legen und die Langhantel schulterbreit oder etwas enger greifen.',
-			'Die Stange zur unteren Brust absenken, Ellbogen nah am Körper halten.',
-			'Die Stange zurück in die volle Streckung drücken.'
+				'Lege dich flach auf die Bank und greife die Langhantel schulterbreit oder etwas enger.',
+				'Senke die Stange zur unteren Brust, die Ellbogen bleiben nah am Körper.',
+				'Drücke sie hoch, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -230,9 +232,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Bankdrücken (Kurzhantel)',
 			instructions: [
-			'Flach auf die Bank legen, je eine Kurzhantel auf Brusthöhe halten.',
-			'Die Kurzhanteln nach oben drücken, bis die Arme vollständig gestreckt sind.',
-			'Die Kurzhanteln kontrolliert zurück auf Brusthöhe senken.'
+				'Lege dich flach auf die Bank und halte je eine Kurzhantel auf Brusthöhe.',
+				'Drücke die Kurzhanteln hoch, bis die Arme gestreckt sind.',
+				'Senke sie kontrolliert zurück auf Brusthöhe.',
 			]
 		}},
 	{
@@ -253,10 +255,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schrägbankdrücken (Kurzhantel)',
 			instructions: [
-			'Die Bank auf 30-45 Grad Neigung einstellen.',
-			'Je eine Kurzhantel auf Brusthöhe halten.',
-			'Die Kurzhanteln nach oben drücken, bis die Arme vollständig gestreckt sind.',
-			'Kontrolliert absenken.'
+				'Stelle die Bank auf 30–45 Grad Neigung.',
+				'Halte je eine Kurzhantel auf Brusthöhe.',
+				'Drücke die Kurzhanteln hoch, bis die Arme gestreckt sind.',
+				'Senke sie kontrolliert ab.',
 			]
 		}},
 	{
@@ -268,17 +270,17 @@ export const exercises: Exercise[] = [
 		target: 'pectorals',
 		secondaryMuscles: ['anterior deltoids'],
 		instructions: [
-			'Lie flat on the bench holding dumbbells above your chest with arms slightly bent.',
-			'Lower the dumbbells out to the sides in a wide arc.',
-			'Bring the dumbbells back together above your chest.'
+			'Lie flat on the bench and hold the dumbbells above your chest, palms facing each other, elbows slightly bent.',
+			'Lower the dumbbells out to the sides in a wide arc to about chest height. The bend in your elbows stays the same.',
+			'Bring the dumbbells back together above your chest in the same arc.',
 		]
 	,
 		de: {
 			name: 'Fliegende (Kurzhantel)',
 			instructions: [
-			'Flach auf die Bank legen und Kurzhanteln mit leicht gebeugten Armen über der Brust halten.',
-			'Die Kurzhanteln in einem weiten Bogen zur Seite absenken.',
-			'Die Kurzhanteln wieder über der Brust zusammenführen.'
+				'Lege dich flach auf die Bank und halte die Kurzhanteln über der Brust, Handflächen zueinander, Ellbogen leicht gebeugt.',
+				'Senke die Kurzhanteln in einem weiten Bogen zur Seite bis etwa auf Brusthöhe. Der Winkel in den Ellbogen bleibt gleich.',
+				'Führe die Kurzhanteln im selben Bogen wieder über der Brust zusammen.',
 			]
 		}},
 	{
@@ -298,10 +300,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Dips (Brust)',
 			instructions: [
-			'Die Parallelbarren greifen und sich hochdrücken.',
-			'Leicht nach vorne lehnen und den Körper durch Beugen der Ellbogen absenken.',
-			'Absenken, bis eine Dehnung in der Brust spürbar ist.',
-			'Zurück in die Ausgangsposition drücken.'
+				'Greife die Parallelbarren und drücke dich hoch.',
+				'Lehne dich leicht nach vorn und senke den Körper, indem du die Ellbogen beugst.',
+				'Gehe so tief, bis du eine Dehnung in der Brust spürst.',
+				'Drücke dich zurück in die Ausgangsposition.',
 			]
 		}},
 	{
@@ -320,9 +322,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Liegestütz',
 			instructions: [
-			'In einer Plank-Position starten, Hände etwas breiter als schulterbreit.',
-			'Den Körper absenken, bis die Brust fast den Boden berührt.',
-			'Zurück in die Ausgangsposition drücken.'
+				'Beginne im hohen Stütz, die Hände etwas breiter als schulterbreit, der Körper von Kopf bis Fersen in einer Linie.',
+				'Senke den Körper, bis die Brust fast den Boden berührt.',
+				'Drücke dich zurück in die Ausgangsposition.',
 			]
 		}},
 	{
@@ -341,9 +343,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Kabelzug-Crossover',
 			instructions: [
-			'Beide Kabelzüge auf die höchste Position einstellen und die Griffe fassen.',
-			'Einen Schritt nach vorne machen und die Griffe in einer Umarmungsbewegung vor der Brust zusammenführen.',
-			'Langsam in die Ausgangsposition zurückkehren.'
+				'Stelle beide Kabelzüge auf die höchste Position und greife die Griffe.',
+				'Mache einen Schritt nach vorn und führe die Griffe in einer Umarmungsbewegung vor der Brust zusammen.',
+				'Kehre langsam in die Ausgangsposition zurück.',
 			]
 		}},
 
@@ -356,19 +358,19 @@ export const exercises: Exercise[] = [
 		target: 'lats',
 		secondaryMuscles: ['rhomboids', 'biceps', 'rear deltoids'],
 		instructions: [
-			'Stand with feet shoulder-width apart, bend at the hips with a slight knee bend.',
-			'Grip the barbell with an overhand grip, hands slightly wider than shoulder width.',
-			'Pull the bar towards your lower chest/upper abdomen.',
-			'Lower the bar back down with control.'
+			'Stand with your feet shoulder-width apart and grip the barbell overhand, slightly wider than your shoulders.',
+			'Bend forward at the hips with your knees slightly bent and your back flat. The bar hangs from straight arms.',
+			'Pull the bar to your upper abdomen, elbows close to your body.',
+			'Lower the bar with control. Your torso stays still.',
 		]
 	,
 		de: {
 			name: 'Vorgebeugtes Rudern (Langhantel)',
 			instructions: [
-			'Schulterbreit stehen, in der Hüfte beugen mit leichter Kniebeugung.',
-			'Die Langhantel im Obergriff etwas breiter als schulterbreit greifen.',
-			'Die Stange zum unteren Brustkorb/oberen Bauch ziehen.',
-			'Die Stange kontrolliert absenken.'
+				'Stelle die Füsse schulterbreit auf und greife die Langhantel im Obergriff etwas breiter als schulterbreit.',
+				'Beuge dich mit leicht gebeugten Knien und flachem Rücken aus der Hüfte nach vorn. Die Stange hängt an gestreckten Armen.',
+				'Ziehe die Stange zum oberen Bauch, die Ellbogen nah am Körper.',
+				'Senke die Stange kontrolliert ab. Der Oberkörper bleibt still.',
 			]
 		}},
 	{
@@ -388,10 +390,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Kreuzheben (Langhantel)',
 			instructions: [
-			'Hüftbreit stehen, Langhantel über der Fussmitte.',
-			'In Hüfte und Knien beugen, die Stange knapp ausserhalb der Knie greifen.',
-			'Rücken gerade halten, Brust raus, durch die Fersen nach oben drücken.',
-			'Die Stange kontrolliert zurück zum Boden senken.'
+				'Stelle dich hüftbreit hin, die Langhantel über der Fussmitte.',
+				'Beuge Hüfte und Knie und greife die Stange knapp ausserhalb der Knie.',
+				'Halte den Rücken gerade und die Brust raus, drücke durch die Fersen und richte dich auf.',
+				'Senke die Stange kontrolliert zurück zum Boden.',
 			]
 		}},
 	{
@@ -411,10 +413,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Klimmzug',
 			instructions: [
-			'An einer Klimmzugstange mit Obergriff hängen, Hände etwas breiter als schulterbreit.',
-			'Die Schulterblätter nach hinten unten ziehen und den Rumpf anspannen. Bei tiefer Stange die Knie beugen und die Knöchel kreuzen.',
-			'Sich ohne Schwung hochziehen, bis das Kinn über der Stange ist.',
-			'Kurz innehalten, dann kontrolliert absenken, bis die Arme ganz gestreckt sind.'
+				'Hänge dich im Obergriff an eine Klimmzugstange, die Hände etwas breiter als schulterbreit.',
+				'Ziehe die Schulterblätter nach hinten unten und spanne den Rumpf an. Bei tiefer Stange beuge die Knie und kreuze die Knöchel.',
+				'Ziehe dich ohne Schwung hoch, bis das Kinn über der Stange ist.',
+				'Halte kurz inne und senke dich dann kontrolliert ab, bis die Arme ganz gestreckt sind.',
 			]
 		}},
 	{
@@ -433,9 +435,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Klimmzug (Untergriff)',
 			instructions: [
-			'An einer Klimmzugstange im Untergriff hängen, Hände schulterbreit.',
-			'Sich hochziehen, bis das Kinn über der Stange ist.',
-			'Kontrolliert wieder absenken.'
+				'Hänge dich im Untergriff an eine Klimmzugstange, die Hände schulterbreit.',
+				'Ziehe dich hoch, bis das Kinn über der Stange ist.',
+				'Senke dich kontrolliert wieder ab.',
 			]
 		}},
 	{
@@ -446,17 +448,17 @@ export const exercises: Exercise[] = [
 		target: 'lats',
 		secondaryMuscles: ['biceps', 'rhomboids', 'rear deltoids'],
 		instructions: [
-			'Sit at the lat pulldown machine and grip the bar wider than shoulder width.',
-			'Pull the bar down to your upper chest.',
-			'Slowly return the bar to the starting position.'
+			'Sit at the machine and set the pad tight against your thighs. Grip the bar overhand, wider than your shoulders.',
+			'Pull the bar down to your upper chest, leading with your elbows and without swinging back.',
+			'Let the bar rise slowly until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Latzug (Kabelzug)',
 			instructions: [
-			'An der Latzugmaschine sitzen und die Stange breiter als schulterbreit greifen.',
-			'Die Stange zur oberen Brust ziehen.',
-			'Die Stange langsam zurück in die Ausgangsposition führen.'
+				'Setze dich an die Maschine und stelle das Polster fest an die Oberschenkel. Greife die Stange im Obergriff breiter als schulterbreit.',
+				'Ziehe die Stange zur oberen Brust, die Ellbogen führen, ohne Schwung nach hinten.',
+				'Lass die Stange langsam hoch, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -467,19 +469,17 @@ export const exercises: Exercise[] = [
 		target: 'lats',
 		secondaryMuscles: ['rhomboids', 'biceps', 'rear deltoids'],
 		instructions: [
-			'Sit at the cable row machine with feet on the platform.',
-			'Grip the handle and pull it towards your abdomen.',
-			'Squeeze your shoulder blades together at the end of the movement.',
-			'Slowly return to the starting position.'
+			'Sit with your feet on the platform, knees slightly bent and back upright. Grip the handle with straight arms.',
+			'Pull the handle to your abdomen and squeeze your shoulder blades together.',
+			'Let the handle return slowly until your arms are straight. Your back stays upright.',
 		]
 	,
 		de: {
 			name: 'Rudern sitzend (Kabelzug)',
 			instructions: [
-			'An der Kabelruder-Maschine sitzen, Füsse auf der Plattform.',
-			'Den Griff fassen und zum Bauch ziehen.',
-			'Die Schulterblätter am Ende der Bewegung zusammendrücken.',
-			'Langsam in die Ausgangsposition zurückkehren.'
+				'Setze dich hin, die Füsse auf der Plattform, Knie leicht gebeugt, Rücken aufrecht. Greife den Griff mit gestreckten Armen.',
+				'Ziehe den Griff zum Bauch und drücke die Schulterblätter zusammen.',
+				'Lass den Griff langsam zurück, bis die Arme gestreckt sind. Der Rücken bleibt aufrecht.',
 			]
 		}},
 	{
@@ -499,10 +499,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Einarmiges Rudern (Kurzhantel)',
 			instructions: [
-			'Ein Knie und die Hand derselben Seite auf eine Bank stützen, Rücken flach und parallel zum Boden. In der anderen Hand eine Kurzhantel halten, der Arm hängt nach unten.',
-			'Die Kurzhantel zur Hüfte ziehen, Ellbogen nah am Körper, der Rumpf bleibt still.',
-			'Die Kurzhantel kontrolliert absenken.',
-			'Nach allen Wiederholungen die Seite wechseln.'
+				'Stütze ein Knie und die Hand derselben Seite auf eine Bank, der Rücken ist flach und parallel zum Boden. Halte in der anderen Hand eine Kurzhantel, der Arm hängt nach unten.',
+				'Ziehe die Kurzhantel zur Hüfte, der Ellbogen bleibt nah am Körper und der Rumpf still.',
+				'Senke die Kurzhantel kontrolliert ab.',
+				'Mache alle Wiederholungen und wechsle dann die Seite.',
 			]
 		}},
 	{
@@ -513,19 +513,19 @@ export const exercises: Exercise[] = [
 		target: 'lats',
 		secondaryMuscles: ['rhomboids', 'biceps', 'rear deltoids', 'traps'],
 		instructions: [
-			'Straddle the T-bar row machine or landmine attachment.',
-			'Bend at the hips and grip the handle.',
-			'Pull the weight towards your chest.',
-			'Lower with control.'
+			'Stand over the bar of the T-bar row or landmine and grip the handle.',
+			'Bend forward at the hips with a flat back and slightly bent knees, arms straight.',
+			'Pull the handle to your abdomen and squeeze your shoulder blades together.',
+			'Lower with control. Your torso stays still.',
 		]
 	,
 		de: {
 			name: 'T-Bar-Rudern',
 			instructions: [
-			'Über der T-Bar-Rudermaschine oder Landmine stehen.',
-			'In der Hüfte beugen und den Griff fassen.',
-			'Das Gewicht zur Brust ziehen.',
-			'Kontrolliert absenken.'
+				'Stelle dich über die Stange der T-Bar- oder Landmine-Station und fasse den Griff.',
+				'Beuge dich mit flachem Rücken und leicht gebeugten Knien aus der Hüfte nach vorn, die Arme sind gestreckt.',
+				'Ziehe den Griff zum Bauch und drücke die Schulterblätter zusammen.',
+				'Senke das Gewicht kontrolliert ab. Der Oberkörper bleibt still.',
 			]
 		}},
 	{
@@ -546,10 +546,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schrägbank-Rudern (Kurzhantel)',
 			instructions: [
-			'Bäuchlings auf eine 30-45 Grad geneigte Schrägbank legen.',
-			'Je eine Kurzhantel mit herabhängenden Armen halten.',
-			'Die Kurzhanteln zu den Seiten rudern und die Schulterblätter zusammendrücken.',
-			'Kontrolliert absenken.'
+				'Lege dich bäuchlings auf eine 30–45 Grad geneigte Schrägbank.',
+				'Halte in jeder Hand eine Kurzhantel, die Arme hängen nach unten.',
+				'Ziehe die Kurzhanteln zu den Seiten und drücke die Schulterblätter zusammen.',
+				'Senke sie kontrolliert ab.',
 			]
 		}},
 	{
@@ -560,19 +560,19 @@ export const exercises: Exercise[] = [
 		target: 'rear deltoids',
 		secondaryMuscles: ['rhomboids', 'traps', 'rotator cuff'],
 		instructions: [
-			'Set the cable to upper chest height with a rope attachment.',
-			'Pull the rope towards your face, separating the ends.',
-			'Squeeze your shoulder blades and externally rotate at the end.',
-			'Slowly return to the starting position.'
+			'Attach a rope to the cable at face height. Grip both ends and step back until your arms are straight.',
+			'Pull the rope towards your face with your elbows high and wide, and move the ends apart.',
+			'Finish with your hands beside your ears, knuckles pointing up.',
+			'Return slowly until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Face Pull (Kabelzug)',
 			instructions: [
-			'Den Kabelzug auf obere Brusthöhe mit einem Seilaufsatz einstellen.',
-			'Das Seil zum Gesicht ziehen und die Enden auseinanderführen.',
-			'Die Schulterblätter zusammendrücken und am Ende aussenrotieren.',
-			'Langsam in die Ausgangsposition zurückkehren.'
+				'Befestige ein Seil auf Gesichtshöhe am Kabelzug. Greife beide Enden und gehe zurück, bis die Arme gestreckt sind.',
+				'Ziehe das Seil zum Gesicht, die Ellbogen hoch und weit aussen, und führe die Enden auseinander.',
+				'Am Ende sind die Hände neben den Ohren, die Knöchel zeigen nach oben.',
+				'Kehre langsam zurück, bis die Arme gestreckt sind.',
 			]
 		}},
 
@@ -593,9 +593,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schulterdrücken (Langhantel)',
 			instructions: [
-			'Schulterbreit stehen, Langhantel auf Schulterhöhe.',
-			'Die Stange über den Kopf drücken, bis die Arme vollständig gestreckt sind.',
-			'Die Stange kontrolliert auf Schulterhöhe absenken.'
+				'Stelle dich schulterbreit hin, die Langhantel auf Schulterhöhe.',
+				'Drücke die Stange über den Kopf, bis die Arme gestreckt sind.',
+				'Senke sie kontrolliert auf Schulterhöhe ab.',
 			]
 		}},
 	{
@@ -615,9 +615,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schulterdrücken (Kurzhantel)',
 			instructions: [
-			'Sitzend oder stehend Kurzhanteln auf Schulterhöhe halten.',
-			'Die Kurzhanteln über den Kopf drücken, bis die Arme vollständig gestreckt sind.',
-			'Die Kurzhanteln kontrolliert auf Schulterhöhe absenken.'
+				'Sitze oder stehe aufrecht und halte die Kurzhanteln auf Schulterhöhe.',
+				'Drücke die Kurzhanteln über den Kopf, bis die Arme gestreckt sind.',
+				'Senke sie kontrolliert auf Schulterhöhe ab.',
 			]
 		}},
 	{
@@ -637,9 +637,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Seitheben (Kurzhantel)',
 			instructions: [
-			'Mit Kurzhanteln an den Seiten stehen.',
-			'Die Kurzhanteln seitlich anheben, bis die Arme parallel zum Boden sind.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht mit je einer Kurzhantel an den Seiten.',
+				'Hebe die Kurzhanteln seitlich an, bis die Arme parallel zum Boden sind.',
+				'Senke sie kontrolliert ab.',
 			]
 		}},
 	{
@@ -658,9 +658,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Seitheben (Kabelzug)',
 			instructions: [
-			'Seitlich zu einem tiefen Kabelzug stehen, den Griff mit der entfernten Hand fassen.',
-			'Den Arm seitlich anheben, bis er parallel zum Boden ist.',
-			'Kontrolliert absenken.'
+				'Stelle dich seitlich zu einem tiefen Kabelzug und greife den Griff mit der entfernten Hand.',
+				'Hebe den Arm zur Seite, bis er parallel zum Boden ist.',
+				'Senke ihn kontrolliert ab.',
 			]
 		}},
 	{
@@ -680,9 +680,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Frontheben (Kurzhantel)',
 			instructions: [
-			'Mit Kurzhanteln vor den Oberschenkeln stehen.',
-			'Eine oder beide Kurzhanteln nach vorne anheben, bis die Arme parallel zum Boden sind.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht und halte die Kurzhanteln vor den Oberschenkeln.',
+				'Hebe eine oder beide Kurzhanteln nach vorn, bis die Arme parallel zum Boden sind.',
+				'Senke sie kontrolliert ab.',
 			]
 		}},
 	{
@@ -694,17 +694,17 @@ export const exercises: Exercise[] = [
 		target: 'rear deltoids',
 		secondaryMuscles: ['rhomboids', 'traps'],
 		instructions: [
-			'Bend forward at the hips holding dumbbells.',
-			'Raise the dumbbells out to the sides, squeezing shoulder blades together.',
-			'Lower with control.'
+			'Hold a dumbbell in each hand and bend forward at the hips with a flat back. Let your arms hang down.',
+			'With your elbows slightly bent, raise the dumbbells out to the sides to shoulder height.',
+			'Lower with control.',
 		]
 	,
 		de: {
 			name: 'Reverse Fly (Kurzhantel)',
 			instructions: [
-			'In der Hüfte nach vorne beugen und Kurzhanteln halten.',
-			'Die Kurzhanteln seitlich anheben und die Schulterblätter zusammendrücken.',
-			'Kontrolliert absenken.'
+				'Halte in jeder Hand eine Kurzhantel und beuge dich mit flachem Rücken in der Hüfte nach vorn. Lass die Arme hängen.',
+				'Hebe die Kurzhanteln mit leicht gebeugten Ellbogen zur Seite bis auf Schulterhöhe.',
+				'Senke sie kontrolliert ab.',
 			]
 		}},
 	{
@@ -715,17 +715,17 @@ export const exercises: Exercise[] = [
 		target: 'lateral deltoids',
 		secondaryMuscles: ['anterior deltoids', 'traps', 'biceps'],
 		instructions: [
-			'Stand holding a barbell with a narrow grip in front of your thighs.',
-			'Pull the bar up along your body to chin height, leading with the elbows.',
-			'Lower with control.'
+			'Stand and hold the barbell in front of your thighs, overhand, hands slightly narrower than your shoulders.',
+			'Pull the bar up along your body to your upper chest, elbows leading. Stop when your elbows reach shoulder height.',
+			'Lower with control. Pull less high if your shoulders hurt.',
 		]
 	,
 		de: {
 			name: 'Aufrechtes Rudern (Langhantel)',
 			instructions: [
-			'Mit engem Griff eine Langhantel vor den Oberschenkeln halten.',
-			'Die Stange am Körper entlang bis zum Kinn hochziehen, Ellbogen führen.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht und halte die Langhantel im Obergriff vor den Oberschenkeln, die Hände etwas enger als schulterbreit.',
+				'Ziehe die Stange am Körper entlang zur oberen Brust, die Ellbogen führen. Stoppe, wenn die Ellbogen auf Schulterhöhe sind.',
+				'Senke sie kontrolliert ab. Ziehe weniger hoch, wenn die Schultern schmerzen.',
 			]
 		}},
 	{
@@ -744,9 +744,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schulterheben (Langhantel)',
 			instructions: [
-			'Stehend eine Langhantel mit gestreckten Armen halten.',
-			'Die Schultern gerade nach oben zu den Ohren ziehen.',
-			'Kurz oben halten, dann kontrolliert absenken.'
+				'Stehe aufrecht und halte eine Langhantel mit gestreckten Armen.',
+				'Ziehe die Schultern gerade nach oben zu den Ohren.',
+				'Halte oben kurz und senke sie dann kontrolliert ab.',
 			]
 		}},
 	{
@@ -766,9 +766,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schulterheben (Kurzhantel)',
 			instructions: [
-			'Stehend Kurzhanteln an den Seiten halten.',
-			'Die Schultern gerade nach oben zu den Ohren ziehen.',
-			'Kurz oben halten, dann kontrolliert absenken.'
+				'Stehe aufrecht und halte die Kurzhanteln an den Seiten.',
+				'Ziehe die Schultern gerade nach oben zu den Ohren.',
+				'Halte oben kurz und senke sie dann kontrolliert ab.',
 			]
 		}},
 
@@ -781,17 +781,17 @@ export const exercises: Exercise[] = [
 		target: 'biceps',
 		secondaryMuscles: ['forearms'],
 		instructions: [
-			'Stand holding a barbell with an underhand grip, arms extended.',
-			'Curl the bar up towards your shoulders.',
-			'Lower with control.'
+			'Stand and hold a barbell with an underhand grip at shoulder width, arms straight.',
+			'Curl the bar towards your shoulders. Your elbows stay at your sides.',
+			'Lower with control until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Bizepscurl (Langhantel)',
 			instructions: [
-			'Stehend eine Langhantel im Untergriff mit gestreckten Armen halten.',
-			'Die Stange zu den Schultern curlen.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht und halte eine Langhantel schulterbreit im Untergriff, die Arme gestreckt.',
+				'Beuge die Ellbogen und hebe die Stange zu den Schultern. Die Ellbogen bleiben an den Seiten.',
+				'Senke sie kontrolliert ab, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -803,17 +803,17 @@ export const exercises: Exercise[] = [
 		target: 'biceps',
 		secondaryMuscles: ['forearms'],
 		instructions: [
-			'Stand holding dumbbells at your sides with palms facing forward.',
-			'Curl the dumbbells up towards your shoulders.',
-			'Lower with control.'
+			'Stand and hold a dumbbell in each hand at your sides, palms forward.',
+			'Curl the dumbbells towards your shoulders. Your elbows stay at your sides.',
+			'Lower with control until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Bizepscurl (Kurzhantel)',
 			instructions: [
-			'Stehend Kurzhanteln an den Seiten halten, Handflächen nach vorne.',
-			'Die Kurzhanteln zu den Schultern curlen.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht und halte die Kurzhanteln an den Seiten, die Handflächen nach vorn.',
+				'Beuge die Ellbogen und hebe die Kurzhanteln zu den Schultern. Die Ellbogen bleiben an den Seiten.',
+				'Senke sie kontrolliert ab, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -825,17 +825,17 @@ export const exercises: Exercise[] = [
 		target: 'biceps',
 		secondaryMuscles: ['brachioradialis', 'forearms'],
 		instructions: [
-			'Stand holding dumbbells at your sides with palms facing each other (neutral grip).',
-			'Curl the dumbbells up towards your shoulders.',
-			'Lower with control.'
+			'Stand and hold a dumbbell in each hand at your sides, palms facing each other.',
+			'Curl the dumbbells towards your shoulders without turning your hands. Your elbows stay at your sides.',
+			'Lower with control until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Hammercurl (Kurzhantel)',
 			instructions: [
-			'Stehend Kurzhanteln an den Seiten halten, Handflächen zueinander (Neutralgriff).',
-			'Die Kurzhanteln zu den Schultern curlen.',
-			'Kontrolliert absenken.'
+				'Stehe aufrecht und halte die Kurzhanteln an den Seiten, die Handflächen zueinander.',
+				'Beuge die Ellbogen und hebe die Kurzhanteln zu den Schultern, ohne die Hände zu drehen. Die Ellbogen bleiben an den Seiten.',
+				'Senke sie kontrolliert ab, bis die Arme gestreckt sind.',
 			]
 		}},
 	{
@@ -854,9 +854,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Preacher Curl (Langhantel)',
 			instructions: [
-			'An einer Preacher-Curl-Bank sitzen, Oberarme auf dem Polster.',
-			'Die Langhantel im Untergriff greifen.',
-			'Die Stange nach oben curlen, dann kontrolliert absenken.'
+				'Setze dich an eine Scottbank, die Oberarme liegen auf dem Polster.',
+				'Greife die Langhantel im Untergriff.',
+				'Hebe die Stange, indem du die Ellbogen beugst, und senke sie dann kontrolliert ab.',
 			]
 		}},
 	{
@@ -867,17 +867,17 @@ export const exercises: Exercise[] = [
 		target: 'biceps',
 		secondaryMuscles: [],
 		instructions: [
-			'Sit on a bench, rest your elbow against the inside of your thigh.',
-			'Curl the dumbbell up towards your shoulder.',
-			'Lower with control.'
+			'Sit on a bench with your legs apart, a dumbbell in one hand. Rest your elbow against the inside of your thigh, arm straight.',
+			'Curl the dumbbell towards your shoulder. Your upper arm stays still.',
+			'Lower with control. Finish your reps, then switch arms.',
 		]
 	,
 		de: {
 			name: 'Konzentrationscurl (Kurzhantel)',
 			instructions: [
-			'Auf einer Bank sitzen, den Ellbogen an die Innenseite des Oberschenkels stützen.',
-			'Die Kurzhantel zur Schulter curlen.',
-			'Kontrolliert absenken.'
+				'Setze dich mit gespreizten Beinen auf eine Bank, eine Kurzhantel in der Hand. Stütze den Ellbogen an die Innenseite des Oberschenkels, der Arm ist gestreckt.',
+				'Beuge den Ellbogen und hebe die Kurzhantel zur Schulter. Der Oberarm bleibt still.',
+				'Senke sie kontrolliert ab. Mache alle Wiederholungen und wechsle dann den Arm.',
 			]
 		}},
 	{
@@ -888,17 +888,17 @@ export const exercises: Exercise[] = [
 		target: 'biceps',
 		secondaryMuscles: ['forearms'],
 		instructions: [
-			'Stand facing a low cable pulley with a straight or EZ-bar attachment.',
-			'Curl the bar up towards your shoulders.',
-			'Lower with control.'
+			'Stand facing a low cable pulley and grip a straight or EZ bar underhand, arms straight.',
+			'Curl the bar towards your shoulders. Your elbows stay at your sides.',
+			'Lower with control until your arms are straight.',
 		]
 	,
 		de: {
 			name: 'Bizepscurl (Kabelzug)',
 			instructions: [
-			'Vor einem tiefen Kabelzug mit Stangen- oder SZ-Stangen-Aufsatz stehen.',
-			'Die Stange zu den Schultern curlen.',
-			'Kontrolliert absenken.'
+				'Stelle dich vor einen tiefen Kabelzug und greife eine gerade oder SZ-Stange im Untergriff, die Arme gestreckt.',
+				'Beuge die Ellbogen und hebe die Stange zu den Schultern. Die Ellbogen bleiben an den Seiten.',
+				'Senke sie kontrolliert ab, bis die Arme gestreckt sind.',
 			]
 		}},
 
@@ -911,17 +911,17 @@ export const exercises: Exercise[] = [
 		target: 'triceps',
 		secondaryMuscles: [],
 		instructions: [
-			'Stand facing a high cable pulley with a straight bar or rope attachment.',
-			'Push the bar down until arms are fully extended.',
-			'Slowly return to the starting position.'
+			'Stand facing a high cable pulley and grip the bar or rope, elbows bent and close to your sides.',
+			'Push down until your arms are straight. Your upper arms stay still.',
+			'Return slowly to the starting position.',
 		]
 	,
 		de: {
 			name: 'Trizepsdrücken (Kabelzug)',
 			instructions: [
-			'Vor einem hohen Kabelzug mit Stangen- oder Seilaufsatz stehen.',
-			'Die Stange nach unten drücken, bis die Arme vollständig gestreckt sind.',
-			'Langsam in die Ausgangsposition zurückkehren.'
+				'Stelle dich vor einen hohen Kabelzug und greife die Stange oder das Seil, die Ellbogen gebeugt und nah am Körper.',
+				'Drücke nach unten, bis die Arme gestreckt sind. Die Oberarme bleiben still.',
+				'Kehre langsam in die Ausgangsposition zurück.',
 			]
 		}},
 	{
@@ -933,17 +933,17 @@ export const exercises: Exercise[] = [
 		target: 'triceps',
 		secondaryMuscles: [],
 		instructions: [
-			'Lie flat on a bench holding dumbbells with arms extended above your chest.',
-			'Lower the dumbbells towards your forehead by bending at the elbows.',
-			'Extend the arms back to the starting position.'
+			'Lie on a bench and hold the dumbbells over your chest with straight arms, palms facing each other.',
+			'Bend your elbows and lower the dumbbells beside your forehead. Your upper arms stay still.',
+			'Straighten your arms again.',
 		]
 	,
 		de: {
 			name: 'Stirndrücken (Kurzhantel)',
 			instructions: [
-			'Flach auf einer Bank liegen, Kurzhanteln mit gestreckten Armen über der Brust halten.',
-			'Die Kurzhanteln durch Beugen der Ellbogen zur Stirn absenken.',
-			'Die Arme zurück in die Ausgangsposition strecken.'
+				'Lege dich auf eine Bank und halte die Kurzhanteln mit gestreckten Armen über der Brust, die Handflächen zueinander.',
+				'Beuge die Ellbogen und senke die Kurzhanteln neben die Stirn. Die Oberarme bleiben still.',
+				'Strecke die Arme wieder.',
 			]
 		}},
 	{
@@ -962,9 +962,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Stirndrücken (Langhantel)',
 			instructions: [
-			'Flach auf einer Bank liegen, Langhantel mit gestreckten Armen über der Brust halten.',
-			'Die Stange durch Beugen der Ellbogen zur Stirn absenken.',
-			'Die Arme zurück in die Ausgangsposition strecken.'
+				'Lege dich flach auf eine Bank und halte eine Langhantel mit gestreckten Armen über der Brust.',
+				'Beuge die Ellbogen und senke die Stange zur Stirn. Die Oberarme bleiben still.',
+				'Strecke die Arme wieder.',
 			]
 		}},
 	{
@@ -975,17 +975,17 @@ export const exercises: Exercise[] = [
 		target: 'triceps',
 		secondaryMuscles: [],
 		instructions: [
-			'Hold a dumbbell overhead with both hands.',
-			'Lower the dumbbell behind your head by bending at the elbows.',
-			'Extend back to the starting position.'
+			'Sit or stand and hold one dumbbell overhead with both hands, arms straight.',
+			'Bend your elbows and lower the dumbbell behind your head. Your upper arms stay still beside your head.',
+			'Straighten your arms again.',
 		]
 	,
 		de: {
 			name: 'Trizepsdrücken über Kopf (Kurzhantel)',
 			instructions: [
-			'Eine Kurzhantel mit beiden Händen über dem Kopf halten.',
-			'Die Kurzhantel durch Beugen der Ellbogen hinter den Kopf absenken.',
-			'Zurück in die Ausgangsposition strecken.'
+				'Sitze oder stehe und halte eine Kurzhantel mit beiden Händen über dem Kopf, die Arme gestreckt.',
+				'Beuge die Ellbogen und senke die Kurzhantel hinter den Kopf. Die Oberarme bleiben neben dem Kopf und still.',
+				'Strecke die Arme wieder.',
 			]
 		}},
 	{
@@ -1004,9 +1004,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Dips (Trizeps)',
 			instructions: [
-			'Die Parallelbarren greifen und sich hochdrücken, Oberkörper aufrecht halten.',
-			'Den Körper durch Beugen der Ellbogen auf etwa 90 Grad absenken, Ellbogen nah am Körper.',
-			'Zurück in die Ausgangsposition drücken.'
+				'Greife die Parallelbarren und drücke dich hoch, der Oberkörper bleibt aufrecht.',
+				'Senke dich, indem du die Ellbogen auf etwa 90 Grad beugst. Sie bleiben nah am Körper.',
+				'Drücke dich zurück in die Ausgangsposition.',
 			]
 		}},
 	{
@@ -1017,17 +1017,17 @@ export const exercises: Exercise[] = [
 		target: 'triceps',
 		secondaryMuscles: [],
 		instructions: [
-			'Bend forward at the hips, upper arm parallel to the floor.',
-			'Extend the dumbbell backwards until the arm is straight.',
-			'Lower with control.'
+			'Hold a dumbbell in each hand and bend forward at the hips with a flat back. Keep your upper arms along your torso, elbows bent to 90 degrees.',
+			'Straighten your arms backwards. Only your forearms move.',
+			'Return with control.',
 		]
 	,
 		de: {
 			name: 'Kickback (Kurzhantel)',
 			instructions: [
-			'In der Hüfte nach vorne beugen, Oberarm parallel zum Boden.',
-			'Die Kurzhantel nach hinten strecken, bis der Arm gerade ist.',
-			'Kontrolliert absenken.'
+				'Halte in jeder Hand eine Kurzhantel und beuge dich mit flachem Rücken aus der Hüfte nach vorn. Die Oberarme liegen am Oberkörper, die Ellbogen sind 90 Grad gebeugt.',
+				'Strecke die Arme nach hinten. Nur die Unterarme bewegen sich.',
+				'Kehre kontrolliert zurück.',
 			]
 		}},
 
@@ -1051,10 +1051,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Kniebeuge (Langhantel)',
 			instructions: [
-			'Die Langhantel auf dem oberen Rücken (High Bar) oder hinteren Deltamuskel (Low Bar) positionieren.',
-			'Schulterbreit stehen.',
-			'In die Hocke gehen, bis die Oberschenkel mindestens parallel zum Boden sind.',
-			'Durch die Fersen nach oben drücken.'
+				'Lege die Langhantel auf den oberen Rücken (High Bar) oder die hinteren Schultern (Low Bar).',
+				'Stelle die Füsse schulterbreit auf.',
+				'Gehe in die Hocke, bis die Oberschenkel mindestens parallel zum Boden sind.',
+				'Drücke dich durch die Fersen wieder hoch.',
 			]
 		}},
 	{
@@ -1073,9 +1073,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Frontkniebeuge (Langhantel)',
 			instructions: [
-			'Die Langhantel vorne auf den Schultern positionieren.',
-			'In die Hocke gehen, Ellbogen hoch und Oberkörper aufrecht halten.',
-			'Durch die Fersen nach oben drücken.'
+				'Lege die Langhantel vorn auf die Schultern.',
+				'Gehe in die Hocke, die Ellbogen bleiben hoch und der Oberkörper aufrecht.',
+				'Drücke dich durch die Fersen wieder hoch.',
 			]
 		}},
 	{
@@ -1086,17 +1086,17 @@ export const exercises: Exercise[] = [
 		target: 'quadriceps',
 		secondaryMuscles: ['glutes', 'hamstrings'],
 		instructions: [
-			'Sit in the leg press machine with feet shoulder-width apart on the platform.',
-			'Lower the platform by bending your knees to about 90 degrees.',
-			'Push the platform back up without locking your knees.'
+			'Sit in the machine with your back against the pad, feet shoulder-width apart on the platform.',
+			'Lower the platform until your knees are bent to about 90 degrees. Your lower back and seat stay on the pad.',
+			'Push the platform back up without locking your knees.',
 		]
 	,
 		de: {
 			name: 'Beinpresse (Maschine)',
 			instructions: [
-			'In der Beinpresse sitzen, Füsse schulterbreit auf der Plattform.',
-			'Die Plattform absenken, indem die Knie auf etwa 90 Grad gebeugt werden.',
-			'Die Plattform zurückdrücken, ohne die Knie durchzustrecken.'
+				'Setze dich in die Beinpresse, der Rücken liegt am Polster, die Füsse stehen schulterbreit auf der Plattform.',
+				'Senke die Plattform, bis die Knie etwa 90 Grad gebeugt sind. Unterer Rücken und Gesäss bleiben auf dem Polster.',
+				'Drücke die Plattform zurück, ohne die Knie ganz durchzustrecken.',
 			]
 		}},
 	{
@@ -1116,9 +1116,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Ausfallschritt rückwärts (Kurzhantel)',
 			instructions: [
-			'Stehend Kurzhanteln an den Seiten halten.',
-			'Mit einem Bein einen Schritt nach hinten machen und den Körper absenken, bis beide Knie 90 Grad gebeugt sind.',
-			'Mit dem vorderen Fuss zurück in die Ausgangsposition drücken, dann das Bein wechseln.'
+				'Stehe aufrecht und halte die Kurzhanteln an den Seiten.',
+				'Mache mit einem Bein einen Schritt nach hinten und senke dich, bis beide Knie 90 Grad gebeugt sind.',
+				'Drücke dich mit dem vorderen Fuss zurück in die Ausgangsposition und wechsle dann das Bein.',
 			]
 		}},
 	{
@@ -1155,17 +1155,17 @@ export const exercises: Exercise[] = [
 		target: 'quadriceps',
 		secondaryMuscles: ['glutes', 'hamstrings'],
 		instructions: [
-			'Stand with one foot on a bench behind you, holding dumbbells.',
-			'Lower your body until the front thigh is parallel to the floor.',
-			'Drive through the front heel to stand back up.'
+			'Stand about one long step in front of a bench, a dumbbell in each hand. Place the top of one foot on the bench behind you.',
+			'Lower your body until your front thigh is parallel to the floor.',
+			'Push through your front foot to stand back up. Finish your reps, then switch legs.',
 		]
 	,
 		de: {
 			name: 'Bulgarische Kniebeuge (Kurzhantel)',
 			instructions: [
-			'Mit einem Fuss auf einer Bank hinter sich stehen, Kurzhanteln halten.',
-			'Den Körper absenken, bis der vordere Oberschenkel parallel zum Boden ist.',
-			'Durch die vordere Ferse nach oben drücken.'
+				'Stelle dich etwa einen grossen Schritt vor eine Bank, in jeder Hand eine Kurzhantel. Lege den Rist eines Fusses hinter dir auf die Bank.',
+				'Senke dich, bis der vordere Oberschenkel parallel zum Boden ist.',
+				'Drücke dich mit dem vorderen Fuss wieder hoch. Mache alle Wiederholungen und wechsle dann das Bein.',
 			]
 		}},
 	{
@@ -1184,9 +1184,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Beinstrecker (Maschine)',
 			instructions: [
-			'In der Beinstrecker-Maschine sitzen, Polster gegen die unteren Schienbeine.',
-			'Die Beine strecken, bis sie gerade sind.',
-			'Kontrolliert absenken.'
+				'Setze dich in die Maschine, das Polster liegt unten an den Schienbeinen.',
+				'Strecke die Beine, bis sie gerade sind.',
+				'Senke das Gewicht kontrolliert ab.',
 			]
 		}},
 	{
@@ -1205,9 +1205,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Beinbeuger (Maschine)',
 			instructions: [
-			'Bäuchlings auf die Beinbeuger-Maschine legen, Polster gegen die Rückseite der Knöchel.',
-			'Die Beine zum Gesäss beugen.',
-			'Kontrolliert absenken.'
+				'Lege dich bäuchlings auf die Maschine, das Polster liegt hinten an den Knöcheln.',
+				'Ziehe die Fersen zum Gesäss.',
+				'Senke das Gewicht kontrolliert ab.',
 			]
 		}},
 	{
@@ -1218,19 +1218,19 @@ export const exercises: Exercise[] = [
 		target: 'hamstrings',
 		secondaryMuscles: ['glutes', 'erector spinae'],
 		instructions: [
-			'Stand holding a barbell with an overhand grip.',
-			'Hinge at the hips, pushing them back while keeping legs nearly straight.',
-			'Lower the bar along your legs until you feel a stretch in the hamstrings.',
-			'Drive the hips forward to return to standing.'
+			'Stand and hold a barbell with an overhand grip in front of your thighs.',
+			'Push your hips back and bend forward with a straight back, knees only slightly bent.',
+			'Lower the bar along your legs until you feel a stretch in your hamstrings.',
+			'Push your hips forward to stand back up.',
 		]
 	,
 		de: {
 			name: 'Rumänisches Kreuzheben (Langhantel)',
 			instructions: [
-			'Stehend eine Langhantel im Obergriff halten.',
-			'In der Hüfte beugen, das Gesäss nach hinten schieben, Beine fast gestreckt lassen.',
-			'Die Stange an den Beinen entlang absenken, bis eine Dehnung in den Beinbeugern spürbar ist.',
-			'Die Hüfte nach vorne drücken, um wieder aufzustehen.'
+				'Stehe aufrecht und halte eine Langhantel im Obergriff vor den Oberschenkeln.',
+				'Schiebe das Gesäss nach hinten und beuge dich mit geradem Rücken nach vorn, die Knie nur leicht gebeugt.',
+				'Senke die Stange an den Beinen entlang, bis du eine Dehnung in den hinteren Oberschenkeln spürst.',
+				'Schiebe die Hüfte nach vorn und richte dich wieder auf.',
 			]
 		}},
 	{
@@ -1251,10 +1251,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Rumänisches Kreuzheben (Kurzhantel)',
 			instructions: [
-			'Stehend Kurzhanteln vor den Oberschenkeln halten.',
-			'In der Hüfte beugen, das Gesäss nach hinten schieben, Beine fast gestreckt lassen.',
-			'Die Kurzhanteln an den Beinen entlang absenken, bis eine Dehnung in den Beinbeugern spürbar ist.',
-			'Die Hüfte nach vorne drücken, um wieder aufzustehen.'
+				'Stehe aufrecht und halte die Kurzhanteln vor den Oberschenkeln.',
+				'Beuge dich aus der Hüfte und schiebe das Gesäss nach hinten, Rücken gerade, Beine fast gestreckt.',
+				'Senke die Kurzhanteln an den Beinen entlang, bis du eine Dehnung in den hinteren Oberschenkeln spürst.',
+				'Schiebe die Hüfte nach vorn und richte dich wieder auf.',
 			]
 		}},
 	{
@@ -1272,9 +1272,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Mountain Climber',
 			instructions: [
-				'In der Liegestützposition starten, Hände unter den Schultern, der Körper bildet eine gerade Linie.',
-				'Ein Knie zur Brust ziehen, ohne die Hüfte anzuheben.',
-				'Die Beine in einem schnellen, gleichmässigen Rhythmus wechseln. Rumpf angespannt, Schultern über den Händen.'
+				'Beginne in der Liegestützposition, Hände unter den Schultern, der Körper bildet eine gerade Linie.',
+				'Ziehe ein Knie zur Brust, ohne die Hüfte anzuheben.',
+				'Wechsle die Beine in einem schnellen, gleichmässigen Rhythmus. Der Rumpf ist angespannt, die Schultern bleiben über den Händen.',
 			]
 		}
 	},
@@ -1294,10 +1294,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Beckenheben',
 			instructions: [
-				'Auf den Rücken legen, Knie gebeugt, Füsse hüftbreit flach auf dem Boden.',
-				'Durch die Fersen drücken und die Hüfte anheben, bis Knie, Hüfte und Schultern eine gerade Linie bilden.',
-				'Oben kurz das Gesäss anspannen, ohne ins Hohlkreuz zu gehen.',
-				'Kontrolliert absenken.'
+				'Lege dich auf den Rücken, die Knie gebeugt, die Füsse hüftbreit flach auf dem Boden.',
+				'Drücke durch die Fersen und hebe die Hüfte, bis Knie, Hüfte und Schultern eine gerade Linie bilden.',
+				'Spanne oben kurz das Gesäss an, ohne ins Hohlkreuz zu gehen.',
+				'Senke die Hüfte kontrolliert ab.',
 			]
 		}
 	},
@@ -1317,10 +1317,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Kettlebell Swing',
 			instructions: [
-				'Etwas breiter als schulterbreit stehen, die Kettlebell einen kleinen Schritt vor dem Körper.',
-				'Mit geradem Rücken in der Hüfte beugen, die Kettlebell mit beiden Händen greifen und zwischen den Beinen nach hinten schwingen.',
-				'Die Hüfte explosiv nach vorne strecken. Die Kettlebell steigt bis auf Brusthöhe, die Arme führen sie nur.',
-				'Zwischen den Beinen zurückschwingen lassen und direkt in die nächste Wiederholung gehen.'
+				'Stelle dich etwas breiter als schulterbreit hin, die Kettlebell einen kleinen Schritt vor dir.',
+				'Beuge dich mit geradem Rücken aus der Hüfte, greife die Kettlebell mit beiden Händen und schwinge sie zwischen den Beinen nach hinten.',
+				'Strecke die Hüfte explosiv. Die Kettlebell steigt bis auf Brusthöhe, die Arme führen sie nur.',
+				'Lass sie zwischen den Beinen zurückschwingen und gehe direkt in die nächste Wiederholung.',
 			]
 		}
 	},
@@ -1339,9 +1339,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Brustpresse (Maschine)',
 			instructions: [
-				'Den Sitz so einstellen, dass die Griffe auf Höhe der Brustmitte sind. Den Rücken ans Polster lehnen.',
-				'Die Griffe nach vorne drücken, bis die Arme fast gestreckt sind.',
-				'Langsam zurückführen, bis eine leichte Dehnung in der Brust spürbar ist, ohne das Gewicht abzusetzen.'
+				'Stelle den Sitz so ein, dass die Griffe auf Höhe der Brustmitte sind. Lehne den Rücken ans Polster.',
+				'Drücke die Griffe nach vorn, bis die Arme fast gestreckt sind.',
+				'Führe sie langsam zurück, bis du eine leichte Dehnung in der Brust spürst, ohne das Gewicht abzusetzen.',
 			]
 		}
 	},
@@ -1360,9 +1360,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Butterfly (Maschine)',
 			instructions: [
-				'Den Rücken ans Polster lehnen, die Griffe auf Brusthöhe, Ellbogen leicht gebeugt.',
-				'Die Griffe in einem weiten Bogen vor der Brust zusammenführen.',
-				'Die Brust kurz anspannen, dann die Arme langsam öffnen, bis sie auf Höhe des Körpers sind.'
+				'Lehne den Rücken ans Polster, die Griffe sind auf Brusthöhe, die Ellbogen leicht gebeugt.',
+				'Führe die Griffe in einem weiten Bogen vor der Brust zusammen.',
+				'Spanne die Brust kurz an und öffne die Arme dann langsam, bis sie auf Höhe des Körpers sind.',
 			]
 		}
 	},
@@ -1381,9 +1381,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Abduktoren (Maschine)',
 			instructions: [
-				'Den Rücken ans Polster lehnen, die Beinpolster liegen aussen an den Knien.',
-				'Die Knie so weit wie angenehm nach aussen drücken.',
-				'Kurz halten, dann die Knie langsam zusammenführen, ohne das Gewicht fallen zu lassen.'
+				'Lehne den Rücken ans Polster, die Beinpolster liegen aussen an den Knien.',
+				'Drücke die Knie so weit wie angenehm nach aussen.',
+				'Halte kurz und führe die Knie dann langsam zusammen, ohne das Gewicht fallen zu lassen.',
 			]
 		}
 	},
@@ -1395,19 +1395,19 @@ export const exercises: Exercise[] = [
 		target: 'glutes',
 		secondaryMuscles: ['hamstrings'],
 		instructions: [
-			'Sit on the floor with your upper back against a bench, barbell over your hips.',
-			'Drive through your heels to lift your hips until your body forms a straight line.',
-			'Squeeze your glutes at the top.',
-			'Lower with control.'
+			'Sit on the floor with your upper back against a bench and the barbell over your hips. Place your feet flat, about shoulder-width apart, and hold the bar.',
+			'Push through your heels and lift your hips until your torso and thighs are level. Your knees are bent to about 90 degrees.',
+			'Squeeze your glutes at the top without arching your lower back.',
+			'Lower with control.',
 		]
 	,
 		de: {
 			name: 'Hip Thrust (Langhantel)',
 			instructions: [
-			'Auf dem Boden sitzen, oberer Rücken an einer Bank, Langhantel über der Hüfte.',
-			'Durch die Fersen drücken und die Hüfte anheben, bis der Körper eine gerade Linie bildet.',
-			'Den Gesässmuskel oben anspannen.',
-			'Kontrolliert absenken.'
+				'Setze dich auf den Boden, der obere Rücken lehnt an einer Bank, die Langhantel liegt über der Hüfte. Stelle die Füsse etwa schulterbreit flach auf und halte die Stange fest.',
+				'Drücke durch die Fersen und hebe die Hüfte, bis Oberkörper und Oberschenkel auf einer Höhe sind. Die Knie sind etwa 90 Grad gebeugt.',
+				'Spanne oben das Gesäss an, ohne ins Hohlkreuz zu gehen.',
+				'Senke die Hüfte kontrolliert ab.',
 			]
 		}},
 	{
@@ -1418,19 +1418,19 @@ export const exercises: Exercise[] = [
 		target: 'calves',
 		secondaryMuscles: [],
 		instructions: [
-			'Stand on the machine platform with the balls of your feet on the edge.',
-			'Lower your heels as far as comfortable.',
+			'Stand with your shoulders under the pads and the balls of your feet on the edge of the platform, knees straight.',
+			'Lower your heels as far as is comfortable.',
 			'Push up onto your toes as high as possible.',
-			'Lower with control.'
+			'Lower with control.',
 		]
 	,
 		de: {
 			name: 'Wadenheben (Maschine)',
 			instructions: [
-			'Auf der Maschinenplattform stehen, Fussballen auf der Kante.',
-			'Die Fersen so weit wie möglich absenken.',
-			'Auf die Zehenspitzen drücken, so hoch wie möglich.',
-			'Kontrolliert absenken.'
+				'Stelle dich mit den Schultern unter die Polster und mit den Fussballen auf die Kante der Plattform, die Knie gestreckt.',
+				'Senke die Fersen so weit ab, wie es angenehm ist.',
+				'Drücke dich so hoch wie möglich auf die Zehenspitzen.',
+				'Senke dich kontrolliert ab.',
 			]
 		}},
 	{
@@ -1450,11 +1450,11 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Wadenheben stehend (Kurzhantel)',
 			instructions: [
-			'Mit den Fussballen auf der Kante einer Stufe stehen. In einer Hand eine Kurzhantel vor dem Körper halten, mit der anderen das Gleichgewicht sichern, zum Beispiel an einem Rack oder einer Wand.',
-			'Die Fersen unter die Stufe absenken, bis die Waden gedehnt werden.',
-			'Auf die Zehenspitzen drücken, so hoch wie möglich, und kurz halten.',
-			'Kontrolliert absenken. Die Hand von Satz zu Satz wechseln. Geht auch ohne Gewicht.'
-		]
+				'Stelle dich mit den Fussballen auf die Kante einer Stufe. Halte in einer Hand eine Kurzhantel vor dem Körper und sichere mit der anderen das Gleichgewicht, zum Beispiel an einem Rack oder einer Wand.',
+				'Senke die Fersen unter die Stufe ab, bis du eine Dehnung in den Waden spürst.',
+				'Drücke dich so hoch wie möglich auf die Zehenspitzen und halte kurz.',
+				'Senke dich kontrolliert ab. Wechsle die Hand von Satz zu Satz. Es geht auch ohne Gewicht.',
+			]
 		}},
 	{
 		id: 'nordic-hamstring-curl',
@@ -1473,10 +1473,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Nordic Hamstring Curl',
 			instructions: [
-			'Auf einem Polster knien, Knöchel unter einem festen Gegenstand oder von einem Partner gesichert.',
-			'Den Körper von den Knien bis zum Kopf gerade halten.',
-			'Sich langsam nach vorne absenken, indem die Knie gestreckt werden, mit den Beinbeugern abbremsen.',
-			'So weit wie kontrollierbar absenken, dann leicht vom Boden abdrücken, um zurückzukehren.'
+				'Knie dich auf ein Polster, die Knöchel sind unter einem festen Gegenstand oder von einem Partner gesichert.',
+				'Halte den Körper von den Knien bis zum Kopf gerade.',
+				'Senke dich langsam nach vorn, indem sich die Knie strecken, und bremse mit den hinteren Oberschenkeln.',
+				'Gehe so weit, wie du es kontrollieren kannst, und drücke dich dann leicht vom Boden ab, um zurückzukommen.',
 			]
 		}},
 	{
@@ -1487,17 +1487,17 @@ export const exercises: Exercise[] = [
 		target: 'quadriceps',
 		secondaryMuscles: ['glutes', 'core'],
 		instructions: [
-			'Hold a dumbbell vertically at chest level.',
-			'Squat down, keeping the torso upright.',
-			'Drive through your heels to stand back up.'
+			'Stand with your feet about shoulder-width apart, toes turned out slightly. Hold a dumbbell upright against your chest with both hands.',
+			'Squat down as deep as you can while your torso stays upright and your heels stay down.',
+			'Push through your whole foot to stand back up.',
 		]
 	,
 		de: {
 			name: 'Goblet Squat (Kurzhantel)',
 			instructions: [
-			'Eine Kurzhantel senkrecht auf Brusthöhe halten.',
-			'In die Hocke gehen, Oberkörper aufrecht halten.',
-			'Durch die Fersen nach oben drücken.'
+				'Stelle die Füsse etwa schulterbreit auf, die Zehen zeigen leicht nach aussen. Halte eine Kurzhantel senkrecht mit beiden Händen vor der Brust.',
+				'Gehe so tief in die Hocke, wie der Oberkörper aufrecht und die Fersen am Boden bleiben.',
+				'Drücke dich mit dem ganzen Fuss wieder hoch.',
 			]
 		}},
 	{
@@ -1508,17 +1508,17 @@ export const exercises: Exercise[] = [
 		target: 'quadriceps',
 		secondaryMuscles: ['glutes', 'hamstrings'],
 		instructions: [
-			'Position yourself in the hack squat machine with shoulders against the pads.',
-			'Lower the platform by bending your knees.',
-			'Push back up without locking your knees.'
+			'Place your shoulders under the pads and your back against the backrest, feet shoulder-width apart on the platform. Release the safety catch.',
+			'Bend your knees and go down until they are bent to at least 90 degrees. Your back stays on the pad.',
+			'Push back up without locking your knees.',
 		]
 	,
 		de: {
 			name: 'Hackenschmidt-Kniebeuge (Maschine)',
 			instructions: [
-			'In der Hackenschmidt-Maschine positionieren, Schultern gegen die Polster.',
-			'Die Plattform durch Beugen der Knie absenken.',
-			'Zurückdrücken, ohne die Knie durchzustrecken.'
+				'Stelle dich mit den Schultern unter die Polster und dem Rücken an die Lehne, die Füsse schulterbreit auf der Plattform. Löse die Sicherung.',
+				'Beuge die Knie auf mindestens 90 Grad. Der Rücken bleibt am Polster.',
+				'Drücke dich wieder hoch, ohne die Knie ganz durchzustrecken.',
 			]
 		}},
 
@@ -1540,9 +1540,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Unterarmstütz',
 			instructions: [
-			'In einer Unterarmstütz-Position starten, Ellbogen unter den Schultern.',
-			'Den Körper in einer geraden Linie von Kopf bis Ferse halten.',
-			'Die Position für die gewünschte Dauer halten.'
+				'Stütze dich auf Unterarme und Zehen, die Ellbogen sind unter den Schultern.',
+				'Halte den Körper von Kopf bis Fersen in einer geraden Linie, ohne dass die Hüfte absinkt.',
+				'Halte die Position für die gewünschte Dauer.',
 			]
 		}},
 	{
@@ -1562,10 +1562,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Negativbank-Crunch',
 			instructions: [
-			'Auf einer Negativbank liegen, Füsse unter den Polstern gesichert.',
-			'Hände hinter den Kopf oder vor die Brust legen.',
-			'Den Oberkörper zu den Knien aufrollen.',
-			'Kontrolliert absenken.'
+				'Lege dich auf eine Negativbank, die Füsse sind unter den Polstern gesichert.',
+				'Lege die Hände hinter den Kopf oder vor die Brust.',
+				'Rolle den Oberkörper Richtung Knie auf.',
+				'Senke ihn kontrolliert ab.',
 			]
 		}},
 	{
@@ -1576,19 +1576,17 @@ export const exercises: Exercise[] = [
 		target: 'abdominals',
 		secondaryMuscles: ['hip flexors'],
 		instructions: [
-			'Lie flat on a bench or the floor with legs extended.',
-			'Place hands at your sides or under your hips for support.',
-			'Raise your legs until they are perpendicular to the floor.',
-			'Lower with control without letting your feet touch the floor.'
+			'Lie on your back on a bench or the floor, legs straight. Place your hands at your sides or under your hips.',
+			'Raise your legs until they point straight up.',
+			'Lower them slowly without touching the floor, only as far as your lower back stays down.',
 		]
 	,
 		de: {
 			name: 'Beinheben liegend',
 			instructions: [
-			'Flach auf einer Bank oder dem Boden liegen, Beine gestreckt.',
-			'Hände seitlich oder unter die Hüften legen.',
-			'Die Beine anheben, bis sie senkrecht zum Boden stehen.',
-			'Kontrolliert absenken, ohne die Füsse den Boden berühren zu lassen.'
+				'Lege dich auf einer Bank oder dem Boden auf den Rücken, die Beine gestreckt. Lege die Hände neben oder unter die Hüfte.',
+				'Hebe die Beine, bis sie senkrecht nach oben zeigen.',
+				'Senke sie langsam, ohne den Boden zu berühren und nur so weit, wie der untere Rücken unten bleibt.',
 			]
 		}},
 	{
@@ -1608,10 +1606,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Crunch',
 			instructions: [
-			'Auf dem Rücken liegen, Knie gebeugt, Füsse flach auf dem Boden.',
-			'Hände hinter den Kopf oder vor die Brust legen.',
-			'Den Oberkörper zu den Knien aufrollen.',
-			'Kontrolliert absenken.'
+				'Lege dich auf den Rücken, Knie gebeugt, Füsse flach auf dem Boden.',
+				'Lege die Hände hinter den Kopf oder vor die Brust.',
+				'Rolle den Oberkörper Richtung Knie auf.',
+				'Senke ihn kontrolliert wieder ab.',
 			]
 		}},
 	{
@@ -1630,9 +1628,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Beinheben hängend',
 			instructions: [
-			'An einer Klimmzugstange mit gestreckten Armen hängen.',
-			'Die Beine gestreckt und zusammen anheben, bis sie parallel zum Boden sind (oder höher).',
-			'Kurz halten, dann kontrolliert und ohne Schwung absenken.'
+				'Hänge dich mit gestreckten Armen an eine Klimmzugstange.',
+				'Hebe die Beine gestreckt und zusammen, bis sie parallel zum Boden sind oder höher.',
+				'Halte kurz und senke sie dann kontrolliert und ohne Schwung ab.',
 			]
 		}},
 	{
@@ -1643,19 +1641,17 @@ export const exercises: Exercise[] = [
 		target: 'abdominals',
 		secondaryMuscles: [],
 		instructions: [
-			'Kneel in front of a high cable pulley with a rope attachment.',
-			'Hold the rope behind your head.',
-			'Crunch down, bringing your elbows towards your knees.',
-			'Return to the starting position with control.'
+			'Kneel facing a high cable pulley and hold the ends of the rope on either side of your head.',
+			'Round your back and bring your elbows towards your knees. Your hips stay still.',
+			'Return with control.',
 		]
 	,
 		de: {
 			name: 'Crunch (Kabelzug)',
 			instructions: [
-			'Vor einem hohen Kabelzug mit Seilaufsatz knien.',
-			'Das Seil hinter dem Kopf halten.',
-			'Nach unten crunchen, Ellbogen Richtung Knie führen.',
-			'Kontrolliert in die Ausgangsposition zurückkehren.'
+				'Knie dich vor einen hohen Kabelzug und halte die Seilenden links und rechts neben dem Kopf.',
+				'Runde den Rücken und führe die Ellbogen Richtung Knie. Die Hüfte bleibt still.',
+				'Kehre kontrolliert zurück.',
 			]
 		}},
 	{
@@ -1666,17 +1662,17 @@ export const exercises: Exercise[] = [
 		target: 'obliques',
 		secondaryMuscles: ['abdominals'],
 		instructions: [
-			'Sit on the floor with knees bent, lean back slightly.',
-			'Rotate your torso from side to side.',
-			'Optionally hold a weight for added resistance.'
+			'Sit on the floor with your knees bent. Lean back slightly with a straight back; lift your feet to make it harder.',
+			'Turn your upper body to one side, then to the other. Your hips stay still.',
+			'For more resistance, hold a weight in front of your chest.',
 		]
 	,
 		de: {
 			name: 'Russian Twist',
 			instructions: [
-			'Auf dem Boden sitzen, Knie gebeugt, leicht nach hinten lehnen.',
-			'Den Oberkörper von Seite zu Seite rotieren.',
-			'Optional ein Gewicht für zusätzlichen Widerstand halten.'
+				'Setze dich mit gebeugten Knien auf den Boden. Lehne dich mit geradem Rücken leicht zurück. Mit angehobenen Füssen wird es schwerer.',
+				'Drehe den Oberkörper zur einen Seite, dann zur anderen. Die Hüfte bleibt still.',
+				'Für mehr Widerstand halte ein Gewicht vor der Brust.',
 			]
 		}},
 	{
@@ -1687,17 +1683,17 @@ export const exercises: Exercise[] = [
 		target: 'abdominals',
 		secondaryMuscles: ['erector spinae', 'lats'],
 		instructions: [
-			'Kneel on the floor holding an ab wheel.',
-			'Roll the wheel forward, extending your body as far as possible.',
-			'Use your core to pull back to the starting position.'
+			'Kneel on a soft mat and hold the ab wheel on the floor in front of you, arms straight.',
+			'Brace your abs and roll forward only as far as your lower back doesn\'t sag.',
+			'Pull yourself back to the start with your abs.',
 		]
 	,
 		de: {
 			name: 'Ab-Wheel-Rollout',
 			instructions: [
-			'Auf dem Boden kniend ein Ab-Wheel halten.',
-			'Das Rad nach vorne rollen und den Körper so weit wie möglich strecken.',
-			'Mit der Rumpfmuskulatur zurück in die Ausgangsposition ziehen.'
+				'Knie dich auf eine weiche Matte und halte den Bauchroller mit gestreckten Armen vor dir auf dem Boden.',
+				'Spanne den Bauch an und rolle nur so weit nach vorn, wie der untere Rücken nicht durchhängt.',
+				'Ziehe dich mit den Bauchmuskeln zurück in die Ausgangsposition.',
 			]
 		}},
 
@@ -1709,12 +1705,18 @@ export const exercises: Exercise[] = [
 		equipment: 'body weight',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['quadriceps', 'hamstrings', 'calves', 'glutes'],
-		instructions: ['Run at a steady pace for the desired duration or distance.']
+		instructions: [
+			'Run upright with your eyes ahead and your shoulders relaxed.',
+			'Take short, light steps; your feet land under your body, not far in front of it.',
+			'Choose a pace at which you could still talk, and keep it for the time or distance you want.',
+		]
 	,
 		de: {
 			name: 'Laufen',
 			instructions: [
-			'In einem gleichmässigen Tempo für die gewünschte Dauer oder Distanz laufen.'
+				'Laufe aufrecht, den Blick nach vorn, die Schultern locker.',
+				'Mache kurze, leichte Schritte. Die Füsse setzen unter dem Körper auf, nicht weit davor.',
+				'Wähle ein Tempo, bei dem du noch reden könntest, und halte es für die gewünschte Dauer oder Distanz.',
 			]
 		}},
 	{
@@ -1729,7 +1731,7 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Gehen',
 			instructions: [
-			'In zügigem Tempo für die gewünschte Dauer oder Distanz gehen.'
+				'Gehe in zügigem Tempo für die gewünschte Dauer oder Distanz.',
 			]
 		}},
 	{
@@ -1738,21 +1740,21 @@ export const exercises: Exercise[] = [
 		bodyPart: 'cardio',
 		equipment: 'machine',
 		target: 'cardiovascular system',
-		secondaryMuscles: ['quadriceps', 'hamstrings', 'calves'],
+		secondaryMuscles: ['quadriceps', 'glutes', 'hamstrings', 'calves'],
 		instructions: [
-			'Sit on the bike, place your feet on the pedals and hold the handlebars loosely.',
-			'Set the resistance, starting low.',
-			'Pedal at a steady pace for the desired duration or distance, back straight and core engaged.',
-			'Slow down gradually at the end to cool down.'
+			'Set the saddle so that your knee is still slightly bent when the pedal is at its lowest point.',
+			'Sit down, place your feet on the pedals and hold the handlebars loosely. Start with low resistance.',
+			'Pedal at a steady pace for the time or distance you want, back straight.',
+			'Slow down gradually at the end to cool down.',
 		]
 	,
 		de: {
 			name: 'Radfahren (Indoor)',
 			instructions: [
-			'Auf den Sattel setzen, Füsse auf die Pedale stellen und den Lenker locker greifen.',
-			'Den Widerstand einstellen, niedrig beginnen.',
-			'In gleichmässigem Tempo für die gewünschte Dauer oder Distanz treten, Rücken gerade, Rumpf angespannt.',
-			'Am Ende das Tempo langsam drosseln.'
+				'Stelle den Sattel so ein, dass das Knie am tiefsten Punkt des Pedals noch leicht gebeugt ist.',
+				'Setze dich hin, stelle die Füsse auf die Pedale und halte den Lenker locker. Beginne mit wenig Widerstand.',
+				'Tritt in gleichmässigem Tempo für die gewünschte Dauer oder Distanz, der Rücken bleibt gerade.',
+				'Werde am Ende allmählich langsamer.',
 			]
 		}},
 	{
@@ -1762,12 +1764,18 @@ export const exercises: Exercise[] = [
 		equipment: 'body weight',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['quadriceps', 'hamstrings', 'calves', 'glutes'],
-		instructions: ['Cycle outdoors at a steady pace for the desired duration or distance.']
+		instructions: [
+			'Set the saddle so that your knee is still slightly bent when the pedal is at its lowest point.',
+			'Choose a gear that lets you pedal smoothly and quickly without pushing hard.',
+			'Ride at a steady pace for the time or distance you want. Wear a helmet.',
+		]
 	,
 		de: {
-			name: 'Radfahren (Outdoor)',
+			name: 'Radfahren (draussen)',
 			instructions: [
-			'Im Freien in einem gleichmässigen Tempo für die gewünschte Dauer oder Distanz fahren.'
+				'Stelle den Sattel so ein, dass das Knie am tiefsten Punkt des Pedals noch leicht gebeugt ist.',
+				'Wähle einen Gang, in dem du flüssig und zügig treten kannst, ohne stark zu drücken.',
+				'Fahre in gleichmässigem Tempo für die gewünschte Dauer oder Distanz. Trage einen Helm.',
 			]
 		}},
 	{
@@ -1782,7 +1790,7 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schwimmen',
 			instructions: [
-			'Bahnen in einem gleichmässigen Tempo im bevorzugten Schwimmstil schwimmen.'
+				'Schwimme Bahnen in gleichmässigem Tempo in einem Schwimmstil deiner Wahl.',
 			]
 		}},
 	{
@@ -1793,17 +1801,17 @@ export const exercises: Exercise[] = [
 		target: 'cardiovascular system',
 		secondaryMuscles: ['lats', 'biceps', 'quadriceps', 'core'],
 		instructions: [
-			'Sit at the rowing machine and strap your feet in.',
-			'Drive with your legs first, then pull the handle to your lower chest.',
-			'Return to the starting position by extending arms, then bending knees.'
+			'Strap your feet in and grip the handle. Start with bent knees, straight arms and your upper body leaning slightly forward.',
+			'Push with your legs first, then lean your upper body back slightly, then pull the handle to just below your ribs.',
+			'Go back in reverse order: straighten your arms, lean forward, and bend your knees once your hands have passed them.',
 		]
 	,
 		de: {
 			name: 'Rudergerät',
 			instructions: [
-			'Am Rudergerät sitzen und die Füsse befestigen.',
-			'Zuerst mit den Beinen drücken, dann den Griff zur unteren Brust ziehen.',
-			'In die Ausgangsposition zurückkehren: Arme strecken, dann Knie beugen.'
+				'Schnalle die Füsse fest und nimm den Griff. Beginne mit gebeugten Knien, gestreckten Armen und leicht vorgelehntem Oberkörper.',
+				'Drücke zuerst mit den Beinen, lehne dann den Oberkörper leicht zurück und ziehe zuletzt den Griff bis knapp unter die Rippen.',
+				'Zurück geht es umgekehrt: Arme strecken, Oberkörper vorbeugen und die Knie erst beugen, wenn die Hände an ihnen vorbei sind.',
 			]
 		}},
 	{
@@ -1813,12 +1821,20 @@ export const exercises: Exercise[] = [
 		equipment: 'body weight',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['lats', 'biceps', 'quadriceps', 'core', 'shoulders'],
-		instructions: ['Row on water at a steady pace for the desired duration or distance.']
+		instructions: [
+			'Place the blades in the water with bent knees and straight arms.',
+			'Push with your legs, then lean back slightly, then pull the oars to your body.',
+			'Lift the blades out, straighten your arms, lean forward and slide back calmly.',
+			'Keep a steady rhythm for the time or distance you want.',
+		]
 	,
 		de: {
-			name: 'Rudern (Outdoor)',
+			name: 'Rudern (auf dem Wasser)',
 			instructions: [
-			'Auf dem Wasser in einem gleichmässigen Tempo für die gewünschte Dauer oder Distanz rudern.'
+				'Setze die Ruderblätter mit gebeugten Knien und gestreckten Armen ins Wasser.',
+				'Drücke mit den Beinen, lehne dich leicht zurück und ziehe dann die Ruder zum Körper.',
+				'Hebe die Blätter aus dem Wasser, strecke die Arme, beuge dich vor und rolle ruhig nach vorn.',
+				'Halte einen gleichmässigen Rhythmus für die gewünschte Dauer oder Distanz.',
 			]
 		}},
 	{
@@ -1833,7 +1849,7 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Wandern',
 			instructions: [
-			'In einem gleichmässigen Tempo auf Wegen oder unebenem Gelände wandern.'
+				'Wandere in gleichmässigem Tempo auf Wegen oder in unebenem Gelände.',
 			]
 		}},
 	{
@@ -1853,10 +1869,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Crosstrainer',
 			instructions: [
-			'Auf die Pedale steigen und die Griffe halten. Widerstand und Steigung einstellen, niedrig beginnen.',
-			'Die Pedale in einer gleichmässigen, gleitenden Bewegung in konstantem Tempo treten.',
-			'Die beweglichen Griffe schieben und ziehen, um die Arme mitzutrainieren. Rücken gerade, Rumpf angespannt.',
-			'Am Ende das Tempo langsam drosseln.'
+				'Steige auf die Pedale und halte die Griffe. Stelle Widerstand und Steigung ein, beginne niedrig.',
+				'Bewege die Pedale gleichmässig und gleitend in konstantem Tempo.',
+				'Schiebe und ziehe die beweglichen Griffe, um die Arme mitzutrainieren. Der Rücken bleibt gerade, der Rumpf angespannt.',
+				'Werde am Ende allmählich langsamer.',
 			]
 		}},
 	{
@@ -1866,12 +1882,18 @@ export const exercises: Exercise[] = [
 		equipment: 'machine',
 		target: 'cardiovascular system',
 		secondaryMuscles: ['quadriceps', 'hamstrings', 'glutes', 'calves'],
-		instructions: ['Climb at a steady pace on the stair climber for the desired duration.']
+		instructions: [
+			'Step on, start slowly and place your whole foot on each step.',
+			'Stay upright. Rest your hands only lightly on the rails, don\'t lean on them.',
+			'Climb at a steady pace for the time you want, then slow down gradually.',
+		]
 	,
 		de: {
 			name: 'Treppensteiger',
 			instructions: [
-			'In einem gleichmässigen Tempo auf dem Treppensteiger für die gewünschte Dauer steigen.'
+				'Steige auf, beginne langsam und setze den ganzen Fuss auf jede Stufe.',
+				'Bleib aufrecht. Lege die Hände nur leicht auf die Handläufe, ohne dich abzustützen.',
+				'Steige in gleichmässigem Tempo für die gewünschte Dauer und werde am Ende allmählich langsamer.',
 			]
 		}},
 	{
@@ -1882,12 +1904,20 @@ export const exercises: Exercise[] = [
 		metrics: ['duration', 'reps', 'rpe'],
 		target: 'cardiovascular system',
 		secondaryMuscles: ['calves', 'shoulders', 'forearms', 'core'],
-		instructions: ['Jump rope at a steady pace, landing lightly on the balls of your feet.']
+		instructions: [
+			'Hold the handles at hip height, elbows close to your body, the rope behind you.',
+			'Turn the rope from your wrists, not from your arms.',
+			'Jump just high enough for the rope to pass. Land softly on the balls of your feet with your knees slightly bent.',
+			'Keep a steady rhythm for the time you want.',
+		]
 	,
 		de: {
 			name: 'Seilspringen',
 			instructions: [
-			'In einem gleichmässigen Tempo Seil springen, leicht auf den Fussballen landen.'
+				'Halte die Griffe auf Hüfthöhe, die Ellbogen nah am Körper, das Seil liegt hinter dir.',
+				'Schwinge das Seil aus den Handgelenken, nicht aus den Armen.',
+				'Springe nur so hoch, dass das Seil durchpasst. Lande weich auf den Fussballen, die Knie leicht gebeugt.',
+				'Halte einen gleichmässigen Rhythmus für die gewünschte Dauer.',
 			]
 		}},
 
@@ -1900,19 +1930,21 @@ export const exercises: Exercise[] = [
 		target: 'anterior deltoids',
 		secondaryMuscles: ['traps', 'quadriceps', 'glutes', 'core'],
 		instructions: [
-			'Start with the barbell on the floor.',
-			'Pull the bar explosively to your shoulders (clean).',
-			'Press the bar overhead.',
-			'Lower back to shoulders, then to the floor.'
+			'Stand with the bar over the middle of your feet. Bend your hips and knees and grip it just outside your legs, back flat.',
+			'Lift the bar close to your body. Once it passes your knees, straighten your hips explosively and shrug.',
+			'Bring your elbows quickly under the bar and catch it on the front of your shoulders with slightly bent knees.',
+			'Press the bar overhead until your arms are straight.',
+			'Lower it to your shoulders, then to the floor with a flat back.',
 		]
 	,
 		de: {
 			name: 'Umsetzen und Drücken (Langhantel)',
 			instructions: [
-			'Mit der Langhantel auf dem Boden beginnen.',
-			'Die Stange explosiv zu den Schultern ziehen (Umsetzen).',
-			'Die Stange über den Kopf drücken.',
-			'Zurück zu den Schultern senken, dann zum Boden.'
+				'Stelle dich so hin, dass die Stange über der Fussmitte ist. Beuge Hüfte und Knie und greife sie knapp ausserhalb der Beine, der Rücken ist flach.',
+				'Hebe die Stange nah am Körper. Sobald sie an den Knien vorbei ist, strecke die Hüfte explosiv und ziehe die Schultern hoch.',
+				'Bringe die Ellbogen schnell unter die Stange und fange sie mit leicht gebeugten Knien vorn auf den Schultern.',
+				'Drücke die Stange über den Kopf, bis die Arme gestreckt sind.',
+				'Senke sie zu den Schultern und dann mit flachem Rücken zum Boden.',
 			]
 		}},
 	{
@@ -1932,9 +1964,9 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Farmer\'s Walk',
 			instructions: [
-			'Schwere Kurzhanteln oder Farmer-Walk-Griffe an den Seiten halten.',
-			'Mit kontrollierten Schritten für die gewünschte Distanz oder Dauer gehen.',
-			'Die Rumpfmuskulatur anspannen und die Schultern zurückziehen.'
+				'Halte schwere Kurzhanteln oder Farmer\'s-Walk-Griffe an den Seiten.',
+				'Gehe mit kontrollierten Schritten für die gewünschte Distanz oder Dauer.',
+				'Halte den Rumpf angespannt und die Schultern hinten.',
 			]
 		}},
 
@@ -1947,19 +1979,19 @@ export const exercises: Exercise[] = [
 		target: 'neck',
 		secondaryMuscles: ['traps'],
 		instructions: [
-			'Tilt your head slowly towards your right shoulder, ear towards shoulder, hold for a few seconds.',
-			'Roll your head forward to your chest and continue to the left shoulder.',
-			'Continue the circular motion, rolling your head back and returning to the right side.',
-			'Repeat in both directions for the desired number of repetitions.'
+			'Sit or stand upright with your shoulders relaxed.',
+			'Lower your chin to your chest and roll your head slowly until your right ear is over your right shoulder. Hold for 5 seconds.',
+			'Roll back over your chest to the left side and hold again.',
+			'If it feels comfortable, go on into slow full circles, 3 in each direction. Stop if you feel dizzy or it hurts, and stay with half circles if you have neck problems.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
 			name: 'Nackenkreisen',
 			instructions: [
-				'Neige den Kopf langsam zur rechten Schulter, Ohr Richtung Schulter, halte einige Sekunden.',
-				'Rolle den Kopf langsam nach vorn zur Brust und weiter zur linken Schulter.',
-				'Setze die Kreisbewegung fort, indem du den Kopf nach hinten und zurück zur rechten Seite führst.',
-				'Wiederhole in beide Richtungen für die gewünschte Anzahl.'
+				'Sitze oder stehe aufrecht, die Schultern sind locker.',
+				'Senke das Kinn zur Brust und rolle den Kopf langsam, bis das rechte Ohr über der rechten Schulter ist. Halte 5 Sekunden.',
+				'Rolle über die Brust zur linken Seite und halte wieder.',
+				'Wenn es sich gut anfühlt, mache langsame ganze Kreise, 3 in jede Richtung. Höre auf bei Schwindel oder Schmerzen und bleib bei Nackenproblemen bei halben Kreisen.',
 			]
 		}
 	},
@@ -1992,8 +2024,8 @@ export const exercises: Exercise[] = [
 		name: 'Seated Shoulder Flexor Stretch with Bent Knees',
 		bodyPart: 'shoulders',
 		equipment: 'body weight',
-		target: 'deltoids',
-		secondaryMuscles: ['chest', 'biceps'],
+		target: 'anterior deltoids',
+		secondaryMuscles: ['biceps', 'pectorals'],
 		instructions: [
 			'Sit on the floor with knees bent and feet flat.',
 			'Place your hands behind you, fingers pointing away.',
@@ -2004,10 +2036,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Schulterdehnung sitzend mit gebeugten Knien',
 			instructions: [
-				'Setze dich auf den Boden, Knie gebeugt, Füsse flach.',
-				'Hände hinter dem Körper aufsetzen, Finger zeigen weg.',
-				'Schiebe die Hüfte langsam nach vorn, bis du eine Dehnung in den vorderen Schultern spürst.',
-				'Halte 20–30 Sekunden.'
+				'Setze dich auf den Boden, die Knie gebeugt, die Füsse flach.',
+				'Stütze die Hände hinter dir auf, die Finger zeigen vom Körper weg, die Arme sind gestreckt.',
+				'Schiebe die Hüfte langsam nach vorn, bis du eine Dehnung vorn in den Schultern spürst.',
+				'Halte 20–30 Sekunden.',
 			]
 		}
 	},
@@ -2016,22 +2048,22 @@ export const exercises: Exercise[] = [
 		name: 'Shoulder Stretch behind the Back',
 		bodyPart: 'shoulders',
 		equipment: 'body weight',
-		target: 'deltoids',
-		secondaryMuscles: ['traps', 'triceps'],
+		target: 'triceps',
+		secondaryMuscles: ['rotator cuff', 'anterior deltoids', 'lats'],
 		instructions: [
-			'Stand upright and reach one arm behind your back from below.',
-			'Reach the other arm over your shoulder from above.',
-			'Try to clasp your fingers together behind your back.',
-			'Hold for 20–30 seconds, then switch sides.'
+			'Stand upright. Bring one hand over your shoulder and down your back.',
+			'Bring the other hand up your back from below.',
+			'Try to hook your fingers together. If they don\'t meet, hold a towel between your hands.',
+			'Hold for 20–30 seconds, then switch sides.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
 			name: 'Schulterdehnung hinter dem Rücken',
 			instructions: [
-				'Stehe aufrecht und führe einen Arm von unten hinter den Rücken.',
-				'Führe den anderen Arm von oben über die Schulter.',
-				'Versuche, die Finger hinter dem Rücken zu verschränken.',
-				'Halte 20–30 Sekunden, dann wechsle die Seite.'
+				'Stehe aufrecht. Führe eine Hand über die Schulter den Rücken hinunter.',
+				'Führe die andere Hand von unten den Rücken hinauf.',
+				'Versuche, die Finger einzuhaken. Wenn sie sich nicht treffen, halte ein Handtuch dazwischen.',
+				'Halte 20–30 Sekunden und wechsle dann die Seite.',
 			]
 		}
 	},
@@ -2041,45 +2073,45 @@ export const exercises: Exercise[] = [
 		bodyPart: 'chest',
 		equipment: 'body weight',
 		target: 'pectorals',
-		secondaryMuscles: ['deltoids', 'biceps'],
+		secondaryMuscles: ['anterior deltoids'],
 		instructions: [
-			'Stand upright with arms at your sides.',
-			'Bend your elbows and pull them back behind you, squeezing your shoulder blades together.',
-			'Hold the stretch for 20–30 seconds.',
-			'Release and repeat.'
+			'Stand upright and place your hands on your lower back.',
+			'Pull your elbows back and squeeze your shoulder blades together until you feel a stretch in your chest. Don\'t arch your lower back.',
+			'Hold for 20–30 seconds.',
+			'Release and repeat.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Ellbogen-Rückdehnung',
+			name: 'Brustdehnung mit Ellbogen nach hinten',
 			instructions: [
-				'Stehe aufrecht, Arme an den Seiten.',
-				'Beuge die Ellbogen und ziehe sie nach hinten, Schulterblätter zusammendrücken.',
-				'Halte die Dehnung 20–30 Sekunden.',
-				'Lösen und wiederholen.'
+				'Stehe aufrecht und lege die Hände auf den unteren Rücken.',
+				'Ziehe die Ellbogen nach hinten und die Schulterblätter zusammen, bis du eine Dehnung in der Brust spürst. Geh nicht ins Hohlkreuz.',
+				'Halte 20–30 Sekunden.',
+				'Löse die Dehnung und wiederhole.',
 			]
 		}
 	},
 	{
 		id: 'back-pec-stretch',
-		name: 'Back Pec Stretch',
+		name: 'Chest Stretch with Hands behind the Back',
 		bodyPart: 'chest',
 		equipment: 'body weight',
 		target: 'pectorals',
-		secondaryMuscles: ['deltoids'],
+		secondaryMuscles: ['anterior deltoids'],
 		instructions: [
-			'Extend your arms behind your back and interlace your fingers.',
-			'Slowly raise your arms while pushing your chest out and keeping your chin up, until you feel a stretch in your shoulders and chest.',
-			'Hold this position for about 20–30 seconds, breathing deeply and evenly.',
-			'Slowly lower your arms and relax before repeating.'
+			'Stand upright, clasp your hands behind your back and straighten your arms.',
+			'Lift your chest and raise your arms slowly until you feel a stretch in your chest and front shoulders. Don\'t arch your lower back.',
+			'Hold for 20–30 seconds and breathe calmly.',
+			'Lower your arms slowly and repeat.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Rücken-Brust-Dehnung',
+			name: 'Brustdehnung mit Händen hinter dem Rücken',
 			instructions: [
-				'Strecke die Arme hinter dem Rücken aus und verschränke die Finger.',
-				'Hebe die Arme langsam an, während du die Brust rausstreckst und das Kinn oben hältst.',
-				'Halte diese Position etwa 20–30 Sekunden und atme tief und gleichmässig.',
-				'Senke die Arme langsam wieder ab und entspanne.'
+				'Stehe aufrecht, verschränke die Hände hinter dem Rücken und strecke die Arme.',
+				'Hebe die Brust und dann langsam die Arme, bis du eine Dehnung in Brust und vorderen Schultern spürst. Geh nicht ins Hohlkreuz.',
+				'Halte 20–30 Sekunden und atme ruhig.',
+				'Senke die Arme langsam ab und wiederhole.',
 			]
 		}
 	},
@@ -2088,8 +2120,8 @@ export const exercises: Exercise[] = [
 		name: 'Cat-Cow Stretch',
 		bodyPart: 'back',
 		equipment: 'body weight',
-		target: 'spine',
-		secondaryMuscles: ['abdominals', 'hip flexors'],
+		target: 'erector spinae',
+		secondaryMuscles: ['abdominals'],
 		instructions: [
 			'Start on all fours with wrists under shoulders and knees under hips.',
 			'Inhale and drop your belly towards the floor, arching your back and lifting your head.',
@@ -2100,10 +2132,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Katze-Kuh-Dehnung',
 			instructions: [
-				'Beginne im Vierfüsslerstand, Handgelenke unter den Schultern, Knie unter der Hüfte.',
-				'Einatmen: Bauch Richtung Boden senken, Rücken durchhängen lassen, Kopf heben.',
-				'Ausatmen: Wirbelsäule zur Decke runden, Kinn zur Brust.',
-				'Wechsle zwischen beiden Positionen für die gewünschte Dauer.'
+				'Beginne im Vierfüsslerstand, die Handgelenke unter den Schultern, die Knie unter der Hüfte.',
+				'Atme ein, senke den Bauch Richtung Boden, lass den Rücken durchhängen und hebe den Kopf.',
+				'Atme aus, runde den Rücken zur Decke und ziehe das Kinn zur Brust.',
+				'Wechsle für die gewünschte Dauer zwischen beiden Positionen.',
 			]
 		}
 	},
@@ -2112,22 +2144,22 @@ export const exercises: Exercise[] = [
 		name: 'Thoracic Bridge',
 		bodyPart: 'back',
 		equipment: 'body weight',
-		target: 'spine',
-		secondaryMuscles: ['deltoids', 'glutes', 'hip flexors'],
+		target: 'erector spinae',
+		secondaryMuscles: ['glutes', 'anterior deltoids', 'hip flexors'],
 		instructions: [
-			'Sit on the floor with knees bent, feet flat, and hands behind you.',
-			'Lift your hips up and rotate your torso, reaching one arm over and across your body.',
-			'Return to the starting position and repeat on the other side.',
-			'Continue alternating for the desired duration.'
+			'Sit on the floor with your knees bent, feet flat and hands behind you.',
+			'Press one hand and both feet into the floor, squeeze your glutes and lift your hips as high as you can.',
+			'Turn your chest towards the supporting arm and reach your free arm over your head towards the floor. Look at that hand.',
+			'Lower your hips, turn back and repeat on the other side. The movement comes from your upper back, not your lower back.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
 			name: 'Thorakale Brücke',
 			instructions: [
-				'Setze dich auf den Boden, Knie gebeugt, Füsse flach, Hände hinter dem Körper.',
-				'Hebe die Hüfte und rotiere den Oberkörper, strecke einen Arm über den Körper.',
-				'Zurück in die Ausgangsposition und auf der anderen Seite wiederholen.',
-				'Wechsle für die gewünschte Dauer ab.'
+				'Setze dich auf den Boden, die Knie gebeugt, die Füsse flach, die Hände hinter dem Körper.',
+				'Drücke eine Hand und beide Füsse in den Boden, spanne das Gesäss an und hebe die Hüfte so hoch wie möglich.',
+				'Drehe die Brust zum Stützarm und führe den freien Arm über den Kopf Richtung Boden. Schaue dieser Hand nach.',
+				'Senke die Hüfte, drehe dich zurück und wiederhole auf der anderen Seite. Die Bewegung kommt aus dem oberen Rücken, nicht aus dem unteren.',
 			]
 		}
 	},
@@ -2137,21 +2169,21 @@ export const exercises: Exercise[] = [
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'adductors',
-		secondaryMuscles: ['glutes', 'hip flexors'],
+		secondaryMuscles: [],
 		instructions: [
-			'Sit on the floor with your back straight.',
-			'Bring the soles of your feet together and let your knees fall out to the sides.',
-			'Hold your feet with your hands and gently press your knees towards the floor.',
-			'Hold for 30–60 seconds, breathing deeply.'
+			'Sit upright on the floor and bring the soles of your feet together. Let your knees fall out to the sides.',
+			'Hold your feet and keep your back straight.',
+			'Press your thighs down gently with your elbows until you feel a stretch in your inner thighs. Don\'t bounce.',
+			'Hold for 30–60 seconds and breathe deeply.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
 			name: 'Schmetterlingssitz (Baddha Konasana)',
 			instructions: [
-				'Setze dich mit geradem Rücken auf den Boden.',
-				'Bringe die Fusssohlen zusammen und lasse die Knie nach aussen fallen.',
-				'Halte die Füsse mit den Händen und drücke die Knie sanft Richtung Boden.',
-				'Halte 30–60 Sekunden und atme tief.'
+				'Setze dich aufrecht auf den Boden und lege die Fusssohlen aneinander. Lass die Knie nach aussen sinken.',
+				'Halte die Füsse fest und den Rücken gerade.',
+				'Drücke die Oberschenkel sanft mit den Ellbogen nach unten, bis du eine Dehnung an den Innenseiten spürst. Wippe nicht.',
+				'Halte 30–60 Sekunden und atme tief.',
 			]
 		}
 	},
@@ -2163,19 +2195,19 @@ export const exercises: Exercise[] = [
 		target: 'hamstrings',
 		secondaryMuscles: ['calves', 'glutes'],
 		instructions: [
-			'Sit on the floor with one leg extended and the other bent with the sole against your inner thigh.',
-			'Reach forward towards the toes of your extended leg.',
-			'Hold the stretch for 20–30 seconds.',
-			'Switch legs and repeat.'
+			'Sit on the floor with one leg straight, toes up. Place the sole of the other foot against your inner thigh.',
+			'Bend forward from your hips with a flat back and slide your hands towards your foot until you feel a stretch in the back of your thigh.',
+			'Hold for 20–30 seconds without bouncing.',
+			'Switch legs and repeat.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Einbeinige Hamstring-Dehnung sitzend',
+			name: 'Beinbeuger-Dehnung sitzend (einbeinig)',
 			instructions: [
-				'Setze dich auf den Boden, ein Bein gestreckt, das andere gebeugt mit der Sohle am Innenschenkel.',
-				'Beuge dich nach vorn Richtung Zehen des gestreckten Beins.',
-				'Halte die Dehnung 20–30 Sekunden.',
-				'Beine wechseln und wiederholen.'
+				'Setze dich auf den Boden, ein Bein gestreckt, die Zehen nach oben. Lege die Sohle des anderen Fusses an die Innenseite des Oberschenkels.',
+				'Beuge dich mit flachem Rücken aus der Hüfte nach vorn und schiebe die Hände Richtung Fuss, bis du eine Dehnung hinten im Oberschenkel spürst.',
+				'Halte 20–30 Sekunden, ohne zu wippen.',
+				'Wechsle das Bein und wiederhole.',
 			]
 		}
 	},
@@ -2194,7 +2226,7 @@ export const exercises: Exercise[] = [
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Hamstring-Dehnung kniend mit angezogenen Zehen',
+			name: 'Beinbeuger-Dehnung kniend',
 			instructions: [
 				'Knie auf einem Knie, das andere Bein nach vorn gestreckt, Zehen zeigen nach oben.',
 				'Halte den Rücken gerade und lehne dich aus der Hüfte nach vorn.',
@@ -2209,7 +2241,7 @@ export const exercises: Exercise[] = [
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'adductors',
-		secondaryMuscles: ['quads', 'glutes', 'hamstrings'],
+		secondaryMuscles: ['hamstrings'],
 		instructions: [
 			'Stand with feet wide apart.',
 			'Shift your weight to one side, bending that knee while keeping the other leg straight.',
@@ -2220,10 +2252,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Seitliche Ausfallschritt-Dehnung',
 			instructions: [
-				'Stehe mit weit auseinander stehenden Füssen.',
-				'Verlagere das Gewicht auf eine Seite, beuge das Knie, das andere Bein bleibt gestreckt.',
+				'Stelle die Füsse weit auseinander.',
+				'Verlagere das Gewicht auf eine Seite und beuge dieses Knie, das andere Bein bleibt gestreckt und der Fuss flach am Boden.',
 				'Halte den Rücken gerade und die Brust oben.',
-				'Halte 20–30 Sekunden, dann Seite wechseln.'
+				'Halte 20–30 Sekunden und wechsle dann die Seite.',
 			]
 		}
 	},
@@ -2232,8 +2264,8 @@ export const exercises: Exercise[] = [
 		name: 'Lying Lower Back Stretch',
 		bodyPart: 'back',
 		equipment: 'body weight',
-		target: 'spine',
-		secondaryMuscles: ['glutes', 'abdominals'],
+		target: 'erector spinae',
+		secondaryMuscles: ['glutes'],
 		instructions: [
 			'Lie on your back with both knees bent.',
 			'Gently pull both knees towards your chest with your hands. For a gentler version, pull one knee at a time and leave the other leg flat on the floor.',
@@ -2244,10 +2276,10 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Dehnung des unteren Rückens liegend',
 			instructions: [
-			'Lege dich auf den Rücken, beide Knie gebeugt.',
-			'Ziehe beide Knie sanft mit den Händen zur Brust. Sanfter geht es mit einem Knie nach dem anderen, das andere Bein bleibt flach am Boden.',
-			'Halte die Position 20–30 Sekunden und atme tief.',
-			'Langsam lösen und wiederholen.'
+				'Lege dich auf den Rücken, beide Knie gebeugt.',
+				'Ziehe beide Knie sanft mit den Händen zur Brust. Sanfter geht es mit einem Knie nach dem anderen, das andere Bein bleibt flach am Boden.',
+				'Halte die Position 20–30 Sekunden und atme tief.',
+				'Löse langsam und wiederhole.',
 			]
 		}
 	},
@@ -2257,7 +2289,7 @@ export const exercises: Exercise[] = [
 		bodyPart: 'legs',
 		equipment: 'body weight',
 		target: 'calves',
-		secondaryMuscles: ['achilles tendon'],
+		secondaryMuscles: [],
 		instructions: [
 			'Stand facing a wall with your hands against it at shoulder height.',
 			'Step one foot back, keeping it straight with the heel on the ground.',
@@ -2268,34 +2300,34 @@ export const exercises: Exercise[] = [
 		de: {
 			name: 'Wadendehnung an der Wand',
 			instructions: [
-				'Stehe mit Blick zur Wand, Hände auf Schulterhöhe an der Wand.',
-				'Einen Fuss nach hinten stellen, Bein gestreckt, Ferse am Boden.',
+				'Stelle dich vor eine Wand und lege die Hände auf Schulterhöhe an die Wand.',
+				'Stelle einen Fuss nach hinten, das Bein ist gestreckt und die Ferse am Boden.',
 				'Lehne dich zur Wand, bis du eine Dehnung in der hinteren Wade spürst.',
-				'Halte 20–30 Sekunden, dann Bein wechseln.'
+				'Halte 20–30 Sekunden und wechsle dann das Bein.',
 			]
 		}
 	},
 	{
 		id: 'elbow-flexor-stretch',
-		name: 'Elbow Flexor Stretch',
+		name: 'Wrist Flexor Stretch',
 		bodyPart: 'arms',
 		equipment: 'body weight',
-		target: 'biceps',
-		secondaryMuscles: ['forearms'],
+		target: 'forearms',
+		secondaryMuscles: [],
 		instructions: [
-			'Extend one arm in front of you with the palm facing up.',
-			'Use your other hand to gently press the fingers of the extended arm downward.',
-			'Hold for 20–30 seconds until you feel a stretch in your bicep and forearm.',
-			'Switch arms and repeat.'
+			'Stretch one arm out in front of you, elbow straight, palm facing up.',
+			'With your other hand, pull the fingers gently down and towards you until you feel a stretch on the inside of your forearm.',
+			'Hold for 20–30 seconds.',
+			'Switch arms and repeat.',
 		],
 		metrics: ['duration'] as MetricField[],
 		de: {
-			name: 'Ellbogenbeuger-Dehnung',
+			name: 'Dehnung der Handgelenkbeuger',
 			instructions: [
-				'Strecke einen Arm nach vorn, Handfläche nach oben.',
-				'Drücke mit der anderen Hand die Finger des gestreckten Arms sanft nach unten.',
-				'Halte 20–30 Sekunden, bis du eine Dehnung in Bizeps und Unterarm spürst.',
-				'Arm wechseln und wiederholen.'
+				'Strecke einen Arm nach vorn, der Ellbogen ist gestreckt, die Handfläche zeigt nach oben.',
+				'Ziehe mit der anderen Hand die Finger sanft nach unten und zu dir, bis du eine Dehnung an der Innenseite des Unterarms spürst.',
+				'Halte 20–30 Sekunden.',
+				'Wechsle den Arm und wiederhole.',
 			]
 		}
 	},

@@ -46,13 +46,13 @@ def load_body(path, metres, floor):
 
 
 def neighbour_mean(x, i, j, degree):
-	out = np.zeros_like(x)
-	np.add.at(out, i, x[j])
-	return out / degree
+	return np.stack([np.bincount(i, x[j, k], len(x)) for k in range(x.shape[1])], axis=1) / degree
 
 
 def graph(me):
-	e = np.array([e.vertices[:] for e in me.edges])
+	e = np.empty(len(me.edges) * 2, np.int32)
+	me.edges.foreach_get('vertices', e)
+	e = e.reshape(-1, 2)
 	i, j = np.concatenate([e, e[:, ::-1]]).T
 	return i, j, np.maximum(np.bincount(i, minlength=len(me.vertices)), 1)[:, None]
 
@@ -67,11 +67,12 @@ def coordinates(me):
 HEAD_CENTRE = np.array([0.0, -0.022, 1.745])
 
 
-def simplify_head(obj, out):
+def simplify_head(obj, out=None, finer=1.0):
 	"""A plain mannequin head: the sculpted proportions without facial muscles, eyes, mouth and ears.
 
 	The head is described by its radius in every direction from its centre. That radius, without the
-	ears, is blurred, and the skin is relaxed onto the result.
+	ears, is blurred, and the skin is relaxed onto the result. `finer`: how much shorter the edges of this mesh are
+	than those of the reduced one; relaxing as far takes the square of that in rounds.
 	"""
 	me = obj.data
 	bm = bmesh.new()
@@ -90,7 +91,7 @@ def simplify_head(obj, out):
 				if n not in seen:
 					seen.add(n)
 					stack.append(n)
-		if len(shell) < 1000:
+		if len(shell) < 1000 * finer ** 2:
 			loose += shell
 	bmesh.ops.delete(bm, geom=loose, context='VERTS')  # the eyeballs
 	filled = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)['faces']
@@ -114,6 +115,8 @@ def simplify_head(obj, out):
 	d = rel / r[:, None]
 	ears = (np.abs(co[:, 0]) > 0.064) & (co[:, 2] > 1.67) & (co[:, 2] < 1.815) & (co[:, 1] > -0.060) & (co[:, 1] < 0.055)
 	src = head & ~ears
+	if finer > 1:  # as many as the reduced mesh has: they are compared each with each
+		src &= np.random.default_rng(0).random(len(co)) < finer ** -2
 	# In each direction only the outermost skin counts: not the inside of nostrils, lips and lids.
 	near = d[src] @ d[src].T
 	outer = r[src] > np.where(near > np.cos(np.radians(4)), r[src], 0).max(axis=1) - 0.006
@@ -124,20 +127,31 @@ def simplify_head(obj, out):
 		w = np.exp((direction @ sd.T - 1) / np.radians(10.5) ** 2) / crowd
 		return (w * sr).sum(axis=1) / w.sum(axis=1)
 
+	def radii(direction):
+		return np.concatenate([radius(part) for part in np.array_split(direction, len(direction) // 4000 + 1)])
+
 	i, j, degree = graph(me)
+	if finer > 1:  # only the head and what it hangs on, which keeps the many rounds short
+		near = np.zeros(len(co), bool)
+		near[head] = near[j[head[i]]] = True
+		keep = near[i] & near[j]
+		i, j = i[keep], j[keep]
 	x = co.copy()
-	for k in range(160):
+	every = round(8 * finer ** 2)
+	for k in range(20 * every):
 		mean = neighbour_mean(x, i, j, degree)
 		x[head] += 0.7 * (mean - x)[head]
-		if k % 8 == 7:
+		if k % every == every - 1:
 			q = x[head] - HEAD_CENTRE
 			q /= np.linalg.norm(q, axis=1, keepdims=True)
-			x[head] = HEAD_CENTRE + q * radius(q)[:, None] * mask[head, None] + (x[head] - HEAD_CENTRE) * (1 - mask[head, None])
-	for _ in range(6):
+			x[head] = HEAD_CENTRE + q * radii(q)[:, None] * mask[head, None] + (x[head] - HEAD_CENTRE) * (1 - mask[head, None])
+	for _ in range(round(6 * finer ** 2)):
 		x[head] += 0.5 * (neighbour_mean(x, i, j, degree) - x)[head]
 	co = co + (x - co) * mask[:, None]
 	me.vertices.foreach_set('co', co.astype(np.float32).ravel())
 	me.update()
+	if not out:
+		return
 	# Its baked detail has to go too: ecorche/plain_head.py paints these triangles flat.
 	layer = me.uv_layers.active.data
 	tris = [[tuple(layer[l].uv) for l in p.loop_indices] for p in me.polygons if min(mask[list(p.vertices)]) > 0.3]
@@ -459,4 +473,5 @@ def main():
 	bpy.ops.wm.save_as_mainfile(filepath=str(out / 'body.blend'))
 
 
-main()
+if __name__ == '__main__':
+	main()

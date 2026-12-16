@@ -68,6 +68,9 @@ Its OBJ and `diffuse.jpeg` belong in `motion-assets/ecorche/`, which is gitignor
   It also gives it a plain mannequin head, a flat shape for each glute (blended in as the hip
   bends, videos only) and elbows with a sharp crease inside and a round outside.
 - `ecorche/plain_head.py` clears the head's baked detail.
+- `blender/fine.py` -> `fine.blend`: the same body with all of the original's 650k triangles. The studio render shows this
+  one; it lies on the skinned body, which does the bending. Its muscles are coloured by the mesh itself, with sharp edges at
+  any size. Without the file the skinned body is shown.
 
 Equipment: `blender/equipment.py` fits the machines of `motion-assets/equipment/source/equipment.blend`
 (gitignored, textures unused) to the body: bench with rack, lat pulldown, dip station, dumbbells and
@@ -89,6 +92,12 @@ builds the scenes, and Cycles renders them on the GPU host (`sudo pacman -S blen
 it writes `render-light.mp4` and `render-dark.mp4` for Safari, which doesn't reliably show
 transparent WebM: the same frames on the page colours of `app.css` (`--color-bg-primary`). Check the clips in
 a browser with `authored/review.html`: video players ignore the transparency.
+
+**Many at once.** `pnpm motion bulk add all` (or some slugs) fills a work list, `pnpm motion bulk work` starts a worker that takes one loop after
+the other until it is empty, and `bulk status` shows where it stands. Start as many as fit in the GPU's memory (three at 4K in 8 GB), also
+for further machines and while others are at work: `MOTION_GPU_HOST=other pnpm motion bulk work --blender '~/path/to/blender'`. Every machine
+needs the same version of Blender. Frames are 2160 px and stay on the machine that made them (`~/motion-gpu/bulk/<slug>`, about 100 GB for
+all); the videos for the site are scaled down to 1080. Stopped halfway, a loop goes on with its next frame.
 
 **Icons.** `pnpm motion icons [slug...]` draws the flat icon the exercise lists show: `blender/icon.py` renders
 which part each pixel shows and its depth, and `lib/icons.py` cuts a gap wherever something stands clear in

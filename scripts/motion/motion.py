@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 ASSETS = REPO / 'motion-assets'
 SITE = REPO / 'static' / 'fitness' / 'motion'  # what the exercise pages show
+SITE_SIZE = 1080
 EQUIPMENT = ASSETS / 'equipment' / 'source' / 'equipment.blend'
 BODY = ASSETS / 'ecorche' / 'build' / 'body.blend'
 sys.path.insert(0, str(HERE))
@@ -269,6 +271,18 @@ def proof(slugs: list[str]) -> None:
 		print((folder / f'{s}.jpg').relative_to(REPO))
 
 
+def build_scene(slug: str, size: int, samples: int, folder: Path) -> Path:
+	loop, scene = ASSETS / 'authored' / slug, folder / f'{slug}.blend'
+	need(loop / 'character.npz', f'run: pnpm motion author {slug}')
+	scene.unlink(missing_ok=True)
+	run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
+		'--dir', str(loop), '--spec', str(specs.SPECS / f'{slug}.json'), '--body', str(BODY),
+		'--equipment', str(EQUIPMENT), '--size', str(size), '--samples', str(samples),
+		'--studio', str(scene)], quiet=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+	need(scene, 'Blender could not build the scene')
+	return scene
+
+
 def render_frames(slugs: list[str], size: int, samples: int, local: Path | None = None, only: dict[str, list[int]] | None = None, fetch: bool = True) -> None:
 	host, remote = gpu_dir('proof' if only else RUN)
 	for f in (BODY, EQUIPMENT):
@@ -281,16 +295,8 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 	for s in slugs:
 		shutil.rmtree(local / s, ignore_errors=True)
 
-	def scene(slug: str) -> None:
-		need(base / slug / 'character.npz', f'run: pnpm motion author {slug}')
-		run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'preview.py'), '--',
-			'--dir', str(base / slug), '--spec', str(specs.SPECS / f'{slug}.json'), '--body', str(BODY),
-			'--equipment', str(EQUIPMENT), '--size', str(size), '--samples', str(samples),
-			'--studio', str(local / f'{slug}.blend')], quiet=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-		need(local / f'{slug}.blend', 'Blender could not build the scene')
-
 	with ThreadPoolExecutor(4) as pool:
-		list(pool.map(scene, slugs))
+		list(pool.map(lambda s: build_scene(s, size, samples, local), slugs))
 	frames = '--frames ' + ','.join(f'{s}:{f}' for s, fs in only.items() for f in fs) if only else ''
 	print(f'rendering on {host}...', flush=True)
 	run(['ssh', host, f'rm -rf {remote} && mkdir -p {remote}'], quiet=True)
@@ -316,16 +322,21 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 
 
 def video_commands(slug: str, size: int, frames: str, out: str) -> list[list[str]]:
-	"""The ffmpeg calls that turn a loop's frames into its videos. The frames stay clean: the review label is only added here."""
+	"""The ffmpeg calls that turn a loop's frames into its videos. The frames stay clean: the review label is only added here.
+	Larger frames are scaled down to what the site shows, with the colours weighted by their opacity, or the edges would turn dark."""
+	fit = ''
+	if size > SITE_SIZE:
+		size = SITE_SIZE
+		fit = f',format=gbrap16,premultiply=inplace=1,scale={size}:{size}:flags=area,unpremultiply=inplace=1,format=gbrap'
 	mark = label(slug, size)
 	fps = f'{choreo.EXERCISES[slug].fps:g}'
 	source = ['-framerate', fps, '-i', f'{frames}/%04d.png']
-	calls = [['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-vf', f'format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
+	calls = [['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-vf', f'format=gbrap{fit},format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
 		'-row-mt', '1', f'{out}/render.webm']]
 	# Safari doesn't reliably show transparent WebM: the same frames on each theme's page colour.
 	for theme, colour in page_colours().items():
 		calls.append(['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-filter_complex',
-			f'color=c={colour}:s={size}x{size}:r={fps},format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
+			f'color=c={colour}:s={size}x{size}:r={fps},format=gbrp[bg];[0:v]format=gbrap{fit}[fg];[bg][fg]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
 			'-map', '[v]', *MP4, f'{out}/render-{theme}.mp4'])
 	return calls
 
@@ -347,6 +358,88 @@ def encode_remote(slugs: list[str], size: int) -> None:
 	run(['rsync', '-a', *(f'{host}:{remote}/videos/./{s}' for s in slugs), '--relative', f'{base}/'], quiet=True)
 	run(['ssh', '-T', host, f'rm -rf {remote}'], quiet=True)
 	finish(slugs)
+
+
+# One empty file per loop, in the folder of its state. Renaming it is how a worker takes it, so two never get the same.
+QUEUE = ASSETS / 'authored' / 'queue'
+STATES = ('todo', 'doing', 'done', 'failed')
+TRIES = 3
+
+
+def bulk_add(slugs: list[str]) -> None:
+	"""Longest first, so that no worker is left with a long one at the end."""
+	for state in STATES:
+		(QUEUE / state).mkdir(parents=True, exist_ok=True)
+	busy = {f.name.split('~')[0] for f in (QUEUE / 'doing').iterdir()}
+	for s in slugs:
+		for state in ('done', 'failed'):
+			(QUEUE / state / s).unlink(missing_ok=True)
+		if s not in busy:
+			(QUEUE / 'todo' / s).touch()
+	bulk_status()
+
+
+def bulk_status() -> None:
+	for state in STATES:
+		names = sorted(f.name for f in (QUEUE / state).glob('*'))
+		print(f'{len(names):4}  {state}' + (f": {', '.join(names)}" if names and state in ('doing', 'failed') else ''))
+
+
+def bulk_work(size: int, samples: int, blender: str) -> None:
+	"""One worker: renders loop after loop on MOTION_GPU_HOST until none is left. Start as many as fit in the GPU's memory, on as many
+	hosts as there are, at any time. The frames stay on the host; what a broken connection left unfinished goes on where it stopped."""
+	host, remote = gpu_dir('bulk')
+	me = f'{host}~{os.getpid()}'
+	for f in (QUEUE / 'doing').iterdir():  # of workers that are gone
+		slug, _, pid = f.name.split('~')
+		if not Path(f'/proc/{pid}').exists():
+			f.rename(QUEUE / 'todo' / slug)
+	length = lambda f: -len(np.load(ASSETS / 'authored' / f.name / 'motion.npz')['root_pos'])
+	tries: dict[str, int] = {}
+	while waiting := sorted((QUEUE / 'todo').iterdir(), key=length):
+		slug = waiting[0].name
+		mine = QUEUE / 'doing' / f'{slug}~{me}'
+		try:
+			waiting[0].rename(mine)
+		except FileNotFoundError:
+			continue  # another worker was faster
+		start = time.time()
+		try:
+			bulk_one(slug, size, samples, host, remote, blender)
+		except (subprocess.CalledProcessError, SystemExit) as e:
+			tries[slug] = tries.get(slug, 0) + 1
+			print(f'{slug}: try {tries[slug]} failed on {host}: {str(e)[-300:]}', flush=True)
+			mine.rename(QUEUE / ('todo' if tries[slug] < TRIES else 'failed') / slug)
+			time.sleep(60)
+			continue
+		mine.rename(QUEUE / 'done' / slug)
+		print(f'{slug}: {-length(QUEUE / "done" / slug)} frames in {time.time() - start:.0f} s on {host}', flush=True)
+
+
+def bulk_one(slug: str, size: int, samples: int, host: str, remote: str, blender: str) -> None:
+	import fcntl
+
+	need_equipment(slug)
+	loop, at = ASSETS / 'authored' / slug, f'{remote}/{slug}'
+	n = len(np.load(loop / 'motion.npz')['root_pos'])
+	local = ASSETS / 'authored' / 'render'
+	local.mkdir(parents=True, exist_ok=True)
+	scene = build_scene(slug, size, samples, local)
+	# The folder is only kept for the very same scene: frames of an older one would be mixed in. Empty files are frames somebody died over.
+	made = hashlib.sha256(b''.join(f.read_bytes() for f in (loop / 'motion.npz', loop / 'character.npz', loop / 'props.json', loop / 'muscles.json',
+		BODY, BODY.with_name('fine.blend'), HERE / 'blender' / 'preview.py', HERE / 'blender' / 'studio.py', HERE / 'blender' / 'equipment.py') if f.exists())
+		+ f'{size} {samples}'.encode()).hexdigest()
+	run(['ssh', host, f'mkdir -p {at} && cd {at} && {{ [ "$(cat made 2>/dev/null)" = {made} ] || rm -rf {slug} videos; }} && echo {made} > made && find . -name "*.png" -size 0 -delete'], quiet=True)
+	run(['rsync', '-a', str(scene), str(HERE / 'remote' / 'render.py'), f'{host}:{at}/'], quiet=True)
+	scene.unlink()
+	run(['ssh', host, f'cd {at} && {blender} -b --factory-startup -P render.py -- . > render.log 2>&1; '
+		f'test $(find {slug} -name "*.png" -size +0 | wc -l) -eq {n} || {{ echo "{slug}: frames are missing" >&2; tail -3 render.log >&2; exit 1; }}'], quiet=True)
+	calls = ' && '.join(shlex.join(c) for c in video_commands(slug, size, slug, 'videos'))
+	run(['ssh', '-T', host, f'cd {at} && mkdir -p videos && {calls} && rm -f {slug}.blend'], quiet=True)
+	run(['rsync', '-a', f'{host}:{at}/videos/', f'{loop}/'], quiet=True)
+	with open(QUEUE / 'publish.lock', 'w') as lock:
+		fcntl.flock(lock, fcntl.LOCK_EX)
+		publish()
 
 
 def encode(slugs: list[str]) -> None:
@@ -488,6 +581,9 @@ def body() -> None:
 		'--src', str(src / 'male_ecorche.OBJ'), '--bones', str(BODY.parent / 'bones.npz'),
 		'--muscles', str(BODY.parent / 'muscles.npz'), '--out', str(BODY.parent), '--bake', '2048'], stdout=subprocess.DEVNULL)
 	run([sys.executable, str(HERE / 'ecorche' / 'plain_head.py')])
+	run([blender_bin(), '-b', '--factory-startup', '-P', str(HERE / 'blender' / 'fine.py'), '--',
+		'--src', str(src / 'male_ecorche.OBJ'), '--bones', str(BODY.parent / 'bones.npz'),
+		'--muscles', str(BODY.parent / 'muscles.npz'), '--out', str(BODY.parent)], stdout=subprocess.DEVNULL)
 
 
 def look(slug: str, views: list[str], at: list[float], zoom: list[float] | None, contacts: bool) -> None:
@@ -602,6 +698,13 @@ def main() -> None:
 	p.add_argument('--size', type=int, default=1080)
 	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
 
+	p = sub.add_parser('bulk', help='render many loops on several machines: `bulk add <slugs>`, then any number of `bulk work`, each on its own MOTION_GPU_HOST')
+	p.add_argument('action', choices=['add', 'work', 'status'])
+	p.add_argument('slug', nargs='*', choices=['all', *choreo.EXERCISES, []], metavar='slug')
+	p.add_argument('--size', type=int, default=2160, help='of the frames, which stay on the GPU host; the videos have the size the site shows')
+	p.add_argument('--samples', type=int, default=64, help='light samples per pixel')
+	p.add_argument('--blender', default='blender', help='where it is on that machine')
+
 	p = sub.add_parser('icons', help='redraw the list icons, check them, then publish (render does this too)')
 	p.add_argument('slugs', nargs='*', help='all exercises by default')
 	sub.add_parser('publish', help='copy the finished loops to static/fitness/motion/ (render does this too)')
@@ -621,6 +724,10 @@ def main() -> None:
 		passed = icons(a.slugs or list(choreo.EXERCISES))
 		publish()
 		sys.exit(0 if passed else 1)
+	if a.stage == 'bulk':
+		if a.action == 'add':
+			return bulk_add([s for s in choreo.EXERCISES if choreo.EXERCISES[s].reviewed] if 'all' in a.slug else a.slug)
+		return bulk_work(a.size, a.samples, a.blender) if a.action == 'work' else bulk_status()
 	if a.stage == 'status':
 		return status(a.missing)
 	if a.stage == 'publish':

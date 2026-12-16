@@ -133,6 +133,7 @@ export const MUSCLE_GROUPS = [
 	'hip flexors',
 	'glutes',
 	'quadriceps',
+	'adductors',
 	'hamstrings',
 	'calves',
 ] as const;
@@ -166,7 +167,7 @@ export const BODY_PART_MUSCLES: Record<string, MuscleGroup[]> = {
 	back: ['erector spinae', 'lats', 'traps'],
 	chest: ['pectorals'],
 	core: ['abdominals', 'obliques'],
-	legs: ['calves', 'glutes', 'hamstrings', 'hip flexors', 'quadriceps'],
+	legs: ['adductors', 'calves', 'glutes', 'hamstrings', 'hip flexors', 'quadriceps'],
 	shoulders: ['anterior deltoids', 'lateral deltoids', 'rear deltoids', 'rotator cuff'],
 };
 
@@ -190,6 +191,7 @@ export const MUSCLE_GROUP_DE: Record<string, string> = {
 	'hip flexors': 'Hüftbeuger',
 	'glutes': 'Gesäss',
 	'quadriceps': 'Quadrizeps',
+	'adductors': 'Adduktoren',
 	'hamstrings': 'Beinbeuger',
 	'calves': 'Waden',
 };

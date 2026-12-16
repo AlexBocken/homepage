@@ -1,6 +1,6 @@
 /** English overviews for static-only exercises (not in ExerciseDB) */
 export const staticOverviews: Record<string, string> = {
-	'ab-wheel-rollout': 'Anti-extension core exercise using an ab wheel to target the entire abdominal wall.',
+	'ab-wheel-rollout': 'Core exercise with an ab wheel: the abs keep the back from sagging while you roll forward.',
 	'bench-press-close-grip-barbell': 'Barbell bench press with narrow grip to shift emphasis from the chest to the triceps.',
 	'bench-press-dumbbell': 'Dumbbell press on a flat bench targeting the chest, front deltoids, and triceps with independent arm movement.',
 	'bent-over-row-barbell': 'Barbell row in a bent-over position targeting the lats, traps, and rear deltoids.',
@@ -53,7 +53,7 @@ export const staticOverviews: Record<string, string> = {
 	'swimming': 'Full-body low-impact cardio exercise improving endurance, strength, and flexibility.',
 	't-bar-row': 'Barbell row using a landmine setup to target the lats and mid-back with heavy loads.',
 	'tricep-pushdown-cable': 'Cable pushdown targeting the triceps for arm definition and pressing strength.',
-	'upright-row-barbell': 'Barbell pull from hips to chin targeting the lateral deltoids and upper traps.',
+	'upright-row-barbell': 'Barbell pull along the body to the upper chest, for the side shoulders and the upper traps.',
 	'walking': 'Low-impact cardiovascular exercise for general health and active recovery.',
 	'glute-bridge': 'Bodyweight hip lift from the floor that targets the glutes, gentle on the back.',
 	'kettlebell-swing': 'Explosive hip hinge that trains the glutes and hamstrings and gets the heart rate up.',
