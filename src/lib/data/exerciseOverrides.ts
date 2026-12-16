@@ -320,7 +320,15 @@ export const exerciseOverrides: Record<string, Override> = {
 	},
 	'stair-up': { name: 'Stair Climbing' },
 	'standing-arms-flinging': { name: 'Arm Swings' },
-	'step-up-on-chair': { name: 'Step-Up on Chair' },
+	'step-up-on-chair': {
+		name: 'Step-Up on Chair',
+		instructions: [
+			'Stand tall with your feet hip-width apart, facing the chair.',
+			'Step up onto the chair with your right foot, press down through it and bring your left foot up beside it.',
+			'Step back down with your left foot first, lowering yourself slowly with your right leg, then bring your right foot down.',
+			'Repeat, starting with the other leg each time.',
+		],
+	},
 	'tricep-dip': {
 		overview: 'Bodyweight dip on parallel bars that strengthens the triceps, with help from the front shoulders and chest.',
 		secondaryMuscles: ['anterior deltoids', 'pectorals', 'lats', 'traps'],

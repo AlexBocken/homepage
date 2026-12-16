@@ -1258,8 +1258,8 @@ export const edbTranslationsDe: Record<string, { name: string; instructions: str
 		instructions: [
 			'Stelle dich aufrecht hüftbreit vor den Stuhl.',
 			'Steige mit dem rechten Fuss auf den Stuhl, drücke dich hoch und bringe den linken Fuss nach.',
-			'Steige mit dem rechten Fuss wieder ab, dann folgt der linke.',
-			'Wiederhole und wechsle das Führungsbein ab.',
+			'Steige zuerst mit dem linken Fuss wieder ab und bremse dabei mit dem rechten Bein, dann folgt der rechte Fuss.',
+			'Wiederhole und beginne jedes Mal mit dem anderen Bein.',
 		],
 	},
 	'sumo-squat': {
