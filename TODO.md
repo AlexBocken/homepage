@@ -17,6 +17,10 @@
 - [ ] Add tests for rosary/angelus streak counters (local and online sync)
 - [ ] Cleanup dependency stack / PWA download. it feels like it always downloads the entire page on first load, totally overkill!
 - [ ] Memento: native notifications in the Tauri Android app (web push doesn't reach the WebView) — see MEMENTO_PLAN.md § TODO
+- [ ] Back burner: GPS tracking for winter sports
+  - Skiing: a smart tracker that takes lift rides out of the exercise (time, distance, calories) and shows the pistes skied nicely in an overview
+  - Ski touring, where the climb counts more than the distance
+  - Cross-country skiing
 
 ## Perf (audit 2026-04-23)
 
