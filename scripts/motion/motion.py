@@ -223,8 +223,19 @@ MP4 = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-movflags', '+fastst
 
 def render(slugs: list[str], size: int, samples: int) -> None:
 	"""Final look: the authored loops on a transparent background, rendered with Cycles on the GPU host."""
-	render_frames(slugs, size, samples)
-	encode(slugs)
+	render_frames(slugs, size, samples, fetch=False)
+	encode_remote(slugs, size)
+
+
+# A folder of its own on the GPU host: two renders at once would clear each other's frames.
+RUN = f'render-{os.getpid()}'
+
+
+def gpu_dir(name: str) -> tuple[str, str]:
+	host = os.environ.get('MOTION_GPU_HOST')
+	if not host:
+		sys.exit('MOTION_GPU_HOST is not set (an ssh alias for the NVIDIA machine; see README.md)')
+	return host, f"{os.environ.get('MOTION_GPU_DIR') or '~/motion-gpu'}/{name}"
 
 
 def proof(slugs: list[str]) -> None:
@@ -246,13 +257,10 @@ def proof(slugs: list[str]) -> None:
 		print((folder / f'{s}.jpg').relative_to(REPO))
 
 
-def render_frames(slugs: list[str], size: int, samples: int, local: Path | None = None, only: dict[str, list[int]] | None = None) -> None:
-	host = os.environ.get('MOTION_GPU_HOST')
-	if not host:
-		sys.exit('MOTION_GPU_HOST is not set (an ssh alias for the NVIDIA machine; see README.md)')
+def render_frames(slugs: list[str], size: int, samples: int, local: Path | None = None, only: dict[str, list[int]] | None = None, fetch: bool = True) -> None:
+	host, remote = gpu_dir('proof' if only else RUN)
 	for f in (BODY, EQUIPMENT):
 		need(f, 'the studio render needs the character and the equipment (see README.md)')
-	remote = f"{os.environ.get('MOTION_GPU_DIR') or '~/motion-gpu'}/{'proof' if only else 'render'}"
 	base = ASSETS / 'authored'
 	local = local or base / 'render'
 	local.mkdir(parents=True, exist_ok=True)
@@ -280,10 +288,12 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 	start = time.time()
 	run(['ssh', host, f"cd {remote} && {{ {others}{blender} --report {frames} | grep --line-buffered '^RENDER'; wait; }}"], quiet=True)
 	print(f'rendered in {time.time() - start:.0f} s by {workers} process{"es" if workers > 1 else ""}', flush=True)
-	run(['rsync', '-a', '--exclude=*.blend', '--exclude=render.py', '--exclude=*.log', f'{host}:{remote}/', f'{local}/'], quiet=True)
-
 	for s in slugs:
 		(local / f'{s}.blend').unlink()
+	if not fetch:
+		return
+	run(['rsync', '-a', '--exclude=*.blend', '--exclude=render.py', '--exclude=*.log', f'{host}:{remote}/', f'{local}/'], quiet=True)
+	for s in slugs:
 		# A process that died leaves an empty placeholder behind.
 		wanted = only[s] if only else range(1, len(np.load(base / s / 'motion.npz')['root_pos']) + 1)
 		bad = [f for f in wanted if not (p := local / s / f'{f:04d}.png').exists() or not p.stat().st_size]
@@ -291,29 +301,58 @@ def render_frames(slugs: list[str], size: int, samples: int, local: Path | None 
 			sys.exit(f'{s}: {len(bad)} frames are missing, from {bad[0]}; see worker-*.log in {host}:{remote}')
 
 
-def encode(slugs: list[str]) -> None:
-	"""Videos from the rendered frames. The frames stay clean: the review label is only added here."""
+def video_commands(slug: str, size: int, frames: str, out: str) -> list[list[str]]:
+	"""The ffmpeg calls that turn a loop's frames into its videos. The frames stay clean: the review label is only added here."""
+	mark = label(slug, size)
+	source = ['-framerate', '30', '-i', f'{frames}/%04d.png']
+	calls = [['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-vf', f'format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
+		'-row-mt', '1', f'{out}/render.webm']]
+	# Safari doesn't reliably show transparent WebM: the same frames on each theme's page colour.
+	for theme, colour in page_colours().items():
+		calls.append(['ffmpeg', '-nostdin', '-y', '-v', 'error', *source, '-filter_complex',
+			f'color=c={colour}:s={size}x{size}:r=30,format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
+			'-map', '[v]', *MP4, f'{out}/render-{theme}.mp4'])
+	return calls
+
+
+def encode_remote(slugs: list[str], size: int) -> None:
+	"""Encode on the GPU host and fetch only the videos: a loop is a hundred megabytes of frames, but one or two of video."""
+	host, remote = gpu_dir(RUN)
 	base = ASSETS / 'authored'
-	local = base / 'render'
 
 	def one(slug: str) -> None:
-		first = local / slug / '0001.png'
-		need(first, f'run: pnpm motion render {slug}')
-		size = int.from_bytes(first.read_bytes()[16:20], 'big')  # the PNG's width
-		mark = label(slug, size)
-		frames = ['-framerate', '30', '-i', str(local / slug / '%04d.png')]
-		run(['ffmpeg', '-y', '-v', 'error', *frames, '-vf', f'format=rgba{mark}', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '28', '-b:v', '0',
-			'-row-mt', '1', str(base / slug / 'render.webm')], quiet=True)
-		# Safari doesn't reliably show transparent WebM: the same frames on each theme's page colour.
-		for theme, colour in page_colours().items():
-			run(['ffmpeg', '-y', '-v', 'error', *frames, '-filter_complex',
-				f'color=c={colour}:s={size}x{size}:r=30,format=gbrp[bg];[bg][0:v]overlay=shortest=1:format=gbrp{mark},{TO_MP4}[v]',
-				'-map', '[v]', *MP4, str(base / slug / f'render-{theme}.mp4')], quiet=True)
+		n = len(np.load(base / slug / 'motion.npz')['root_pos'])
+		# A process that died leaves an empty placeholder behind.
+		check = f'test $(find {slug} -name "*.png" -size +0 | wc -l) -eq {n} || {{ echo "{slug}: frames are missing; see worker-*.log" >&2; exit 1; }}'
+		calls = ' && '.join(shlex.join(c) for c in video_commands(slug, size, slug, f'videos/{slug}'))
+		run(['ssh', '-T', host, f'cd {remote} && mkdir -p videos/{slug} && {{ {check}; }} && {calls}'], quiet=True)
 
 	with ThreadPoolExecutor(4) as pool:
 		list(pool.map(one, slugs))
+	run(['rsync', '-a', *(f'{host}:{remote}/videos/./{s}' for s in slugs), '--relative', f'{base}/'], quiet=True)
+	run(['ssh', '-T', host, f'rm -rf {remote}'], quiet=True)
+	finish(slugs)
+
+
+def encode(slugs: list[str]) -> None:
+	"""Videos from frames that were fetched with --frames-only."""
+	base = ASSETS / 'authored'
+
+	def one(slug: str) -> None:
+		first = base / 'render' / slug / '0001.png'
+		need(first, f'run: pnpm motion render {slug}')
+		size = int.from_bytes(first.read_bytes()[16:20], 'big')  # the PNG's width
+		for call in video_commands(slug, size, str(first.parent), str(base / slug)):
+			run(call, quiet=True)
+
+	with ThreadPoolExecutor(4) as pool:
+		list(pool.map(one, slugs))
+	finish(slugs)
+
+
+def finish(slugs: list[str]) -> None:
 	icons(slugs)
-	print('open in a browser:', review_page(base).relative_to(REPO))
+	print('open in a browser:', review_page(ASSETS / 'authored').relative_to(REPO))
 	publish()
 
 

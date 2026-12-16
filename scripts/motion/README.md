@@ -102,8 +102,8 @@ again from `motion-assets/authored/`. WebKit gets the MP4s, everyone else the We
 
 **Derived loops.** Those made with `_derived` in `lib/choreo.py` vary another exercise's motion
 by hand, with no footage behind them. Their videos carry the label "ARTIFICIAL MOTION - NEEDS
-REVIEW" until the entry gets `reviewed=True`; then `pnpm motion render <slug> --encode-only`
-writes clean videos from the same frames.
+REVIEW" until the entry gets `reviewed=True`; then `pnpm motion render <slug>`
+writes clean videos (`--encode-only` if the frames were fetched with `--frames-only`).
 
 **Timing.** `pnpm motion timing` measures how fast each rep moves in its tracked clip (`CLIPS` in
 `lib/timing.py`) and writes `lib/timing.json`: s is solved so that the same joint angle moves at the

@@ -1,0 +1,48 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "kettlebell-swing",
+	"title": "Kettlebell Swing",
+	"notes": "Russian swing: a hinge, not a squat; arms straight, bell to chest height.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "kettlebell"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "hip_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion",
+			"agg": "max",
+			"min": 70,
+			"why": "Hinges far back"
+		},
+		{
+			"metric": "hip_flexion",
+			"agg": "min",
+			"max": 12,
+			"why": "Hips all the way through"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"max": 25,
+			"why": "Arms straight"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted"
+		}
+	]
+}

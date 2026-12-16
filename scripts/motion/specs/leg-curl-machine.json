@@ -16,7 +16,8 @@
 		{
 			"type": "leg_machine",
 			"mode": "curl",
-			"pad_gap_m": 0.135
+			"pad_gap_m": 0.14,
+			"gap_m": 0.108
 		}
 	],
 	"cycle": {

@@ -1,0 +1,56 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "concentration-curl-dumbbell",
+	"title": "Concentration Curl",
+	"notes": "Elbow against the inside of the thigh, only the forearm moves.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "feet"
+	},
+	"props": [
+		{
+			"type": "sit_bench",
+			"name": "bench",
+			"pad_gap_m": 0.125,
+			"shift_m": -0.03
+		},
+		{
+			"type": "dumbbell",
+			"name": "dumbbell_left",
+			"side": "left"
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion_l",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "max",
+			"min": 115,
+			"why": "All the way up"
+		},
+		{
+			"metric": "elbow_flexion_l",
+			"agg": "min",
+			"max": 36,
+			"why": "Nearly straight at the bottom"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 4,
+			"why": "Trunk still"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted"
+		}
+	]
+}

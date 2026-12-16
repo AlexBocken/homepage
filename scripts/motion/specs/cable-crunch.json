@@ -1,0 +1,43 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "cable-crunch",
+	"title": "Cable Crunch",
+	"notes": "Hips still, the back rounds, elbows towards the knees.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "cable_bar",
+			"grip": "rope",
+			"pulley_m": [
+				2.15,
+				0.95
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "spine_flexion",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "spine_flexion",
+			"agg": "range",
+			"min": 35,
+			"why": "The back does the work"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 3,
+			"why": "Feet stay planted"
+		}
+	]
+}

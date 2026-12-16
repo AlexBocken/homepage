@@ -1,0 +1,41 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "lever-seated-calf-raise",
+	"title": "Seated Calf Raise",
+	"notes": "Balls of the feet on a bar, heels below it and high above it.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "calf_raise",
+			"pad_gap_m": 0.165
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "ankle_angle",
+		"start": "min"
+	},
+	"checks": [
+		{
+			"metric": "ankle_angle",
+			"agg": "range",
+			"min": 30,
+			"why": "Full range"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "Back stays on the pad"
+		}
+	]
+}

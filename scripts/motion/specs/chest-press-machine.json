@@ -1,0 +1,47 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "chest-press-machine",
+	"title": "Chest Press",
+	"notes": "Handles level with the middle of the chest, arms nearly straight at the end.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "machine",
+			"mode": "chest_press",
+			"pad_gap_m": 0.165
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "elbow_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "elbow_flexion",
+			"agg": "max",
+			"min": 85,
+			"why": "Handles back to the chest"
+		},
+		{
+			"metric": "elbow_flexion",
+			"agg": "min",
+			"max": 35,
+			"why": "Arms nearly straight"
+		},
+		{
+			"metric": "trunk_lean",
+			"agg": "range",
+			"max": 6,
+			"why": "Back stays on the pad"
+		}
+	]
+}

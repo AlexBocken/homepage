@@ -16,7 +16,8 @@
 		{
 			"type": "leg_machine",
 			"mode": "extension",
-			"pad_gap_m": 0.2
+			"pad_gap_m": 0.155,
+			"gap_m": 0.078
 		}
 	],
 	"cycle": {

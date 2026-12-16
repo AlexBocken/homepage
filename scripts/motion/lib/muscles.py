@@ -20,6 +20,7 @@ ALIASES = {
 	'chest': ('pectorals',),
 	'grip': ('forearms',),
 	'achilles tendon': ('calves',),
+	'cardiovascular system': (),  # no muscle to colour: what else it works is shown
 }
 
 

@@ -18,7 +18,7 @@ def test_authored_loop_is_solvable_and_smooth(slug):
 	assert (np.linalg.norm(np.diff(joints, 2, axis=0), axis=-1) * choreo.FPS**2).max() < 25
 
 
-@pytest.mark.parametrize('slug', sorted(set(choreo.EXERCISES) - {'lunge-dumbbell', 'reverse-lunge', 'cable-crossover', 'bulgarian-split-squat-dumbbell', 'dumbbell-row', 'russian-twist', 'calf-raise-standing', 'neck-circle-stretch', 'side-lunge-stretch', 'shoulder-stretch-behind-back'}
+@pytest.mark.parametrize('slug', sorted(set(choreo.EXERCISES) - {'lunge-dumbbell', 'reverse-lunge', 'cable-crossover', 'bulgarian-split-squat-dumbbell', 'dumbbell-row', 'russian-twist', 'calf-raise-standing', 'neck-circle-stretch', 'side-lunge-stretch', 'shoulder-stretch-behind-back', 'thoracic-bridge', 'hyperextension'}
 	- {s for s, e in choreo.EXERCISES.items() if e.side}))
 def test_bilateral_exercises_are_symmetric(slug):
 	a = choreo.build(slug)

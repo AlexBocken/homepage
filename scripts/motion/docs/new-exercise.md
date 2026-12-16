@@ -176,7 +176,8 @@ About 0.7 s per frame, a minute per exercise, all on the GPU host. It writes the
 dark MP4 for Safari, draws the icon and publishes everything to `static/fitness/motion/`. A dev server picks it up
 at once; `pnpm deploy` ships it. Run `pnpm motion:test` before committing.
 
-After changing only a label or the encoding: `--encode-only`. After changing the body or shared equipment code:
+The GPU host also encodes; only the videos are copied back. To try other labels or encoding settings without
+rendering again, fetch the frames with `--frames-only` first, then use `--encode-only`. After changing the body or shared equipment code:
 render every exercise that uses it.
 
 ## 10. Review

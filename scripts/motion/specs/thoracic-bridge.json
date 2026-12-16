@@ -1,0 +1,42 @@
+{
+	"$schema": "./spec.schema.json",
+	"slug": "thoracic-bridge",
+	"title": "Thoracic Bridge",
+	"notes": "From sitting, hips up over one straight arm and both feet, chest turned, the other arm over the head. Sides alternate.",
+	"views": [
+		"side",
+		"front"
+	],
+	"ground": {
+		"mode": "lowest",
+		"clearance_m": 0.02,
+		"lock_feet": false
+	},
+	"props": [
+		{
+			"type": "mat",
+			"ends_m": [
+				-1.0,
+				0.8
+			]
+		}
+	],
+	"cycle": {
+		"type": "rep",
+		"driver": "hip_flexion",
+		"start": "max"
+	},
+	"checks": [
+		{
+			"metric": "hip_flexion",
+			"agg": "min",
+			"max": 25,
+			"why": "Hips all the way up"
+		},
+		{
+			"metric": "foot_slide_cm",
+			"max": 2,
+			"why": "Feet stay planted"
+		}
+	]
+}
